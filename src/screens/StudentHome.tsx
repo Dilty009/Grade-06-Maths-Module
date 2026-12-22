@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { backend } from '../backend'
 import type { StudentUser } from '../backend/types'
-import { readTold } from '../character'
-import { countryOf, levelsIn, standings } from '../countries'
+import { readTold, saveCharacter, useCharacter } from '../character'
+import { countryOf, standings, type Standing } from '../countries'
 import { cheer } from '../fx/bus'
 import { readJourney, saveJourney } from '../journey'
 import { still } from '../lib/motion'
@@ -10,13 +10,17 @@ import { isMuted, play, setMuted } from '../lib/sound'
 import { ACTIVITIES, LESSONS } from '../practicals/catalog'
 import { useApp } from '../store'
 import Hole from '../three/Hole'
+import { HOPPING } from '../three/Hop'
 import { SAILING } from '../three/Voyage'
 import { labels, useWorld } from '../three/world'
-import { opened } from '../wardrobe'
+import { opened, treasureIn, wear } from '../wardrobe'
 import Passport from './Passport'
 import Rehearsal from './Rehearsal'
 
 const Lock = () => <svg viewBox="0 0 24 24" className="lock" aria-hidden="true"><path d="M7.500 10V7.500a4.500 4.500 0 0 1 9 0V10" /><rect x="5" y="10" width="14" height="10.500" rx="2.500" /></svg>
+const titleOf = (id: string) => LESSONS.find((l) => l.id === id)?.title ?? 'අවසන් අභියෝගය'
+/** Where in a country there is still something to do. */
+const nextStop = ({ isles }: Standing) => (isles.find((i) => i.open && i.done < i.of) ?? isles[0]).id
 /** Ties a name button to its place in the 3D map. */
 const pin = (id: string) => (element: HTMLElement | null) => {
   if (element) labels.set(id, element)
@@ -28,6 +32,9 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
   const { progress, openings, waiting, leave } = useApp()
   const country = useWorld((s) => s.country)
   const voyage = useWorld((s) => s.voyage)
+  const hop = useWorld((s) => s.hop)
+  const chest = useWorld((s) => s.chest)
+  const mine = useCharacter((s) => s.character)
   const [quiet, setQuiet] = useState(isMuted())
   const [note, setNote] = useState('')
   const [passport, setPassport] = useState<{ fresh: number | null } | null>(null)
@@ -37,7 +44,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
   const standing = standings(progress, openings)
   const stars = progress.reduce((sum, p) => sum + p.stars, 0)
   const fresh = opened(readTold(user.id).seen, stars).length > 0
-  const state = standing.map((s) => `${+s.open}${+s.ready}${+!!s.won}`).join()
+  const state = standing.map((s) => `${+s.open}${+s.ready}${+!!s.won}${s.isles.map((i) => +i.open)}`).join()
   const here = country === null ? null : standing[country]
 
   const sail = useCallback((to: number) => {
@@ -65,39 +72,75 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
     after(4.2 + SAILING, land)
   }, [user.id])
 
-  // Keeps the 3D map in step with the results, and celebrates what is new: first the stamp, then the next country.
+  const walk = useCallback((to: string, before: string) => {
+    const { island } = useWorld.getState()
+    const from = countryOf(island) === countryOf(to) && island !== to ? island : before
+    const after = (seconds: number, work: () => void) => timers.current.push(window.setTimeout(work, still ? 0 : seconds * 1000))
+    setNote('')
+    useWorld.setState({ island: from, hop: { from, to, step: 'lock' } })
+    // Time for the clouds to part after a lesson.
+    after(2.2, () => {
+      useWorld.setState((s) => ({ isles: [...s.isles, to], hop: { from, to, step: 'break' } }))
+      play('boom')
+      cheer(1)
+    })
+    after(3.5, () => {
+      useWorld.setState({ hop: { from, to, step: 'walk' } })
+      play('whoosh')
+    })
+    after(3.5 + HOPPING, () => {
+      saveJourney(user.id, { isles: [...readJourney(user.id).isles, to] })
+      useWorld.setState({ hop: null, island: to })
+      play('done')
+      cheer(2)
+    })
+  }, [user.id])
+
+  // Keeps the 3D map in step with the results, and celebrates what is new: first the stamp, then the next country, then the treasure of an island
+  // and the way to the next one.
   useLayoutEffect(() => {
-    if (useWorld.getState().voyage) return
+    if (useWorld.getState().voyage || useWorld.getState().hop || useWorld.getState().chest) return
     // A country where the child has already played is nothing new, for example on another device.
     const played = standing.filter((s) => s.done > 0).map((s) => s.country.number)
-    saveJourney(user.id, { opened: [...new Set([...readJourney(user.id).opened, ...played])] })
+    const given = standing.flatMap((s) => s.isles.filter((i) => i.given).map((i) => i.id))
+    const known = readJourney(user.id)
+    saveJourney(user.id, { opened: [...new Set([...known.opened, ...played])], isles: [...new Set([...known.isles, ...given])] })
     const told = readJourney(user.id)
-    useWorld.setState({ open: standing.map((s) => s.open && told.opened.includes(s.country.number)), gates: standing.map((s) => s.ready) })
+    useWorld.setState({ open: standing.map((s) => s.open && told.opened.includes(s.country.number)), isles: standing.flatMap((s) => s.isles.filter((i) => i.open && told.isles.includes(i.id)).map((i) => i.id)) })
     if (passport) return
     const stamp = standing.findIndex((s) => s.won && !told.stamps.includes(s.country.number))
     if (stamp >= 0) return setPassport({ fresh: stamp })
     const news = standing.findLastIndex((s) => s.open && !told.opened.includes(s.country.number))
-    if (news < 0) return
+    if (news < 0) {
+      if (country === null || arrived !== null) return
+      const { isles } = standing[country]
+      const prize = isles.find((i) => i.done === i.of && treasureIn(i.id) && !told.chests.includes(i.id))
+      if (prize) {
+        play('horn')
+        return useWorld.setState({ island: prize.id, chest: { isle: prize.id, open: false } })
+      }
+      const next = isles.findIndex((i) => i.open && !told.isles.includes(i.id))
+      if (next > 0) walk(isles[next].id, isles[next - 1].id)
+      return
+    }
     // With two new countries at once, the child sails to the last one.
     saveJourney(user.id, { opened: standing.filter((s, i) => s.open && i !== news).map((s) => s.country.number) })
     sail(news)
     // `state` stands for everything in `standing` that matters here.
-  }, [state, passport, user.id, sail]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state, passport, user.id, sail, walk, country, arrived, hop, chest]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     // At the start the child stands where there is still something to do.
     if (useWorld.getState().country === null && !useWorld.getState().voyage) {
-      const now = standing.findLast((s) => s.open)!.country
-      const lesson = now.lessons.find((l) => { const { done, of } = levelsIn([l], progress); return done < of }) ?? now.final
-      useWorld.setState({ island: lesson })
+      useWorld.setState({ island: nextStop(standing.findLast((s) => s.open)!) })
     }
     return () => {
       timers.current.forEach(clearTimeout)
-      if (useWorld.getState().voyage) useWorld.setState({ voyage: null })
+      useWorld.setState({ voyage: null, hop: null, chest: null })
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const enter = (i: number) => {
-    const { open, country: c } = standing[i]
+    const { open } = standing[i]
     if (!open) {
       play('wrong')
       const before = standing[i - 1]
@@ -106,8 +149,27 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
     }
     play('whoosh')
     setNote('')
-    if (countryOf(useWorld.getState().island) !== i) useWorld.setState({ island: c.lessons[0] })
+    if (countryOf(useWorld.getState().island) !== i) useWorld.setState({ island: nextStop(standing[i]) })
     useWorld.setState({ country: i })
+  }
+  const treasure = chest && treasureIn(chest.isle)
+  const openChest = () => {
+    useWorld.setState({ chest: { ...chest!, open: true } })
+    play('boom')
+    cheer(3)
+  }
+  const keep = (now: boolean) => {
+    play(now ? 'found' : 'tap')
+    if (now && mine) saveCharacter(user.id, wear(mine, treasure!.slot, treasure!.item.id))
+    saveJourney(user.id, { chests: [...readJourney(user.id).chests, chest!.isle] })
+    useWorld.setState({ chest: null })
+  }
+  const visit = (index: number) => {
+    const { isles } = here!
+    if (isles[index].open) return onOpen(isles[index].id)
+    play('wrong')
+    const left = isles.slice(0, index).findLast((i) => i.done < i.of)!
+    setNote(index === isles.length - 1 ? `තාම lock. මේ රටේ තව මට්ටම් ${here!.of - here!.done}ක් ඉතුරුයි.` : `තාම lock. "${titleOf(left.id)}" දූපතේ තව මට්ටම් ${left.of - left.done}ක් ඉතුරුයි.`)
   }
   const starsIn = (lesson: string) => {
     const activities = ACTIVITIES.filter((a) => a.lesson === lesson)
@@ -135,9 +197,9 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
       <div className="greeting" key={`greeting-${country}`}>
         {here ? (
           <>
-            <button className="toworld" onClick={() => { play('whoosh'); setArrived(null); useWorld.setState({ country: null }) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>ලෝක සිතියම</button>
+            <button className="toworld" disabled={!!hop || !!chest} onClick={() => { play('whoosh'); setNote(''); setArrived(null); useWorld.setState({ country: null }) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>ලෝක සිතියම</button>
             <h1>{here.country.name}</h1>
-            <p>{here.won ? 'මේ රට ඉවරයි! තරු වැඩි කරගන්න ආයේ යන්න පුළුවන්' : here.ready ? 'දොර ළඟට යමු. අවසන් අභියෝගය බලාගෙන ඉන්නවා!' : 'අද මොන දූපතටද යන්නේ?'}</p>
+            <p role="status">{chest ? `"${titleOf(chest.isle)}" දූපත ඉවරයි!` : hop ? (hop.step === 'lock' ? 'බලන්න…' : `අලුත් දූපතක් ඇරුණා: ${titleOf(hop.to)}`) : note || (here.won ? 'මේ රට ඉවරයි! තරු වැඩි කරගන්න ආයේ යන්න පුළුවන්' : here.ready ? 'දොර ළඟට යමු. අවසන් අභියෝගය බලාගෙන ඉන්නවා!' : 'අද මොන දූපතටද යන්නේ?')}</p>
           </>
         ) : (
           <>
@@ -148,7 +210,17 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
         {waiting > 0 && <p className="note">Internet ආවාම ප්‍රතිඵල {waiting}ක් ගුරුවරයාට යනවා. ඒවා මේ device එකේ ආරක්ෂිතයි.</p>}
       </div>
       <Hole shot={country === null ? 'world' : 'map'} />
-      {backend.trial && <Rehearsal user={user} standing={standing} hidden={!!voyage || arrived !== null} />}
+      {treasure ? (
+        <section className="treasure" role="status" key={`${chest.isle}${chest.open}`}>
+          {chest.open ? (
+            <>
+              <h2>{treasure.item.name}!</h2>
+              <p>මේක දිනාගන්න පුළුවන් මේ දූපත ඉවර කරලා විතරයි.</p>
+              <div><button className="main" onClick={() => keep(true)}>දැන් ම දාගන්න</button><button className="quiet" onClick={() => keep(false)}>පස්සේ</button></div>
+            </>
+          ) : <><h2>නිධන් පෙට්ටියක්!</h2><div><button className="main" onClick={openChest}>අරින්න</button></div></>}
+        </section>
+      ) : backend.trial && <Rehearsal user={user} standing={standing} country={country} hidden={!!voyage || !!hop || arrived !== null} />}
       {!voyage && !here && (
         <ol className="lessons lands" key="world">
           {standing.map((s, i) => (
@@ -156,28 +228,24 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
               <button className={s.open ? '' : 'locked'} onClick={() => enter(i)}>
                 <small>රට {s.country.number}</small>
                 <strong>{!s.open && <Lock />}{s.country.name}</strong>
-                {s.open && <><span className="meter"><i style={{ width: `${(s.done / s.of) * 100}%` }} /></span><span>{s.won ? '✓ ඉවරයි' : `මට්ටම් ${s.done}/${s.of}`}</span></>}
+                {s.open && <><span className="meter"><i style={{ width: `${(s.done / s.of) * 100}%` }} /></span><span>{s.won ? '✓ ඉවරයි' : `මට්ටම් ${s.done}/${s.of}`}{s.isles.some((i) => i.done === i.of && treasureIn(i.id) && !readJourney(user.id).chests.includes(i.id)) && ' 🎁'}</span></>}
               </button>
             </li>
           ))}
         </ol>
       )}
-      {!voyage && here && arrived === null && (
+      {!voyage && !hop && !chest && here && arrived === null && (
         <ol className="lessons" key={`country-${country}`}>
-          {here.country.lessons.map((id) => {
-            const { done, of } = levelsIn([id], progress)
-            return (
-              <li key={id} ref={pin(id)}>
-                <button onClick={() => onOpen(id)}>
-                  <strong>{LESSONS.find((l) => l.id === id)!.title}</strong>
-                  <span className="meter"><i style={{ width: `${(done / of) * 100}%` }} /></span>
-                  <span>{done === of ? '✓' : `${done}/${of}`} · ★ {starsIn(id)}</span>
-                </button>
-              </li>
-            )
-          })}
+          {here.isles.slice(0, -1).map(({ id, done, of, open }, index) => (
+            <li key={id} ref={pin(id)}>
+              <button className={open ? '' : 'locked'} onClick={() => visit(index)}>
+                <strong>{!open && <Lock />}{titleOf(id)}</strong>
+                {open && <><span className="meter"><i style={{ width: `${(done / of) * 100}%` }} /></span><span>{done === of ? '✓' : `${done}/${of}`} · ★ {starsIn(id)}</span></>}
+              </button>
+            </li>
+          ))}
           <li ref={pin(here.country.final)}>
-            <button className={here.ready ? 'gate' : 'locked'} disabled={!here.ready} onClick={() => onOpen(here.country.final)}>
+            <button className={here.ready ? 'gate' : 'locked'} onClick={() => visit(here.isles.length - 1)}>
               <strong>{!here.ready && <Lock />}අවසන් අභියෝගය</strong>
               <span>{here.won ? `✓ ★ ${here.won.stars}` : here.ready ? 'දැන් යමු!' : `තව මට්ටම් ${here.of - here.done}`}</span>
             </button>

@@ -30,19 +30,24 @@ export const standing = (): Pose => ({
   height: 0, squash: 1, turn: 0, reach: 1, laugh: false, pace: 12,
 })
 
+/** The arm that shows something. The thing is turned back by as much as the arm leans out, so it stands upright. */
+export const HOLDING = { out: 0.62, forward: 0.1, elbow: -1.62 }
+
 interface Props {
   who: Character | 'teacher'
   /** Changes the standing pose for this frame. */
   act(pose: Pose, time: number, delta: number): void
   /** Things that move with the body, such as a medal. */
   children?: ReactNode
+  /** Both hands are needed, so nothing is held. */
+  busy?: boolean
   position?: [number, number, number]
   rotation?: [number, number, number]
   scale?: number
 }
 
 /** A person with moving arms, legs, head and face. */
-export default function Figure({ who, act, children, ...props }: Props) {
+export default function Figure({ who, act, children, busy, ...props }: Props) {
   const body = useMemo(() => bodyOf(who), [who])
   const root = useRef<THREE.Group>(null)
   const head = useRef<THREE.Group>(null)
@@ -113,6 +118,8 @@ export default function Figure({ who, act, children, ...props }: Props) {
               <mesh geometry={body.upperArm} material={smooth} castShadow />
               <group ref={(g) => { elbows.current[i] = g }} position-y={-body.arm}>
                 <mesh geometry={body.lowerArm} material={smooth} castShadow />
+                {i === 0 && body.hold && !busy && <mesh geometry={body.hold} material={smooth} rotation-y={HOLDING.out + 0.08} castShadow />}
+                {i === 1 && body.wrist && <mesh geometry={body.wrist} material={smooth} />}
               </group>
             </group>
           </group>

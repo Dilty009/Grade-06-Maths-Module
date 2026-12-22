@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { Look } from '../../wardrobe'
+import { frogParts } from '../scenery'
 import { ball, box, cone, orb, rod, type Part } from '../sculpt'
 
 type Triple = [number, number, number]
@@ -164,6 +165,15 @@ const BACKS: Record<string, () => Part[]> = {
     ]),
   ],
 }
+// The ones, tens and hundreds of the first lesson, stacked in an open bag.
+Object.assign(BACKS, {
+  blocks: () => [
+    ...bag('#2f73d0', '#7fb2ff'),
+    ...[0, 1, 2].map((i): Part => ({ shape: box, colour: i % 2 ? '#38cc7c' : '#22a45d', at: [-0.09, 1.12 + i * 0.085, -0.33], size: [0.3, 0.078, 0.26] })),
+    ...[0, 1, 2].map((i): Part => ({ shape: box, colour: i % 2 ? '#ff7a6e' : RED, at: [0.13 + i * 0.075, 1.25, -0.34], turn: [0, 0, -0.08], size: [0.066, 0.46, 0.066] })),
+    ...[[-0.14, 1.41, -0.3], [0.0, 1.41, -0.36], [-0.07, 1.49, -0.33]].map((at): Part => ({ shape: box, colour: GOLD, at: at as Triple, turn: [0, 0.3, 0], size: 0.085 })),
+  ],
+})
 export const backOf = (look: Look) => (BACKS[look.back] ?? BACKS.none)()
 
 const dome = new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2)
@@ -193,6 +203,24 @@ const HATS: Record<string, () => Part[]> = {
     ...Array.from({ length: 9 }, (_, i): Part[] => { const a = (i / 9) * Math.PI * 2; const at = (r: number, y: number): Triple => [Math.sin(a) * r, y, Math.cos(a) * r * 0.94]; return [{ shape: cone, colour: '#ffc52e', at: at(0.395, 0.67), size: [0.085, 0.2, 0.085] }, { shape: ball, colour: '#fff3c9', at: at(0.395, 0.78), size: 0.034 }, { shape: ball, colour: ['#e0403f', '#35d0ff', '#2fae62'][i % 3], at: at(0.4, 0.51), size: 0.036 }] }).flat(),
   ],
 }
+Object.assign(HATS, {
+  farmer: () => [
+    { shape: rod, colour: '#e8bf62', at: [0, 0.27, -0.06], turn: [-0.08, 0, 0], size: [0.82, 0.035, 0.78] }, { shape: rod, colour: '#d3a344', at: [0, 0.255, -0.06], turn: [-0.08, 0, 0], size: [0.84, 0.02, 0.8] },
+    { shape: dome, colour: '#f2cf7a', at: [0, 0.27, -0.08], turn: [-0.08, 0, 0], size: [0.5, 0.42, 0.48] }, { shape: turned([[0.505, 0.29], [0.48, 0.4]], 0.96), colour: '#c43d3d', at: [0, 0, -0.08] },
+    ...[0.42, 0.55, 0.64].map((y, i): Part => ({ shape: new THREE.TorusGeometry([0.455, 0.35, 0.21][i], 0.012, 6, 30), colour: '#d3a344', at: [0, y, -0.1], turn: [Math.PI / 2 - 0.08, 0, 0], size: [1, 0.96, 1] })),
+    // A tomato flower and an ear of rice in the ribbon.
+    { shape: ball, colour: '#e5484d', at: [0.3, 0.37, 0.32], size: 0.075 }, { shape: ball, colour: '#3f9d4a', at: [0.3, 0.44, 0.31], size: [0.05, 0.02, 0.05] },
+    ...[0, 1, 2, 3].map((i): Part => ({ shape: ball, colour: GOLD, at: [0.4 + i * 0.025, 0.4 + i * 0.065, 0.2], turn: [0, 0, -0.4], size: [0.025, 0.045, 0.025] })),
+  ],
+  bulbs: () => [
+    { shape: new THREE.TorusGeometry(0.475, 0.02, 6, 40), colour: '#2f5d4a', at: [0, 0.3, -0.06], turn: [Math.PI / 2 - 0.1, 0, 0], size: [1, 0.95, 1] },
+    ...Array.from({ length: 11 }, (_, i): Part[] => {
+      const a = (i / 11) * Math.PI * 2
+      const [x, y, z] = [Math.sin(a) * 0.49, 0.36 + Math.cos(a) * 0.045, Math.cos(a) * 0.465 - 0.06]
+      return [{ shape: rod, colour: '#59636f', at: [x, y, z], size: [0.028, 0.06, 0.028] }, { shape: ball, colour: ['#ffd21f', '#ff6b5e', '#35d0ff', '#6fe07a'][i % 4], at: [x, y + 0.085, z], size: [0.058, 0.075, 0.058] }, { shape: ball, colour: '#ffffff', at: [x * 1.06, y + 0.11, z * 1.06], size: 0.018 }]
+    }).flat(),
+  ],
+})
 export const hatOf = (look: Look) => (HATS[look.hat] ?? HATS.none)().map((p) => ({ ...p, at: [p.at?.[0] ?? 0, (p.at?.[1] ?? 0) - (look.hat === 'crown' ? 0.05 : 0), (p.at?.[2] ?? 0) - (look.hat === 'crown' ? 0.06 : 0)] as Triple }))
 
 const frame = (r: number, thick: number) => new THREE.TorusGeometry(r, thick, 8, 28)
@@ -239,7 +267,7 @@ const HAIR: Record<string, (c: string) => Part[]> = {
 }
 export const hairOf = (look: Look) => {
   const hair = (HAIR[look.hair] ?? HAIR.plaits)(look.tint)
-  if (look.hat !== 'cap' && look.hat !== 'graduate') return hair
+  if (!['cap', 'graduate', 'farmer'].includes(look.hat)) return hair
   // Locks that would come through a closed hat are tucked away.
   return hair.filter(({ at: [, y, z] = [0, 0, 0] }) => y < 0.13 || (y < 0.5 && z < -0.33) || look.hair === 'scarf')
 }
@@ -250,3 +278,55 @@ export const plaitOf = (colour: string): Part[] => [
   ...mirrored((s) => [{ shape: ball, colour: RED, at: [s * 0.055, -0.52, 0.02], turn: [0, 0, s * 0.4], size: [0.06, 0.04, 0.03] }]),
   { shape: ball, colour, at: [0, -0.58, 0], size: [0.05, 0.08, 0.05] },
 ]
+
+/** Things held in the hand of a lifted forearm. They stand up along z and face -y, as the forearm points forward. */
+const HOLDS: Record<string, () => Part[]> = {
+  protractor: () => {
+    const up: Triple = [Math.PI / 2, 0, 0]
+    const at = (r: number, deg: number): Triple => { const a = (deg * Math.PI) / 180; return [Math.cos(a) * r, -0.33, 0.12 + Math.sin(a) * r] }
+    return [
+      { shape: new THREE.TorusGeometry(0.33, 0.055, 6, 40, Math.PI), colour: GOLD, at: [0, -0.33, 0.12], turn: up, size: [1, 1, 0.5] }, { shape: box, colour: GOLD, at: [0, -0.33, 0.12], size: [0.76, 0.05, 0.08] },
+      { shape: ball, colour: RED, at: [0, -0.33, 0.12], size: 0.045 }, ...[20, 40, 60, 80, 100, 120, 140, 160].map((d): Part => ({ shape: ball, colour: '#8a5a00', at: [at(0.33, d)[0], -0.362, at(0.33, d)[2]], size: 0.02 })),
+      { shape: box, colour: RED, at: [Math.cos(0.9) * 0.15, -0.34, 0.12 + Math.sin(0.9) * 0.15], turn: [0, -0.9, 0], size: [0.3, 0.025, 0.025] },
+    ]
+  },
+  umbrella: () => {
+    const sector = (i: number) => new THREE.SphereGeometry(0.72, 6, 10, (i / 7) * Math.PI * 2, Math.PI * 2 / 7, 0, Math.PI * 0.4).toNonIndexed()
+    const inside = new THREE.SphereGeometry(0.7, 28, 10, 0, Math.PI * 2, 0, Math.PI * 0.4).scale(-1, 1, 1)
+    const stand: Triple = [Math.PI / 2, 0, 0]
+    return [
+      { shape: rod, colour: '#8a5a33', at: [0, -0.3, 0.86], turn: stand, size: [0.022, 1.86, 0.022] }, { shape: new THREE.TorusGeometry(0.06, 0.022, 8, 16, Math.PI), colour: '#8a5a33', at: [0.06, -0.3, -0.07], turn: [-Math.PI / 2, 0, 0] },
+      ...['#e5484d', '#ff8a3c', '#ffd21f', '#45b85a', '#35a7e8', '#3f5fd0', '#8a4fd0'].map((colour, i): Part => ({ shape: sector(i), colour, at: [0, -0.3, 1.1], turn: stand })),
+      { shape: inside, colour: '#fff1d0', at: [0, -0.3, 1.1], turn: stand }, { shape: ball, colour: GOLD, at: [0, -0.3, 1.84], size: 0.04 },
+    ]
+  },
+}
+export const holdOf = (look: Look) => HOLDS[look.hold]?.() ?? []
+/** On a hanging forearm, with its face to the front. */
+const WRISTS: Record<string, () => Part[]> = {
+  watch: () => [
+    { shape: rod, colour: '#c43d3d', at: [0, -0.18, 0], size: [0.105, 0.07, 0.105] }, { shape: rod, colour: GOLD, at: [0, -0.18, 0.105], turn: [Math.PI / 2, 0, 0], size: [0.095, 0.05, 0.095] }, { shape: rod, colour: '#fffdf7', at: [0, -0.18, 0.125], turn: [Math.PI / 2, 0, 0], size: [0.076, 0.02, 0.076] },
+    { shape: box, colour: '#23262e', at: [0, -0.158, 0.138], size: [0.013, 0.05, 0.008] }, { shape: box, colour: '#23262e', at: [0.017, -0.18, 0.138], size: [0.036, 0.012, 0.008] }, { shape: ball, colour: GOLD, at: [0.1, -0.18, 0.105], size: 0.02 },
+  ],
+}
+export const wristOf = (look: Look) => WRISTS[look.wrist]?.() ?? []
+const FRIENDS: Record<string, () => Part[]> = {
+  frog: () => frogParts,
+  chick: () => [
+    { shape: orb, colour: '#ffd93b', at: [0, 0.27, 0], size: [0.26, 0.24, 0.25] }, { shape: orb, colour: '#ffe466', at: [0, 0.55, 0.06], size: 0.19 }, { shape: cone, colour: '#ff8a1f', at: [0, 0.53, 0.29], turn: [Math.PI / 2, 0, 0], size: [0.06, 0.13, 0.05] },
+    ...mirrored((s) => [
+      { shape: ball, colour: '#1b1416', at: [s * 0.09, 0.6, 0.215], size: 0.034 }, { shape: ball, colour: '#ffffff', at: [s * 0.09 + 0.01, 0.612, 0.243], size: 0.012 }, { shape: ball, colour: '#ff9f7a', at: [s * 0.135, 0.52, 0.19], size: [0.035, 0.026, 0.02] },
+      { shape: orb, colour: '#ffc21f', at: [s * 0.25, 0.3, -0.02], turn: [0.2, 0, s * 0.35], size: [0.06, 0.15, 0.13] }, { shape: rod, colour: '#ff8a1f', at: [s * 0.09, 0.03, 0.02], size: [0.02, 0.09, 0.02] }, { shape: ball, colour: '#ff8a1f', at: [s * 0.09, 0.0, 0.07], size: [0.06, 0.018, 0.08] },
+    ]),
+    ...[-0.25, 0, 0.25].map((a): Part => ({ shape: ball, colour: '#ffc21f', at: [Math.sin(a) * 0.1, 0.76, 0.02], turn: [0, 0, -a * 2], size: [0.018, 0.06, 0.018] })),
+    // It still wears a piece of its egg.
+    { shape: new THREE.SphereGeometry(0.205, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.36), colour: '#fff7ea', at: [0, 0.575, 0.03], turn: [-0.15, 0, 0.12] },
+  ],
+}
+export const friendOf = (id: string) => FRIENDS[id]?.() ?? []
+
+/** A thing by itself, as it comes out of a treasure chest. */
+export function treasureParts(slot: string, id: string): Part[] {
+  const make = { hat: HATS, back: BACKS, friend: FRIENDS, hold: HOLDS, wrist: WRISTS }[slot]?.[id]
+  return make?.() ?? []
+}

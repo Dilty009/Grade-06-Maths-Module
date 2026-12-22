@@ -15,7 +15,12 @@ const TABLE: Record<'lesson' | 'play' | 'finale', Framing> = {
   finale: { focus: v(0.15, 3.25, -4), from: v(0, -0.01, 1), keep: [v(-1.7, 0.2, -3.7), v(2.3, 0.2, -3.7), v(0, 6.7, -4), v(0, -0.2, -3)], fill: 0.98 },
 }
 
-function onMap(all: Place[], shot: Shot, country: number | null): Framing {
+function onMap(all: Place[], shot: Shot, country: number | null, chest?: string): Framing {
+  const treasure = all.find((p) => p.id === chest)
+  if (treasure) {
+    const { x, z } = treasure
+    return { focus: v(x, 0.95, z + 0.9), from: v(0.12, 0.34, 1), keep: [v(x - 1.5, 0, z + 1), v(x + 1.3, 0, z + 1), v(x, 2.35, z + 1), v(x, -0.4, z + 1.6)], fill: 0.95 }
+  }
   const places = shot === 'map' && country !== null ? all.filter((p) => p.country === country) : all
   const { x, z } = all[0]
   if (shot === 'choose') {
@@ -77,14 +82,14 @@ export default function Rig({ places }: { places: Place[] }) {
 
   // Runs before the drag handlers, so they always see this frame's camera.
   useFrame(({ size, clock }, delta) => {
-    const { shot, finale, diving, country, island } = useWorld.getState()
+    const { shot, finale, diving, country, island, chest } = useWorld.getState()
     if (!shot) return
     const n = now.current
     const table = shot === 'lesson' || shot === 'play'
     const aspect = view.width / view.height
-    const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}`
+    const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}${chest?.isle}`
     if (key !== n.key) {
-      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, shot, country)
+      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, shot, country, chest?.isle)
       n.key = key
       n.focus.copy(framing.focus)
       n.goal.copy(framing.focus).addScaledVector(framing.from.clone().normalize(), standAt(framing, aspect))

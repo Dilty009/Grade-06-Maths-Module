@@ -6,8 +6,10 @@ export interface Item {
   icon: string
   /** Stars needed. Without a number it is there from the start. */
   stars?: number
+  /** Comes from the treasure chest of this lesson's island, and in no other way. */
+  lesson?: string
 }
-export type Slot = 'body' | 'skin' | 'hair' | 'tint' | 'outfit' | 'shoes' | 'hat' | 'glasses' | 'back'
+export type Slot = 'body' | 'skin' | 'hair' | 'tint' | 'outfit' | 'shoes' | 'hat' | 'glasses' | 'back' | 'friend' | 'hold' | 'wrist'
 /** The child's own figure. Anything not chosen takes the first item, or the usual one for that body. */
 export type Character = { body: 'girl' | 'boy' } & Partial<Record<Exclude<Slot, 'body'>, string>>
 
@@ -24,14 +26,18 @@ export const SLOTS: { slot: Slot; name: string; icon: string; items: Item[] }[] 
   { slot: 'hat', name: 'හිසට', icon: '🧢', items: [
     NONE('මුකුත් නැහැ'), { id: 'cap', name: 'තොප්පිය', icon: '🧢', stars: 5 }, { id: 'flowers', name: 'මල් වළල්ල', icon: '🌸', stars: 25 }, { id: 'party', name: 'උත්සව තොප්පිය', icon: '🥳', stars: 60 },
     { id: 'graduate', name: 'උපාධි තොප්පිය', icon: '🎓', stars: 180 }, { id: 'crown', name: 'ඔටුන්න', icon: '👑', stars: 280 },
+    { id: 'farmer', name: 'ගොවි තොප්පිය', icon: '👒', lesson: 'operations' }, { id: 'bulbs', name: 'බල්බ වැල', icon: '💡', lesson: 'factors' },
   ] },
   { slot: 'glasses', name: 'කණ්ණාඩි', icon: '👓', items: [
     NONE('මුකුත් නැහැ'), { id: 'round', name: 'කණ්ණාඩි', icon: '👓' }, { id: 'sun', name: 'අව් කණ්ණාඩි', icon: '🕶️', stars: 10 }, { id: 'star', name: 'තරු කණ්ණාඩි', icon: '🤩', stars: 75 },
   ] },
   { slot: 'back', name: 'පිටට', icon: '🎒', items: [
     { id: 'orange', name: 'තැඹිලි බෑග් එක', icon: '#ff8a3c' }, { id: 'teal', name: 'නිල් බෑග් එක', icon: '#19a7b8' }, NONE('මුකුත් නැහැ'), { id: 'cape', name: 'රතු සළුව', icon: '🦸', stars: 35 },
-    { id: 'wings', name: 'සමනල තටු', icon: '🦋', stars: 120 }, { id: 'jet', name: 'රොකට් බෑග් එක', icon: '🚀', stars: 250 },
+    { id: 'wings', name: 'සමනල තටු', icon: '🦋', stars: 120 }, { id: 'jet', name: 'රොකට් බෑග් එක', icon: '🚀', stars: 250 }, { id: 'blocks', name: 'කැට බෑග් එක', icon: '🧊', lesson: 'place-value' },
   ] },
+  { slot: 'friend', name: 'යාළුවා', icon: '🐾', items: [NONE('මුකුත් නැහැ'), { id: 'frog', name: 'පොකුණේ ගෙම්බා', icon: '🐸', lesson: 'number-line' }, { id: 'chick', name: 'කුකුල් පැටියා', icon: '🐥', lesson: 'number-types' }] },
+  { slot: 'hold', name: 'අතට', icon: '✋🏽', items: [NONE('මුකුත් නැහැ'), { id: 'protractor', name: 'රන් කෝණමානය', icon: '📐', lesson: 'angles' }, { id: 'umbrella', name: 'දේදුනු කුඩය', icon: '☂️', lesson: 'estimation' }] },
+  { slot: 'wrist', name: 'මැණික් කටුවට', icon: '⌚', items: [NONE('මුකුත් නැහැ'), { id: 'watch', name: 'දිලිසෙන අත් ඔරලෝසුව', icon: '⌚', lesson: 'time' }] },
   { slot: 'shoes', name: 'සපත්තු', icon: '👟', items: [
     { id: 'black', name: 'කළු', icon: '#23262e' }, { id: 'white', name: 'සුදු', icon: '#f3f1ea' }, { id: 'red', name: 'රතු', icon: '#e0403f', stars: 20 }, { id: 'blue', name: 'නිල්', icon: '#2f73d0', stars: 50 }, { id: 'gold', name: 'රන්', icon: '#ffc52e', stars: 200 },
   ] },
@@ -60,7 +66,16 @@ export const wear = (character: Character, slot: Slot, id: string): Character =>
   // Another body starts with its own usual hair and bag, unless the child has picked some.
   slot === 'body' ? { ...character, body: id as Character['body'] } : { ...character, [slot]: id }
 
-export const isOpen = (item: Item, stars: number) => (item.stars ?? 0) <= stars
+/** `finished` holds the lessons that are completely done. */
+export const isOpen = (item: Item, stars: number, finished: string[] = []) => (item.lesson ? finished.includes(item.lesson) : (item.stars ?? 0) <= stars)
+/** What is in the chest of a lesson's island. */
+export function treasureIn(lesson: string) {
+  for (const { slot, items } of SLOTS) {
+    const item = items.find((i) => i.lesson === lesson)
+    if (item) return { slot, item }
+  }
+  return null
+}
 const PRIZES = SLOTS.flatMap((s) => s.items).filter((i) => i.stars).sort((a, b) => a.stars! - b.stars!)
 /** What opened between two counts of stars. */
 export const opened = (from: number, to: number) => PRIZES.filter((i) => i.stars! > from && i.stars! <= to)

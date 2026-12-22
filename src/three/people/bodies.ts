@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { itemsOf, lookOf, type Character, type Look } from '../../wardrobe'
 import { ball, box, orb, rod, sculpt, type Part } from '../sculpt'
-import { backOf, glassesOf, hairOf, hatOf, mirrored, outfitOf, plaitOf, turned, type Outfit } from './clothes'
+import { backOf, glassesOf, hairOf, hatOf, holdOf, wristOf, mirrored, outfitOf, plaitOf, turned, type Outfit } from './clothes'
 
 type Triple = [number, number, number]
 
@@ -19,6 +19,9 @@ export interface Body {
   leg: THREE.BufferGeometry
   upperArm: THREE.BufferGeometry
   lowerArm: THREE.BufferGeometry
+  /** On the lower arms: something held in the left hand, and something round the right wrist. */
+  hold?: THREE.BufferGeometry
+  wrist?: THREE.BufferGeometry
   /** Plaits that swing, hung from the head. */
   plait?: { at: Triple; shape: THREE.BufferGeometry }
 }
@@ -73,6 +76,7 @@ function child(look: Look): Body {
     torso: sculpt([...outfit.torso, ...backOf(look)]),
     head: childHead(look),
     leg: leg(look.skin, itemsOf('shoes').find((i) => i.id === look.shoes)!.icon, outfit),
+    hold: look.hold === 'none' ? undefined : sculpt(holdOf(look)), wrist: look.wrist === 'none' ? undefined : sculpt(wristOf(look)),
     plait: look.hair === 'plaits' ? { at: [0.455, -0.1, -0.12], shape: sculpt(plaitOf(look.tint)) } : undefined,
   }
 }
@@ -123,16 +127,16 @@ const made = new Map<string, Body>()
 /** Builds a figure the first time it is seen, and lets go of old ones, as a child trying on clothes makes many. */
 export function bodyOf(who: Character | 'teacher'): Body {
   const look = who === 'teacher' ? null : lookOf(who)
-  const key = look ? Object.values(look).join() : 'teacher'
+  const key = look ? Object.values({ ...look, friend: '' }).join() : 'teacher'
   let body = made.get(key)
   if (body) made.delete(key)
   else body = look ? child(look) : teacher()
   made.set(key, body)
   if (made.size > 16) {
-    const [oldest, { torso, head, leg, upperArm, lowerArm, plait }] = made.entries().next().value!
+    const [oldest, { torso, head, leg, upperArm, lowerArm, plait, hold, wrist }] = made.entries().next().value!
     made.delete(oldest)
     // Safe even while in use: three.js uploads a shape again when it is drawn again.
-    for (const shape of [torso, head, leg, upperArm, lowerArm, plait?.shape]) shape?.dispose()
+    for (const shape of [torso, head, leg, upperArm, lowerArm, plait?.shape, hold, wrist]) shape?.dispose()
   }
   return body
 }

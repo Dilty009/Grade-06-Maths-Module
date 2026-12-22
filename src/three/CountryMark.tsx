@@ -20,16 +20,55 @@ const shackle = sculpt([
   ...[-0.48, 0.48].map((x) => ({ shape: rod, colour: '#c9d3da', at: [x, 0.15, 0] as [number, number, number], size: [0.12, 0.45, 0.12] as [number, number, number] })),
 ])
 
+/** A padlock in the air. When it opens it jumps up, turns over and falls into the sea. */
+function Padlock({ at, scale, open, shaking, seen, onClick }: { at: [number, number, number]; scale: number; open: boolean; shaking: boolean; seen: boolean; onClick(): void }) {
+  const lock = useRef<THREE.Group>(null)
+  const bow = useRef<THREE.Mesh>(null)
+  // From 0 to 1. What is open from the start never had a lock.
+  const broken = useRef(open ? 1 : 0)
+  const [x, y, z] = at
+  useFrame(({ clock }, delta) => {
+    const before = broken.current
+    const b = broken.current = open ? (still ? 1 : Math.min(1, before + Math.min(delta, 0.05) / 1.5)) : 0
+    if (before === 0 && b > 0 && seen) for (const [colour, speed] of [['#ffd447', 5], ['#ffffff', 3.4], ['#ff8a5c', 6.4]] as const) sparkle(new THREE.Vector3(x, y, z), colour, 26, speed * Math.sqrt(scale / 1.75))
+    const g = lock.current
+    if (!g || !bow.current) return
+    g.visible = b < 1 && seen
+    const t = still ? 0 : clock.elapsedTime
+    const shake = shaking && !still ? Math.sin(t * 46) * 0.2 : 0
+    g.position.set(x, y + Math.sin(t * 1.4 + x) * 0.1 * scale + b * 3.4 - b * b * 9, z)
+    g.rotation.set(-0.5 + b * 5, Math.sin(t * 0.7 + x) * 0.35, shake + b * 2.6)
+    g.scale.setScalar(scale * (shake ? 1.12 : 1) * (1 - b * 0.4))
+    bow.current.position.set(Math.min(1, b * 5) * 0.5, 0.45 + Math.min(1, b * 5) * 0.45, 0)
+    bow.current.rotation.z = -Math.min(1, b * 5) * 0.8
+  })
+  return (
+    <group ref={lock} onClick={onClick}>
+      <mesh geometry={body} material={smooth} castShadow />
+      <mesh ref={bow} geometry={shackle} material={smooth} position-y={0.45} />
+    </group>
+  )
+}
+
+/** The lock of one island, in a country that is open. */
+export function IsleLock({ place }: { place: Place }) {
+  const open = useWorld((s) => s.isles.includes(place.id))
+  const seen = useWorld((s) => s.shot === 'map' && !s.chest && s.country === place.country && s.open[place.country])
+  const shaking = useWorld((s) => s.hop?.to === place.id && s.hop.step === 'lock')
+  return <Padlock at={[place.x, place.gate ? 2.2 : 1.7, place.z + 0.5]} scale={0.7} open={open} shaking={shaking} seen={seen} onClick={() => labels.get(place.id)?.querySelector('button')?.click()} />
+}
+
 /** What hangs over a country: clouds and a padlock while it is locked. It also carries the name button on the map of the world. */
 export default function CountryMark({ index, places }: { index: number; places: Place[] }) {
   const camera = useThree((s) => s.camera)
   const size = useThree((s) => s.size)
-  const lock = useRef<THREE.Group>(null)
-  const bow = useRef<THREE.Mesh>(null)
+  const open = useWorld((s) => s.open[index])
+  const seen = useWorld((s) => s.shot === 'world' || (s.shot === 'map' && !s.chest))
+  const shaking = useWorld((s) => s.voyage?.to === index && s.voyage.step === 'lock')
   const mist = useRef<THREE.Group>(null)
   const spot = useMemo(() => new THREE.Vector3(), [])
-  // How far the lock is broken, from 0 to 1. A country that is open from the start never had one.
-  const broken = useRef(useWorld.getState().open[index] ? 1 : 0)
+  // How far the clouds have gone, from 0 to 1.
+  const broken = useRef(open ? 1 : 0)
   const { x, z, front, puffs } = useMemo(() => {
     const mine = places.filter((p) => p.country === index)
     const mean = (axis: 'x' | 'z') => mine.reduce((sum, p) => sum + p[axis], 0) / mine.length
@@ -39,26 +78,9 @@ export default function CountryMark({ index, places }: { index: number; places: 
     }
   }, [places, index])
   useFrame(({ clock }, delta) => {
-    const { open, voyage, shot } = useWorld.getState()
-    const step = Math.min(delta, 0.05)
-    const before = broken.current
-    broken.current = open[index] ? (still ? 1 : Math.min(1, before + step / 1.5)) : 0
+    broken.current = open ? (still ? 1 : Math.min(1, broken.current + Math.min(delta, 0.05) / 1.5)) : 0
     const b = broken.current
-    if (before === 0 && b > 0) for (const [colour, speed] of [['#ffd447', 5], ['#ffffff', 3.4], ['#ff8a5c', 6.4]] as const) sparkle(spot.set(x, 3, z), colour, 26, speed)
     const t = still ? 0 : clock.elapsedTime
-    if (lock.current) {
-      const g = lock.current
-      g.visible = b < 1 && (shot === 'world' || shot === 'map')
-      const shake = voyage?.to === index && voyage.step === 'lock' && !still ? Math.sin(t * 46) * 0.2 : 0
-      // It jumps up, turns over and falls into the sea.
-      g.position.set(x, 3 + Math.sin(t * 1.4 + index) * 0.18 + b * 3.4 - b * b * 9, z)
-      g.rotation.set(-0.5 + b * 5, Math.sin(t * 0.7 + index) * 0.35, shake + b * 2.6)
-      g.scale.setScalar(1.75 * (shake ? 1.12 : 1) * (1 - b * 0.4))
-    }
-    if (bow.current) {
-      bow.current.position.set(Math.min(1, b * 5) * 0.5, 0.45 + Math.min(1, b * 5) * 0.45, 0)
-      bow.current.rotation.z = -Math.min(1, b * 5) * 0.8
-    }
     if (mist.current) {
       mist.current.visible = b < 1
       mist.current.children.forEach((c, i) => {
@@ -73,10 +95,7 @@ export default function CountryMark({ index, places }: { index: number; places: 
   })
   return (
     <>
-      <group ref={lock} onClick={() => labels.get(COUNTRIES[index].id)?.querySelector('button')?.click()}>
-        <mesh geometry={body} material={smooth} castShadow />
-        <mesh ref={bow} geometry={shackle} material={smooth} position-y={0.45} />
-      </group>
+      <Padlock at={[x, 3, z]} scale={1.75} open={open} shaking={shaking} seen={seen} onClick={() => labels.get(COUNTRIES[index].id)?.querySelector('button')?.click()} />
       <group ref={mist}>{puffs.map((_, i) => <mesh key={i} geometry={cloud} material={smooth} raycast={() => null} />)}</group>
     </>
   )

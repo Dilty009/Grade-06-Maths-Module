@@ -8,8 +8,10 @@ import { COUNTRIES } from '../countries'
 import { LESSONS } from '../practicals/catalog'
 import type { Shore } from './Air'
 import { cloud } from './Air'
-import CountryMark from './CountryMark'
+import Chest from './Chest'
+import CountryMark, { IsleLock } from './CountryMark'
 import Child from './people/Child'
+import Hop from './Hop'
 import Voyage from './Voyage'
 import { bush, islandParts, LANDS, rock, TOYS, TREES } from './scenery'
 import { ball, faceted, sculpt, smooth } from './sculpt'
@@ -48,9 +50,9 @@ function Island({ place, index }: { place: Place; index: number }) {
   const toy = useRef<THREE.Mesh>(null)
   const camera = useThree((s) => s.camera)
   const size = useThree((s) => s.size)
-  const open = useWorld((s) => s.open[place.country] && (!place.gate || s.gates[place.country]))
+  const open = useWorld((s) => s.open[place.country] && s.isles.includes(place.id))
   // The login and the choice of a character are always at the first island. At sea the child is on the boat.
-  const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' ? s.island === place.id && s.voyage?.step !== 'sail' : index === 0))
+  const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' ? s.island === place.id && s.voyage?.step !== 'sail' && s.hop?.step !== 'walk' : index === 0))
   const spot = useMemo(() => new THREE.Vector3(), [])
   const [land, thing] = useMemo(() => {
     // Islands that are not open yet look pale, as if seen through mist.
@@ -113,6 +115,9 @@ function Fitting({ character }: { character: Character }) {
   return <group ref={group} position={[0.1, 0, 1.05]}><Child character={character} glad={fitting.changes && character} scale={0.74} /></group>
 }
 
+/** Where on an island the child stands. */
+export const STANDING: [number, number, number] = [0.45, 0, 0.95]
+
 /** The child's own character, or both of them before one is chosen. */
 function Children() {
   const shot = useWorld((s) => s.shot)
@@ -120,7 +125,7 @@ function Children() {
   const trying = useWorld((s) => s.trying)
   const character = useCharacter((s) => s.character)
   if (shot === 'dress' && character) return <Fitting character={trying ?? character} />
-  if ((shot === 'map' || shot === 'world') && character) return <Child key={character.body} character={character} waving position={[0.45, 0, 0.95]} scale={0.74} />
+  if ((shot === 'map' || shot === 'world') && character) return <Child key={character.body} character={character} waving position={STANDING} scale={0.74} />
   return (
     <>
       <Child character={GIRL} waving glad={chosen === 'girl'} position={[-0.42, 0, 1.05]} scale={0.74} rotation={[0, 0.12, 0]} />
@@ -168,6 +173,8 @@ export default function Islands({ places }: { places: Place[] }) {
   })), [places])
   const clouds = useRef<THREE.Group>(null)
   const depth = Math.min(...places.map((p) => p.z))
+  const chest = useWorld((s) => s.chest?.isle)
+  const walking = useWorld((s) => s.hop?.step === 'walk')
   const sailing = useWorld((s) => s.voyage?.step === 'sail')
   useFrame(({ clock }) => {
     clouds.current?.children.forEach((c, i) => {
@@ -181,6 +188,9 @@ export default function Islands({ places }: { places: Place[] }) {
       {COUNTRIES.map((c, i) => <CountryMark key={c.id} index={i} places={places} />)}
       <mesh geometry={floats} material={smooth} />
       <Boat centre={[0, depth - 4.2]} />
+      {places.map((place) => <IsleLock key={place.id} place={place} />)}
+      {chest && <Chest key={chest} places={places} />}
+      {walking && <Hop places={places} />}
       {sailing && <Voyage places={places} />}
       <group ref={clouds}>
         {[0, 1, 2, 3].map((i) => <mesh key={i} geometry={cloud} material={smooth} position={[0, 1.6 + (i % 2) * 0.6, depth - 5.5 - (i % 3) * 2.4]} scale={0.75 + (i % 2) * 0.35} />)}

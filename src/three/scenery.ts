@@ -164,3 +164,17 @@ export function gardenParts(): Part[] {
     ...flowers,
   ]
 }
+
+/** The frog of the number line, who can also become the child's friend. */
+export const frogParts: Part[] = [
+  { shape: ball, colour: '#4fc14b', at: [0, 0.2, 0], size: [0.3, 0.2, 0.32] },
+  { shape: ball, colour: '#dff5b4', at: [0, 0.16, 0.12], size: [0.22, 0.14, 0.22] },
+  ...[-1, 1].flatMap((s): Part[] => [
+    { shape: ball, colour: '#4fc14b', at: [s * 0.15, 0.4, 0.12], size: 0.11 },
+    { shape: ball, colour: '#ffffff', at: [s * 0.15, 0.43, 0.18], size: 0.085 },
+    { shape: ball, colour: '#12343b', at: [s * 0.15, 0.45, 0.24], size: 0.045 },
+    { shape: ball, colour: '#38a336', at: [s * 0.31, 0.12, -0.08], turn: [0, s * 0.5, 0], size: [0.11, 0.11, 0.22] },
+    { shape: ball, colour: '#38a336', at: [s * 0.24, 0.03, 0.27], size: [0.12, 0.03, 0.1] },
+    { shape: ball, colour: '#ff9fb0', at: [s * 0.2, 0.25, 0.25], size: 0.045 },
+  ]),
+]

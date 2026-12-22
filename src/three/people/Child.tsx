@@ -3,8 +3,10 @@ import * as THREE from 'three'
 import type { Character } from '../../character'
 import { onMoment } from '../../fx/bus'
 import { still } from '../../lib/motion'
+import { lookOf } from '../../wardrobe'
 import { ceremony, STEPS } from './ceremony'
-import Figure, { type Pose } from './Figure'
+import Figure, { HOLDING, type Pose } from './Figure'
+import Friend from './Friend'
 
 interface Props {
   character: Character
@@ -58,6 +60,7 @@ export default function Child({ character, playing, glad, waving, children, ...p
     }
   }) : undefined, [playing])
 
+  const look = lookOf(character)
   const act = (pose: Pose, t: number, step: number) => {
     const m = mood.current
     for (const key of ['cheer', 'oops', 'deal', 'wave'] as const) m[key] = Math.max(0, m[key] - step)
@@ -65,6 +68,12 @@ export default function Child({ character, playing, glad, waving, children, ...p
     pose.headNod = playing ? 0.12 - pointer.y * 0.12 : -pointer.y * 0.12
 
     if (playing && ceremony.running) return receive(pose, t)
+    if (look.hold !== 'none' && !playing) {
+      // The forearm is lifted, so that what is in the hand stands upright beside the head.
+      pose.out[0] = HOLDING.out
+      pose.forward[0] = HOLDING.forward
+      pose.elbow[0] = HOLDING.elbow
+    }
     if (still) {
       pose.laugh = m.cheer > 0
       return
@@ -72,6 +81,12 @@ export default function Child({ character, playing, glad, waving, children, ...p
     if (m.cheer > 0) {
       m.beat += step * 7.5
       armsUp(pose, Math.sin(m.beat * 2) * 0.16)
+      if (look.hold !== 'none' && !playing) {
+        pose.out[0] = HOLDING.out
+        pose.forward[0] = HOLDING.forward
+        pose.elbow[0] = HOLDING.elbow
+        pose.reach = 1
+      }
       jump(pose, m.beat, 0.32 + m.size * 0.13)
       pose.turn = m.size > 1 ? Math.sin(m.beat * 0.5) * 0.45 : 0
       pose.headNod = -0.12
@@ -106,7 +121,12 @@ export default function Child({ character, playing, glad, waving, children, ...p
     }
   }
 
-  return <Figure who={character} act={act} {...place}>{children}</Figure>
+  return (
+    <group {...place}>
+      <Figure who={character} act={act} busy={playing}>{children}</Figure>
+      {look.friend !== 'none' && <Friend kind={look.friend} glad={glad} playing={playing} />}
+    </group>
+  )
 }
 
 /** The child's part in the ceremony: wait, bow for the medal, take the trophy and lift it. */

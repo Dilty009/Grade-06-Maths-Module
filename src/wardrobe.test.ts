@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { ACTIVITIES } from './practicals/catalog'
-import { isOpen, itemsOf, lookOf, nextPrize, opened, SLOTS, wear } from './wardrobe'
+import { ACTIVITIES, LESSONS } from './practicals/catalog'
+import { isOpen, itemsOf, lookOf, nextPrize, opened, SLOTS, treasureIn, wear } from './wardrobe'
 
 test('a figure saved before the wardrobe existed looks as it did', () => {
   expect(lookOf({ body: 'girl' })).toMatchObject({ outfit: 'uniform', hair: 'plaits', back: 'orange', hat: 'none' })
@@ -20,4 +20,13 @@ test('every prize can be won with two thirds of the stars, and each kind has som
   expect(opened(4, 10).map((i) => i.id)).toEqual(['cap', 'sun'])
   expect(nextPrize(0)!.id).toBe('cap')
   expect(nextPrize(9999)).toBeUndefined()
+})
+
+test('every island has its own treasure, which stars cannot open', () => {
+  const treasures = LESSONS.map((l) => treasureIn(l.id)!)
+  expect(new Set(treasures.map((t) => t.item.id)).size).toBe(LESSONS.length)
+  for (const { item } of treasures) {
+    expect(isOpen(item, 9999)).toBe(false)
+    expect(isOpen(item, 0, [item.lesson!])).toBe(true)
+  }
 })

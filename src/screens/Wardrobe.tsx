@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { StudentUser } from '../backend/types'
 import { readTold, saveCharacter, saveTold, useCharacter } from '../character'
+import { finishedLessons } from '../countries'
+import { LESSONS } from '../practicals/catalog'
 import { cheer } from '../fx/bus'
 import { play } from '../lib/sound'
 import { useApp } from '../store'
@@ -14,6 +16,7 @@ const BEHIND = 2.7
 export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit(): void }) {
   const progress = useApp((s) => s.progress)
   const stars = progress.reduce((sum, p) => sum + p.stars, 0)
+  const finished = finishedLessons(progress)
   const mine = useCharacter((s) => s.character)!
   const [slot, setSlot] = useState<Slot>('outfit')
   const [trying, setTrying] = useState<{ character: Character; item: Item } | null>(null)
@@ -41,12 +44,12 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
   const put = (item: Item) => {
     const character = wear(mine, slot, item.id)
     fitting.changes++
-    if (isOpen(item, stars)) {
+    if (isOpen(item, stars, finished)) {
       play('found')
       setTrying(null)
       useWorld.setState({ trying: null })
       saveCharacter(user.id, character)
-      if (item.stars) cheer(1)
+      if (item.stars || item.lesson) cheer(1)
     } else {
       play('whoosh')
       setTrying({ character, item })
@@ -77,19 +80,20 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
         </div>
         <div className="racks" key={slot}>
           {items.map((item) => {
-            const has = isOpen(item, stars)
+            const has = isOpen(item, stars, finished)
             return (
               <button key={item.id} aria-pressed={look[slot] === item.id} className={has ? '' : 'locked'} onClick={() => put(item)}>
                 {item.icon.startsWith('#') ? <i className="paint" style={{ background: item.icon }} aria-hidden="true" /> : <i aria-hidden="true">{item.icon}</i>}
                 <span>{item.name}</span>
-                {!has && <b>★ {item.stars}</b>}
+                {!has && <b>{item.lesson ? '🎁' : `★ ${item.stars}`}</b>}
                 {isNew(item) && <b className="open">අලුත්!</b>}
               </button>
             )
           })}
         </div>
         <p className="message" role="status">
-          {trying ? <span key={trying.item.id}>ලස්සනයි නේද? තව තරු {trying.item.stars! - stars}ක් දිනුවාම {trying.item.name} ඔයාගේ!</span>
+          {trying?.item.lesson ? <span key={trying.item.id}>මේක තියෙන්නේ "{LESSONS.find((l) => l.id === trying.item.lesson)!.title}" දූපතේ නිධන් පෙට්ටියේ. දූපත ඉවර කරලා දිනාගන්න!</span>
+            : trying ? <span key={trying.item.id}>ලස්සනයි නේද? තව තරු {trying.item.stars! - stars}ක් දිනුවාම {trying.item.name} ඔයාගේ!</span>
             : next ? <span>ඊළඟ තෑග්ග: {next.name}. තව තරු {next.stars! - stars}යි</span> : <span>නියමයි! හැම තෑග්ගක් ම දිනලා ඉවරයි!</span>}
         </p>
       </section>

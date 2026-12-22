@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { still } from '../../lib/motion'
 import Plate from '../../three/Plate'
+import { frogParts } from '../../three/scenery'
 import { ball, box, cone, faceted, pebble, rod, sculpt, smooth, type Part } from '../../three/sculpt'
 import { sparkle } from '../../three/Sparkles'
 import { marksOf, nameOn, num, type Line } from './line'
@@ -12,18 +13,7 @@ const LINE_Z = 0.7
 const HOME = new THREE.Vector3(-2.7, 0.42, 3.7)
 type Point = [number, number, number]
 
-const frog = sculpt([
-  { shape: ball, colour: '#4fc14b', at: [0, 0.2, 0], size: [0.3, 0.2, 0.32] },
-  { shape: ball, colour: '#dff5b4', at: [0, 0.16, 0.12], size: [0.22, 0.14, 0.22] },
-  ...[-1, 1].flatMap((s): Part[] => [
-    { shape: ball, colour: '#4fc14b', at: [s * 0.15, 0.4, 0.12], size: 0.11 },
-    { shape: ball, colour: '#ffffff', at: [s * 0.15, 0.43, 0.18], size: 0.085 },
-    { shape: ball, colour: '#12343b', at: [s * 0.15, 0.45, 0.24], size: 0.045 },
-    { shape: ball, colour: '#38a336', at: [s * 0.31, 0.12, -0.08], turn: [0, s * 0.5, 0], size: [0.11, 0.11, 0.22] },
-    { shape: ball, colour: '#38a336', at: [s * 0.24, 0.03, 0.27], size: [0.12, 0.03, 0.1] },
-    { shape: ball, colour: '#ff9fb0', at: [s * 0.2, 0.25, 0.25], size: 0.045 },
-  ]),
-])
+const frog = sculpt(frogParts)
 const petals = (count: number, reach: number, lean: number, colour: string): Part[] => Array.from({ length: count }, (_, i) => {
   const turn = (i / count) * Math.PI * 2 + lean
   return { shape: ball, colour, at: [Math.sin(turn) * reach, 0.16 + lean * 0.12, Math.cos(turn) * reach], turn: [0.9 - lean, turn, 0], size: [0.1, 0.05, 0.2] }

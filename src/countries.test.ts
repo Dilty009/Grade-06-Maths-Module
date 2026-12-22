@@ -27,3 +27,19 @@ it('opens what the teacher opens, without a stamp', () => {
 it('keeps a country open where the child has already played', () => {
   expect(open([row('time-clock', '1')])).toEqual([true, true, false])
 })
+
+const isles = (country: number, progress: Progress[], openings?: number[]) => standings(progress, openings)[country].isles.map((i) => i.open)
+const lesson = (id: string) => ACTIVITIES.filter((a) => a.lesson === id).flatMap((a) => a.parts.map((p) => row(a.id, p.id)))
+it('opens the islands of a country one after the other', () => {
+  const [first, second] = COUNTRIES[0].lessons
+  expect(isles(0, [])).toEqual([true, false, false, false])
+  expect(isles(0, lesson(first).slice(1))).toEqual([true, false, false, false])
+  expect(isles(0, lesson(first))).toEqual([true, true, false, false])
+  expect(isles(0, [...lesson(first), ...lesson(second)])).toEqual([true, true, true, false])
+  expect(isles(0, all(0))).toEqual([true, true, true, true])
+  expect(isles(1, [])).toEqual([false, false, false])
+})
+it('keeps played islands open, and opens all of them when the teacher opens the country', () => {
+  expect(isles(0, lesson(COUNTRIES[0].lessons[2]).slice(0, 1))).toEqual([true, false, true, false])
+  expect(isles(1, [], [2])).toEqual([true, true, false])
+})

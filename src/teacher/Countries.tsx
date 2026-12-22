@@ -34,7 +34,7 @@ export function ChildCountries({ studentId, name, progress, openings, busy, onOp
           )
         })}
       </ul>
-      <p className="note">Lock කළත් ළමයා දැනටමත් පටන් ගත්ත රටක් වැහෙන්නේ නැහැ.</p>
+      <p className="note">ඔයා ඇරියාම ඒ රටේ පාඩම් දූපත් ඔක්කොම එකපාර ඇරෙනවා. Lock කළත් ළමයා දැනටමත් පටන් ගත්ත රටක් වැහෙන්නේ නැහැ.</p>
     </section>
   )
 }
@@ -56,7 +56,7 @@ export function CountryHead({ index, reached, children, openings, busy, onOpenin
         : reached < children && <button className="quiet" disabled={busy} onClick={() => setAsking(true)}>පන්තියට ම අරින්න</button>)}
       {asking && (
         <div className="asking">
-          <p>කලින් රට ඉවර නොකළ ළමයින්ටත් මේ රටට යන්න පුළුවන් වෙනවා.</p>
+          <p>කලින් රට ඉවර නොකළ ළමයින්ටත් මේ රටට යන්න පුළුවන් වෙනවා. පාඩම් දූපත් ඔක්කොම එකපාර ඇරෙනවා.</p>
           <button className="main" disabled={busy} onClick={() => set(true)}>ඔව්, අරින්න</button><button className="quiet" onClick={() => setAsking(false)}>එපා</button>
         </div>
       )}

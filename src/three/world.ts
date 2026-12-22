@@ -27,14 +27,18 @@ interface WorldState {
   country: number | null
   /** Which countries are open, as the map shows it now. */
   open: boolean[]
-  /** Which final challenges can be played. */
-  gates: boolean[]
+  /** Islands that are open, as the map shows it now. */
+  isles: string[]
+  /** The treasure chest on a finished island: it has landed, or its lid is open. */
+  chest: { isle: string; open: boolean } | null
+  /** A new island is being opened: its lock shakes, it breaks, then the child hops there over the floats. */
+  hop: { from: string; to: string; step: 'lock' | 'break' | 'walk' } | null
   /** A new country is being opened: its lock shakes, it breaks, then the child sails there. */
   voyage: { from: number; to: number; step: 'lock' | 'break' | 'sail' } | null
 }
 
 /** The map before a child has logged in. */
-export const ATLAS = { island: LESSONS[0].id, country: null, open: [true, false, false], gates: [false, false, false], voyage: null }
+export const ATLAS = { island: LESSONS[0].id, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null }
 
 export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, trying: null, diving: false, ...ATLAS }))
 

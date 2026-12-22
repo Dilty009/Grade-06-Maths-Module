@@ -25,12 +25,26 @@ export function levelsIn(lessons: string[], progress: Progress[]) {
   return { done: levels.filter((l) => finished.has(l.key)).length, of: levels.length }
 }
 
+/** An island: a lesson, or at the end of the country its final challenge. */
+export interface Isle {
+  id: string
+  done: number
+  of: number
+  open: boolean
+  /** Open for another reason than finishing the island before: it is the first, was played already, or the teacher opened the country. */
+  given: boolean
+}
+/** Lessons with every level finished. Each gives the treasure of its island. */
+export const finishedLessons = (progress: Progress[]) => LESSONS.map((l) => l.id).filter((id) => { const { done, of } = levelsIn([id], progress); return done === of })
+
 export interface Standing {
   country: Country
   done: number
   of: number
   /** The islands can be visited. */
   open: boolean
+  /** In the order in which they open. The final challenge comes last. */
+  isles: Isle[]
   /** Every level is finished, so the final challenge can be played. */
   ready: boolean
   /** The final challenge is won. This is what the stamp in the passport stands for. */
@@ -39,12 +53,23 @@ export interface Standing {
 
 /**
  * How far a child has come. A country opens when the final challenge of the one before is won or when the teacher
- * opens it. One where the child has already played stays open, so nobody loses what they had.
+ * opens it. Inside, each island opens when every level of the one before is finished, or all at once if the teacher
+ * opened the country. What the child has already played stays open, so nobody loses what they had.
  */
 export function standings(progress: Progress[], openings: number[] = []): Standing[] {
   const wins = COUNTRIES.map((c) => progress.find((p) => p.practical === c.final && p.stars > 0) ?? null)
   return COUNTRIES.map((country, i) => {
     const { done, of } = levelsIn(country.lessons, progress)
-    return { country, done, of, ready: done === of, won: wins[i], open: i === 0 || !!wins[i - 1] || openings.includes(country.number) || done > 0 }
+    const open = i === 0 || !!wins[i - 1] || openings.includes(country.number) || done > 0
+    const ready = done === of
+    const isles: Isle[] = []
+    for (const id of country.lessons) {
+      const levels = levelsIn([id], progress)
+      const before = isles.at(-1)
+      const given = open && (!before || levels.done > 0 || openings.includes(country.number))
+      isles.push({ id, ...levels, given, open: given || (open && before!.done === before!.of) })
+    }
+    isles.push({ id: country.final, done: wins[i] ? 1 : 0, of: 1, given: !!wins[i], open: ready })
+    return { country, done, of, ready, won: wins[i], open, isles }
   })
 }
