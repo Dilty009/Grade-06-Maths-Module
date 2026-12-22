@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { still } from '../lib/motion'
 import { sparkle } from './Sparkles'
-import { trunkTip } from './world'
+import { handTip } from './world'
 
 const DRAG_HEIGHT = 0.75
 const raycaster = new THREE.Raycaster()
@@ -31,7 +31,7 @@ interface DragOptions {
   rest(target: THREE.Vector3): void
   onTap(): void
   onDrop(x: number, z: number): void
-  /** Its turn to fly out of the elephant's trunk when the table is laid. */
+  /** Its turn to fly from the child's hands when the table is laid. */
   order: number
   colour: string
   /** Whether it is in its right place, where it lands with a sparkle. */
@@ -65,7 +65,7 @@ export function useDrag(group: RefObject<THREE.Group | null>, options: DragOptio
       if (!object.visible) return
       s.born = true
       s.size = still ? 1 : 0.1
-      object.position.copy(trunkTip)
+      object.position.copy(handTip)
       speed.set((Math.random() - 0.5) * 6, 9, 4)
     }
     const dragging = s.held && s.moved

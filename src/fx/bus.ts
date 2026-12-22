@@ -1,6 +1,6 @@
-/** Moments that the island, the elephant and the confetti all react to together. */
+/** Moments that the island, the child's character and the confetti all react to together. */
 export type Moment =
-  | { kind: 'hello' }
+  | { kind: 'deal' }
   | { kind: 'oops' }
   /** 1: a small find, 2: a right answer, 3: a finished level. */
   | { kind: 'cheer'; size: 1 | 2 | 3; x: number; y: number }
@@ -13,7 +13,8 @@ export function onMoment(listener: (moment: Moment) => void) {
 }
 const tell = (moment: Moment) => listeners.forEach((listener) => listener(moment))
 
-export const hello = () => tell({ kind: 'hello' })
+/** The cards, coins or tiles of a new level are thrown on to the table. */
+export const deal = () => tell({ kind: 'deal' })
 export const oops = () => tell({ kind: 'oops' })
 
 /** Celebrates from the middle of an element, or from the middle of the screen. */

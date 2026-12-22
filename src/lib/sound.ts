@@ -88,8 +88,8 @@ const SOUNDS = {
   whoosh: () => hiss(300, 2600, 0.1, 0.55),
   rocket: () => tone(500, { type: 'sine', to: 1700, volume: 0.025, length: 0.65 }),
   boom: () => { hiss(1500, 90, 0.32, 0.8); tone(110, { type: 'sine', to: 38, volume: 0.3, length: 0.45 }); hiss(7000, 3500, 0.035, 0.7, 0.18) },
-  // The elephant.
-  trumpet: () => { tone(330, { type: 'sawtooth', to: 620, volume: 0.05, length: 0.22 }); tone(620, { type: 'sawtooth', to: 540, volume: 0.05, length: 0.4, at: 0.2 }) },
+  deal: () => [0, 1, 2, 3].forEach((i) => hiss(900, 3200, 0.06, 0.12, 0.3 + i * 0.13)),
+  clap: () => [0, 1, 2].forEach(() => hiss(3800, 1200, 0.07, 0.05, Math.random() * 0.12)),
 }
 
 export function play(name: keyof typeof SOUNDS) {

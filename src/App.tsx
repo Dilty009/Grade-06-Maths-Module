@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { forgetCharacter, useCharacter } from './character'
 import Clouds from './fx/Clouds'
 import Party from './fx/Party'
 import { travel } from './fx/travel'
 import PlaceValue from './practicals/place-value/PlaceValue'
+import ChooseCharacter from './screens/ChooseCharacter'
 import Login from './screens/Login'
 import StudentHome from './screens/StudentHome'
 import TeacherHome from './screens/TeacherHome'
@@ -23,6 +25,7 @@ export default function App() {
 
 function Screen() {
   const { user, ready, start } = useApp()
+  const character = useCharacter((s) => s.character)
   const [playing, setPlaying] = useState(false)
   const teacher = user?.role === 'teacher'
   useEffect(() => void start(), [start])
@@ -37,6 +40,7 @@ function Screen() {
   if (!ready) return <p className="loading">ලෑස්ති වෙනවා</p>
   if (!user) return <Login />
   if (user.role === 'teacher') return <TeacherHome />
+  if (!character) return <ChooseCharacter key={user.id} user={user} />
   if (playing) return <PlaceValue onExit={() => travel(() => setPlaying(false))} />
-  return <StudentHome user={user} onOpen={() => travel(() => setPlaying(true), true)} />
+  return <StudentHome user={user} onOpen={() => travel(() => setPlaying(true), true)} onCharacter={() => forgetCharacter(user.id)} />
 }

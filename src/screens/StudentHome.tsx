@@ -7,7 +7,7 @@ import Hole from '../three/Hole'
 import { labels } from '../three/world'
 
 /** The map. The islands are 3D; their names are buttons that float in front of them. */
-export default function StudentHome({ user, onOpen }: { user: StudentUser; onOpen(): void }) {
+export default function StudentHome({ user, onOpen, onCharacter }: { user: StudentUser; onOpen(): void; onCharacter(): void }) {
   const { progress, waiting, leave } = useApp()
   const [quiet, setQuiet] = useState(isMuted())
   const stars = progress.reduce((sum, p) => sum + p.stars, 0)
@@ -16,10 +16,15 @@ export default function StudentHome({ user, onOpen }: { user: StudentUser; onOpe
     <main className="home">
       <header className="top">
         <span className="badge"><b>★ {stars}</b>{user.classCode}</span>
+        <button aria-label="චරිතය මාරු කරන්න" onClick={onCharacter}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" /><path d="M4.5 20.5q0-6.5 7.5-6.5t7.5 6.5" /></svg>
+        </button>
         <button aria-label={quiet ? 'සද්දේ දාන්න' : 'සද්දේ නවත්තන්න'} onClick={() => { setMuted(!quiet); setQuiet(!quiet) }}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="currentColor" /><path d={quiet ? 'M15.5 9.5l5 5m0-5l-5 5' : 'M15.5 9q2.5 3 0 6m2.8-8.5q4.6 5.5 0 11'} /></svg>
         </button>
-        <button onClick={() => void leave()}>ඉවත් වෙන්න</button>
+        <button aria-label="ඉවත් වෙන්න" onClick={() => void leave()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H6v16h7M10.5 12H20m-3.5-3.5L20.5 12 17 15.5" /></svg>
+        </button>
       </header>
       <div className="greeting">
         <h1>ආයුබෝවන් {user.name}!</h1>

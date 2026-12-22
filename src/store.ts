@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { backend } from './backend'
 import { keyOf, mergeAll } from './backend/progress'
 import type { Progress, User } from './backend/types'
+import { loadCharacter } from './character'
 import { readJson, writeJson } from './lib/storage'
 
 const cacheKey = (id: string) => `g6.progress.${id}`
@@ -39,6 +40,7 @@ export const useApp = create<State>((set, get) => ({
 
   async enter(user) {
     if (user.role === 'student') {
+      loadCharacter(user.id)
       set({
         progress: readJson<Progress[]>(cacheKey(user.id), []),
         waiting: readJson<Progress[]>(outboxKey(user.id), []).length,

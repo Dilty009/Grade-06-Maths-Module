@@ -4,20 +4,23 @@ import * as THREE from 'three'
 import { onMoment } from '../fx/bus'
 import { still } from '../lib/motion'
 import type { Place } from './Islands'
-import { useWorld, view } from './world'
+import { useWorld, view, type Shot } from './world'
 
 interface Framing { focus: THREE.Vector3; from: THREE.Vector3; keep: THREE.Vector3[]; fill: number }
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
 
 const TABLE: Record<'lesson' | 'play' | 'finale', Framing> = {
-  play: { focus: v(0, 0, 0.75), from: v(0, 1.22, 1), keep: [v(-3.95, 0, 5), v(3.95, 0, 5), v(-3.95, 0, -2.8), v(0, 1.9, -3.75)], fill: 0.99 },
+  play: { focus: v(0, 0, 0.75), from: v(0, 1.22, 1), keep: [v(-3.95, 0, 5), v(3.95, 0, 5), v(-3.95, 0, -2.8), v(0, 2.0, -3.75)], fill: 0.99 },
   lesson: { focus: v(0, 0.9, -1.6), from: v(-0.42, 0.42, 1), keep: [v(-2.9, 0, 0), v(2.9, 0, 0), v(0, 2.9, -3.7), v(0, -0.3, 1)], fill: 0.9 },
-  finale: { focus: v(0, 4.1, -4), from: v(0, -0.02, 1), keep: [v(-2.6, 0.2, -3.7), v(2.6, 0.2, -3.7), v(0, 8.3, -4), v(0, -0.2, -3)], fill: 0.98 },
+  finale: { focus: v(0.15, 3.25, -4), from: v(0, -0.01, 1), keep: [v(-1.7, 0.2, -3.7), v(2.3, 0.2, -3.7), v(0, 6.7, -4), v(0, -0.2, -3)], fill: 0.98 },
 }
 
-function onMap(places: Place[], login: boolean): Framing {
-  if (login) {
-    const { x, z } = places[0]
+function onMap(places: Place[], shot: Shot): Framing {
+  const { x, z } = places[0]
+  if (shot === 'choose') {
+    return { focus: v(x + 0.1, 0.72, z + 1), from: v(0, 0.16, 1), keep: [v(x - 1, 0, z + 1), v(x + 1.2, 0, z + 1), v(x, 1.75, z + 1), v(x, -0.1, z + 1.2)], fill: 0.95 }
+  }
+  if (shot === 'login') {
     return { focus: v(x, 0.7, z), from: v(0.25, 0.3, 1), keep: [v(x - 2.3, 0, z), v(x + 2.3, 0, z), v(x, 2.1, z), v(x, -0.9, z + 2)], fill: 0.95 }
   }
   const xs = places.flatMap((p) => [p.x - p.radius - 0.2, p.x + p.radius + 0.2])
@@ -75,7 +78,7 @@ export default function Rig({ places }: { places: Place[] }) {
     const aspect = view.width / view.height
     const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}`
     if (key !== n.key) {
-      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, shot === 'login')
+      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, shot)
       n.key = key
       n.focus.copy(framing.focus)
       n.goal.copy(framing.focus).addScaledVector(framing.from.clone().normalize(), standAt(framing, aspect))

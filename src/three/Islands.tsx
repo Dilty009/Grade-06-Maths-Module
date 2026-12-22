@@ -2,13 +2,14 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../lib/motion'
+import { useCharacter } from '../character'
 import { LESSONS } from '../practicals/catalog'
 import type { Shore } from './Air'
 import { cloud } from './Air'
-import Elephant from './Elephant'
+import Child from './people/Child'
 import { bush, islandParts, palmParts, rock, TOYS } from './scenery'
 import { ball, faceted, sculpt, smooth } from './sculpt'
-import { labels, sky } from './world'
+import { labels, sky, useWorld } from './world'
 
 export interface Place extends Shore { id: string; open: boolean }
 
@@ -66,9 +67,23 @@ function Island({ place, index }: { place: Place; index: number }) {
       <group ref={group}>
         <mesh geometry={land} material={faceted} castShadow receiveShadow />
         <mesh ref={toy} geometry={thing} material={smooth} castShadow position-z={place.id === 'place-value' ? -0.35 : 0.1} />
-        {place.open && <Elephant position={[0.5, 0, 0.95]} scale={0.62} rotation={[0, 0.12, 0]} />}
+        {place.open && <Children />}
       </group>
     </group>
+  )
+}
+
+/** The child's own character, or both of them before one is chosen. */
+function Children() {
+  const shot = useWorld((s) => s.shot)
+  const chosen = useWorld((s) => s.chosen)
+  const character = useCharacter((s) => s.character)
+  if (shot === 'map' && character) return <Child key={character.body} character={character} waving position={[0.45, 0, 0.95]} scale={0.74} />
+  return (
+    <>
+      <Child character={{ body: 'girl' }} waving glad={chosen === 'girl'} position={[-0.42, 0, 1.05]} scale={0.74} rotation={[0, 0.12, 0]} />
+      <Child character={{ body: 'boy' }} waving glad={chosen === 'boy'} position={[0.62, 0, 1.05]} scale={0.74} rotation={[0, -0.12, 0]} />
+    </>
   )
 }
 

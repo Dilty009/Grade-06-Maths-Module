@@ -32,10 +32,13 @@ On the free plan, Supabase pauses a project after a week without use, for exampl
 - `src/practicals/catalog.ts`: lessons in textbook order
 - `src/practicals/place-value/`: rules (`logic.ts`, `money.ts`, `missions.ts`, tested), 3D (`Scene.tsx`, `MoneyScene.tsx`, `DigitsScene.tsx`) and screens
 - `src/three/`: the one 3D world behind every child screen (`Universe.tsx`): the map (`Islands.tsx`), the table island (`Table.tsx`), the
-  elephant, sky and sea, and the camera (`Rig.tsx`). A screen leaves a `Hole` where the world should show and names the shot it wants.
+  sky and sea, and the camera (`Rig.tsx`). A screen leaves a `Hole` where the world should show and names the shot it wants.
   Fewer pixels are drawn on slow devices; add `?quality=high` to the address to keep full sharpness.
-- `src/fx/`: celebrations. Call `cheer(1 | 2 | 3)` or `oops()` and the confetti, fireworks, elephant and blocks all react.
-- `src/practicals/Practical.tsx`: the layout to use for each new practical. End it with `screens/Result.tsx` to get the night-time finale.
+- `src/fx/`: celebrations. Call `cheer(1 | 2 | 3)` or `oops()` and the confetti, fireworks, the child's character and the blocks all react.
+- `src/practicals/Practical.tsx`: the layout to use for each new practical. End it with `screens/Result.tsx` to get the night-time finale
+  with the medal and the trophy.
+- `src/three/people/`: the girl, the boy and the teacher (`bodies.ts`), how they move (`Figure.tsx`) and the prize-giving (`Ceremony.tsx`).
+  A child's choice of character (`src/character.ts`) stays on the device.
 - `src/backend/`: one interface with two versions, trial (`local.ts`) and real (`supabase.ts`)
 - `src/store.ts`: saves results on the device first, then sends them when there is a connection
 - `supabase/`: tables, access rules, and the function that creates children's logins

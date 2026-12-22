@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, type ReactNode } from 'react'
-import { hello } from '../fx/bus'
+import { isValidElement, useEffect, useLayoutEffect, type ReactNode } from 'react'
+import { deal } from '../fx/bus'
 import { play } from '../lib/sound'
 import { useApp } from '../store'
 import Hole from '../three/Hole'
@@ -20,11 +20,13 @@ export default function Practical({ label, scene, onExit, children }: Props) {
   useLayoutEffect(() => {
     useWorld.setState({ content: scene })
   })
+  // The scene's key changes with the level.
+  const level = isValidElement(scene) ? scene.key : null
   useEffect(() => {
-    hello()
-    play('trumpet')
-    return () => useWorld.setState({ content: null, finale: null })
-  }, [])
+    deal()
+    play('deal')
+  }, [level])
+  useEffect(() => () => useWorld.setState({ content: null, finale: null }), [])
   return (
     <div className={finale ? 'practical finale' : 'practical'}>
       <Hole shot="play">

@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import * as THREE from 'three'
 import { create } from 'zustand'
+import type { Character } from '../character'
 
-/** Where the camera looks. The first two show the map of islands, the others the table. */
-export type Shot = 'login' | 'map' | 'lesson' | 'play'
+/** Where the camera looks. The first three show the map of islands, the others the table. */
+export type Shot = 'login' | 'choose' | 'map' | 'lesson' | 'play'
 
 interface WorldState {
   shot: Shot | null
@@ -11,11 +12,13 @@ interface WorldState {
   content: ReactNode
   /** Stars won, while the night-time finale is showing. */
   finale: number | null
+  /** The character that is being tried on, on the screen where the child chooses one. */
+  chosen: Character['body'] | null
   /** The camera is falling towards an island, behind the closing clouds. */
   diving: boolean
 }
 
-export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, diving: false }))
+export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, chosen: null, diving: false }))
 
 /** The part of the window that is not covered by a panel. Read every frame, so it is not React state. */
 export const view = { x: 0, y: 0, width: 1, height: 1 }
@@ -26,5 +29,5 @@ export const sky = { night: 0, flash: new THREE.Color(0, 0, 0) }
 /** The name buttons on the map, moved with their islands every frame. */
 export const labels = new Map<string, HTMLElement>()
 
-/** The end of the elephant's trunk. New cards and coins fly out of it. */
-export const trunkTip = new THREE.Vector3(0, 2, -2.6)
+/** In front of the child's hands. New cards and coins fly from here. */
+export const handTip = new THREE.Vector3(0, 2, -2.6)

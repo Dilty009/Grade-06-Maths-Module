@@ -31,7 +31,7 @@ export function sculpt(parts: Part[], fadeTo?: string, fade = 0) {
 }
 
 export const ball = new THREE.SphereGeometry(1, 16, 11)
-/** Rounder, for the elephant, which is seen up close. */
+/** Rounder, for faces and clouds, which are seen up close. */
 export const orb = new THREE.SphereGeometry(1, 36, 26)
 /** For petals and other tiny things. */
 export const bead = new THREE.SphereGeometry(1, 6, 4)

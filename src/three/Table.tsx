@@ -3,7 +3,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { still } from '../lib/motion'
-import Elephant from './Elephant'
+import Ceremony from './people/Ceremony'
 import { ball, box, faceted, rod, sculpt, smooth } from './sculpt'
 import { gardenParts } from './scenery'
 import { sky } from './world'
@@ -19,14 +19,14 @@ function Lanterns() {
   const materials = useMemo(() => LANTERNS.map((c) => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.1, flatShading: true })), [])
   const cord = useMemo(() => sculpt(Array.from({ length: 24 }, (_, i) => {
     const t = (i + 0.5) / 24
-    const slope = 1.6 * (2 * t - 1) * 4
-    return { shape: rod, colour: '#6b4a2e', at: [-4.7 + t * 9.3, 3.7 - 1.6 * (1 - (2 * t - 1) ** 2), -3.6] as [number, number, number], turn: [0, 0, Math.PI / 2 + Math.atan(slope / 9.3)] as [number, number, number], size: [0.018, 0.42, 0.018] as [number, number, number] }
+    const slope = 1.3 * (2 * t - 1) * 4
+    return { shape: rod, colour: '#6b4a2e', at: [-4.7 + t * 9.3, 3.9 - 1.3 * (1 - (2 * t - 1) ** 2), -5] as [number, number, number], turn: [0, 0, Math.PI / 2 + Math.atan(slope / 9.3)] as [number, number, number], size: [0.018, 0.42, 0.018] as [number, number, number] }
   })), [])
   useFrame(({ clock }) => {
     const t = still ? 0 : clock.elapsedTime
     materials.forEach((m, i) => { m.emissiveIntensity = 0.1 + sky.night * (0.85 + 0.15 * Math.sin(t * 3 + i * 2)) })
     group.current?.children.forEach((c, i) => { c.rotation.z = Math.sin(t * 1.2 + i) * 0.12; c.rotation.y = t * 0.3 + i })
-    if (glow.current) glow.current.intensity = sky.night * 7
+    if (glow.current) glow.current.intensity = sky.night * 15
   })
   return (
     <>
@@ -34,10 +34,10 @@ function Lanterns() {
       <group ref={group}>
         {LANTERNS.map((_, i) => {
           const t = (i + 0.5) / LANTERNS.length
-          return <mesh key={i} geometry={paper} material={materials[i]} position={[-4.7 + t * 9.3, 3.32 - 1.6 * (1 - (2 * t - 1) ** 2), -3.6]} scale={[0.85, 1.05, 0.85]} />
+          return <mesh key={i} geometry={paper} material={materials[i]} position={[-4.7 + t * 9.3, 3.52 - 1.3 * (1 - (2 * t - 1) ** 2), -5]} scale={[0.85, 1.05, 0.85]} />
         })}
       </group>
-      <pointLight ref={glow} position={[0, 2.6, -1.6]} color="#ffb566" intensity={0} distance={11} />
+      <pointLight ref={glow} position={[0.4, 2.8, -0.6]} color="#ffcf9a" intensity={0} distance={11} />
     </>
   )
 }
@@ -79,7 +79,7 @@ export default function Table() {
       <Butterfly colour="#ff8ad8" offset={0} />
       <Butterfly colour="#ffd447" offset={2.4} />
       <Butterfly colour="#7cc7ff" offset={4.6} />
-      <Elephant host position={[0, -0.3, -3.75]} scale={1.12} />
+      <Ceremony />
     </>
   )
 }

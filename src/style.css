@@ -44,6 +44,10 @@ input, textarea { width: 100%; font: inherit; color: inherit; background: #fff; 
 .pair { display: grid; grid-template-columns: 1fr 1.5fr; gap: 12px; }
 .trial { margin-top: 12px; }
 .trial p { font-size: 14px; margin: 0; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.choices button { font: 700 22px/1.25 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; min-height: 72px; border-radius: 20px; background: #d5eef2; color: var(--ink); box-shadow: 0 6px 0 #9ccbd4; transition: transform .1s, box-shadow .1s, background .2s; }
+.choices button:active, .choices [aria-pressed=true] { transform: translateY(4px); }
+.choices [aria-pressed=true] { background: var(--sun); box-shadow: 0 2px 0 #d6920b; }
 .tabs { display: flex; background: #e2f1f1; border-radius: 14px; padding: 4px; }
 .tabs button { flex: 1; }
 .tabs button { transition: background .2s, color .2s; }
@@ -89,7 +93,7 @@ body:has(.page) .universe { display: none; }
 .panel .activity h2 { font: 700 23px/1.25 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; color: color-mix(in srgb, var(--c) 78%, #000); margin: 0 108px 4px 0; min-height: 44px; display: flex; align-items: center; }
 .activity p { font-size: 14px; margin: 0 0 10px; }
 .levels { display: flex; flex-wrap: wrap; gap: 10px 8px; }
-.level { flex: 1 0 58px; display: grid; justify-items: center; gap: 1px; padding: 6px 4px 5px; border-radius: 16px; background: #fffdf6; color: var(--ink); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 45%, #fff); transition: transform .12s, box-shadow .12s; }
+.level { flex: 1 0 50px; display: grid; justify-items: center; gap: 1px; padding: 6px 4px 5px; border-radius: 16px; background: #fffdf6; color: var(--ink); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 45%, #fff); transition: transform .12s, box-shadow .12s; }
 .level:hover { transform: translateY(-3px); box-shadow: 0 7px 0 color-mix(in srgb, var(--c) 45%, #fff); }
 .level:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--c) 45%, #fff); }
 .level strong { font-size: 25px; line-height: 1.15; }
@@ -192,8 +196,8 @@ thead th { font-size: 14px; }
 .dials b span { display: inline-block; animation: pop .3s cubic-bezier(.2,1.8,.4,1) both; }
 
 
-.wishes { position: absolute; inset: 9% 0 auto; margin: 0; text-align: center; color: #fff; pointer-events: none; animation: praise-in 1s .5s cubic-bezier(.2,1.6,.4,1) both; }
-.wishes strong { display: block; font-size: clamp(46px, 13vw, 100px); line-height: 1.1; color: #ffd447; text-shadow: 0 3px 0 #b3470d, 0 6px 26px #ff7a1a; animation: glow 1.6s 1.4s ease-in-out infinite; }
+.wishes { position: absolute; inset: 6% 0 auto; margin: 0; text-align: center; color: #fff; pointer-events: none; animation: praise-in 1s .5s cubic-bezier(.2,1.6,.4,1) both; }
+.wishes strong { display: block; font-size: clamp(42px, 11vw, 88px); line-height: 1.1; color: #ffd447; text-shadow: 0 3px 0 #b3470d, 0 6px 26px #ff7a1a; animation: glow 1.6s 1.4s ease-in-out infinite; }
 .wishes b { font: 700 clamp(26px, 6vw, 44px)/1.2 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; text-shadow: 0 2px 12px #000a; }
 
 .party { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
