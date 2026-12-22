@@ -2,10 +2,9 @@ import { lazy, useCallback, useMemo, useRef, useState } from 'react'
 import { cheer, oops } from '../../fx/bus'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
-import { Stars } from '../../screens/ui'
 import { useApp } from '../../store'
-import Hole from '../../three/Hole'
 import { ACTIVITIES, PLACE_VALUE_CARDS, PLACE_VALUE_DIGITS, PLACE_VALUE_GRID, PLACE_VALUE_MONEY, PLACE_VALUE_ZONES } from '../catalog'
+import Lesson, { type Section } from '../Lesson'
 import Practical from '../Practical'
 import {
   allNumbers, CARD_SETS, digitsOf, EMPTY_SLOTS, makeQuestions, numberFrom, PLACES, PLACE_VALUE, shuffle, starsFor,
@@ -26,80 +25,47 @@ const ALL_FOUND = 'නියමයි! සංඛ්‍යා 12 ම හොයා
 
 const Scene = lazy(() => import('./Scene'))
 
-type Open = { activity: 'cards' | 'money' | 'digits' | 'train' | 'grid'; index: number } | null
+const SECTIONS: Section[] = [
+  {
+    id: PLACE_VALUE_CARDS, tone: 'green', title: 'කාඩ්පත් තුනකින් සංඛ්‍යාවක්', about: 'හැම කට්ටලයකින් ම සංඛ්‍යා 12ක් හදන්න පුළුවන්. ඔක්කොම හොයාගන්න!',
+    art: (
+      <span className="fan" aria-hidden="true">
+        {PLACES.map((p) => <i key={p} style={{ background: PLACE_COLOUR[p] }}>{CARD_SETS[0].digits[p][0]}</i>)}
+      </span>
+    ),
+  },
+  {
+    id: PLACE_VALUE_MONEY, tone: 'gold', title: 'සල්ලි කීයද?', about: 'නෝට්ටු සහ කාසි හරි තැටියට දාලා, මුදල හොයාගන්න.', names: PURSES.map((p) => p.owner),
+    art: <span className="fan coins" aria-hidden="true"><i>1</i><i>10</i><i>5</i></span>,
+  },
+  {
+    id: PLACE_VALUE_DIGITS, tone: 'blue', title: 'ලොකු ම සහ කුඩා ම සංඛ්‍යා', about: `${DIGITS.join(', ')} ඉලක්කම් මාරු කරලා අභියෝග ${MISSIONS.length} ම දිනන්න.`,
+    art: <span className="fan tiles" aria-hidden="true">{DIGITS.slice(0, 3).map((d) => <i key={d}>{d}</i>)}</span>,
+  },
+  {
+    id: PLACE_VALUE_ZONES, tone: 'rose', title: 'සංඛ්‍යා දුම්රිය', about: 'බිලියන දක්වා ලොකු සංඛ්‍යා කලාප වලට වෙන් කරලා, දුම්රියට පටවලා කියවන්න.',
+    art: <span className="fan train" aria-hidden="true"><i>1</i><i>444</i><i>885</i></span>,
+  },
+  {
+    id: PLACE_VALUE_GRID, tone: 'violet', title: 'ඉලක්කම් කොටුවේ තරඟය', about: 'කොටුවේ හැංගුණු සංඛ්‍යා ඉබ්බාට කලින් හොයාගන්න.', names: RACES.map((r) => `${r.size} × ${r.size}`),
+    art: <span className="fan tiles" aria-hidden="true"><i>4</i><i /><i>7</i></span>,
+  },
+]
 
-export default function PlaceValue({ onExit }: { onExit(): void }) {
-  const [open, setOpen] = useState<Open>(null)
-  if (!open) return <Picker onPick={setOpen} onExit={onExit} />
+export default function PlaceValue({ title, onExit }: { title: string; onExit(): void }) {
+  const [open, setOpen] = useState<{ activity: string; index: number } | null>(null)
+  if (!open) return <Lesson title={title} sections={SECTIONS} onPick={(activity, index) => setOpen({ activity, index })} onExit={onExit} />
   const { activity, index } = open
-  const count = { cards: CARD_SETS, money: PURSES, digits: MISSIONS, train: CARGOES, grid: RACES }[activity].length
+  const count = ACTIVITIES.find((a) => a.id === activity)!.parts.length
   const shared = {
     onExit: () => setOpen(null),
     onNext: index + 1 < count ? () => setOpen({ activity, index: index + 1 }) : undefined,
   }
-  if (activity === 'cards') return <Group key={index} set={CARD_SETS[index]} {...shared} />
-  if (activity === 'money') return <Money key={index} purse={PURSES[index]} {...shared} />
-  if (activity === 'train') return <Train key={index} cargo={CARGOES[index]} {...shared} />
-  if (activity === 'grid') return <GridRace key={index} race={RACES[index]} {...shared} />
+  if (activity === PLACE_VALUE_CARDS) return <Group key={index} set={CARD_SETS[index]} {...shared} />
+  if (activity === PLACE_VALUE_MONEY) return <Money key={index} purse={PURSES[index]} {...shared} />
+  if (activity === PLACE_VALUE_ZONES) return <Train key={index} cargo={CARGOES[index]} {...shared} />
+  if (activity === PLACE_VALUE_GRID) return <GridRace key={index} race={RACES[index]} {...shared} />
   return <Digits key={index} mission={MISSIONS[index]} {...shared} />
-}
-
-function Picker({ onPick, onExit }: { onPick(open: Open): void; onExit(): void }) {
-  const progress = useApp((s) => s.progress)
-  const stars = (practical: string, part: string) =>
-    progress.find((p) => p.practical === practical && p.part === part)?.stars ?? 0
-  // The first level without stars is the one to try next.
-  const next = ACTIVITIES.flatMap((a) => a.parts.map((p) => ({ practical: a.id, part: p.id }))).find((l) => !stars(l.practical, l.part))
-  const level = (practical: string, part: string, label: string, open: Open) => {
-    const won = stars(practical, part)
-    const suggested = next?.practical === practical && next.part === part
-    return (
-      <button key={part} className={`level ${won ? 'won' : ''} ${suggested ? 'next' : ''}`} onClick={() => { play('tap'); onPick(open) }}>
-        <strong>{label}</strong>
-        <Stars count={won} />
-      </button>
-    )
-  }
-  return (
-    <main className="practical lesson">
-      <Hole shot="lesson"><button className="back over" onClick={onExit}>සිතියමට</button></Hole>
-      <div className="panel">
-        <h1>ස්ථානීය අගය</h1>
-        <section className="activity green">
-          <span className="fan" aria-hidden="true">
-            {PLACES.map((p) => <i key={p} style={{ background: PLACE_COLOUR[p] }}>{CARD_SETS[0].digits[p][0]}</i>)}
-          </span>
-          <h2>කාඩ්පත් තුනකින් සංඛ්‍යාවක්</h2>
-          <p>හැම කට්ටලයකින් ම සංඛ්‍යා 12ක් හදන්න පුළුවන්. ඔක්කොම හොයාගන්න!</p>
-          <div className="levels">{CARD_SETS.map((set, index) => level(PLACE_VALUE_CARDS, set.id, set.id, { activity: 'cards', index }))}</div>
-        </section>
-        <section className="activity gold">
-          <span className="fan coins" aria-hidden="true"><i>1</i><i>10</i><i>5</i></span>
-          <h2>සල්ලි කීයද?</h2>
-          <p>නෝට්ටු සහ කාසි හරි තැටියට දාලා, මුදල හොයාගන්න.</p>
-          <div className="levels names">{PURSES.map((purse, index) => level(PLACE_VALUE_MONEY, purse.id, purse.owner, { activity: 'money', index }))}</div>
-        </section>
-        <section className="activity blue">
-          <span className="fan tiles" aria-hidden="true">{DIGITS.slice(0, 3).map((d) => <i key={d}>{d}</i>)}</span>
-          <h2>ලොකු ම සහ කුඩා ම සංඛ්‍යා</h2>
-          <p>{DIGITS.join(', ')} ඉලක්කම් මාරු කරලා අභියෝග {MISSIONS.length} ම දිනන්න.</p>
-          <div className="levels">{MISSIONS.map((mission, index) => level(PLACE_VALUE_DIGITS, mission.id, mission.id, { activity: 'digits', index }))}</div>
-        </section>
-        <section className="activity rose">
-          <span className="fan train" aria-hidden="true"><i>1</i><i>444</i><i>885</i></span>
-          <h2>සංඛ්‍යා දුම්රිය</h2>
-          <p>බිලියන දක්වා ලොකු සංඛ්‍යා කලාප වලට වෙන් කරලා, දුම්රියට පටවලා කියවන්න.</p>
-          <div className="levels">{CARGOES.map((cargo, index) => level(PLACE_VALUE_ZONES, cargo.id, cargo.id, { activity: 'train', index }))}</div>
-        </section>
-        <section className="activity violet">
-          <span className="fan tiles" aria-hidden="true"><i>4</i><i /><i>7</i></span>
-          <h2>ඉලක්කම් කොටුවේ තරඟය</h2>
-          <p>කොටුවේ හැංගුණු සංඛ්‍යා ඉබ්බාට කලින් හොයාගන්න.</p>
-          <div className="levels names">{RACES.map((race, index) => level(PLACE_VALUE_GRID, race.id, `${race.size} × ${race.size}`, { activity: 'grid', index }))}</div>
-        </section>
-      </div>
-    </main>
-  )
 }
 
 function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?: () => void }) {

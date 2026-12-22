@@ -32,6 +32,8 @@ function Island({ place, index }: { place: Place; index: number }) {
   const toy = useRef<THREE.Mesh>(null)
   const camera = useThree((s) => s.camera)
   const size = useThree((s) => s.size)
+  // The login and the choice of a character are always at the first island.
+  const here = useWorld((s) => (s.shot === 'map' ? s.island === place.id : index === 0))
   const spot = useMemo(() => new THREE.Vector3(), [])
   const [land, thing] = useMemo(() => {
     // Islands that are not open yet look pale, as if seen through mist.
@@ -67,7 +69,7 @@ function Island({ place, index }: { place: Place; index: number }) {
       <group ref={group}>
         <mesh geometry={land} material={faceted} castShadow receiveShadow />
         <mesh ref={toy} geometry={thing} material={smooth} castShadow position-z={place.id === 'place-value' ? -0.35 : 0.1} />
-        {place.open && <Children />}
+        {here && <Children />}
       </group>
     </group>
   )

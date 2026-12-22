@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import * as THREE from 'three'
 import { create } from 'zustand'
 import type { Character } from '../character'
+import { LESSONS } from '../practicals/catalog'
 
 /** Where the camera looks. The first three show the map of islands, the others the table. */
 export type Shot = 'login' | 'choose' | 'map' | 'lesson' | 'play'
@@ -16,9 +17,11 @@ interface WorldState {
   chosen: Character['body'] | null
   /** The camera is falling towards an island, behind the closing clouds. */
   diving: boolean
+  /** The island where the child stands: the last one visited. */
+  island: string
 }
 
-export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, chosen: null, diving: false }))
+export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, chosen: null, diving: false, island: LESSONS[0].id }))
 
 /** The part of the window that is not covered by a panel. Read every frame, so it is not React state. */
 export const view = { x: 0, y: 0, width: 1, height: 1 }

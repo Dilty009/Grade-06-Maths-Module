@@ -3,6 +3,8 @@ import { forgetCharacter, useCharacter } from './character'
 import Clouds from './fx/Clouds'
 import Party from './fx/Party'
 import { travel } from './fx/travel'
+import { LESSONS } from './practicals/catalog'
+import Operations from './practicals/operations/Operations'
 import PlaceValue from './practicals/place-value/PlaceValue'
 import ChooseCharacter from './screens/ChooseCharacter'
 import Login from './screens/Login'
@@ -11,6 +13,8 @@ import TeacherHome from './screens/TeacherHome'
 import { useApp } from './store'
 import Universe from './three/Universe'
 import { useWorld } from './three/world'
+
+const PAGES: Record<string, typeof PlaceValue> = { 'place-value': PlaceValue, operations: Operations }
 
 export default function App() {
   return (
@@ -26,11 +30,11 @@ export default function App() {
 function Screen() {
   const { user, ready, start } = useApp()
   const character = useCharacter((s) => s.character)
-  const [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState<string | null>(null)
   const teacher = user?.role === 'teacher'
   useEffect(() => void start(), [start])
   useEffect(() => {
-    if (!user) setPlaying(false)
+    if (!user) setPlaying(null)
   }, [user])
   useEffect(() => {
     // The teacher's tables cover the island, so stop drawing it.
@@ -41,6 +45,9 @@ function Screen() {
   if (!user) return <Login />
   if (user.role === 'teacher') return <TeacherHome />
   if (!character) return <ChooseCharacter key={user.id} user={user} />
-  if (playing) return <PlaceValue onExit={() => travel(() => setPlaying(false))} />
-  return <StudentHome user={user} onOpen={() => travel(() => setPlaying(true), true)} onCharacter={() => forgetCharacter(user.id)} />
+  if (playing) {
+    const Page = PAGES[playing]
+    return <Page title={LESSONS.find((l) => l.id === playing)!.title} onExit={() => travel(() => setPlaying(null))} />
+  }
+  return <StudentHome user={user} onOpen={(lesson) => { useWorld.setState({ island: lesson }); travel(() => setPlaying(lesson), true) }} onCharacter={() => forgetCharacter(user.id)} />
 }

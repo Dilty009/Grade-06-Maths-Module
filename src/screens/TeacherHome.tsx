@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { backend } from '../backend'
 import type { ClassRoom, NewLogin, Progress, Student } from '../backend/types'
-import { ACTIVITIES } from '../practicals/catalog'
+import { ACTIVITIES, LESSONS } from '../practicals/catalog'
 import { useApp } from '../store'
 import { messageFor } from './Login'
 import { Face, FACES, Stars } from './ui'
@@ -109,10 +109,14 @@ function ClassView({ room }: { room: ClassRoom }) {
           <button className="quiet" onClick={() => setLogins([])}>ලියාගත්තා</button>
         </div>
       )}
-      <h2>ස්ථානීය අගය</h2>
-      <div className="tabs wide">
-        {ACTIVITIES.map((a) => <button key={a.id} aria-pressed={a === activity} onClick={() => setActivity(a)}>{a.title}</button>)}
-      </div>
+      {LESSONS.filter((l) => l.open).map((lesson) => (
+        <div key={lesson.id}>
+          <h2>{lesson.title}</h2>
+          <div className="tabs wide">
+            {ACTIVITIES.filter((a) => a.lesson === lesson.id).map((a) => <button key={a.id} aria-pressed={a === activity} onClick={() => setActivity(a)}>{a.title}</button>)}
+          </div>
+        </div>
+      ))}
       <div className="scroll">
         <table>
           <thead><tr><th>ළමයා</th>{activity.parts.map((p) => <th key={p.id}>{p.label}</th>)}<th>දැනුණු විදිය</th><th /></tr></thead>

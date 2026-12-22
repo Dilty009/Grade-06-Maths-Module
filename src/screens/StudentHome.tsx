@@ -7,11 +7,15 @@ import Hole from '../three/Hole'
 import { labels } from '../three/world'
 
 /** The map. The islands are 3D; their names are buttons that float in front of them. */
-export default function StudentHome({ user, onOpen, onCharacter }: { user: StudentUser; onOpen(): void; onCharacter(): void }) {
+export default function StudentHome({ user, onOpen, onCharacter }: { user: StudentUser; onOpen(lesson: string): void; onCharacter(): void }) {
   const { progress, waiting, leave } = useApp()
   const [quiet, setQuiet] = useState(isMuted())
   const stars = progress.reduce((sum, p) => sum + p.stars, 0)
-  const possible = ACTIVITIES.reduce((sum, a) => sum + a.parts.length * 3, 0)
+  const starsIn = (lesson: string) => {
+    const activities = ACTIVITIES.filter((a) => a.lesson === lesson)
+    const won = progress.filter((p) => activities.some((a) => a.id === p.practical)).reduce((sum, p) => sum + p.stars, 0)
+    return `★ ${won}/${activities.reduce((sum, a) => sum + a.parts.length * 3, 0)}`
+  }
   return (
     <main className="home">
       <header className="top">
@@ -41,9 +45,9 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
               else labels.delete(lesson.id)
             }}
           >
-            <button disabled={!lesson.open} onClick={onOpen}>
+            <button disabled={!lesson.open} onClick={() => onOpen(lesson.id)}>
               <strong>{lesson.title}</strong>
-              <span>{lesson.open ? `★ ${stars}/${possible}` : 'ළඟදී ම'}</span>
+              <span>{lesson.open ? starsIn(lesson.id) : 'ළඟදී ම'}</span>
             </button>
           </li>
         ))}
