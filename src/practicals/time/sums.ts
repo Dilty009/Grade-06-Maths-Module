@@ -1,0 +1,40 @@
+export type Pair = [number, number]
+export interface TimeSum { a: Pair; b: Pair; story?: string }
+export interface SumLevel { id: string; page: string; sign: '+' | '-'; big: string; small: string; per: number; sums: TimeSum[] }
+const hours = { big: 'පැය', small: 'මිනිත්තු', per: 60 }
+const minutes = { big: 'මිනිත්තු', small: 'තත්පර', per: 60 }
+const days = { big: 'දින', small: 'පැය', per: 24 }
+
+// pp. 124-127, with the two examples that the book works out first.
+export const TIME_SUMS: SumLevel[] = [
+  { id: '1', page: '124-125', sign: '+', ...hours, sums: [{ a: [2, 30], b: [1, 25] }, { a: [3, 50], b: [1, 45] }, { a: [4, 15], b: [1, 25] }, { a: [12, 35], b: [3, 45] }, { a: [1, 15], b: [0, 20], story: 'විනුදිගේ පියා ගෙදර එන්න දුම්රියෙන් පැය 1යි මිනිත්තු 15ක්, පයින් මිනිත්තු 20ක් ආවා. ඔක්කොම කොච්චර වෙලාද?' }] },
+  { id: '2', page: '125', sign: '+', ...minutes, sums: [{ a: [15, 5], b: [10, 50] }, { a: [28, 12], b: [21, 55] }] },
+  { id: '3', page: '125', sign: '+', ...days, sums: [{ a: [5, 5], b: [10, 8] }, { a: [15, 12], b: [11, 18] }] },
+]
+export const TIME_DIFFERENCES: SumLevel[] = [
+  { id: '1', page: '126-127', sign: '-', ...hours, sums: [{ a: [4, 40], b: [1, 25] }, { a: [6, 25], b: [2, 45] }, { a: [4, 35], b: [1, 25] }, { a: [12, 35], b: [3, 40] }] },
+  { id: '2', page: '127', sign: '-', ...minutes, sums: [{ a: [58, 21], b: [21, 54] }, { a: [38, 55], b: [11, 30] }, { a: [60, 0], b: [8, 45], story: 'පෙ.ව. 7.00 ඉඳන් 8.00 වෙනකල් අධ්‍යාපනික වැඩසටහනක්. හදිසි පුවතකට මිනිත්තු 8යි තත්පර 45ක් ගියා. වැඩසටහන පෙන්නුවේ කොච්චර වෙලාද?' }] },
+  { id: '3', page: '127', sign: '-', ...days, sums: [{ a: [5, 7], b: [1, 2] }, { a: [30, 15], b: [15, 18] }] },
+]
+
+/** One full big unit moves between the columns. */
+export const moves = ({ sign, per }: SumLevel, { a, b }: TimeSum) => (sign === '+' ? a[1] + b[1] >= per : a[1] < b[1])
+export function resultOf(level: SumLevel, sum: TimeSum): Pair {
+  const total = (p: Pair) => p[0] * level.per + p[1]
+  const n = total(sum.a) + (level.sign === '+' ? 1 : -1) * total(sum.b)
+  return [Math.floor(n / level.per), n % level.per]
+}
+/** `join`: the small column. `move`: a full big unit is packed or opened. `small`, `big`: what is written under the line. */
+export type Stage = 'join' | 'move' | 'small' | 'big' | 'done'
+export function stagesOf(level: SumLevel, sum: TimeSum): Stage[] {
+  if (!moves(level, sum)) return ['small', 'big', 'done']
+  return level.sign === '+' ? ['join', 'move', 'small', 'big', 'done'] : ['move', 'small', 'big', 'done']
+}
+/** What lies on the table once these stages are over. */
+export function tableAt(level: SumLevel, { a, b }: TimeSum, stage: Stage): Pair {
+  const move = moves(level, { a, b })
+  const stages = stagesOf(level, { a, b })
+  const past = (s: Stage) => stages.includes(s) && stages.indexOf(stage) > stages.indexOf(s)
+  if (level.sign === '+') return [a[0] + b[0] + (move && past('move') ? 1 : 0), a[1] + b[1] - (move && past('move') ? level.per : 0)]
+  return [a[0] - (move && past('move') ? 1 : 0) - (past('big') ? b[0] : 0), a[1] + (move && past('move') ? level.per : 0) - (past('small') ? b[1] : 0)]
+}

@@ -122,7 +122,8 @@ export function Sky({ wide }: { wide: boolean }) {
     sunDay: new THREE.Color('#fff1d6'), sunNight: new THREE.Color('#a9bcff'),
   }), [])
   useFrame(({ clock }, delta) => {
-    const goal = useWorld.getState().finale === null ? 0 : 1
+    const { finale, dusk } = useWorld.getState()
+    const goal = finale === null ? dusk ?? 0 : 1
     sky.night += (goal - sky.night) * (still ? 1 : 1 - Math.exp(-2.4 * Math.min(delta, 0.05)))
     if (Math.abs(goal - sky.night) < 0.002) sky.night = goal
     const n = sky.night

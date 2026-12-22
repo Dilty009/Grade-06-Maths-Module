@@ -4,7 +4,7 @@ import Practical from '../Practical'
 import { along, hat, outer, turnOf, type Opening, type Spot } from './angle'
 import type { Letter, Line, Mark } from './Board'
 import type { Named, NAMINGS } from './figures'
-import { Ask, Message, Next, useRound, type LevelProps } from './round'
+import { Ask, Message, Next, useRound, type LevelProps } from '../round'
 
 const Board = lazy(() => import('./Board'))
 const ARM = 2.9

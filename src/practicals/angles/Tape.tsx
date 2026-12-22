@@ -4,7 +4,7 @@ import Result from '../../screens/Result'
 import Practical from '../Practical'
 import { bearing, distance, KIND_LIST, KINDS, turnOf, type Kind } from './angle'
 import { ANGLES_WANTED, sectorsOf, TAPES } from './figures'
-import { Message, Next, useRound, type LevelProps } from './round'
+import { Message, Next, useRound, type LevelProps } from '../round'
 
 const TapeScene = lazy(() => import('./TapeScene'))
 const SECTORS = sectorsOf(TAPES)

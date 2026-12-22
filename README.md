@@ -37,6 +37,7 @@ On the free plan, Supabase pauses a project after a week without use, for exampl
 - `src/three/Swarm.tsx` flies many small things about in one draw; `DigitTile.tsx` and `Plate.tsx` show digits on the table
 - `src/practicals/number-line/`: the frog pond and the numbers between two flags (`line.ts`, `PondScene.tsx`), the thermometer and the sea (`heat.ts`, `GaugeScene.tsx`) and the crocodile that compares (`croc.ts`, `CrocScene.tsx`); tested in `line.test.ts`
 - `src/practicals/angles/`: lesson 4, angles. `figures.ts` holds the drawings measured from the textbook, `Board.tsx` draws sticks, coloured angles and letters.
+- `src/practicals/time/`: lesson 5, time. `Quiz.tsx` runs the step-by-step questions of `clock.ts` and `convert.ts`; `sums.ts` holds the sums in columns of 60 and 24.
 - `src/practicals/Lesson.tsx`: the list of activities of a lesson
 - `src/three/`: the one 3D world behind every child screen (`Universe.tsx`): the map (`Islands.tsx`), the table island (`Table.tsx`), the
   sky and sea, and the camera (`Rig.tsx`). A screen leaves a `Hole` where the world should show and names the shot it wants.

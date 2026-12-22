@@ -5,7 +5,7 @@ import Practical from '../Practical'
 import { along, KIND_LIST, KINDS, kindOf, turnOf, type Spot } from './angle'
 import type { Line, Mark } from './Board'
 import type { FLAKES, Layer } from './figures'
-import { Ask, Message, Next, useRound, type LevelProps } from './round'
+import { Ask, Message, Next, useRound, type LevelProps } from '../round'
 import { KIND_HINT } from './Things'
 
 const FlakeScene = lazy(() => import('./FlakeScene'))

@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { cheer, oops } from '../../fx/bus'
-import { play } from '../../lib/sound'
-import { useApp } from '../../store'
-import { farmStars } from '../operations/harvest'
+import { cheer, oops } from '../fx/bus'
+import { play } from '../lib/sound'
+import { useApp } from '../store'
+import { farmStars } from './operations/harvest'
 
 export interface LevelProps { practical: string; onExit(): void; onNext?: () => void }
 
@@ -38,13 +38,13 @@ export const Message = ({ round }: { round: Round }) => <p className="message" r
 
 /** Answers to choose from. Give it a `key` for each question. */
 export function Ask({ options, right, hint, praise, round, onRight, wide }: {
-  options: string[]; right: string; hint: string; praise: string; round: Round; onRight(): void; wide?: boolean
+  options: string[]; right: string | string[]; hint: string; praise: string; round: Round; onRight(option: string): void; wide?: boolean
 }) {
   const [wrong, setWrong] = useState<string[]>([])
   const answer = (option: string, button: Element) => {
-    if (option === right) {
+    if ([right].flat().includes(option)) {
       round.hit(praise, 2, button)
-      return onRight()
+      return onRight(option)
     }
     setWrong([...wrong, option])
     round.slip(hint)

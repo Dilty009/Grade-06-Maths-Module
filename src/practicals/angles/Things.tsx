@@ -3,7 +3,7 @@ import Result from '../../screens/Result'
 import Practical from '../Practical'
 import { KIND_LIST, KINDS, kindOf } from './angle'
 import type { HUNTS } from './figures'
-import { Ask, Message, Next, useRound, type LevelProps } from './round'
+import { Ask, Message, Next, useRound, type LevelProps } from '../round'
 
 const ThingsScene = lazy(() => import('./ThingsScene'))
 const NAMES = KIND_LIST.map((k) => KINDS[k].name)

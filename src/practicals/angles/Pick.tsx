@@ -5,7 +5,7 @@ import Practical from '../Practical'
 import type { Spot } from './angle'
 import type { Line, Mark, Pad } from './Board'
 import { DRAWINGS, PAIRS, type Figure } from './figures'
-import { Ask, Message, Next, useRound, type LevelProps } from './round'
+import { Ask, Message, Next, useRound, type LevelProps } from '../round'
 
 const Board = lazy(() => import('./Board'))
 const CELL: Spot = [1.78, 2.9]

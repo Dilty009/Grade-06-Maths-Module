@@ -3,7 +3,7 @@ import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import Practical from '../Practical'
 import { DOOR_OPEN, DOORS, TIMES } from './figures'
-import { Ask, Message, Next, useRound, type LevelProps } from './round'
+import { Ask, Message, Next, useRound, type LevelProps } from '../round'
 
 const TurnScene = lazy(() => import('./TurnScene'))
 const CHANGES = ['වෙනස් වෙනවා', 'වෙනස් වෙන්නේ නැහැ']

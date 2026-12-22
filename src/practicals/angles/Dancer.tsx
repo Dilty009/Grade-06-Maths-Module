@@ -4,7 +4,7 @@ import Result from '../../screens/Result'
 import Practical from '../Practical'
 import { distance, hat, KIND_LIST, KINDS, kindOf, outer, type Spot } from './angle'
 import { CHAINS, DANCER, DANCER_ANGLES, dancerAngle } from './figures'
-import { Ask, Message, Next, useRound, type LevelProps } from './round'
+import { Ask, Message, Next, useRound, type LevelProps } from '../round'
 import { KIND_HINT } from './Things'
 
 const DancerScene = lazy(() => import('./DancerScene'))

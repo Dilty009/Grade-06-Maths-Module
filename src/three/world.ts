@@ -13,6 +13,8 @@ interface WorldState {
   content: ReactNode
   /** Stars won, while the night-time finale is showing. */
   finale: number | null
+  /** Darkness from 0 to 1 that a practical asks for, such as the one about day and night. */
+  dusk: number | null
   /** The character that is being tried on, on the screen where the child chooses one. */
   chosen: Character['body'] | null
   /** The camera is falling towards an island, behind the closing clouds. */
@@ -21,7 +23,7 @@ interface WorldState {
   island: string
 }
 
-export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, chosen: null, diving: false, island: LESSONS[0].id }))
+export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, diving: false, island: LESSONS[0].id }))
 
 /** The part of the window that is not covered by a panel. Read every frame, so it is not React state. */
 export const view = { x: 0, y: 0, width: 1, height: 1 }

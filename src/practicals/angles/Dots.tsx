@@ -5,7 +5,7 @@ import Practical from '../Practical'
 import { distance, inner, KINDS, kindOf, outer, type Kind } from './angle'
 import type { Line, Mark } from './Board'
 import { DOTS } from './figures'
-import { Message, Next, useRound, type LevelProps } from './round'
+import { Message, Next, useRound, type LevelProps } from '../round'
 
 const Board = lazy(() => import('./Board'))
 const WANTED = 3

@@ -1,3 +1,5 @@
+import { CONVERSIONS } from './time/convert'
+import { TIME_DIFFERENCES, TIME_SUMS } from './time/sums'
 import { CHECKS, DOT_GAMES, FLAKES, HUNTS, NAMINGS } from './angles/figures'
 import { FEASTS } from './number-line/croc'
 import { GAUGES } from './number-line/heat'
@@ -19,7 +21,7 @@ export const LESSONS = [
   { id: 'operations', title: 'සංඛ්‍යා සහ ගණිත කර්ම', module: 'සංඛ්‍යා I', open: true },
   { id: 'number-line', title: 'සංඛ්‍යා රේඛාව', module: 'සංඛ්‍යා I', open: true },
   { id: 'angles', title: 'කෝණ', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: true },
-  { id: 'time', title: 'කාලය', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: false },
+  { id: 'time', title: 'කාලය', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: true },
   { id: 'estimation', title: 'නිමානය හා වටැයීම', module: 'සංඛ්‍යා II', open: false },
   { id: 'factors', title: 'සාධක හා ගුණාකාර', module: 'සංඛ්‍යා II', open: false },
   { id: 'number-types', title: 'සංඛ්‍යා වර්ග හා රටා', module: 'සංඛ්‍යා II', open: false },
@@ -50,6 +52,13 @@ export const ANGLE_TAPE = 'angles-tape'
 export const ANGLE_FLAKE = 'angles-flake'
 export const ANGLE_NAMES = 'angles-names'
 export const ANGLE_DANCER = 'angles-dancer'
+export const TIME_CLOCK = 'time-clock'
+export const TIME_GLASS = 'time-glass'
+export const TIME_DAY = 'time-day'
+export const TIME_DATE = 'time-date'
+export const TIME_ELAPSED = 'time-elapsed'
+export const TIME_ADD = 'time-add'
+export const TIME_SUBTRACT = 'time-subtract'
 
 /** Finished activities and the parts that earn stars. */
 export const ACTIVITIES = [
@@ -78,4 +87,11 @@ export const ACTIVITIES = [
   { id: ANGLE_FLAKE, lesson: 'angles', title: 'හිම පියලි', parts: FLAKES.map((p) => ({ id: p.id, label: p.id })) },
   { id: ANGLE_NAMES, lesson: 'angles', title: 'නම් කිරීම', parts: NAMINGS.map((p) => ({ id: p.id, label: p.id })) },
   { id: ANGLE_DANCER, lesson: 'angles', title: 'නටන රූපය', parts: [{ id: '1', label: '1' }] },
+  { id: TIME_CLOCK, lesson: 'time', title: 'ඔරලෝසුව', parts: ['1', '2', '3'].map((id) => ({ id, label: id })) },
+  { id: TIME_GLASS, lesson: 'time', title: 'පැය වීදුරු', parts: CONVERSIONS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: TIME_DAY, lesson: 'time', title: 'දවස', parts: ['1', '2', '3'].map((id) => ({ id, label: id })) },
+  { id: TIME_DATE, lesson: 'time', title: 'දිනය', parts: [{ id: '1', label: '1' }] },
+  { id: TIME_ELAPSED, lesson: 'time', title: 'ගත වූ කාලය', parts: ['1', '2'].map((id) => ({ id, label: id })) },
+  { id: TIME_ADD, lesson: 'time', title: 'කාලය +', parts: TIME_SUMS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: TIME_SUBTRACT, lesson: 'time', title: 'කාලය −', parts: TIME_DIFFERENCES.map((p) => ({ id: p.id, label: p.id })) },
 ]

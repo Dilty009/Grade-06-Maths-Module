@@ -14,7 +14,7 @@ const WIDE = 3.3
 const HIGH = 1.25
 const RAD = Math.PI / 180
 
-const clock = sculpt([
+export const clock = sculpt([
   { shape: new THREE.CylinderGeometry(1, 1, 1, 60), colour: '#d8343c', at: [0, 0.12, 0], size: [3.45, 0.24, 3.45] },
   { shape: new THREE.CylinderGeometry(1, 1, 1, 60), colour: '#fffaf0', at: [0, 0.14, 0], size: [3.1, 0.24, 3.1] },
   ...Array.from({ length: 60 }, (_, i): Part => {
@@ -22,7 +22,7 @@ const clock = sculpt([
     return { shape: box, colour: '#12343b', at: [x, 0.265, z], turn: [0, i * 6 * RAD, 0], size: [i % 5 ? 0.12 : 0.24, 0.02, i % 5 ? 0.03 : 0.07] }
   }),
 ])
-const hand = (length: number, wide: number, colour: string) => sculpt([
+export const hand = (length: number, wide: number, colour: string) => sculpt([
   { shape: box, colour, at: [length / 2 - 0.15, 0, 0], size: [length + 0.3, 0.09, wide] }, { shape: rod, colour, at: [0, 0, 0], size: [wide * 1.2, 0.12, wide * 1.2] },
   { shape: new THREE.ConeGeometry(1, 1, 4), colour, at: [length + 0.12, 0, 0], turn: [0, 0, -Math.PI / 2], size: [wide * 1.1, 0.4, wide * 1.1] },
 ])

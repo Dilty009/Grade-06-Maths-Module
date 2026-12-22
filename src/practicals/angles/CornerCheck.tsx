@@ -4,7 +4,7 @@ import Result from '../../screens/Result'
 import Practical from '../Practical'
 import { KINDS, kindOf, type Spot } from './angle'
 import type { Check } from './figures'
-import { Ask, Message, Next, useRound, type LevelProps } from './round'
+import { Ask, Message, Next, useRound, type LevelProps } from '../round'
 
 const CornerScene = lazy(() => import('./CornerScene'))
 const LAY = 'කහ පාට කඩදාසි මුල්ල ඇදලා, කෝණයේ ශීර්ෂය උඩින් තියන්න'
