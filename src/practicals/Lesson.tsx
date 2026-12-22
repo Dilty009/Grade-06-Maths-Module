@@ -8,7 +8,7 @@ import { ACTIVITIES } from './catalog'
 export interface Section {
   /** The id of an activity in the catalog. */
   id: string
-  tone: 'green' | 'gold' | 'blue' | 'rose' | 'violet'
+  tone: 'green' | 'gold' | 'blue' | 'rose' | 'violet' | 'teal'
   art: ReactNode
   title: string
   about: string

@@ -32,6 +32,9 @@ On the free plan, Supabase pauses a project after a week without use, for exampl
 - `src/practicals/catalog.ts`: lessons in textbook order
 - `src/practicals/place-value/`: rules (`logic.ts`, `money.ts`, `missions.ts`, `zones.ts`, `grid.ts`, tested), 3D (`Scene.tsx`, `MoneyScene.tsx`, `DigitsScene.tsx`, `TrainScene.tsx`, `GridScene.tsx`) and screens
 - `src/practicals/operations/`: adding and subtracting (`harvest.ts`, tested; `HarvestScene.tsx`; `Harvest.tsx`)
+  - multiplying (`field.ts`, `Multiply.tsx`), ×10 and ÷10 (`shift.ts`, `ShiftMachine.tsx`), sharing with long division (`share.ts`, `Divide.tsx`) and the shop poster (`market.ts`, `Market.tsx`); the rules are tested in `rest.test.ts`
+  - `Pad.tsx` takes answers of several digits
+- `src/three/Swarm.tsx` flies many small things about in one draw; `DigitTile.tsx` and `Plate.tsx` show digits on the table
 - `src/practicals/Lesson.tsx`: the list of activities of a lesson
 - `src/three/`: the one 3D world behind every child screen (`Universe.tsx`): the map (`Islands.tsx`), the table island (`Table.tsx`), the
   sky and sea, and the camera (`Rig.tsx`). A screen leaves a `Hole` where the world should show and names the shot it wants.
