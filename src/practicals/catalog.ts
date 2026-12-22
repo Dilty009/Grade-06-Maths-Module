@@ -5,6 +5,7 @@ import { SIGHTS } from './rounding/estimates'
 import { HUNDREDS, TENS } from './rounding/numbers'
 import { TIME_DIFFERENCES, TIME_SUMS } from './time/sums'
 import { CHECKS, DOT_GAMES, FLAKES, HUNTS, NAMINGS } from './angles/figures'
+import { CLINIC_LEVELS } from './number-line/bmi'
 import { FEASTS } from './number-line/croc'
 import { GAUGES } from './number-line/heat'
 import { DEEP_PONDS, GAPS, PONDS } from './number-line/line'
@@ -47,6 +48,7 @@ export const GAUGE = 'number-line-gauge'
 export const FROG_BELOW = 'number-line-negatives'
 export const COMPARING = 'number-line-compare'
 export const BETWEEN = 'number-line-between'
+export const CLINIC = 'number-line-clinic'
 export const ANGLE_TURN = 'angles-turn'
 export const ANGLE_PICK = 'angles-pick'
 export const ANGLE_CORNER = 'angles-corner'
@@ -98,6 +100,7 @@ export const ACTIVITIES = [
   { id: FROG_BELOW, lesson: 'number-line', title: 'සෘණ සංඛ්‍යා', parts: DEEP_PONDS.map((p) => ({ id: p.id, label: p.id })) },
   { id: COMPARING, lesson: 'number-line', title: 'සංසන්දනය', parts: FEASTS.map((p) => ({ id: p.id, label: p.id })) },
   { id: BETWEEN, lesson: 'number-line', title: 'අතර නිඛිල', parts: GAPS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: CLINIC, lesson: 'number-line', title: 'සෞඛ්‍ය සායනය', parts: CLINIC_LEVELS.map((p) => ({ id: p.id, label: p.id })) },
   { id: ANGLE_TURN, lesson: 'angles', title: 'ඔරලෝසුව, දොර', parts: ['1', '2'].map((id) => ({ id, label: id })) },
   { id: ANGLE_PICK, lesson: 'angles', title: 'කෝණයක්ද', parts: ['1', '2'].map((id) => ({ id, label: id })) },
   { id: ANGLE_CORNER, lesson: 'angles', title: 'කඩදාසි මුල්ල', parts: CHECKS.map((p) => ({ id: p.id, label: p.id })) },
