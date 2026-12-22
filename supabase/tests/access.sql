@@ -7,6 +7,7 @@ create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
 grant usage on schema auth, public to anon, authenticated, service_role;
 \i supabase/migrations/20261222000000_classes_and_progress.sql
+\i supabase/migrations/20261223000000_mistakes.sql
 
 insert into auth.users select ('00000000-0000-0000-0000-00000000000' || n)::uuid from generate_series(1, 4) n;
 create function pg_temp.be(n int) returns void language sql as
@@ -32,6 +33,10 @@ select pg_temp.be(3);
 select save_progress('[{"practical":"p","part":"A","stars":3,"feeling":2,"updatedAt":"2026-01-01T00:00:00Z"}]');
 select save_progress('[{"practical":"p","part":"A","stars":1,"feeling":5,"updatedAt":"2026-01-02T00:00:00Z"}]');
 select pg_temp.want('best stars and newest rating are kept', (select stars = 3 and feeling = 5 from progress));
+select pg_temp.want('mistakes stay empty until they are counted', (select mistakes is null from progress));
+select save_progress('[{"practical":"p","part":"A","stars":1,"feeling":0,"mistakes":4,"updatedAt":"2026-01-03T00:00:00Z"}]');
+select save_progress('[{"practical":"p","part":"A","stars":1,"feeling":0,"mistakes":2,"updatedAt":"2026-01-02T00:00:00Z"}]');
+select pg_temp.want('the highest count of mistakes is kept', (select mistakes = 4 and stars = 3 and feeling = 5 from progress));
 select pg_temp.want('child sees only own row and class', (select count(*) = 1 from students) and (select count(*) = 1 from classes));
 select pg_temp.refused('child cannot create a class', $$insert into classes (name) values ('x')$$);
 select pg_temp.refused('child cannot write for another child',

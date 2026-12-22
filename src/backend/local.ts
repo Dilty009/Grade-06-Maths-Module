@@ -1,5 +1,6 @@
 import { readJson, removeKey, writeJson } from '../lib/storage'
 import { mergeAll } from './progress'
+import { SAMPLE_NAMES, sampleProgress } from './sample'
 import { BackendError, type Backend, type ClassRoom, type Progress, type Student, type User } from './types'
 
 // Trial mode: one sample class kept on this device. Not for real children's data.
@@ -9,6 +10,8 @@ interface Db {
   classes: ClassRoom[]
   students: (Student & { classId: string; pin: string })[]
   progress: Record<string, Progress[]>
+  /** The sample children are in. */
+  sampled?: boolean
 }
 const DB_KEY = 'g6.trial'
 const SESSION_KEY = 'g6.trial.session'
@@ -16,12 +19,22 @@ const TEACHER: User = { role: 'teacher', id: 'trial-teacher' }
 
 const seed: Db = {
   classes: [{ id: 'c1', name: '6 A', code: TRIAL_LOGIN.classCode }],
-  students: ['සඳුනි', 'කවිඳු', 'ෆාතිමා', 'අර්ජුන්'].map((name, i) => ({
-    id: `s${i + 1}`, classId: 'c1', number: i + 1, name, pin: TRIAL_LOGIN.pin,
-  })),
+  students: [],
   progress: {},
 }
-const load = () => readJson<Db>(DB_KEY, seed)
+function load(): Db {
+  const db = readJson<Db>(DB_KEY, seed)
+  if (db.sampled) return db
+  // Fills the sample class once, also where an earlier version left it with fewer children.
+  SAMPLE_NAMES.forEach((name, i) => {
+    const id = `s${i + 1}`
+    if (!db.students.some((s) => s.id === id)) db.students.push({ id, classId: 'c1', number: i + 1, name, pin: TRIAL_LOGIN.pin })
+    if (!db.progress[id]?.length) db.progress[id] = sampleProgress(i, new Date())
+  })
+  db.sampled = true
+  save(db)
+  return db
+}
 const save = (db: Db) => writeJson(DB_KEY, db)
 
 const digits = '0123456789'
@@ -75,7 +88,7 @@ export const localBackend: Backend = {
     return room
   },
   async students(classId) {
-    return load().students.filter((s) => s.classId === classId).map(({ id, number, name }) => ({ id, number, name }))
+    return load().students.filter((s) => s.classId === classId).sort((a, b) => a.number - b.number).map(({ id, number, name }) => ({ id, number, name }))
   },
   async addStudents(classId, names) {
     const db = load()

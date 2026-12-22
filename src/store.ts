@@ -2,11 +2,20 @@ import { create } from 'zustand'
 import { backend } from './backend'
 import { keyOf, mergeAll } from './backend/progress'
 import type { Progress, User } from './backend/types'
+import { onMoment } from './fx/bus'
 import { loadCharacter } from './character'
 import { readJson, writeJson } from './lib/storage'
 
 const cacheKey = (id: string) => `g6.progress.${id}`
 const outboxKey = (id: string) => `g6.outbox.${id}`
+
+// Mistakes since the level was opened. Every practical tells of a mistake through `oops()`.
+let slips = 0
+onMoment((moment) => {
+  if (moment.kind === 'oops') slips++
+})
+/** A level that was left halfway does not add its mistakes to the next one. */
+export const forgetSlips = () => { slips = 0 }
 
 interface State {
   user: User | null
@@ -17,7 +26,8 @@ interface State {
   start(): Promise<void>
   enter(user: User): Promise<void>
   leave(): Promise<void>
-  record(row: Omit<Progress, 'updatedAt'>): Promise<void>
+  /** Saves a finished level, with the mistakes made in it. */
+  record(row: Omit<Progress, 'updatedAt' | 'mistakes'>): Promise<void>
   sync(): Promise<void>
 }
 
@@ -60,7 +70,9 @@ export const useApp = create<State>((set, get) => ({
   async record(row) {
     const { user, progress } = get()
     if (user?.role !== 'student') return
-    const full = { ...row, updatedAt: new Date().toISOString() }
+    const before = progress.find((p) => keyOf(p) === keyOf(row))?.mistakes ?? 0
+    const full = { ...row, mistakes: before + slips, updatedAt: new Date().toISOString() }
+    forgetSlips()
     const next = mergeAll(progress, [full])
     const outbox = mergeAll(readJson<Progress[]>(outboxKey(user.id), []), [full])
     writeJson(cacheKey(user.id), next)

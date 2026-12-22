@@ -14,6 +14,12 @@ it('keeps the best stars and the newest rating in either order', () => {
   }
 })
 
+it('keeps the highest running count of mistakes, and none where none was counted', () => {
+  const counted = { ...row(1, 0, 2), mistakes: 5 }
+  expect(mergeAll([row(3, 2, 1)], [counted], [{ ...row(1, 0, 3), mistakes: 2 }])[0]).toMatchObject({ stars: 3, mistakes: 5 })
+  expect(mergeAll([row(3, 2, 1)], [row(1, 0, 2)])[0]).not.toHaveProperty('mistakes')
+})
+
 it('does not lose a rating when the newer row has none, and keeps parts apart', () => {
   expect(mergeAll([row(2, 4, 1)], [row(3, 0, 2), row(1, 1, 1, 'B')])).toEqual([row(3, 4, 2), row(1, 1, 1, 'B')])
 })

@@ -50,11 +50,8 @@ input, textarea { width: 100%; font: inherit; color: inherit; background: #fff; 
 .choices [aria-pressed=true] { background: var(--sun); box-shadow: 0 2px 0 #d6920b; }
 .tabs { display: flex; background: #e2f1f1; border-radius: 14px; padding: 4px; }
 .tabs button { flex: 1; }
-/* Each keeps its own width, or many names in a row are squeezed until they run over each other. */
-.tabs.wide button { flex: none; white-space: nowrap; }
 .tabs button { transition: background .2s, color .2s; }
 .tabs [aria-pressed=true] { background: var(--deep); color: #fff; }
-.tabs.wide { margin-bottom: 10px; flex-wrap: wrap; width: fit-content; max-width: 100%; background: #ffffff80; }
 .tabs:empty { display: none; }
 
 /* The 3D world lies behind everything. Screens let touches through except where they have something to press. */
@@ -241,20 +238,103 @@ body:has(.page) .universe { display: none; }
 .face.l5 > path { fill: #fff; }
 .result .quiet { margin-top: 12px; }
 
-.code { font-size: 17px; }
-.code b { font-size: 30px; letter-spacing: 2px; margin-left: 8px; }
-.pins { background: #ffe9ac; border-radius: 16px; padding: 8px 16px 16px; }
-.pins ul { padding: 0; list-style: none; columns: 220px; }
-.pins b { font-size: 22px; margin-left: 6px; }
-.scroll { overflow-x: auto; background: var(--paper); border-radius: 16px; }
-table { border-collapse: collapse; width: 100%; }
-th, td { padding: 8px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
-thead th { font-size: 14px; }
-.felt { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-.felt .face { width: 28px; height: 28px; }
-.actions button { padding: 4px 8px; font-size: 14px; }
+/* The teacher's page: clear first, on a phone */
+.teacher { max-width: 960px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.teacher h1 { font-size: 32px; margin: 4px 0; }
+.teacher h2 { margin: 4px 0 8px; }
+.teacher ul { list-style: none; margin: 0; padding: 0; }
+.teacher small { display: block; font-size: 14px; line-height: 1.45; color: #48666c; font-weight: 400; }
+.teacher strong { display: block; font: 600 16px/1.45 'Noto Sans Sinhala', sans-serif; }
+.card { background: var(--paper); border-radius: 18px; padding: 14px 16px; margin: 12px 0; box-shadow: 0 2px 0 #0b4f6b1f; }
+.classbar { display: flex; align-items: flex-start; gap: 8px; }
+.classes { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+.classes button { background: #ffffff80; }
+.classes [aria-pressed=true] { background: var(--deep); color: #fff; }
+.classes .add { background: none; }
+.exit { flex: none; font-size: 14px; }
+.sample { background: #ffe9ac; border-radius: 12px; padding: 6px 14px; font-size: 14px; margin: 10px 0 0; }
+.waiting { text-align: center; padding: 48px 0; }
+.ico { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.places { position: fixed; z-index: 5; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--paper); box-shadow: 0 -2px 12px #0b4f6b2b; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+.places button { display: grid; justify-items: center; font-size: 13px; line-height: 1.4; padding: 6px; color: #48666c; }
+.places [aria-current] { background: #d6eeee; color: var(--deep); }
+.code { font-size: 16px; margin: 10px 0 0; }
+.code b { font-size: 26px; letter-spacing: 2px; margin-left: 8px; }
+.figures { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.figures p { margin: 0; font-size: 14px; line-height: 1.45; }
+.figures p > b { display: block; font: 700 32px/1.15 'Gemunu Libre', sans-serif; }
+.figures p:nth-child(3) { grid-column: 1 / -1; }
+.bar { display: block; height: 10px; border-radius: 9px; background: #dcebea; overflow: hidden; margin-top: 6px; }
+.bar i { display: block; height: 100%; border-radius: 9px; background: #14808a; animation: grow .7s cubic-bezier(.2,1,.3,1) backwards; }
+@keyframes grow { from { width: 0; } }
+.help { border-left: 6px solid #e0572f; }
+.help:not(:has(li)) { border-color: #2f9e55; }
+.help h2 i { font-style: normal; font-size: 17px; background: #c2411c; color: #fff; border-radius: 99px; padding: 1px 10px; margin-left: 4px; }
+.people li + li, .spots li + li, .marks li + li { border-top: 1px solid var(--line); }
+.people button { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 9px 0; color: var(--ink); border-radius: 0; }
+.people button > span:nth-child(2) { flex: 1; }
+.people button > b { white-space: nowrap; }
+.people .ico, .lessoncards .ico, .activitycard .ico { width: 20px; color: #48666c; }
+.teacher .stuck { color: #a8330f; font-weight: 600; }
+.teacher .away { color: #7a5200; font-weight: 600; }
+.avatar { flex: none; width: 42px; height: 42px; border-radius: 99px; display: grid; place-items: center; color: #fff; font: 700 16px/1 'Noto Sans Sinhala', sans-serif; }
+.lessoncards { display: grid; gap: 10px; }
+.lessoncards .card { margin: 0; display: flex; align-items: center; gap: 14px; text-align: left; color: var(--ink); }
+.lessoncards .card > span:nth-child(2) { flex: 1; }
+.ring { position: relative; flex: none; width: 56px; height: 56px; display: grid; place-items: center; }
+.ring svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: #dcebea; stroke-width: 5; }
+.ring .on { stroke: #14808a; }
+.ring [stroke-dasharray="0 100"] { stroke: none; }
+.ring b { font: 700 15px/1 'Gemunu Libre', sans-serif; }
+.goback { display: flex; align-items: center; gap: 2px; padding-left: 0; margin-top: 6px; }
+.key { font-size: 14px; margin: 6px 0; display: flex; align-items: center; gap: 5px; }
+.key i, .cells i { font: 700 15px/26px 'Gemunu Libre', sans-serif; width: 26px; height: 26px; text-align: center; border-radius: 7px; flex: none; }
+.s3 { background: #1f7a45; color: #fff; }
+.s2 { background: #bfe5a8; color: #12343b; }
+.s1 { background: #ffc79a; color: #5c1f00; }
+.s0 { background: #eaf1f0; color: #48666c; }
+.activitycard summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; }
+.activitycard summary::-webkit-details-marker { display: none; }
+.activitycard summary > span { flex: 1; }
+.activitycard .ico { transition: transform .2s; }
+.activitycard[open] .ico { transform: rotate(90deg); }
+.marks { margin-top: 8px !important; }
+.marks button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; text-align: left; color: var(--ink); border-radius: 0; font-weight: 500; }
+.cells { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.who { display: flex; align-items: center; gap: 14px; }
+.who .avatar { width: 60px; height: 60px; font-size: 27px; }
+.who p { margin: 0; }
+.medals { display: flex; justify-content: space-around; align-items: center; }
+.medals span { display: flex; align-items: center; gap: 6px; }
+.medals i { font: normal 30px/1.2 sans-serif; }
+.medals b { font: 700 26px/1 'Gemunu Libre', sans-serif; }
+.spots li { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+.spots li > span:first-child { flex: 1; }
+.spots .how { text-align: right; }
+.spots .face { width: 32px; height: 32px; display: block; }
+.progresslist { display: grid; gap: 14px; }
+.progresslist li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+.progresslist .bar { grid-column: 1 / -1; }
+.progresslist b { margin-left: 8px; color: var(--ink); }
+.manage button { width: 100%; margin-top: 8px; }
+.remove { color: #a3221a; }
 .danger { background: #a3221a; color: #fff; }
-.page form { background: var(--paper); border-radius: 16px; padding: 4px 16px 16px; margin-top: 16px; }
+.pins { background: #ffe9ac; }
+.pins li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid #0002; }
+.pins b { font-size: 24px; letter-spacing: 2px; }
+.pins .main { margin-top: 14px; }
+.teacher .card .quiet { margin-top: 10px; }
+@media (min-width: 760px) {
+  .teacher { padding-bottom: 48px; }
+  .places { position: static; width: fit-content; box-shadow: none; padding: 5px; border-radius: 16px; margin-top: 14px; }
+  .places button { display: flex; gap: 8px; align-items: center; font-size: 15px; padding: 8px 18px; }
+  .figures { grid-template-columns: 1fr 1fr 2fr; }
+  .figures p:nth-child(3) { grid-column: auto; }
+  .lessoncards { grid-template-columns: 1fr 1fr; }
+  .help .people, .marks, .progresslist { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .help .people li:nth-child(2), .marks li:nth-child(2) { border-top: 0; }
+  .manage button { width: auto; margin-right: 8px; }
+}
 
 .options.words { grid-template-columns: repeat(2, 1fr); }
 .options.words.one { grid-template-columns: 1fr; }

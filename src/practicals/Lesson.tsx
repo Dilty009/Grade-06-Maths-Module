@@ -1,7 +1,8 @@
+import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { play } from '../lib/sound'
 import { Stars } from '../screens/ui'
-import { useApp } from '../store'
+import { forgetSlips, useApp } from '../store'
 import Hole from '../three/Hole'
 import { ACTIVITIES } from './catalog'
 
@@ -23,6 +24,7 @@ export default function Lesson({ title, sections, onPick, onExit }: {
   const progress = useApp((s) => s.progress)
   const stars = (practical: string, part: string) =>
     progress.find((p) => p.practical === practical && p.part === part)?.stars ?? 0
+  useEffect(forgetSlips, [])
   const activities = sections.map((section) => ({ ...section, parts: ACTIVITIES.find((a) => a.id === section.id)!.parts }))
   // The first level without stars is the one to try next.
   const next = activities.flatMap((a) => a.parts.map((p) => ({ id: a.id, part: p.id }))).find((l) => !stars(l.id, l.part))

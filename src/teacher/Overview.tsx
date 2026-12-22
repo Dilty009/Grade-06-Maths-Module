@@ -1,0 +1,68 @@
+import { useState } from 'react'
+import type { ClassRoom } from '../backend/types'
+import { classOverview, needingHelp, type About } from './summary'
+import { Avatar, Bar, Icon, reason, Ring } from './parts'
+
+const FEW = 4
+
+/** The first page: how the class is doing, who needs help, and the lessons. */
+export default function Overview({ only, room, children, onLesson, onChild, onAdd }: {
+  only?: 'lessons'; room: ClassRoom; children: About[]; onLesson(id: string): void; onChild(id: string): void; onAdd(): void
+}) {
+  const [all, setAll] = useState(false)
+  const view = classOverview(children)
+  const help = needingHelp(children)
+  const lessons = (
+    <section aria-label="පාඩම්">
+      <h2>පාඩම් {view.lessons.length}</h2>
+      <div className="lessoncards">
+        {view.lessons.map((l, i) => (
+          <button key={l.id} className="card" onClick={() => onLesson(l.id)}>
+            <Ring value={l.average} />
+            <span><strong>{i + 1}. {l.title}</strong><small>{l.started ? `ඉවර කළා ${l.finished}, පටන් ගත්තා ${l.started}` : 'තාම කවුරුත් පටන් ගත්තේ නැහැ'}</small></span>
+            <Icon name="next" />
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+  if (only) return lessons
+  return (
+    <>
+      <p className="code">පන්ති කේතය <b>{room.code}</b></p>
+      {!children.length ? (
+        <section className="card empty">
+          <h2>පන්තියේ තාම ළමයි නැහැ</h2>
+          <p>නම් ටික දැම්මාම හැම ළමයෙකුට ම PIN එකක් හැදෙනවා.</p>
+          <button className="main" onClick={onAdd}>ළමයින් එකතු කරන්න</button>
+        </section>
+      ) : (
+        <div className="figures">
+          <p className="card"><b>{children.length}</b>ළමයි</p>
+          <p className="card"><b>{view.today}</b>අද ආවා</p>
+          <p className="card"><b>{view.average}%</b>පන්තියේ සාමාන්‍ය ප්‍රගතිය<Bar value={view.average} label="සාමාන්‍ය ප්‍රගතිය" /></p>
+        </div>
+      )}
+      {children.length > 0 && (
+        <section className="card help" aria-label="උදව් ඕන ළමයි">
+          <h2>උදව් ඕන ළමයි {help.length > 0 && <i>{help.length}</i>}</h2>
+          {help.length === 0 && <p>හැමෝම හොඳට යනවා.</p>}
+          <ul className="people">
+            {(all ? help : help.slice(0, FEW)).map(({ child, trouble }) => (
+              <li key={child.student.id}>
+                <button onClick={() => onChild(child.student.id)}>
+                  <Avatar {...child.student} />
+                  <span><strong>{child.student.name}</strong><small className={trouble.kind}>{reason(trouble)}</small></span>
+                  <Icon name="next" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {help.length > FEW && <button className="quiet" onClick={() => setAll(!all)}>{all ? 'අඩුවෙන් පෙන්නන්න' : `${help.length} දෙනා ම පෙන්නන්න`}</button>}
+          {help.length > 0 && <p className="note">අන්තිම මට්ටම් 5න් 3ක් අමාරු වුණු අය, දවස් 7ක් හරි ඊට වැඩියෙන් හරි නොආපු අය, සහ තාම පටන් නොගත්ත අය.</p>}
+        </section>
+      )}
+      {lessons}
+    </>
+  )
+}

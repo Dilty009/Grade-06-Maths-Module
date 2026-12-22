@@ -17,6 +17,8 @@ export interface Progress {
   stars: number
   /** The child's own rating, 1 to 5. 0 = not given. */
   feeling: number
+  /** Mistakes over all the times the level was played. Missing for levels finished before this was counted. */
+  mistakes?: number
   updatedAt: string
 }
 

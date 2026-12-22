@@ -8,6 +8,7 @@ const studentEmail = (classCode: string, number: number) =>
   `${classCode.toLowerCase()}-${number}@students.invalid`
 
 const PROFILE_KEY = 'g6.profile'
+const PAGE = 1000
 
 interface ProgressRow {
   student_id: string
@@ -15,10 +16,11 @@ interface ProgressRow {
   part: string
   stars: number
   feeling: number
+  mistakes: number | null
   updated_at: string
 }
 const toProgress = (r: ProgressRow): Progress => ({
-  practical: r.practical, part: r.part, stars: r.stars, feeling: r.feeling, updatedAt: r.updated_at,
+  practical: r.practical, part: r.part, stars: r.stars, feeling: r.feeling, updatedAt: r.updated_at, ...(r.mistakes !== null && { mistakes: r.mistakes }),
 })
 
 export function createSupabaseBackend(url: string, key: string): Backend {
@@ -100,9 +102,16 @@ export function createSupabaseBackend(url: string, key: string): Backend {
     resetPin: async (studentId) => (await manage<{ pin: string }>({ action: 'reset-pin', studentId })).pin,
     removeStudent: async (studentId) => void (await manage({ action: 'remove', studentId })),
     async classProgress(classId) {
-      const rows = check(
-        await db.from('progress').select('*, students!inner(class_id)').eq('students.class_id', classId).returns<ProgressRow[]>(),
-      )
+      // The server gives at most 1000 rows at a time, and a full class has several thousand.
+      const rows: ProgressRow[] = []
+      let page: ProgressRow[]
+      do {
+        page = check(
+          await db.from('progress').select('*, students!inner(class_id)').eq('students.class_id', classId)
+            .order('student_id').order('practical').order('part').range(rows.length, rows.length + PAGE - 1).returns<ProgressRow[]>(),
+        )
+        rows.push(...page)
+      } while (page.length === PAGE)
       const byStudent: Record<string, Progress[]> = {}
       for (const row of rows) (byStudent[row.student_id] ??= []).push(toProgress(row))
       return byStudent
