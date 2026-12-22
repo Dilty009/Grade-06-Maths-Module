@@ -1,6 +1,6 @@
-import { L } from './lang'
 import { useEffect, useState } from 'react'
 import { backend } from './backend'
+import { afterWelcome, endWelcome, isShort, leaveWelcome } from './brand/welcome'
 import { useCharacter } from './character'
 import Clouds from './fx/Clouds'
 import Party from './fx/Party'
@@ -21,6 +21,7 @@ import StudentHome from './screens/StudentHome'
 import TeacherHome from './teacher/TeacherHome'
 import Wardrobe from './screens/Wardrobe'
 import { useApp } from './store'
+import Hole from './three/Hole'
 import Universe from './three/Universe'
 import { COUNTRIES } from './countries'
 import Final from './practicals/final/Final'
@@ -45,8 +46,21 @@ function Screen() {
   const [playing, setPlaying] = useState<string | null>(null)
   const [dressing, setDressing] = useState(false)
   const [renewing, setRenewing] = useState(backend.arrival === 'recovery')
+  const [welcomed, setWelcomed] = useState(false)
   const teacher = user?.role === 'teacher'
   useEffect(() => void start(), [start])
+  useEffect(() => {
+    if (!ready || welcomed) return
+    const enter = () => {
+      endWelcome()
+      setWelcomed(true)
+    }
+    return afterWelcome((touched) => {
+      if (isShort()) return enter()
+      leaveWelcome()
+      travel(enter, false, !touched)
+    })
+  }, [ready, welcomed])
   useEffect(() => {
     if (user) return
     setPlaying(null)
@@ -58,7 +72,8 @@ function Screen() {
     if (teacher) useWorld.setState({ shot: null })
   }, [teacher])
 
-  if (!ready) return <p className="loading">{L('Loading…', 'Getting ready')}</p>
+  // Behind the welcome the world is already being drawn, so that it is there when the clouds open.
+  if (!ready || !welcomed) return <main className="login"><Hole shot="login" /></main>
   if (!user) return <Login />
   if (user.role === 'teacher') return renewing ? <NewPassword onDone={() => setRenewing(false)} /> : <TeacherHome />
   if (!character) return <ChooseCharacter key={user.id} user={user} onDone={() => setDressing(true)} />

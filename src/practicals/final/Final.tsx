@@ -75,7 +75,7 @@ function Challenge({ country, turn, onExit, onAgain }: { country: Country; turn:
       label={L("අවසන් අභියෝගය", 'Final challenge')} page={stage === 'asking' ? page : undefined} onExit={onExit}
       scene={<GateScene key={`final-${country.number}-${turn}`} lamps={lamps} board={stage === 'asking' ? board : undefined} angle={stage === 'asking' ? angle : undefined} open={stage === 'opening'} closed={stage === 'won'} />}
     >
-      {stage === 'won' ? <Result title={L(`${country.name} රට දිනුවා!`, `You won ${country.name}!`)} practical={country.final} part="1" stars={stars} nextLabel="" onExit={onExit} exitLabel={L("Map එකට යමු", 'Go to the map')} />
+      {stage === 'won' ? <Result title={L(`${country.name} දිනුවා!`, `You won ${country.name}!`)} practical={country.final} part="1" stars={stars} nextLabel="" onExit={onExit} exitLabel={L("Map එකට යමු", 'Go to the map')} />
         : stage === 'opening' ? <div className="quiz farm"><h2>{L(<>ලාම්පු {lit}ක් පත්තු වුණා. දොර ඇරෙනවා!</>, <>{lit} lamps are lit. The gate is opening!</>)}</h2></div>
         : stage === 'lost' ? (
           <div className="quiz farm">

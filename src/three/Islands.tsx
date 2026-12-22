@@ -9,6 +9,7 @@ import { LESSONS } from '../practicals/catalog'
 import type { Shore } from './Air'
 import { cloud } from './Air'
 import Chest from './Chest'
+import Crest, { Balloon, marks } from './Crest'
 import CountryMark, { IsleLock } from './CountryMark'
 import Child from './people/Child'
 import Hop from './Hop'
@@ -137,6 +138,8 @@ function Children() {
 export const hull = sculpt([
   { shape: ball, colour: '#ff7043', size: [0.62, 0.2, 0.24] }, { shape: ball, colour: '#ffd9a8', at: [0, 0.1, 0], size: [0.5, 0.12, 0.17] },
   { shape: ball, colour: '#8a5a33', at: [0, 0.6, 0], size: [0.025, 0.6, 0.025] },
+  // On the sail.
+  ...marks('#0d5c63', 0.34, [0.2, 0.53, 0.012]),
 ])
 export const sail = new THREE.BufferGeometry()
 sail.setAttribute('position', new THREE.Float32BufferAttribute([0.04, 0.2, 0, 0.62, 0.25, 0, 0.04, 1.2, 0, -0.04, 0.25, 0, -0.42, 0.25, 0, -0.04, 1, 0], 3))
@@ -172,9 +175,14 @@ export default function Islands({ places }: { places: Place[] }) {
     })
   })), [places])
   const clouds = useRef<THREE.Group>(null)
+  const tall = useThree((s) => s.size.width < s.size.height * 1.05)
   const depth = Math.min(...places.map((p) => p.z))
   const chest = useWorld((s) => s.chest?.isle)
   const walking = useWorld((s) => s.hop?.step === 'walk')
+  const shot = useWorld((s) => s.shot)
+  // The balloon stays out of the way of the boat.
+  const travelling = useWorld((s) => s.voyage !== null)
+  const [first] = places
   const sailing = useWorld((s) => s.voyage?.step === 'sail')
   useFrame(({ clock }) => {
     clouds.current?.children.forEach((c, i) => {
@@ -187,6 +195,8 @@ export default function Islands({ places }: { places: Place[] }) {
       {places.map((place, i) => <Island key={place.id} place={place} index={i} />)}
       {COUNTRIES.map((c, i) => <CountryMark key={c.id} index={i} places={places} />)}
       <mesh geometry={floats} material={smooth} />
+      {shot === 'login' && <Crest position={[first.x, 2.5, first.z - 1.5]} scale={1} />}
+      {shot === 'world' && !travelling && <Balloon position={tall ? [5, 1.8, 3.4] : [-9.5, 3, -9.5]} scale={tall ? 2.2 : 1.9} />}
       <Boat centre={[0, depth - 4.2]} />
       {places.map((place) => <IsleLock key={place.id} place={place} />)}
       {chest && <Chest key={chest} places={places} />}

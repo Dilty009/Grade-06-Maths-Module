@@ -30,7 +30,7 @@ function onMap(all: Place[], shot: Shot, country: number | null, chest?: string)
     return { focus: v(x + 0.1, 0.78, z + 1), from: v(0, 0.13, 1), keep: [v(x - 0.65, 0, z + 1), v(x + 0.85, 0, z + 1), v(x + 0.1, 1.98, z + 1), v(x + 0.1, -0.08, z + 1.2)], fill: 0.95 }
   }
   if (shot === 'login') {
-    return { focus: v(x, 0.7, z), from: v(0.25, 0.3, 1), keep: [v(x - 2.3, 0, z), v(x + 2.3, 0, z), v(x, 2.1, z), v(x, -0.9, z + 2)], fill: 0.95 }
+    return { focus: v(x, 1.6, z), from: v(0.12, 0.14, 1), keep: [v(x - 2.3, 0, z), v(x + 2.3, 0, z), v(x, 3.95, z - 1.5), v(x, -0.6, z + 2)], fill: 0.97 }
   }
   // Space below for the name buttons, which look bigger from far away.
   const room = shot === 'world' ? 5 : 2.6

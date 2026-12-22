@@ -1,5 +1,6 @@
 import { L } from '../lang'
 import { useEffect } from 'react'
+import { Logo, Mark, TAG } from '../brand/Logo'
 import type { StudentUser } from '../backend/types'
 import type { Standing } from '../countries'
 import { cheer } from '../fx/bus'
@@ -42,7 +43,7 @@ export default function Passport({ user, standing, fresh, onClose }: { user: Stu
     <div className="veil">
       <section className="passport" role="dialog" aria-modal="true" aria-label="Passport">
         <header>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3.500 3 3.500 15 0 18M12 3c-3.500 3-3.500 15 0 18" /></svg>
+          <Mark />
           <div><small>{L('ගණිත ලෝකයේ passport එක', 'Passport of the World of Maths')}</small><h2>{user.name}</h2></div>
         </header>
         <ul>
@@ -50,10 +51,12 @@ export default function Passport({ user, standing, fresh, onClose }: { user: Stu
             <li key={country.id} className={won ? (fresh === i ? 'stamped fresh-stamp' : 'stamped') : ''}>
               <span>{won ? <Stamp index={i} won={won.updatedAt} /> : <i>?</i>}</span>
               <strong>{country.name}</strong>
+              <small>{country.module}</small>
               <small>{won ? L('ඉවරයි!', 'Finished!') : done === of ? L('අවසන් අභියෝගය ඉතුරුයි', 'The final challenge is left') : `Levels ${done}/${of}`}</small>
             </li>
           ))}
         </ul>
+        <div className="brand"><Logo /><span>{TAG}</span></div>
         {every && <p className="notice">{L(<>රටවල් {standing.length} ම දිනුවා! ඔයා ගණිත ලෝකයේ ගවේෂකයෙක්.</>, <>You won all {standing.length} countries! You are an explorer of the World of Maths.</>)}</p>}
         <button className="main" autoFocus onClick={() => { play('tap'); onClose() }}>{fresh !== null && !every ? L('ගමන දිගට ම යමු', 'Continue the journey') : 'OK'}</button>
       </section>

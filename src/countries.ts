@@ -1,4 +1,5 @@
 import type { Progress } from './backend/types'
+import { L } from './lang'
 import { ACTIVITIES, LESSONS } from './practicals/catalog'
 
 /** The three modules of the pupils' textbook. On the map each is a country, and its lessons are the islands. */
@@ -6,13 +7,21 @@ export interface Country {
   id: string
   /** From 1, as in the textbook. This is also the number the teacher's openings are saved under. */
   number: number
+  /** Its name on the map. */
   name: string
+  /** The name of the module in the textbook, shown small so that a child finds the same place in the book. */
+  module: string
   /** The practical under which its final challenge is saved. */
   final: string
   lessons: string[]
 }
-export const COUNTRIES: Country[] = [...new Set(LESSONS.map((l) => l.module))].map((name, i) => ({
-  id: `country-${i + 1}`, number: i + 1, name, final: `final-${i + 1}`, lessons: LESSONS.filter((l) => l.module === name).map((l) => l.id),
+/** The names of the countries, in the order of the modules. To rename a country, change it here only. */
+const NAMES = [L('ඉලක්කම් දේශය', 'Number Land'), L('හැඩතල දේශය', 'Shape Land'), L('රටා රාජධානිය', 'Pattern Kingdom')]
+/** Sinhala only: "in the country of ...". */
+export const inside = (name: string) => (name.endsWith('ය') ? `${name.slice(0, -1)}යේ` : `${name} රටේ`)
+
+export const COUNTRIES: Country[] = [...new Set(LESSONS.map((l) => l.module))].map((module, i) => ({
+  id: `country-${i + 1}`, number: i + 1, name: NAMES[i], module, final: `final-${i + 1}`, lessons: LESSONS.filter((l) => l.module === module).map((l) => l.id),
 }))
 export const countryOf = (lesson: string) => COUNTRIES.findIndex((c) => c.lessons.includes(lesson) || c.final === lesson)
 

@@ -1,6 +1,7 @@
 import { changeMedium, EN, L } from '../lang'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { backend } from '../backend'
+import { Logo, TAG } from '../brand/Logo'
 import type { ClassRoom, NewLogin, Opening, Student } from '../backend/types'
 import { messageFor } from '../screens/Login'
 import { useApp } from '../store'
@@ -48,6 +49,7 @@ export default function TeacherHome() {
   const room = classes?.find((c) => c.id === open)
   return (
     <main className="page teacher">
+      <div className="brand"><Logo /><span>{TAG}</span></div>
       <header className="classbar">
         <div className="classes" role="group" aria-label={L("පන්ති", 'Classes')}>
           {classes?.map((c) => <button key={c.id} aria-pressed={c.id === open} onClick={() => setOpen(c.id)}>{c.name}</button>)}

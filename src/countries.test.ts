@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { Progress } from './backend/types'
-import { COUNTRIES, countryOf, standings } from './countries'
+import { COUNTRIES, countryOf, inside, standings } from './countries'
 import { ACTIVITIES } from './practicals/catalog'
 
 const row = (practical: string, part: string, stars = 1): Progress => ({ practical, part, stars, feeling: 0, updatedAt: '2026-12-22T00:00:00Z' })
@@ -11,6 +11,11 @@ it('has the modules of the contents page', () => {
   expect(COUNTRIES.map((c) => c.lessons.length)).toEqual([3, 2, 3])
   expect(countryOf('time')).toBe(1)
   expect(countryOf('final-3')).toBe(2)
+})
+it('has a name for each country, next to the name of the module', () => {
+  expect(COUNTRIES.every((c) => c.name && c.module && c.name !== c.module)).toBe(true)
+  expect(inside('හැඩතල දේශය')).toBe('හැඩතල දේශයේ')
+  expect(inside('සංඛ්‍යා I')).toBe('සංඛ්‍යා I රටේ')
 })
 it('opens a country only after the final challenge of the one before', () => {
   expect(open([])).toEqual([true, false, false])

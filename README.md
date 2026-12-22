@@ -1,6 +1,6 @@
-# 6 ශ්‍රේණිය ගණිතය
+# The Maths Class · 6 ශ්‍රේණිය ගණිතය
 
-Grade 6 maths practicals (Sri Lanka, Sinhala and English medium) as 3D activities in the browser. Works on phones and computers, and offline after the first load.
+The app of The Maths Class (#themathsclz). Grade 6 maths practicals (Sri Lanka, Sinhala and English medium) as 3D activities in the browser. Works on phones and computers, and offline after the first load.
 
 ## Run
 
@@ -33,7 +33,16 @@ Work goes to `dev` first. `main` is the live site and only gets work that has be
 
 Before merging the countries to `main`, apply `supabase/migrations/20261224000000_openings.sql` to the live database. It only adds a table.
 
+## The brand
+
+- `src/brand/paths.ts` holds the logo as lines, traced from its owner's picture files (1000 and 3000 pixels wide). Do not change its shapes; use it in black or white. `Logo.tsx` draws it on a page, `src/three/Crest.tsx` as the great coin on the first screen and on the balloon over the map.
+- The welcome is written in `index.html`, so that it also covers the time in which the app loads. `src/brand/welcome.ts` ends it: after four seconds or at a touch, once each time the app is opened.
+- The pictures in `public/` for the home screen show the same mark. Phones keep the old picture until the app is added to the home screen again.
+- The brand stays out of the practicals.
+
 ## Countries
+
+The names of the countries are in one line, `NAMES` in `src/countries.ts`. The name of the module in the textbook is always shown small next to it.
 
 Each module of the textbook is a country (`src/countries.ts`), its lessons are islands. A country opens when the final challenge of the one before is won, or when the teacher opens it for a child or the class. The final challenge opens when every level of the country is done, with any number of stars. Inside a country the islands open one after the other, each when every level of the one before is finished; a country opened by the teacher has all its lesson islands open. Each finished island gives a treasure chest with one thing for the child's character (`lesson` in `src/wardrobe.ts`); the right to it comes from the saved results, not from the device. The final's questions are in `src/practicals/final/pool.ts`: 8 are asked, and 6 right at the first try open the gate. A country where a child has already played never closes.
 

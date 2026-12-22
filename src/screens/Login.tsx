@@ -2,6 +2,7 @@ import { changeMedium, L, medium } from '../lang'
 import { useState, type FormEvent } from 'react'
 import { backend } from '../backend'
 import { TRIAL_LOGIN } from '../backend/local'
+import { Logo, TAG } from '../brand/Logo'
 import { BackendError, type User } from '../backend/types'
 import { useApp } from '../store'
 import Hole from '../three/Hole'
@@ -55,8 +56,9 @@ export default function Login() {
     <main className="login">
       <Hole shot="login" />
       <div className="sheet">
-        <h1>{L('6 ශ්‍රේණිය ගණිතය', 'Grade 6 Mathematics')}</h1>
-        <p className="lead">{L('අතින් අල්ලලා, හදලා, හොයාගෙන ඉගෙන ගමු', 'Touch, build, discover and learn')}</p>
+        <Logo />
+        <h1>{L('ගණිත ලෝකයට ඔයාලව සාදරෙන් පිළිගන්නවා!', 'Welcome to the World of Maths!')}</h1>
+        <p className="lead">{L('6 ශ්‍රේණිය ගණිතය', 'Grade 6 Mathematics')} <b>{TAG}</b></p>
         <div className="mediums" role="group" aria-label="Medium">
           <button lang="si" aria-pressed={medium === 'si'} onClick={() => changeMedium('si')}><b>සිංහල</b> medium</button>
           <button lang="en" aria-pressed={medium === 'en'} onClick={() => changeMedium('en')}><b>English</b> medium</button>

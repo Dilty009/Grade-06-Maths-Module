@@ -1,6 +1,7 @@
 import { L } from '../lang'
 import { useState, type FormEvent } from 'react'
 import { backend } from '../backend'
+import { Logo, TAG } from '../brand/Logo'
 import { messageFor } from './Login'
 import PasswordField from './PasswordField'
 
@@ -23,6 +24,7 @@ export default function NewPassword({ onDone }: { onDone(): void }) {
   }
   return (
     <main className="page teacher">
+      <div className="brand"><Logo /><span>{TAG}</span></div>
       <h1>{L('අලුත් password එකක්', 'A new password')}</h1>
       <form className="card" onSubmit={save}>
         <p className="error" role="alert">{error}</p>
