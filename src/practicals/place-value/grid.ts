@@ -3,20 +3,28 @@ import { AT_PLACES } from './zones'
 
 export interface Race {
   id: string
+  name: string
   size: number
+  /** The grid and the questions printed in the pupils' textbook. The others are made afresh for every race. */
+  book?: boolean
   /** Lengths that are asked for by the name of their highest place. */
   lengths: number[]
   extremes: ('largest' | 'smallest')[]
 }
 
-// The race of the student book, pp. 18-20: a 12 by 12 grid at a minute a question, with two smaller grids before it.
-// The digits are new in every race, so the answers cannot be copied from a friend.
+// The race of the pupils' textbook, pp. 18-20, and two smaller ones for more practice.
 export const RACES: Race[] = [
-  { id: '1', size: 8, lengths: [6, 8], extremes: ['largest'] },
-  { id: '2', size: 10, lengths: [8, 9, 10], extremes: ['smallest'] },
-  { id: '3', size: 12, lengths: [9, 10, 11, 12], extremes: ['largest', 'smallest'] },
+  { id: '1', name: 'පොතේ කොටුව', size: 12, book: true, lengths: [9, 10, 11, 12], extremes: ['largest', 'smallest'] },
+  { id: '2', name: 'පුහුණුව 8 × 8', size: 8, lengths: [6, 8], extremes: ['largest'] },
+  { id: '3', name: 'පුහුණුව 10 × 10', size: 10, lengths: [8, 9, 10], extremes: ['smallest'] },
+]
+const BOOK_ROWS = [
+  '54012■■130■5', '65■727218■57', '397■55055775', '589650005■62', '0■566■673149', '355666748993',
+  '545■■359550■', '54351155■857', '810459204795', '502978459■■0', '■39189016728', '■8723■■92047',
 ]
 export const SECONDS_A_QUESTION = 60
+/** The book gives ten minutes. */
+export const limitOf = (race: Race, questions: number) => (race.book ? 600 : questions * SECONDS_A_QUESTION)
 
 /** A number in the grid: from one black square (or the edge) to the next. */
 export interface Run { cells: number[]; number: number; down: boolean }
@@ -61,6 +69,60 @@ export function findRuns(cells: (number | null)[], size: number): Run[] {
   return runs
 }
 
+const ofLength = (runs: Run[], length: number) => runs.filter((r) => lengthOf(r) === length)
+
+function byWords(run: Run, words: string): Task {
+  const length = lengthOf(run)
+  const first = ['ඒකක', 'දහස්', 'මිලියන', 'බිලියන'][Math.ceil(length / 3) - 1]
+  return {
+    ask: `"${words}" හොයන්න`, answers: [run],
+    hint: (r) => lengthOf(r) === length ? 'කලාප වෙන වෙන ම කියවලා බලන්න' : `මේකට ඉලක්කම් ${length}ක් තියෙනවා. ${first} කලාපයෙන් පටන් ගන්න`,
+  }
+}
+const byDigit = (runs: Run[], place: number, digit: number): Task => ({
+  ask: `${AT_PLACES[place]} ${digit} ඉලක්කම තියෙන සංඛ්‍යාවක් හොයන්න`,
+  answers: runs.filter((r) => lengthOf(r) > place && digitAt(r.number, place) === digit),
+  hint: (run) => lengthOf(run) > place
+    ? `ඔයාගේ සංඛ්‍යාවේ ${AT_PLACES[place]} තියෙන්නේ ${digitAt(run.number, place)}`
+    : `ඔයාගේ සංඛ්‍යාව ${placeName(place)} වෙනකල් යන්නේ නැහැ`,
+})
+const byLength = (runs: Run[], length: number): Task => ({
+  ask: `${placeName(length - 1)} තෙක් ඉලක්කම් තියෙන සංඛ්‍යාවක් හොයන්න`, answers: ofLength(runs, length),
+  hint: (run) => lengthOf(run) < length
+    ? `ඔයාගේ සංඛ්‍යාව යන්නේ ${placeName(lengthOf(run) - 1)} තෙක් විතරයි`
+    : `ඔයාගේ සංඛ්‍යාව ${placeName(lengthOf(run) - 1)} තෙක් යනවා, ඒක වැඩියි`,
+})
+function byRank(runs: Run[], length: number, want: 'largest' | 'smallest'): Task {
+  const numbers = ofLength(runs, length).map((r) => r.number)
+  const best = want === 'largest' ? Math.max(...numbers) : Math.min(...numbers)
+  return {
+    ask: `${placeName(length - 1)} තෙක් ඉලක්කම් තියෙන ${want === 'largest' ? 'විශාල ම' : 'කුඩා ම'} සංඛ්‍යාව හොයන්න`,
+    answers: runs.filter((r) => r.number === best && lengthOf(r) === length),
+    hint: (run) => lengthOf(run) === length
+      ? `මීටත් වඩා ${want === 'largest' ? 'විශාල' : 'කුඩා'} එකක් තියෙනවා`
+      : `ඉලක්කම් ${length}ක් තියෙන සංඛ්‍යා විතරක් බලන්න`,
+  }
+}
+
+/** The printed grid, with the questions of the book in their order. */
+export function bookGrid(): Grid {
+  const cells = BOOK_ROWS.flatMap((row) => [...row].map((c) => (c === '■' ? null : Number(c))))
+  const size = BOOK_ROWS.length
+  // A few stretches begin with 0, so they are not numbers of that length.
+  const runs = findRuns(cells, size).filter((r) => cells[r.cells[0]] !== 0)
+  const named = (n: number, words: string) => byWords(runs.find((r) => r.number === n)!, words)
+  return {
+    size, cells, runs,
+    tasks: [
+      named(57649059, 'පනස් හත් මිලියන හයසිය හතළිස් නව දහස් පනස් නවය'),
+      named(589650005, 'පන්සිය අසූ නව මිලියන හයසිය පනස් දහස් පහ'),
+      named(92047, 'අනූ දෙදහස් හතළිස් හත'),
+      ...[9, 10, 11, 12].map((length) => byLength(runs, length)),
+      byDigit(runs, 6, 6), byRank(runs, 5, 'largest'), byRank(runs, 5, 'smallest'), byRank(runs, 8, 'largest'),
+    ],
+  }
+}
+
 const pick = <T,>(list: T[], random: () => number) => list[Math.floor(random() * list.length)]
 
 function tryGrid(race: Race, random: () => number): Grid | null {
@@ -84,60 +146,37 @@ function tryGrid(race: Race, random: () => number): Grid | null {
     black.has(turned ? (cell % size) * size + Math.floor(cell / size) : cell) ? null : Math.floor(random() * 10))
   for (const run of findRuns(cells, size)) if (cells[run.cells[0]] === 0) cells[run.cells[0]] = 1 + Math.floor(random() * 9)
   const runs = findRuns(cells, size)
-  const ofLength = (length: number) => runs.filter((r) => lengthOf(r) === length)
-
   const named = runs.filter((r) => inWords(r.number) && runs.filter((o) => o.number === r.number).length === 1)
   if (!named.length) return null
   const spoken = pick(named, random)
-  const tasks: Task[] = [{
-    ask: `"${inWords(spoken.number)}" හොයන්න`, answers: [spoken],
-    hint: (run) => lengthOf(run) === 5 ? 'කලාප දෙක වෙන වෙන ම කියවලා බලන්න' : 'මේකට ඉලක්කම් 5ක් තියෙනවා. දහස් කලාපයෙන් පටන් ගන්න',
-  }]
+  const tasks: Task[] = [byWords(spoken, inWords(spoken.number)!)]
 
   const place = race.size === 8 ? 5 : 6
   const long = runs.filter((r) => lengthOf(r) > place && digitAt(r.number, place) > 0)
   if (!long.length) return null
-  const digit = digitAt(pick(long, random).number, place)
-  tasks.push({
-    ask: `${AT_PLACES[place]} ${digit} ඉලක්කම තියෙන සංඛ්‍යාවක් හොයන්න`,
-    answers: runs.filter((r) => lengthOf(r) > place && digitAt(r.number, place) === digit),
-    hint: (run) => lengthOf(run) > place
-      ? `ඔයාගේ සංඛ්‍යාවේ ${AT_PLACES[place]} තියෙන්නේ ${digitAt(run.number, place)}`
-      : `ඔයාගේ සංඛ්‍යාව ${placeName(place)} වෙනකල් යන්නේ නැහැ`,
-  })
+  tasks.push(byDigit(runs, place, digitAt(pick(long, random).number, place)))
 
   for (const length of race.lengths) {
-    if (!ofLength(length).length) return null
-    tasks.push({
-      ask: `${placeName(length - 1)} තෙක් ඉලක්කම් තියෙන සංඛ්‍යාවක් හොයන්න`, answers: ofLength(length),
-      hint: (run) => lengthOf(run) < length
-        ? `ඔයාගේ සංඛ්‍යාව යන්නේ ${placeName(lengthOf(run) - 1)} තෙක් විතරයි`
-        : `ඔයාගේ සංඛ්‍යාව ${placeName(lengthOf(run) - 1)} තෙක් යනවා, ඒක වැඩියි`,
-    })
+    if (!ofLength(runs, length).length) return null
+    tasks.push(byLength(runs, length))
   }
 
   let lengths = [4, 5, 6, 7, 8].filter((l) => {
-    const numbers = new Set(ofLength(l).map((r) => r.number))
-    return numbers.size > 2 && numbers.size < 7 && numbers.size === ofLength(l).length
+    const all = ofLength(runs, l)
+    const numbers = new Set(all.map((r) => r.number))
+    return numbers.size > 2 && numbers.size < 7 && numbers.size === all.length
   })
   for (const want of race.extremes) {
     if (!lengths.length) return null
     const length = pick(lengths, random)
     lengths = lengths.filter((l) => l !== length)
-    const sorted = [...ofLength(length)].sort((a, b) => a.number - b.number)
-    const word = want === 'largest' ? 'විශාල ම' : 'කුඩා ම'
-    tasks.push({
-      ask: `${placeName(length - 1)} තෙක් ඉලක්කම් තියෙන ${word} සංඛ්‍යාව හොයන්න`,
-      answers: [want === 'largest' ? sorted[sorted.length - 1] : sorted[0]],
-      hint: (run) => lengthOf(run) === length
-        ? `මීටත් වඩා ${want === 'largest' ? 'විශාල' : 'කුඩා'} එකක් තියෙනවා`
-        : `ඉලක්කම් ${length}ක් තියෙන සංඛ්‍යා විතරක් බලන්න`,
-    })
+    tasks.push(byRank(runs, length, want))
   }
   return { size, cells, runs, tasks: [tasks[0], ...shuffle(tasks.slice(1))] }
 }
 
 export function makeGrid(race: Race, random: () => number = Math.random): Grid {
+  if (race.book) return bookGrid()
   for (;;) {
     const grid = tryGrid(race, random)
     if (grid) return grid

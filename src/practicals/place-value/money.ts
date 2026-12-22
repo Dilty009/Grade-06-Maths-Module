@@ -4,6 +4,8 @@ export const MONEY_VALUE: Record<MoneyPlace, number> = { thousands: 1000, hundre
 
 export interface Purse {
   id: string
+  /** Page of the pupils' textbook. */
+  page: number
   owner: string
   /** Notes and coins in rupees. */
   money: number[]
@@ -13,14 +15,14 @@ export interface Purse {
 
 const times = (count: number, value: number) => Array.from({ length: count }, () => value)
 
-// The same amounts and digits as the student book, p. 5 to 7, with our own names.
+// The six people of the pupils' textbook, with their money and the digit asked of each.
 export const PURSES: Purse[] = [
-  { id: '1', owner: 'මල්කි', money: [...times(3, 100), ...times(5, 10), ...times(2, 1)], digit: 5 },
-  { id: '2', owner: 'දිනේෂ්', money: [500, ...times(2, 100), 5], digit: 5 },
-  { id: '3', owner: 'නදීෂා', money: [1000, ...times(2, 100), ...times(4, 1)], digit: 1 },
-  { id: '4', owner: 'රිස්වාන්', money: [...times(4, 100), ...times(3, 20), ...times(3, 1)], digit: 3 },
-  { id: '5', owner: 'කවිතා', money: [5000, 50, 20, 5, 1], digit: 7 },
-  { id: '6', owner: 'ටෙහාන්', money: [...times(3, 1000), 500, 5], digit: 3 },
+  { id: '1', page: 5, owner: 'සුසන්ත', money: [...times(3, 100), ...times(5, 10), ...times(2, 1)], digit: 5 },
+  { id: '2', page: 5, owner: 'චාමර', money: [500, ...times(2, 100), 5], digit: 5 },
+  { id: '3', page: 6, owner: 'රවි', money: [1000, ...times(2, 100), ...times(4, 1)], digit: 1 },
+  { id: '4', page: 6, owner: 'ලක්ෂ්මන්', money: [...times(4, 100), ...times(3, 20), ...times(3, 1)], digit: 3 },
+  { id: '5', page: 6, owner: 'නිපුන්', money: [5000, 50, 20, 5, 1], digit: 7 },
+  { id: '6', page: 7, owner: 'අජිත්', money: [...times(3, 1000), 500, 5], digit: 3 },
 ]
 
 export const isCoin = (value: number) => value <= 10

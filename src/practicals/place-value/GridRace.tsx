@@ -5,7 +5,7 @@ import Result from '../../screens/Result'
 import { useApp } from '../../store'
 import { PLACE_VALUE_GRID } from '../catalog'
 import Practical from '../Practical'
-import { between, makeGrid, raceStars, runOf, SECONDS_A_QUESTION, type Race, type Run } from './grid'
+import { between, limitOf, makeGrid, raceStars, runOf, type Race, type Run } from './grid'
 import { spaced, ZONES } from './zones'
 
 const GridScene = lazy(() => import('./GridScene'))
@@ -15,7 +15,7 @@ const NOTHING: number[] = []
 export default function GridRace({ race, onExit, onNext }: { race: Race; onExit(): void; onNext?: () => void }) {
   const record = useApp((s) => s.record)
   const grid = useMemo(() => makeGrid(race), [race])
-  const limit = grid.tasks.length * SECONDS_A_QUESTION
+  const limit = limitOf(race, grid.tasks.length)
   const [phase, setPhase] = useState<'ready' | 'look' | 'found' | 'done'>('ready')
   const [at, setAt] = useState(0)
   const [seconds, setSeconds] = useState(0)
@@ -67,6 +67,7 @@ export default function GridRace({ race, onExit, onNext }: { race: Race; onExit(
     // Not a whole number yet, so it is not counted as a mistake.
     setPicked(NOTHING)
     setMessage(cells.length < 2 ? 'පළවෙනි ඉලක්කමේ ඉඳන් අන්තිම ඉලක්කමට ඇඟිල්ල අදින්න' : 'සංඛ්‍යාව කළු කොටුවක ඉඳන් ඊළඟ කළු කොටුව දක්වා ම තෝරන්න')
+    if (cells.length > 1 && grid.cells[cells[0]] === 0) setMessage('0න් පටන් ගන්න කොටස් සංඛ්‍යා විදියට ගන්නේ නැහැ')
   }
   const next = () => {
     play('tap')
@@ -89,7 +90,7 @@ export default function GridRace({ race, onExit, onNext }: { race: Race; onExit(
   const answered = at + (phase === 'found' || phase === 'done' ? 1 : 0)
   return (
     <Practical
-      label={`තරඟය ${race.id}`} onExit={onExit}
+      label={race.name} page={race.book ? '18-20' : undefined} onExit={onExit}
       scene={(
         <GridScene
           key={race.id} size={grid.size} cells={grid.cells} picked={picked} found={!!found} locked={phase !== 'look'}

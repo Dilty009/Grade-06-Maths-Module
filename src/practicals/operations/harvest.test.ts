@@ -44,7 +44,7 @@ it('can solve every level', () => {
 })
 
 it('asks for the crate before the digit', () => {
-  const farm = startFarm(ADDITIONS[0])
+  const farm = startFarm({ id: '', page: '', sign: '+', a: 1476, b: 2318, story: '' })
   expect(writeDigit(farm, 4)).toEqual({ no: 'pack' })
   const packed = done(touch(farm, 0))
   expect(countIn(packed, 1)).toBe(9)
@@ -54,7 +54,7 @@ it('asks for the crate before the digit', () => {
 })
 
 it('opens crates across noughts, nearest first', () => {
-  const farm = startFarm(SUBTRACTIONS[3])
+  const farm = startFarm({ id: '', page: '', sign: '-', a: 50300, b: 23146, story: '' })
   expect(touch(farm, 0)).toEqual({ no: 'open' })
   expect(touch(farm, 4)).toEqual({ no: 'nearer' })
   const once = done(touch(farm, 2))

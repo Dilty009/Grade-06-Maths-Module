@@ -1,12 +1,38 @@
-export interface Sharing { id: string; total: number; friends: number }
+import type { Crop } from './goods'
 
-// Student book, pp. 37-40: sharing equally, the long way, with one remainder and one two-digit divisor.
+export interface Sharing {
+  id: string
+  /** Page of the pupils' textbook. */
+  page: string
+  total: number
+  /** Baskets that all get the same. */
+  friends: number
+  crop: Crop
+  story: string
+  /** One basket, as in "for each ...". */
+  each: string
+  /** What the answer stands for. */
+  meaning(answer: number): string
+}
+
+const plain = (id: string, page: string, total: number, friends: number): Sharing =>
+  ({ id, page, total, friends, crop: 'tomato', story: `${total} ÷ ${friends} බෙදන්න`, each: 'එක තැටියකට', meaning: (n) => `එක තැටියකට ${n}යි` })
 export const SHARINGS: Sharing[] = [
-  { id: '1', total: 72, friends: 3 },
-  { id: '2', total: 85, friends: 5 },
-  { id: '3', total: 438, friends: 3 },
-  { id: '4', total: 94, friends: 4 },
-  { id: '5', total: 168, friends: 12 },
+  {
+    id: '1', page: '38', total: 27, friends: 3, crop: 'okra', each: 'එක් කෙනෙකුට', meaning: (n) => `එක් කෙනෙකුට ${n}යි`,
+    story: 'බණ්ඩක්කා කරල් 27ක් නදීරා, යස්මින් සහ ගනේෂ්ට සමව බෙදන්න',
+  },
+  plain('2', '26', 96, 8),
+  {
+    // Rows of three: everyone takes one from each tray.
+    id: '3', page: '26', total: 64, friends: 3, crop: 'olive', each: 'එක තැටියකට', meaning: (n) => `${n} දෙනෙකුට දෙන්න පුළුවන්`,
+    story: 'වෙරළු ගෙඩි 64ක් එක් අයෙකුට 3 බැගින්. තැටි 3න් එක ගානේ දුන්නොත් කී දෙනෙකුටද?',
+  },
+  {
+    id: '4', page: '38', total: 195, friends: 15, crop: 'tomato', each: 'එක තැටියකට', meaning: (n) => `පැකට් ${n}යි`,
+    story: 'තක්කාලි 195ක් 15 බැගින් පැකට් කරමු. තැටි 15න් එක ගානේ ගත්තොත් පැකට් කීයද?',
+  },
+  plain('5', '40', 308, 11),
 ]
 
 export interface Lot {

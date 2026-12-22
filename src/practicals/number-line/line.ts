@@ -1,0 +1,71 @@
+/** A stretch of the number line with evenly spaced marks. */
+export interface Line {
+  from: number
+  to: number
+  step: number
+  /** The numbers written under their marks. */
+  shown: number[]
+  /** Letters that stand in for the numbers, from the left. */
+  names?: string[]
+}
+
+/** Writes a number as children read it: a real minus sign, which never parts from its digits. */
+export const num = (n: number) => (n < 0 ? `\u2212${-n}` : String(n))
+
+/** What is written at a mark. */
+export const nameOn = (line: Line, n: number) => line.names?.[(n - line.from) / line.step] ?? num(n)
+
+export const marksOf = ({ from, to, step }: Pick<Line, 'from' | 'to' | 'step'>) =>
+  Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step)
+
+const line = (from: number, to: number, step: number, every = step, shown?: number[]): Line =>
+  ({ from, to, step, shown: shown ?? marksOf({ from, to, step }).filter((n) => n % every === 0) })
+
+/** Numbers for the frog to find one by one. `page` is the page of the pupils' textbook the level comes from. With `order`, the child then puts them from small to large. */
+export interface Pond { id: string; line: Line; asks: number[]; order: boolean; page: number; /** What each number measures. */ about?: string[] }
+
+export const PONDS: Pond[] = [
+  { id: '1', page: 52, line: line(0, 9, 1), asks: [1, 3, 6], order: false },
+  {
+    id: '2', page: 52, line: line(0, 12, 1), asks: [1, 2, 9, 4, 12, 10], order: false,
+    about: ['🍞 පාන් පිටි 1 kg', '🍚 සීනි 2 kg', '🥔 අර්තාපල් 9 kg', '🎃 වට්ටක්කා 4 kg', '🔥 ගෑස් සිලින්ඩරය 12 kg', '🌾 සහල් 10 kg'],
+  },
+  {
+    id: '3', page: 53, line: line(0, 20, 1, 5), asks: [15, 5, 11, 19], order: false,
+    about: ['A කණ්ඩායමට ලකුණු 15', 'B කණ්ඩායමට ලකුණු 5', 'C කණ්ඩායමට ලකුණු 11', 'D කණ්ඩායමට ලකුණු 19'],
+  },
+  {
+    id: '4', page: 53, line: line(60, 100, 2, 10), asks: [62, 70, 78, 94, 100], order: false,
+    about: ['🥛 ඉරිදා කිරි ලීටර 62', '🥛 අඟහරුවාදා කිරි ලීටර 70', '🥛 සෙනසුරාදා කිරි ලීටර 78', '🥛 බදාදා සහ සිකුරාදා කිරි ලීටර 94', '🥛 සඳුදා කිරි ලීටර 100'],
+  },
+]
+
+export const DEEP_PONDS: Pond[] = [
+  { id: '1', page: 57, line: line(-5, 5, 1), asks: [4, -2, 0, 3, -4, -1], order: true },
+  { id: '2', page: 57, line: line(-5, 5, 1), asks: [3, -1, 0, 4, -5, 2], order: true },
+  { id: '3', page: 58, line: line(-6, 7, 1, 1, [-6, -5, -3, -2, -1, 1, 2, 4, 7]), asks: [-4, 0, 3, 5, 6], order: false },
+]
+
+export interface Gap { a: number; b: number; only?: '+' | '-' }
+export interface GapLevel { id: string; page: number; line: Line; gaps: Gap[] }
+
+export const GAPS: GapLevel[] = [
+  { id: '1', page: 65, line: line(0, 9, 1), gaps: [{ a: 0, b: 5 }, { a: 7, b: 9 }] },
+  { id: '2', page: 66, line: { ...line(1, 9, 1), names: [...'ABCDEFGHI'] }, gaps: [{ a: 1, b: 3 }, { a: 1, b: 4 }, { a: 3, b: 8 }, { a: 1, b: 5 }] },
+  { id: '3', page: 67, line: line(-4, 6, 1), gaps: [{ a: 1, b: 5 }, { a: -4, b: 0 }, { a: -4, b: 6, only: '+' }] },
+]
+
+/** The integers strictly between the two ends. */
+export const between = ({ a, b, only }: Gap) =>
+  marksOf({ from: a + 1, to: b - 1, step: 1 }).filter((n) => !only || (only === '+' ? n > 0 : n < 0))
+
+export type Flaw = 'missing' | 'end' | 'outside' | 'sign'
+
+/** What is wrong with the chosen numbers, or null when they are right. */
+export function flawIn(gap: Gap, picked: number[]): Flaw | null {
+  if (picked.some((n) => n === gap.a || n === gap.b)) return 'end'
+  if (picked.some((n) => n < gap.a || n > gap.b)) return 'outside'
+  const wanted = between(gap)
+  if (picked.some((n) => !wanted.includes(n))) return 'sign'
+  return picked.length < wanted.length ? 'missing' : null
+}

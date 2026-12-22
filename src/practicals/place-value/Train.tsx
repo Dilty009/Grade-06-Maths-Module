@@ -90,7 +90,7 @@ export default function Train({ cargo, onExit, onNext }: { cargo: Cargo; onExit(
   const written = digits.map((d, i) => d + (cuts.includes(digits.length - 1 - i) ? ' ' : '')).join('')
   return (
     <Practical
-      label={`දුම්රිය ${cargo.id}`} onExit={onExit}
+      label={`දුම්රිය ${cargo.id}`} page={cargo.page} onExit={onExit}
       scene={(
         <TrainScene
           key={cargo.id} digits={digits} cuts={cuts} trip={done ? 'gone' : loaded ? 'here' : 'coming'} onCut={cut}

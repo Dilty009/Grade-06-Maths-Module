@@ -13,6 +13,8 @@ export const AT_PLACES = [
 
 export interface Cargo {
   id: string
+  /** Page of the pupils' textbook. */
+  page: number
   number: number
   /** Where the number comes from. */
   about: string
@@ -24,14 +26,14 @@ export interface Cargo {
   place: number
 }
 
-// Numbers from the student book, pp. 9-14, from five digits up to twelve.
+// Numbers from the pupils' textbook, from five digits up to twelve.
 export const CARGOES: Cargo[] = [
-  { id: '1', number: 43582, about: 'ඉලක්කම් 5ක සංඛ්‍යාවක්', words: ['හතළිස් තුන්', 'පන්සිය අසූ දෙක'], zone: 1, place: 4 },
-  { id: '2', number: 1305552, about: 'කළුතර දිස්ත්‍රික්කයේ ජනගහනය, 2024', words: ['එක්', 'තුන්සිය පන්', 'පන්සිය පනස් දෙක'], zone: 2, place: 5 },
-  { id: '3', number: 2374461, about: 'කොළඹ දිස්ත්‍රික්කයේ ජනගහනය, 2024', words: ['දෙ', 'තුන්සිය හැත්තෑ හතර', 'හාරසිය හැට එක'], zone: 0, place: 4 },
-  { id: '4', number: 2433685, about: 'ගම්පහ දිස්ත්‍රික්කයේ ජනගහනය, 2024', words: ['දෙ', 'හාරසිය තිස් තුන්', 'හයසිය අසූ පහ'], zone: 1, place: 6 },
-  { id: '5', number: 1444885630, about: 'චීනයේ ජනගහනය, 2021', words: ['එක්', 'හාරසිය හතළිස් හතර', 'අටසිය අසූ පන්', 'හයසිය තිහ'], zone: 3, place: 9 },
-  { id: '6', number: 425837525620, about: 'ඉලක්කම් 12ක දැවැන්ත සංඛ්‍යාවක්', words: ['හාරසිය විසිපන්', 'අටසිය තිස්හත්', 'පන්සිය විසිපන්', 'හයසිය විස්ස'], zone: 2, place: 8 },
+  { id: '1', page: 9, number: 43582, about: 'ඉලක්කම් 5ක සංඛ්‍යාවක්', words: ['හතළිස් තුන්', 'පන්සිය අසූ දෙක'], zone: 1, place: 2 },
+  { id: '2', page: 10, number: 3954871, about: 'ඉලක්කම් 7ක සංඛ්‍යාවක්', words: ['තුන්', 'නවසිය පනස් හතර', 'අටසිය හැත්තෑ එක'], zone: 2, place: 5 },
+  { id: '3', page: 14, number: 1305552, about: 'කළුතර දිස්ත්‍රික්කයේ ජනගහනය, 2024', words: ['එක්', 'තුන්සිය පන්', 'පන්සිය පනස් දෙක'], zone: 1, place: 6 },
+  { id: '4', page: 14, number: 2374461, about: 'කොළඹ දිස්ත්‍රික්කයේ ජනගහනය, 2024', words: ['දෙ', 'තුන්සිය හැත්තෑ හතර', 'හාරසිය හැට එක'], zone: 0, place: 4 },
+  { id: '5', page: 11, number: 1444885630, about: 'චීනයේ ජනගහනය, 2021', words: ['එක්', 'හාරසිය හතළිස් හතර', 'අටසිය අසූ පන්', 'හයසිය තිහ'], zone: 3, place: 9 },
+  { id: '6', page: 12, number: 425837525620, about: 'ඉලක්කම් 12ක දැවැන්ත සංඛ්‍යාවක්', words: ['හාරසිය විසිපන්', 'අටසිය තිස්හත්', 'පන්සිය විසිපන්', 'හයසිය විස්ස'], zone: 2, place: 8 },
 ]
 
 export const digitsOfCargo = (cargo: Cargo) => [...String(cargo.number)].map(Number)

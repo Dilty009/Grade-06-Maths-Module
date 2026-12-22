@@ -1,19 +1,29 @@
-export interface Job { id: string; sign: '+' | '-'; a: number; b: number; story: string }
+export interface Job {
+  id: string
+  /** Page of the pupils' textbook. */
+  page: string
+  sign: '+' | '-'
+  a: number
+  b: number
+  story: string
+  /** Rupees are shown as coins and notes, everything else as goods. */
+  money?: boolean
+}
 
-// In the steps of the student book, pp. 28-32: from four digits up to six, column by column from the ones.
+// Stories and sums of the pupils' textbook, column by column from the ones.
 export const ADDITIONS: Job[] = [
-  { id: '1', sign: '+', a: 1476, b: 2318, story: 'උදේ තක්කාලි 1 476ක් නෙළුවා, හවස 2 318ක් නෙළුවා. ඔක්කොම කීයද?' },
-  { id: '2', sign: '+', a: 5637, b: 2895, story: 'පරණ කොටුවෙන් තක්කාලි 5 637යි, අලුත් කොටුවෙන් 2 895යි. ඔක්කොම කීයද?' },
-  { id: '3', sign: '+', a: 36478, b: 25304, story: 'ජනවාරි මාසේ තක්කාලි 36 478යි, පෙබරවාරි මාසේ 25 304යි. ඔක්කොම කීයද?' },
-  { id: '4', sign: '+', a: 58746, b: 27965, story: 'ලොරි දෙකක තක්කාලි 58 746යි, 27 965යි තියෙනවා. ඔක්කොම කීයද?' },
-  { id: '5', sign: '+', a: 240853, b: 168479, story: 'ගොවිපොළවල් දෙකක අස්වැන්න 240 853යි, 168 479යි. ඔක්කොම කීයද?' },
+  { id: '1', page: '27-28', sign: '+', a: 1850, b: 1400, money: true, story: 'සිතුම්ගේ තාත්තා ගොම පොහොර ට්‍රැක්ටරයකට රු. 1 850ක්, කොම්පෝස්ට් මලු දෙකකට රු. 1 400ක් වියදම් කළා. ඔක්කොම කීයද?' },
+  { id: '2', page: '28', sign: '+', a: 65589, b: 14503, story: 'එකතු කරන්න: 65 589 + 14 503' },
+  { id: '3', page: '29', sign: '+', a: 7305, b: 1897, story: 'එකතු කරන්න: 7 305 + 1 897' },
+  { id: '4', page: '29', sign: '+', a: 321009, b: 103117, story: 'එකතු කරන්න: 321 009 + 103 117' },
+  { id: '5', page: '29', sign: '+', a: 122448, b: 77553, story: 'ශ්‍රී ලංකාවේ තේ ඉඩම්: කුඩා වතු හිමියන්ට හෙක්ටයාර 122 448යි, තේ වතු 77 553යි. ඔක්කොම කීයද?' },
 ]
 export const SUBTRACTIONS: Job[] = [
-  { id: '1', sign: '-', a: 3482, b: 1257, story: 'තක්කාලි 3 482කින් 1 257ක් විකුණුවා. ඉතිරි කීයද?' },
-  { id: '2', sign: '-', a: 6325, b: 2748, story: 'තක්කාලි 6 325කින් 2 748ක් ලොරියට පැටෙව්වා. ඉතිරි කීයද?' },
-  { id: '3', sign: '-', a: 45061, b: 18724, story: 'තක්කාලි 45 061කින් 18 724ක් පොළට යැව්වා. ඉතිරි කීයද?' },
-  { id: '4', sign: '-', a: 50300, b: 23146, story: 'තක්කාලි 50 300කින් 23 146ක් යාළුවන්ට බෙදුවා. ඉතිරි කීයද?' },
-  { id: '5', sign: '-', a: 600205, b: 284637, story: 'තක්කාලි 600 205කින් 284 637ක් කර්මාන්තශාලාවට දුන්නා. ඉතිරි කීයද?' },
+  { id: '1', page: '30-31', sign: '-', a: 32483, b: 12268, money: true, story: 'සිතුම්ලාගේ එළවළු වියදම ගෙවත්තට කලින් රු. 32 483යි, පස්සේ රු. 12 268යි. කීයක් අඩු වුණාද?' },
+  { id: '2', page: '32', sign: '-', a: 4508, b: 1265, story: 'අඩු කරන්න: 4 508 - 1 265' },
+  { id: '3', page: '32', sign: '-', a: 61033, b: 7286, story: 'අඩු කරන්න: 61 033 - 7 286' },
+  { id: '4', page: '32', sign: '-', a: 23100, b: 12708, story: 'අඩු කරන්න: 23 100 - 12 708' },
+  { id: '5', page: '32', sign: '-', a: 854167, b: 481959, story: 'අඩු කරන්න: 854 167 - 481 959' },
 ]
 
 export const resultOf = (job: Job) => (job.sign === '+' ? job.a + job.b : job.a - job.b)

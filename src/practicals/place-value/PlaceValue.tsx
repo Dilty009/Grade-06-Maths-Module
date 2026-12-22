@@ -47,7 +47,7 @@ const SECTIONS: Section[] = [
     art: <span className="fan train" aria-hidden="true"><i>1</i><i>444</i><i>885</i></span>,
   },
   {
-    id: PLACE_VALUE_GRID, tone: 'violet', title: 'ඉලක්කම් කොටුවේ තරඟය', about: 'කොටුවේ හැංගුණු සංඛ්‍යා ඉබ්බාට කලින් හොයාගන්න.', names: RACES.map((r) => `${r.size} × ${r.size}`),
+    id: PLACE_VALUE_GRID, tone: 'violet', title: 'ඉලක්කම් කොටුවේ තරඟය', about: 'කොටුවේ හැංගුණු සංඛ්‍යා ඉබ්බාට කලින් හොයාගන්න.', names: RACES.map((r) => r.name),
     art: <span className="fan tiles" aria-hidden="true"><i>4</i><i /><i>7</i></span>,
   },
 ]
@@ -122,7 +122,7 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
 
   return (
     <Practical
-      label={`${set.id} කට්ටලය`} onExit={onExit}
+      label={`${set.id} කට්ටලය`} page="3-4" onExit={onExit}
       scene={<Scene key={set.id} cards={cards} slots={slots} hint={hint} onPlace={place} />}
     >
         {questions ? (

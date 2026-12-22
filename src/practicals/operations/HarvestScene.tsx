@@ -7,7 +7,7 @@ import DigitTile from '../../three/DigitTile'
 import { paint, write } from '../../three/paint'
 import Swarm, { type Item } from '../../three/Swarm'
 import { handTip } from '../../three/world'
-import { GOODS } from './goods'
+import { GOODS, MONEY } from './goods'
 import { CARRIED, countIn, type Farm, type Piece } from './harvest'
 import { COLUMN_COLOUR } from './text'
 
@@ -93,7 +93,7 @@ export default function HarvestScene({ farm, onTouch }: { farm: Farm; onTouch(pl
       {Array.from({ length: farm.columns }, (_, place) => (
         <Tray key={place} place={place} layout={layout} active={place === farm.column} onTouch={() => onTouch(place)} />
       ))}
-      <Swarm shapes={GOODS} items={items} most={MOST} />
+      <Swarm shapes={farm.job.money ? MONEY : GOODS} items={items} most={MOST} />
       {farm.digits.map((digit, place) => (
         <DigitTile
           key={place} digit={digit} colour={COLUMN_COLOUR[place]} size={Math.min(0.95, layout.pitch * 0.8)}

@@ -24,9 +24,9 @@ function sumOf(farm: Farm) {
 function why(farm: Farm, reason: Reason) {
   const count = countIn(farm, farm.column)
   const texts: Record<Reason, string> = {
-    few: `මෙතන තියෙන්නේ ${count}යි. 10ක් නැති නිසා පෙට්ටියකට දාන්න ඕන නැහැ`,
+    few: `මෙතන තියෙන්නේ ${count}යි. 10ක් නැති නිසා ඊළඟ තැටියට යවන්න ඕන නැහැ`,
     pack: `${count}ක් තියෙනවා. මුලින් තැටිය ඔබලා, 10ක් ඊළඟ තැටියට යවන්න`,
-    open: `${count}න් ${toTake(farm)}ක් අයින් කරන්න බැහැ. වම් පැත්තේ තැටියෙන් එකක් කඩන්න`,
+    open: `${count}න් ${toTake(farm)}ක් අයින් කරන්න බැහැ. වම් පැත්තේ තැටියෙන් එකක් ${farm.job.money ? 'මාරු කරගන්න' : 'කඩන්න'}`,
     nearer: 'ඊට වඩා ළඟ තැටියකින් එකක් ගන්න පුළුවන්',
     enough: 'මෙතන ඇති තරම් තියෙනවා. වම් පැත්තෙන් ගන්න ඕන නැහැ',
     take: `මුලින් දිලිසෙන තැටිය ඔබලා, ${toTake(farm)}ක් අයින් කරන්න`,
@@ -64,7 +64,7 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
     setFarm(next)
     if (job.sign === '+') setMessage(`10ක් එකතු වෙලා ${AT_PLACES[farm.column + 1]} 1ක් වුණා! දැන් ඉතිරි ගණන ලියන්න`)
     else if (place === farm.column) setMessage('දැන් ඉතිරි ගණන ලියන්න')
-    else setMessage(`එකක් කැඩුවාම ${AT_PLACES[place - 1]} 10ක් වුණා! ${countIn(next, farm.column) < toTake(next) ? 'තව එක පාරක් කඩන්න' : `දැන් ${toTake(next)}ක් අයින් කරන්න`}`)
+    else setMessage(`එකක් ${job.money ? 'මාරු කළාම' : 'කැඩුවාම'} ${AT_PLACES[place - 1]} 10ක් වුණා! ${countIn(next, farm.column) < toTake(next) ? 'තව එක පාරක් කරන්න' : `දැන් ${toTake(next)}ක් අයින් කරන්න`}`)
   }
   const put = (digit: number) => {
     const move = writeDigit(farm, digit)
@@ -101,18 +101,18 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
   })
   return (
     <Practical
-      label={job.sign === '+' ? 'එකතු කිරීම' : 'අඩු කිරීම'} onExit={onExit}
+      label={job.sign === '+' ? 'එකතු කිරීම' : 'අඩු කිරීම'} page={job.page} onExit={onExit}
       scene={<HarvestScene key={job.id} farm={farm} onTouch={press} />}
     >
       {done ? (
         <Result
           title={`${spaced(job.a)} ${job.sign} ${spaced(job.b)} = ${spaced(resultOf(job))}`} practical={practical} part={job.id} stars={stars}
-          nextLabel="ඊළඟ අස්වැන්නට" onNext={onNext} onExit={onExit}
+          nextLabel="ඊළඟ එකට" onNext={onNext} onExit={onExit}
         />
       ) : (
         <div className="quiz farm">
           {/* A number is never broken over two lines. */}
-          <h2>{job.story.replace(/(\d) (?=\d)/g, '$1\u00a0')}</h2>
+          <h2>{job.story.replace(/(\d|රු\.) (?=\d)/g, '$1\u00a0')}</h2>
           <div className="working" style={{ gridTemplateColumns: `auto repeat(${farm.columns}, auto)` }}>
             <span />{cells('small', columns.map((place) => farm.notes[place] ?? ''))}
             <span />{cells(job.sign === '-' ? 'first' : '', row(job.a)).map((cell, i) => (job.sign === '-' && farm.notes[columns[i]] !== null ? <s key={cell.key}>{cell}</s> : cell))}

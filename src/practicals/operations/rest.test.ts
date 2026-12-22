@@ -50,12 +50,13 @@ it('shares equally, with every lot in its own place', () => {
 })
 
 it('writes long division like the book', () => {
-  const lines = linesOf(solve(startShare({ id: '', total: 195, friends: 15 })))
+  const lines = linesOf(solve(startShare(SHARINGS[3])))
   expect(lines.map((l) => l.text)).toEqual(['15', '45', '45', '0'])
   expect(lines.map((l) => l.place)).toEqual([1, 0, 0, 0])
 })
 
-it('has whole prices', () => {
+it('has the bill of the book, with whole prices', () => {
+  expect(POSTERS.flatMap((p) => p.goods).reduce((sum, v) => sum + v.paid, 0)).toBe(87540)
   for (const v of POSTERS.flatMap((p) => p.goods)) {
     expect(Number.isInteger(kiloPrice(v))).toBe(true)
     expect(Number.isInteger(quarterPrice(v))).toBe(true)

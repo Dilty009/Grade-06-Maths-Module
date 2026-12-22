@@ -4,12 +4,13 @@ import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { useApp } from '../../store'
 import Practical from '../Practical'
+import type { Crop } from './goods'
 import { farmStars } from './harvest'
 import { give, leading, linesOf, openPile, pileOf, quotient, remainder, startShare, type Share, type Sharing } from './share'
 import { COLUMN_COLOUR } from './text'
 
 const ShareScene = lazy(() => import('./ShareScene'))
-const GOODS_NAME = ['තක්කාලි', 'මලු', 'පෙට්ටි']
+const CROP_NAME: Record<Crop, string> = { tomato: 'තක්කාලි', okra: 'බණ්ඩක්කා', olive: 'වෙරළු' }
 
 /** Whether the pile must be opened before anything can be written. */
 const mustOpen = (share: Share) =>
@@ -17,10 +18,10 @@ const mustOpen = (share: Share) =>
 
 function prompt(share: Share) {
   const count = pileOf(share).length
-  const name = GOODS_NAME[share.place]
+  const name = [CROP_NAME[share.sharing.crop], 'මලු', 'පෙට්ටි'][share.place]
   if (share.written) return `හරි! ${name} ${count}ක් ඉතිරියි. ගොඩ ඔබලා ඒවා කඩන්න`
-  if (mustOpen(share)) return `${name} ${count}ක් හැමෝට ම මදි. ගොඩ ඔබලා ඒවා කඩන්න`
-  return `${name} ${count}ක් තියෙනවා. එක් කෙනෙකුට කීයද?`
+  if (mustOpen(share)) return `${name} ${count}ක් ${share.sharing.friends}ට බෙදන්න මදි. ගොඩ ඔබලා ඒවා කඩන්න`
+  return `${name} ${count}ක් තියෙනවා. ${share.sharing.each} කීයද?`
 }
 
 /** Sharing from the biggest place down, with the long division of the book written beside it. */
@@ -45,7 +46,7 @@ export default function Divide({ sharing, practical, onExit, onNext }: { sharing
   const open = () => {
     if (solved) return
     const move = openPile(share)
-    if ('no' in move) return nudge(move.no === 'last' ? 'තක්කාලි ගෙඩියක් කඩන්න බැහැ' : 'මුලින් එක් කෙනෙකුට කීයද කියලා ලියන්න')
+    if ('no' in move) return nudge(move.no === 'last' ? 'මේවා කඩන්න බැහැ' : `මුලින් ${sharing.each} කීයද කියලා ලියන්න`)
     play('found')
     setShare(move.share)
     setMessage(prompt(move.share))
@@ -55,13 +56,13 @@ export default function Divide({ sharing, practical, onExit, onNext }: { sharing
     if ('no' in move) {
       const count = pileOf(share).length
       if (move.no === 'open') return nudge('මුලින් ගොඩ ඔබලා කඩන්න')
-      return nudge(move.no === 'big' ? `${friends} × ${digit} = ${friends * digit}. තියෙන්නේ ${count}යි, ඒ නිසා මදි` : `එක් කෙනෙකුට මීට වඩා දෙන්න පුළුවන්. ${count}න් ${friends} ඒවා කීයද?`, true)
+      return nudge(move.no === 'big' ? `${friends} × ${digit} = ${friends * digit}. තියෙන්නේ ${count}යි, ඒ නිසා මදි` : `${sharing.each} මීට වඩා දෙන්න පුළුවන්. ${count}න් ${friends} ඒවා කීයද?`, true)
     }
     setShare(move.share)
     const finished = move.share.place < 0
     play(finished ? 'right' : 'deal')
     cheer(finished ? 2 : 1)
-    setMessage(finished ? `නියමයි! එක් කෙනෙකුට ${quotient(sharing)}යි${left ? `, ඉතිරි ${left}යි` : ''}` : prompt(move.share))
+    setMessage(finished ? `නියමයි! ${sharing.meaning(quotient(sharing))}${left ? `, ඉතිරි ${left}යි` : ''}` : prompt(move.share))
   }
 
   const length = String(total).length
@@ -72,12 +73,12 @@ export default function Divide({ sharing, practical, onExit, onNext }: { sharing
     <span key={`${row}${i}`} className={kind} style={{ gridColumn: column(place + text.length - 1 - i), gridRow: row }}>{digit}</span>
   ))
   return (
-    <Practical label={`${total} ÷ ${friends}`} onExit={onExit} scene={<ShareScene key={sharing.id} share={share} ready={!solved && mustOpen(share)} onOpen={open} />}>
+    <Practical label={`${total} ÷ ${friends}`} page={sharing.page} onExit={onExit} scene={<ShareScene key={sharing.id} share={share} ready={!solved && mustOpen(share)} onOpen={open} />}>
       {done ? (
         <Result title={result} practical={practical} part={sharing.id} stars={stars} nextLabel="ඊළඟ බෙදීමට" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm">
-          <h2>තක්කාලි {total}ක් යාළුවෝ {friends} දෙනෙකුට සමව බෙදන්න</h2>
+          <h2>{sharing.story}</h2>
           <div className="division" style={{ gridTemplateRows: `repeat(${2 + length * 2}, auto)` }} aria-label={result}>
             {Object.entries(share.digits).map(([place, digit]) => (
               <span key={`q${place}`} className="quotient" style={{ gridColumn: column(Number(place)), gridRow: 1, color: COLUMN_COLOUR[Number(place)] }}><i>{digit}</i></span>

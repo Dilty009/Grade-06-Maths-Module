@@ -4,25 +4,29 @@ import * as THREE from 'three'
 import { still } from '../../lib/motion'
 import { ball, box, rod, sculpt, smooth, type Part } from '../../three/sculpt'
 import Swarm, { type Item } from '../../three/Swarm'
-import { GOODS } from './goods'
-import { pileOf, type Share } from './share'
+import { CROPS } from './goods'
+import { pileOf, quotient, type Share, type Sharing } from './share'
 import { COLUMN_COLOUR } from './text'
 
 const PILE: [number, number, number] = [0, 1.1, -1.1]
 const RIMS = ['#d8343c', '#2f73d0', '#2f9e5b', '#ee8a12', '#8a4fb5', '#1f9cc4', '#c2257f', '#8a6d1f', '#4a5661', '#d9702f', '#3f7f2f', '#5a5fd0']
 
-function plan(friends: number) {
-  const across = friends > 6 ? 6 : friends
+function plan(sharing: Sharing) {
+  const { friends } = sharing
+  const across = friends > 12 ? 5 : friends > 6 ? 6 : friends
   const down = Math.ceil(friends / across)
   const wide = 7.6 / across
-  const deep = down > 1 ? 1.75 : 2.6
+  const deep = [2.6, 1.75, 1.3][down - 1]
+  const front = [2.9, 1.75, 1.0][down - 1]
   const columns = Math.max(3, Math.min(5, Math.floor((wide - 0.2) / 0.38)))
+  // As many seats as the digits of the answer need.
+  const most = [...String(quotient(sharing))].reduce((sum, d) => sum + Number(d), 0)
+  const rows = Math.max(2, Math.ceil(most / columns))
   return {
-    wide: wide - 0.14, deep: deep - 0.14,
-    basket: (friend: number): [number, number] => [((friend % across) - (across - 1) / 2) * wide, down > 1 ? 1.75 + Math.floor(friend / across) * deep : 2.9],
+    wide: wide - 0.14, deep: deep - 0.14, size: Math.min(0.78, ((deep - 0.3) / rows) / 0.4),
+    basket: (friend: number): [number, number] => [((friend % across) - (across - 1) / 2) * wide, front + Math.floor(friend / across) * deep],
     seat(friend: number, slot: number): [number, number, number] {
       const [x, z] = this.basket(friend)
-      const rows = Math.max(3, Math.ceil(12 / columns))
       return [x + ((slot % columns) - (columns - 1) / 2) * ((wide - 0.34) / columns), 0.1, z + (Math.floor(slot / columns) - (rows - 1) / 2) * ((deep - 0.4) / rows)]
     },
   }
@@ -31,7 +35,7 @@ type Plan = ReturnType<typeof plan>
 
 function itemsOf(share: Share, layout: Plan): Item[] {
   const size = pileOf(share).length
-  const across = size > 24 ? 12 : size > 10 ? 10 : Math.max(size, 1)
+  const across = size > 48 ? 22 : size > 24 ? 12 : size > 10 ? 10 : Math.max(size, 1)
   const wide = Math.min(0.62, 7 / across)
   return share.lots.map((lot) => {
     const row = Math.floor(lot.slot / across)
@@ -41,7 +45,7 @@ function itemsOf(share: Share, layout: Plan): Item[] {
       : [3.5 - (lot.slot % 9) * 0.32, 0.08, -2.55 + (share.place - lot.place - 1) * 0.02]
     return {
       id: lot.id, kind: lot.place,
-      size: lot.state === 'given' ? 0.78 : lot.place === share.place || share.place < 0 ? 1.15 : 0.7,
+      size: lot.state === 'given' ? layout.size : lot.place === share.place || share.place < 0 ? Math.min(1.15, wide / 0.4) : 0.7,
       at: lot.state === 'given' ? layout.seat(lot.friend!, lot.slot) : lot.state === 'opened' ? PILE : inPile,
       leaving: lot.state === 'opened',
       ...(lot.fresh ? { from: PILE, wait: 0.4, spark: lot.slot === 0 ? COLUMN_COLOUR[lot.place] : undefined } : { wait: 0.3 + lot.id * 0.05 }),
@@ -66,8 +70,8 @@ function Basket({ at, wide, deep, colour }: { at: [number, number]; wide: number
 
 /** `ready` marks the pile when it is the thing to press. */
 export default function ShareScene({ share, ready, onOpen }: { share: Share; ready: boolean; onOpen(): void }) {
-  const { friends } = share.sharing
-  const layout = useMemo(() => plan(friends), [friends])
+  const { sharing } = share
+  const layout = useMemo(() => plan(sharing), [sharing])
   const items = useMemo(() => itemsOf(share, layout), [share, layout])
   const glow = useRef<THREE.MeshLambertMaterial>(null)
   useFrame(({ clock }) => {
@@ -85,8 +89,8 @@ export default function ShareScene({ share, ready, onOpen }: { share: Share; rea
       >
         <boxGeometry args={[7.6, 0.06, 2.35]} /><meshLambertMaterial ref={glow} color="#fff6df" />
       </mesh>
-      {Array.from({ length: friends }, (_, i) => <Basket key={i} at={layout.basket(i)} wide={layout.wide} deep={layout.deep} colour={RIMS[i]} />)}
-      <Swarm shapes={GOODS.slice(0, 3)} items={items} most={90} />
+      {Array.from({ length: sharing.friends }, (_, i) => <Basket key={i} at={layout.basket(i)} wide={layout.wide} deep={layout.deep} colour={RIMS[i % RIMS.length]} />)}
+      <Swarm shapes={CROPS[sharing.crop]} items={items} most={100} />
     </>
   )
 }

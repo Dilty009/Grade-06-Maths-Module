@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { between, digitAt, findRuns, inWords, makeGrid, raceStars, RACES, runOf } from './grid'
+import { between, bookGrid, digitAt, findRuns, inWords, makeGrid, raceStars, RACES, runOf } from './grid'
 
 it('names five-digit numbers', () => {
   expect(inWords(92047)).toBe('අනූ දෙදහස් හතළිස් හත')
@@ -19,9 +19,9 @@ it('follows the finger along one line', () => {
 
 it('makes races that can always be won', () => {
   for (const race of RACES) {
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < (race.book ? 1 : 150); i++) {
       const grid = makeGrid(race)
-      expect(grid.tasks).toHaveLength(2 + race.lengths.length + race.extremes.length)
+      if (!race.book) expect(grid.tasks).toHaveLength(2 + race.lengths.length + race.extremes.length)
       for (const task of grid.tasks) {
         expect(task.answers.length).toBeGreaterThan(0)
         for (const run of task.answers) expect(runOf(run.cells, grid)).toBe(run)
@@ -30,6 +30,13 @@ it('makes races that can always be won', () => {
       for (const run of grid.runs) expect(digitAt(run.number, run.cells.length - 1)).toBeGreaterThan(0)
     }
   }
+})
+
+it('has the grid of the book', () => {
+  const { cells, size, runs, tasks } = bookGrid()
+  expect(cells).toHaveLength(size * size)
+  expect(runs.map((r) => r.number)).toEqual(expect.arrayContaining([130, 225566, 57649059, 589650005, 92047]))
+  expect(tasks.slice(8).map((t) => t.answers[0].number)).toEqual([92047, 15783, 57649059])
 })
 
 it('gives stars', () => {

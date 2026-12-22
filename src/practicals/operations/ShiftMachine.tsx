@@ -70,12 +70,13 @@ export default function ShiftMachine({ machine, practical, onExit, onNext }: { m
     setMessage(' ')
   }
   return (
-    <Practical label={`යන්ත්‍රය ${machine.id}`} onExit={onExit} scene={<ShiftScene key={machine.id} tiles={tiles} locked={right || !task} onTurn={press} />}>
+    <Practical label={`යන්ත්‍රය ${machine.id}`} page={machine.page} onExit={onExit} scene={<ShiftScene key={machine.id} tiles={tiles} locked={right || !task} onTurn={press} />}>
       {!task ? (
         <Result title={`යන්ත්‍රය ${machine.id} දිනුවා!`} practical={practical} part={machine.id} stars={stars} nextLabel="ඊළඟ යන්ත්‍රයට" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm" key={at}>
           <p className="step">ප්‍රශ්න {at + 1}/{machine.tasks.length}</p>
+          {task.story && <h2>{task.story.replace(/(\d) (?=\d)/g, '$1\u00a0')}</h2>}
           <p className="bignumber sumline">{sum}</p>
           <p className="split">දැන් තියෙන්නේ <b key={value}>{spaced(value)}</b></p>
           <p className="message" role="status"><span key={message}>{message}</span></p>

@@ -130,6 +130,15 @@ body:has(.page) .universe { display: none; }
 .division .dividend { border-top: 3px solid var(--ink); }
 .division .edge { border-left: 3px solid var(--ink); }
 .division .line { border-bottom: 2px solid #c2304f; }
+.chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+.chips button { font: 700 26px/1 'Gemunu Libre', sans-serif; min-width: 50px; min-height: 50px; padding: 0 10px; border-radius: 14px; background: #ffd9ea; color: #7d1750; box-shadow: 0 4px 0 #e3a3c3; }
+.chips button:disabled { opacity: .35; box-shadow: none; }
+.pond h2, .gauge h2 { min-height: 1.5em; }
+.pond .bignumber { white-space: nowrap; }
+.pond .row { font-size: 27px; line-height: 45px; }
+.gauge .options button { font-size: 23px; padding: 4px; }
+.nudge { display: grid; grid-template-columns: 58px 1fr 58px; gap: 10px; }
+.nudge button:not(.main) { background: #d5eef2; color: var(--ink); border-radius: 16px; font-size: 22px; padding: 0; box-shadow: 0 4px 0 #9ccbd4; }
 .poster { border-radius: 18px; padding: 10px 16px; border: 5px dashed #fff; box-shadow: 0 6px 18px #0b4f6b40; transform: rotate(-1.2deg); transition: background .3s; }
 .poster h3 { margin: 0; font: 700 32px/1.2 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; color: #a3221a; }
 .poster ul { list-style: none; margin: 6px 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -312,3 +321,8 @@ thead th { font-size: 14px; }
   *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
   .praise { animation: none; }
 }
+
+/* Where the example is in the pupils' textbook. */
+.bookpage { position: absolute; top: 12px; right: 12px; margin: 0; padding: 8px 12px; border-radius: 999px; background: #fffaf0e8; color: #12343b; font-size: 14px; font-weight: 700; pointer-events: none; }
+.veg { width: 1.35em; height: 1.35em; vertical-align: -.3em; }
+.poster .veg { width: 38px; height: 38px; }

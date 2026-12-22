@@ -1,12 +1,10 @@
-export interface Field { id: string; across: number; rows: number }
+export interface Field { id: string; /** Page of the pupils' textbook. */ page: string; across: number; rows: number; story: string }
 
-// Two-digit by two-digit, by the first method of the student book, p. 34: 13 rows are 10 rows and 3 rows.
+// Each row is one of the piles of olives (weralu) in the pupils' textbook, which finds 26 × 13 as 26 × 10 and 26 × 3.
 export const FIELDS: Field[] = [
-  { id: '1', across: 12, rows: 13 },
-  { id: '2', across: 24, rows: 12 },
-  { id: '3', across: 23, rows: 15 },
-  { id: '4', across: 32, rows: 14 },
-  { id: '5', across: 35, rows: 24 },
+  { id: '1', page: '33-34', across: 26, rows: 13, story: 'එක ගොඩක වෙරළු ගෙඩි 26යි. ගොඩවල් 13යි. ඔක්කොම කීයද?' },
+  { id: '2', page: '36', across: 83, rows: 18, story: '83 × 18 සුළු කරන්න' },
+  { id: '3', page: '37', across: 138, rows: 22, story: '138 × 22 සුළු කරන්න' },
 ]
 
 export const tensOf = (n: number) => n - (n % 10)

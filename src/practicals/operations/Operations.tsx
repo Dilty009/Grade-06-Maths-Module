@@ -8,18 +8,19 @@ import Harvest from './Harvest'
 import { POSTERS } from './market'
 import Market from './Market'
 import Multiply from './Multiply'
+import Picture from './Picture'
 import { SHARINGS } from './share'
 import { MACHINES } from './shift'
 import ShiftMachine from './ShiftMachine'
 
 const art = (a: ReactNode, b: ReactNode, c: ReactNode) => <span className="fan tiles" aria-hidden="true"><i>{a}</i><i>{b}</i><i>{c}</i></span>
 const SECTIONS: Section[] = [
-  { id: ADDING, tone: 'green', title: 'අස්වැන්න එකතු කරමු', about: 'තක්කාලි 10ක් එකතු වුණාම මල්ලක්. මලු 10ක් වුණාම පෙට්ටියක්!', art: art(8, '+', 5) },
-  { id: SUBTRACTING, tone: 'rose', title: 'අස්වැන්න විකුණමු', about: 'තක්කාලි මදි වුණොත් පෙට්ටියක් කඩලා 10ක් ගන්න.', art: art(8, '-', 5) },
-  { id: MULTIPLYING, tone: 'gold', title: 'ගෝවා වත්ත', about: 'වත්ත වැටකින් දෙකට බෙදලා, ලොකු ගුණ කිරීම් ලේසි කරගන්න.', art: art(8, '×', 5) },
+  { id: ADDING, tone: 'green', title: 'එකතු කරමු', about: 'තැටියක 10ක් එකතු වුණාම ඊළඟ ස්ථානයට 1ක් යනවා!', art: art(8, '+', 5) },
+  { id: SUBTRACTING, tone: 'rose', title: 'අඩු කරමු', about: 'මදි වුණොත් වම් පැත්තේ එකක් කඩලා 10ක් ගන්න.', art: art(8, '-', 5) },
+  { id: MULTIPLYING, tone: 'gold', title: 'වෙරළු ගොඩවල්', about: 'ගොඩවල් ලෑල්ලකින් දෙකට බෙදලා, ලොකු ගුණ කිරීම් ලේසි කරගන්න.', art: art(8, '×', 5) },
   { id: SHIFTING, tone: 'blue', title: '×10 ÷10 යන්ත්‍රය', about: '10, 100, 1 000න් ගුණ කරද්දී සහ බෙදද්දී ඉලක්කම් තැන් මාරු වෙනවා!', art: art(1, 0, 0) },
-  { id: DIVIDING, tone: 'violet', title: 'යාළුවන්ට බෙදමු', about: 'අස්වැන්න හැමෝට ම සමව බෙදන්න.', art: art(8, '÷', 5) },
-  { id: SELLING, tone: 'teal', title: 'එළවළු කඩේ පෝස්ටරය', about: 'බිලෙන් 250 g මිල හොයලා, කඩේට පෝස්ටරයක් හදන්න.', art: art('🥕', '🍅', '🍆') },
+  { id: DIVIDING, tone: 'violet', title: 'සමව බෙදමු', about: 'බණ්ඩක්කා, වෙරළු සහ තක්කාලි සමව බෙදන්න.', art: art(8, '÷', 5) },
+  { id: SELLING, tone: 'teal', title: 'එළවළු කඩේ පෝස්ටරය', about: 'බිලෙන් 250 g මිල හොයලා, කඩේට පෝස්ටරයක් හදන්න.', art: art(<Picture kind="carrot" />, <Picture kind="beetroot" />, <Picture kind="redCabbage" />) },
 ]
 
 export default function Operations({ title, onExit }: { title: string; onExit(): void }) {

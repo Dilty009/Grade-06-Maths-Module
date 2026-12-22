@@ -43,7 +43,7 @@ export default function Money({ purse, onExit, onNext }: { purse: Purse; onExit(
 
   return (
     <Practical
-      label={`${purse.owner}ගේ සල්ලි`} onExit={onExit}
+      label={`${purse.owner}ගේ සල්ලි`} page={purse.page} onExit={onExit}
       scene={(
         <MoneyScene
           key={purse.id} money={money} trays={trays} selected={selected} onPut={put}

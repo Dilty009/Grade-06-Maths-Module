@@ -86,7 +86,7 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
   const shown = full && digits[0] !== 0 ? spaced(toNumber(digits as number[])) : digits.map((d) => d ?? '_').join(' ')
   return (
     <Practical
-      label={`අභියෝගය ${mission.id}`} onExit={onExit}
+      label={`අභියෝගය ${mission.id}`} page={8} onExit={onExit}
       scene={<DigitsScene key={mission.id} slots={slots} onTap={tap} onMove={move} />}
     >
         {phase === 'done' ? (

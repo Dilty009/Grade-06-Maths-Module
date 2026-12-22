@@ -1,3 +1,6 @@
+import { FEASTS } from './number-line/croc'
+import { GAUGES } from './number-line/heat'
+import { DEEP_PONDS, GAPS, PONDS } from './number-line/line'
 import { FIELDS } from './operations/field'
 import { ADDITIONS, SUBTRACTIONS } from './operations/harvest'
 import { POSTERS } from './operations/market'
@@ -13,7 +16,7 @@ import { CARGOES } from './place-value/zones'
 export const LESSONS = [
   { id: 'place-value', title: 'ස්ථානීය අගය', module: 'සංඛ්‍යා I', open: true },
   { id: 'operations', title: 'සංඛ්‍යා සහ ගණිත කර්ම', module: 'සංඛ්‍යා I', open: true },
-  { id: 'number-line', title: 'සංඛ්‍යා රේඛාව', module: 'සංඛ්‍යා I', open: false },
+  { id: 'number-line', title: 'සංඛ්‍යා රේඛාව', module: 'සංඛ්‍යා I', open: true },
   { id: 'angles', title: 'කෝණ', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: false },
   { id: 'time', title: 'කාලය', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: false },
   { id: 'estimation', title: 'නිමානය හා වටැයීම', module: 'සංඛ්‍යා II', open: false },
@@ -32,6 +35,11 @@ export const MULTIPLYING = 'operations-multiply'
 export const SHIFTING = 'operations-shift'
 export const DIVIDING = 'operations-divide'
 export const SELLING = 'operations-poster'
+export const FROG = 'number-line-frog'
+export const GAUGE = 'number-line-gauge'
+export const FROG_BELOW = 'number-line-negatives'
+export const COMPARING = 'number-line-compare'
+export const BETWEEN = 'number-line-between'
 
 /** Finished activities and the parts that earn stars. */
 export const ACTIVITIES = [
@@ -46,4 +54,9 @@ export const ACTIVITIES = [
   { id: SHIFTING, lesson: 'operations', title: '×10 ÷10', parts: MACHINES.map((p) => ({ id: p.id, label: p.id })) },
   { id: DIVIDING, lesson: 'operations', title: 'බෙදීම', parts: SHARINGS.map((p) => ({ id: p.id, label: p.id })) },
   { id: SELLING, lesson: 'operations', title: 'පෝස්ටරය', parts: POSTERS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: FROG, lesson: 'number-line', title: 'ගෙම්බා', parts: PONDS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: GAUGE, lesson: 'number-line', title: 'උෂ්ණත්වය', parts: GAUGES.map((p) => ({ id: p.id, label: p.id })) },
+  { id: FROG_BELOW, lesson: 'number-line', title: 'සෘණ සංඛ්‍යා', parts: DEEP_PONDS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: COMPARING, lesson: 'number-line', title: 'සංසන්දනය', parts: FEASTS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: BETWEEN, lesson: 'number-line', title: 'අතර නිඛිල', parts: GAPS.map((p) => ({ id: p.id, label: p.id })) },
 ]
