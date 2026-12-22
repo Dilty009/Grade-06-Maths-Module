@@ -63,6 +63,11 @@ export const localBackend: Backend = {
   async signUpTeacher() {
     return this.loginTeacher('', '')
   },
+  // Trial mode has no passwords.
+  arrival: null,
+  async resendConfirmation() {},
+  async sendReset() {},
+  async setPassword() {},
   async logout() {
     removeKey(SESSION_KEY)
   },

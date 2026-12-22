@@ -1,3 +1,5 @@
+import type { Arrival } from './arrival'
+
 export interface StudentUser {
   role: 'student'
   id: string
@@ -40,7 +42,7 @@ export interface NewLogin {
 
 /** `code` picks the Sinhala message shown to the person. */
 export class BackendError extends Error {
-  constructor(public code: 'bad-login' | 'offline' | 'confirm-email' | 'failed') {
+  constructor(public code: 'bad-login' | 'offline' | 'confirm-email' | 'not-confirmed' | 'registered' | 'too-many' | 'weak-password' | 'failed') {
     super(code)
   }
 }
@@ -52,6 +54,13 @@ export interface Backend {
   loginStudent(classCode: string, number: number, pin: string): Promise<User>
   loginTeacher(email: string, password: string): Promise<User>
   signUpTeacher(email: string, password: string): Promise<User>
+  /** How the page was opened. */
+  arrival: Arrival
+  /** Sends the confirmation email once more. */
+  resendConfirmation(email: string): Promise<void>
+  /** Emails a link that lets the teacher choose a new password. */
+  sendReset(email: string): Promise<void>
+  setPassword(password: string): Promise<void>
   logout(): Promise<void>
 
   myProgress(): Promise<Progress[]>

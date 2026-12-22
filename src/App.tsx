@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { backend } from './backend'
 import { useCharacter } from './character'
 import Clouds from './fx/Clouds'
 import Party from './fx/Party'
@@ -14,6 +15,7 @@ import Operations from './practicals/operations/Operations'
 import PlaceValue from './practicals/place-value/PlaceValue'
 import ChooseCharacter from './screens/ChooseCharacter'
 import Login from './screens/Login'
+import NewPassword from './screens/NewPassword'
 import StudentHome from './screens/StudentHome'
 import TeacherHome from './teacher/TeacherHome'
 import Wardrobe from './screens/Wardrobe'
@@ -39,6 +41,7 @@ function Screen() {
   const character = useCharacter((s) => s.character)
   const [playing, setPlaying] = useState<string | null>(null)
   const [dressing, setDressing] = useState(false)
+  const [renewing, setRenewing] = useState(backend.arrival === 'recovery')
   const teacher = user?.role === 'teacher'
   useEffect(() => void start(), [start])
   useEffect(() => {
@@ -53,7 +56,7 @@ function Screen() {
 
   if (!ready) return <p className="loading">ලෑස්ති වෙනවා</p>
   if (!user) return <Login />
-  if (user.role === 'teacher') return <TeacherHome />
+  if (user.role === 'teacher') return renewing ? <NewPassword onDone={() => setRenewing(false)} /> : <TeacherHome />
   if (!character) return <ChooseCharacter key={user.id} user={user} onDone={() => setDressing(true)} />
   if (dressing) return <Wardrobe user={user} onExit={() => setDressing(false)} />
   if (playing) {

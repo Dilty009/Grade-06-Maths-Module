@@ -4,19 +4,24 @@ import { TRIAL_LOGIN } from '../backend/local'
 import { BackendError, type User } from '../backend/types'
 import { useApp } from '../store'
 import Hole from '../three/Hole'
+import TeacherLogin from './TeacherLogin'
 
 const MESSAGES: Record<BackendError['code'], string> = {
   'bad-login': 'විස්තර ගැළපෙන්නේ නැහැ. ආයේ බලලා දාන්න.',
   offline: 'මුලින් ම ඇතුළු වෙන්න internet ඕන. ඊට පස්සේ නැතුවත් පුළුවන්.',
-  'confirm-email': 'ඔයාගේ email එකට link එකක් යැව්වා. ඒක ඔබලා ආයේ ඇතුළු වෙන්න.',
+  'confirm-email': 'ඔයාගේ email එකට link එකක් යැව්වා.',
+  'not-confirmed': 'ගිණුම තාම තහවුරු කරලා නැහැ. Email එකට ආපු link එක ඔබන්න.',
+  registered: 'මේ email එකෙන් ගිණුමක් දැනටමත් තියෙනවා. මුලින් දාපු password එකෙන් ඇතුළු වෙන්න.',
+  'too-many': 'වාර ගොඩක් උත්සාහ කළා. පැයකින් විතර ආයේ බලන්න.',
+  'weak-password': 'මේ password එක ලේසියි වැඩියි. දිග, අමාරු එකක් දාන්න.',
   failed: 'වැඩේ වුණේ නැහැ. ටිකකින් ආයේ උත්සාහ කරන්න.',
 }
 export const messageFor = (error: unknown) => MESSAGES[error instanceof BackendError ? error.code : 'failed']
 
 export default function Login() {
   const enter = useApp((s) => s.enter)
-  const [who, setWho] = useState<'student' | 'teacher'>('student')
-  const [newTeacher, setNewTeacher] = useState(false)
+  const expired = backend.arrival === 'expired'
+  const [who, setWho] = useState<'student' | 'teacher'>(expired ? 'teacher' : 'student')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -35,12 +40,7 @@ export default function Login() {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
     const field = (name: string) => String(form.get(name) ?? '').trim()
-    if (who === 'student') {
-      void run(() => backend.loginStudent(field('class').toUpperCase(), Number(field('number')), field('pin')))
-    } else {
-      const password = String(form.get('password') ?? '')
-      void run(() => (newTeacher ? backend.signUpTeacher : backend.loginTeacher)(field('email'), password))
-    }
+    void run(() => backend.loginStudent(field('class').toUpperCase(), Number(field('number')), field('pin')))
   }
 
   return (
@@ -75,18 +75,7 @@ export default function Login() {
             <button className={backend.trial ? 'quiet' : 'main'} disabled={busy}>ඇතුළු වෙන්න</button>
             <p className="note">පන්ති කේතය, අංකය සහ PIN එක දෙන්නේ ඔයාගේ ගුරුවරයා.</p>
           </form>
-        ) : backend.trial ? null : (
-          <form key="teacher" onSubmit={submit}>
-            <label htmlFor="email">Email</label>
-            <input id="email" name="email" type="email" required autoComplete="email" />
-            <label htmlFor="password">Password</label>
-            <input id="password" name="password" type="password" required minLength={8} autoComplete={newTeacher ? 'new-password' : 'current-password'} />
-            <button className="main" disabled={busy}>{newTeacher ? 'ගිණුම හදන්න' : 'ඇතුළු වෙන්න'}</button>
-            <button type="button" className="quiet" onClick={() => setNewTeacher(!newTeacher)}>
-              {newTeacher ? 'ගිණුමක් තියෙනවා' : 'අලුත් ගිණුමක් හදන්න'}
-            </button>
-          </form>
-        )}
+        ) : backend.trial ? null : <TeacherLogin expired={expired} />}
         <p className="error" role="alert">{error}</p>
       </div>
     </main>

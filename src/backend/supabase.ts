@@ -1,5 +1,6 @@
-import { AuthRetryableFetchError, createClient, type User as AuthUser } from '@supabase/supabase-js'
+import { AuthError, AuthRetryableFetchError, createClient, type User as AuthUser } from '@supabase/supabase-js'
 import { readJson, removeKey, writeJson } from '../lib/storage'
+import { readArrival } from './arrival'
 import { BackendError, type Backend, type ClassRoom, type NewLogin, type Progress, type Student, type User } from './types'
 
 // Children have no email address. Their login name is built from the class code and register number.
@@ -23,7 +24,22 @@ const toProgress = (r: ProgressRow): Progress => ({
   practical: r.practical, part: r.part, stars: r.stars, feeling: r.feeling, updatedAt: r.updated_at, ...(r.mistakes !== null && { mistakes: r.mistakes }),
 })
 
+const CODES: Record<string, BackendError['code']> = {
+  invalid_credentials: 'bad-login',
+  email_not_confirmed: 'not-confirmed',
+  over_email_send_rate_limit: 'too-many',
+  over_request_rate_limit: 'too-many',
+  weak_password: 'weak-password',
+}
+const authError = (error: AuthError) =>
+  new BackendError(error instanceof AuthRetryableFetchError ? 'offline' : (CODES[error.code ?? ''] ?? 'failed'))
+
 export function createSupabaseBackend(url: string, key: string): Backend {
+  // Read before the client starts, because it clears the address.
+  const arrival = readArrival(location.hash)
+  if (arrival === 'expired') history.replaceState(null, '', location.pathname)
+  /** Where the links in our emails lead. Supabase follows it only if it is the project's Site URL or on its list. */
+  const here = location.origin + location.pathname
   const db = createClient(url, key)
 
   function check<T>({ data, error }: { data: T | null; error: unknown }): T {
@@ -49,7 +65,7 @@ export function createSupabaseBackend(url: string, key: string): Backend {
 
   async function signIn(email: string, password: string) {
     const { data, error } = await db.auth.signInWithPassword({ email, password })
-    if (error) throw new BackendError(error instanceof AuthRetryableFetchError ? 'offline' : 'bad-login')
+    if (error) throw authError(error)
     return profile(data.user)
   }
 
@@ -70,11 +86,31 @@ export function createSupabaseBackend(url: string, key: string): Backend {
     loginTeacher: signIn,
     async signUpTeacher(email, password) {
       const { data, error } = await db.auth.signUp({
-        email, password, options: { emailRedirectTo: location.origin + location.pathname },
+        email, password, options: { emailRedirectTo: here },
       })
-      if (error) throw new BackendError(error instanceof AuthRetryableFetchError ? 'offline' : 'failed')
+      if (error) throw authError(error)
+      // The server hides that an address is taken: it answers as usual, but with no identities and sends no email.
+      if (data.user?.identities?.length === 0) {
+        return signIn(email, password).catch((e: unknown) => {
+          throw e instanceof BackendError && e.code === 'bad-login' ? new BackendError('registered') : e
+        })
+      }
       if (!data.session || !data.user) throw new BackendError('confirm-email')
       return profile(data.user)
+    },
+    arrival,
+    async resendConfirmation(email) {
+      const { error } = await db.auth.resend({ type: 'signup', email, options: { emailRedirectTo: here } })
+      if (error) throw authError(error)
+    },
+    async sendReset(email) {
+      const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: here })
+      if (error) throw authError(error)
+    },
+    async setPassword(password) {
+      const { error } = await db.auth.updateUser({ password })
+      // Choosing the old password again is fine too.
+      if (error && error.code !== 'same_password') throw authError(error)
     },
     async logout() {
       removeKey(PROFILE_KEY)

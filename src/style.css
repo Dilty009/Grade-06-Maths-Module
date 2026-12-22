@@ -42,6 +42,11 @@ input, textarea { width: 100%; font: inherit; color: inherit; background: #fff; 
 .sheet .main { margin-top: 16px; }
 .sheet .quiet { margin-top: 12px; }
 .pair { display: grid; grid-template-columns: 1fr 1.5fr; gap: 12px; }
+/* Good news and next steps, not an error. */
+.notice { background: #dff3e4; border-radius: 14px; padding: 10px 14px; margin: 14px 0 0; font-size: 15px; overflow-wrap: anywhere; }
+.showpass { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; min-height: 44px; margin: 0; }
+.showpass input { width: 20px; height: 20px; min-height: 0; margin: 0; }
+.link { width: 100%; font-size: 15px; text-decoration: underline; }
 .trial { margin-top: 12px; }
 .trial p { font-size: 14px; margin: 0; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
