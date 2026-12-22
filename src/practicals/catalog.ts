@@ -1,3 +1,4 @@
+import { CHECKS, DOT_GAMES, FLAKES, HUNTS, NAMINGS } from './angles/figures'
 import { FEASTS } from './number-line/croc'
 import { GAUGES } from './number-line/heat'
 import { DEEP_PONDS, GAPS, PONDS } from './number-line/line'
@@ -17,7 +18,7 @@ export const LESSONS = [
   { id: 'place-value', title: 'ස්ථානීය අගය', module: 'සංඛ්‍යා I', open: true },
   { id: 'operations', title: 'සංඛ්‍යා සහ ගණිත කර්ම', module: 'සංඛ්‍යා I', open: true },
   { id: 'number-line', title: 'සංඛ්‍යා රේඛාව', module: 'සංඛ්‍යා I', open: true },
-  { id: 'angles', title: 'කෝණ', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: false },
+  { id: 'angles', title: 'කෝණ', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: true },
   { id: 'time', title: 'කාලය', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: false },
   { id: 'estimation', title: 'නිමානය හා වටැයීම', module: 'සංඛ්‍යා II', open: false },
   { id: 'factors', title: 'සාධක හා ගුණාකාර', module: 'සංඛ්‍යා II', open: false },
@@ -40,6 +41,15 @@ export const GAUGE = 'number-line-gauge'
 export const FROG_BELOW = 'number-line-negatives'
 export const COMPARING = 'number-line-compare'
 export const BETWEEN = 'number-line-between'
+export const ANGLE_TURN = 'angles-turn'
+export const ANGLE_PICK = 'angles-pick'
+export const ANGLE_CORNER = 'angles-corner'
+export const ANGLE_THINGS = 'angles-things'
+export const ANGLE_DOTS = 'angles-dots'
+export const ANGLE_TAPE = 'angles-tape'
+export const ANGLE_FLAKE = 'angles-flake'
+export const ANGLE_NAMES = 'angles-names'
+export const ANGLE_DANCER = 'angles-dancer'
 
 /** Finished activities and the parts that earn stars. */
 export const ACTIVITIES = [
@@ -59,4 +69,13 @@ export const ACTIVITIES = [
   { id: FROG_BELOW, lesson: 'number-line', title: 'සෘණ සංඛ්‍යා', parts: DEEP_PONDS.map((p) => ({ id: p.id, label: p.id })) },
   { id: COMPARING, lesson: 'number-line', title: 'සංසන්දනය', parts: FEASTS.map((p) => ({ id: p.id, label: p.id })) },
   { id: BETWEEN, lesson: 'number-line', title: 'අතර නිඛිල', parts: GAPS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: ANGLE_TURN, lesson: 'angles', title: 'ඔරලෝසුව, දොර', parts: ['1', '2'].map((id) => ({ id, label: id })) },
+  { id: ANGLE_PICK, lesson: 'angles', title: 'කෝණයක්ද', parts: ['1', '2'].map((id) => ({ id, label: id })) },
+  { id: ANGLE_CORNER, lesson: 'angles', title: 'කඩදාසි මුල්ල', parts: CHECKS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: ANGLE_THINGS, lesson: 'angles', title: 'වටේ කෝණ', parts: HUNTS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: ANGLE_DOTS, lesson: 'angles', title: 'තිත් කොටුව', parts: DOT_GAMES.map((p) => ({ id: p.id, label: p.id })) },
+  { id: ANGLE_TAPE, lesson: 'angles', title: 'පටි', parts: [{ id: '1', label: '1' }] },
+  { id: ANGLE_FLAKE, lesson: 'angles', title: 'හිම පියලි', parts: FLAKES.map((p) => ({ id: p.id, label: p.id })) },
+  { id: ANGLE_NAMES, lesson: 'angles', title: 'නම් කිරීම', parts: NAMINGS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: ANGLE_DANCER, lesson: 'angles', title: 'නටන රූපය', parts: [{ id: '1', label: '1' }] },
 ]

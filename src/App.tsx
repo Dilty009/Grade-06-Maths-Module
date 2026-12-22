@@ -5,6 +5,7 @@ import Party from './fx/Party'
 import { travel } from './fx/travel'
 import { LESSONS } from './practicals/catalog'
 import NumberLine from './practicals/number-line/NumberLine'
+import Angles from './practicals/angles/Angles'
 import Operations from './practicals/operations/Operations'
 import PlaceValue from './practicals/place-value/PlaceValue'
 import ChooseCharacter from './screens/ChooseCharacter'
@@ -15,7 +16,7 @@ import { useApp } from './store'
 import Universe from './three/Universe'
 import { useWorld } from './three/world'
 
-const PAGES: Record<string, typeof PlaceValue> = { 'place-value': PlaceValue, operations: Operations, 'number-line': NumberLine }
+const PAGES: Record<string, typeof PlaceValue> = { 'place-value': PlaceValue, operations: Operations, 'number-line': NumberLine, angles: Angles }
 
 export default function App() {
   return (
