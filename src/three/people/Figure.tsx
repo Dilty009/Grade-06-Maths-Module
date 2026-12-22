@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
+import type { Character } from '../../wardrobe'
 import { still } from '../../lib/motion'
 import { smooth } from '../sculpt'
 import { bodyOf, eyeShape, laughShape, smileShape } from './bodies'
@@ -30,7 +31,7 @@ export const standing = (): Pose => ({
 })
 
 interface Props {
-  who: 'girl' | 'boy' | 'teacher'
+  who: Character | 'teacher'
   /** Changes the standing pose for this frame. */
   act(pose: Pose, time: number, delta: number): void
   /** Things that move with the body, such as a medal. */
@@ -42,7 +43,7 @@ interface Props {
 
 /** A person with moving arms, legs, head and face. */
 export default function Figure({ who, act, children, ...props }: Props) {
-  const body = bodyOf(who)
+  const body = useMemo(() => bodyOf(who), [who])
   const root = useRef<THREE.Group>(null)
   const head = useRef<THREE.Group>(null)
   const smile = useRef<THREE.Mesh>(null)

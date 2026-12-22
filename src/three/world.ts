@@ -4,8 +4,8 @@ import { create } from 'zustand'
 import type { Character } from '../character'
 import { LESSONS } from '../practicals/catalog'
 
-/** Where the camera looks. The first three show the map of islands, the others the table. */
-export type Shot = 'login' | 'choose' | 'map' | 'lesson' | 'play'
+/** Where the camera looks. The first four show the map of islands, the others the table. */
+export type Shot = 'login' | 'choose' | 'dress' | 'map' | 'lesson' | 'play'
 
 interface WorldState {
   shot: Shot | null
@@ -17,16 +17,21 @@ interface WorldState {
   dusk: number | null
   /** The character that is being tried on, on the screen where the child chooses one. */
   chosen: Character['body'] | null
+  /** Clothes that are being tried on. */
+  trying: Character | null
   /** The camera is falling towards an island, behind the closing clouds. */
   diving: boolean
   /** The island where the child stands: the last one visited. */
   island: string
 }
 
-export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, diving: false, island: LESSONS[0].id }))
+export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, trying: null, diving: false, island: LESSONS[0].id }))
 
 /** The part of the window that is not covered by a panel. Read every frame, so it is not React state. */
 export const view = { x: 0, y: 0, width: 1, height: 1 }
+
+/** How far the child's figure is turned while it is dressed, and how many things have been put on. */
+export const fitting = { turn: 0, changes: 0 }
 
 /** Shared by the sky, the sea and the lights. `night` goes from 0 to 1. */
 export const sky = { night: 0, flash: new THREE.Color(0, 0, 0) }

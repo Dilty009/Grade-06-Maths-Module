@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { forgetCharacter, useCharacter } from './character'
+import { useCharacter } from './character'
 import Clouds from './fx/Clouds'
 import Party from './fx/Party'
 import { travel } from './fx/travel'
@@ -16,6 +16,7 @@ import ChooseCharacter from './screens/ChooseCharacter'
 import Login from './screens/Login'
 import StudentHome from './screens/StudentHome'
 import TeacherHome from './screens/TeacherHome'
+import Wardrobe from './screens/Wardrobe'
 import { useApp } from './store'
 import Universe from './three/Universe'
 import { useWorld } from './three/world'
@@ -37,10 +38,13 @@ function Screen() {
   const { user, ready, start } = useApp()
   const character = useCharacter((s) => s.character)
   const [playing, setPlaying] = useState<string | null>(null)
+  const [dressing, setDressing] = useState(false)
   const teacher = user?.role === 'teacher'
   useEffect(() => void start(), [start])
   useEffect(() => {
-    if (!user) setPlaying(null)
+    if (user) return
+    setPlaying(null)
+    setDressing(false)
   }, [user])
   useEffect(() => {
     // The teacher's tables cover the island, so stop drawing it.
@@ -50,10 +54,11 @@ function Screen() {
   if (!ready) return <p className="loading">ලෑස්ති වෙනවා</p>
   if (!user) return <Login />
   if (user.role === 'teacher') return <TeacherHome />
-  if (!character) return <ChooseCharacter key={user.id} user={user} />
+  if (!character) return <ChooseCharacter key={user.id} user={user} onDone={() => setDressing(true)} />
+  if (dressing) return <Wardrobe user={user} onExit={() => setDressing(false)} />
   if (playing) {
     const Page = PAGES[playing]
     return <Page title={LESSONS.find((l) => l.id === playing)!.title} onExit={() => travel(() => setPlaying(null))} />
   }
-  return <StudentHome user={user} onOpen={(lesson) => { useWorld.setState({ island: lesson }); travel(() => setPlaying(lesson), true) }} onCharacter={() => forgetCharacter(user.id)} />
+  return <StudentHome user={user} onOpen={(lesson) => { useWorld.setState({ island: lesson }); travel(() => setPlaying(lesson), true) }} onCharacter={() => setDressing(true)} />
 }

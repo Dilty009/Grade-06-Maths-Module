@@ -33,7 +33,7 @@ export default function Practical({ label, scene, page, onExit, children }: Prop
     <div className={finale ? 'practical finale' : 'practical'}>
       <Hole shot="play">
         <button className="back over" onClick={onExit}>ආපහු</button>
-        {page && !finale && <p className="bookpage">📖 පෙළපොත, පිටුව {page}</p>}
+        {page && !finale && <p className="bookpage">📖 <span>පෙළපොත, </span>පිටුව {page}</p>}
         {finale && <p className="wishes"><strong>සුබ පැතුම්!</strong><b>{name}</b></p>}
       </Hole>
       <section className="panel" aria-label={label}>{children}</section>

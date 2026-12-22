@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useCharacter } from '../../character'
+import { BOY, GIRL } from '../../wardrobe'
 import { still } from '../../lib/motion'
 import Figure, { type Pose } from '../../three/people/Figure'
 import Plate from '../../three/Plate'
@@ -33,7 +34,7 @@ export default function RainScene({ walked, goal, closed }: { walked: number; go
   const rain = useRef<THREE.InstancedMesh>(null)
   const sky = useRef<THREE.Group>(null)
   const state = useRef({ at: still ? walked : 0, z: 0.75, wet: 0, time: 0, moving: 0 })
-  const friend = useCharacter((s) => s.character?.body) === 'girl' ? 'boy' : 'girl'
+  const friend = useCharacter((s) => s.character?.body) === 'girl' ? BOY : GIRL
   const seeds = useMemo(() => Array.from({ length: DROPS }, (_, i) => ({ x: ((i * 0.618) % 1) * 8 - 4, z: ((i * 0.377) % 1) * 7 - 2.6, y: (i * 0.731) % 1 })), [])
   useEffect(() => () => useWorld.setState({ dusk: null }), [])
   useFrame((_, delta) => {

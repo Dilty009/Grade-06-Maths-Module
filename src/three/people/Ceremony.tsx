@@ -52,13 +52,14 @@ const podium = sculpt([
   { shape: star, colour: '#ffc93c', at: [0, 0.27, 0.74], turn: [-0.16, 0, 0], size: [0.15, 0.15, 0.1] },
 ])
 const PODIUM = 0.56
+const NOBODY = { body: 'girl' as const }
 const smoothly = (from: number, to: number, now: number) => THREE.MathUtils.smoothstep(now, from, to)
 const CHEST = new THREE.Vector3(0, 0.79, 0.3)
 
 /** The child behind the table. When a level is won, a podium rises, the teacher brings a medal, and a trophy is lifted. */
 export default function Ceremony() {
   const finale = useWorld((s) => s.finale)
-  const character = useCharacter((s) => s.character) ?? { body: 'girl' as const }
+  const character = useCharacter((s) => s.character) ?? NOBODY
   const child = useRef<THREE.Group>(null)
   const block = useRef<THREE.Mesh>(null)
   const guide = useRef<THREE.Group>(null)

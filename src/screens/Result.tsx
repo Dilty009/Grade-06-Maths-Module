@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { readTold, saveTold } from '../character'
 import { cheer } from '../fx/bus'
 import { play } from '../lib/sound'
 import { useApp } from '../store'
 import { useWorld } from '../three/world'
+import { opened } from '../wardrobe'
 import { Face, FACES, Stars } from './ui'
 
 interface Props {
@@ -19,6 +21,13 @@ interface Props {
 export default function Result({ title, practical, part, stars, nextLabel, onNext, onExit }: Props) {
   const record = useApp((s) => s.record)
   const [feeling, setFeeling] = useState(0)
+  const user = useApp((s) => s.user)
+  // The stars of this round are already counted.
+  const total = useApp((s) => s.progress.reduce((sum, p) => sum + p.stars, 0))
+  const [gifts] = useState(() => (user ? opened(readTold(user.id).told, total) : []))
+  useEffect(() => {
+    if (user) saveTold(user.id, { told: total })
+  }, [user, total])
   useEffect(() => {
     useWorld.setState({ finale: stars })
     play('done')
@@ -34,6 +43,7 @@ export default function Result({ title, practical, part, stars, nextLabel, onNex
     <div className="result">
       <h2>{title}</h2>
       <Stars count={stars} big />
+      {gifts.length > 0 && <p className="gift"><i aria-hidden="true">🎁</i><span>අලුත් තෑග්ගක්! <b>{gifts.length > 2 ? `ඇඳුම් සහ දේවල් ${gifts.length}ක්` : gifts.map((g) => g.name).join(', ')}</b> දැන් ඔයාගේ. සිතියමේ "මගේ චරිතය" එකෙන් අඳින්න.</span></p>}
       <p>මේක කරද්දී ඔයාට දැනුණේ කොහොමද?</p>
       <div className="faces">
         {FACES.map((label, i) => (

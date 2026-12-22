@@ -20,6 +20,9 @@ function onMap(places: Place[], shot: Shot): Framing {
   if (shot === 'choose') {
     return { focus: v(x + 0.1, 0.72, z + 1), from: v(0, 0.16, 1), keep: [v(x - 1, 0, z + 1), v(x + 1.2, 0, z + 1), v(x, 1.75, z + 1), v(x, -0.1, z + 1.2)], fill: 0.95 }
   }
+  if (shot === 'dress') {
+    return { focus: v(x + 0.1, 0.78, z + 1), from: v(0, 0.13, 1), keep: [v(x - 0.65, 0, z + 1), v(x + 0.85, 0, z + 1), v(x + 0.1, 1.98, z + 1), v(x + 0.1, -0.08, z + 1.2)], fill: 0.95 }
+  }
   if (shot === 'login') {
     return { focus: v(x, 0.7, z), from: v(0.25, 0.3, 1), keep: [v(x - 2.3, 0, z), v(x + 2.3, 0, z), v(x, 2.1, z), v(x, -0.9, z + 2)], fill: 0.95 }
   }

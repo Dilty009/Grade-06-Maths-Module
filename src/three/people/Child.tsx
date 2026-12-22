@@ -10,8 +10,8 @@ interface Props {
   character: Character
   /** The child at the table, who reacts to answers and receives the prizes. */
   playing?: boolean
-  /** Jumps for joy, for example when this character is chosen. */
-  glad?: boolean
+  /** Jumps for joy each time this changes to something, for example when this character is chosen. */
+  glad?: unknown
   waving?: boolean
   children?: ReactNode
   position?: [number, number, number]
@@ -45,7 +45,7 @@ export default function Child({ character, playing, glad, waving, children, ...p
     return () => removeEventListener('pointermove', look)
   }, [pointer])
   useEffect(() => {
-    if (glad) Object.assign(mood.current, { cheer: 1.6, size: 2, wave: 0 })
+    if (glad) Object.assign(mood.current, { cheer: 1.4, size: 2, wave: 0 })
   }, [glad])
   useEffect(() => playing ? onMoment((moment) => {
     const m = mood.current
@@ -106,7 +106,7 @@ export default function Child({ character, playing, glad, waving, children, ...p
     }
   }
 
-  return <Figure who={character.body} act={act} {...place}>{children}</Figure>
+  return <Figure who={character} act={act} {...place}>{children}</Figure>
 }
 
 /** The child's part in the ceremony: wait, bow for the medal, take the trophy and lift it. */

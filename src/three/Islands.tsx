@@ -3,13 +3,14 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../lib/motion'
 import { useCharacter } from '../character'
+import { BOY, GIRL, type Character } from '../wardrobe'
 import { LESSONS } from '../practicals/catalog'
 import type { Shore } from './Air'
 import { cloud } from './Air'
 import Child from './people/Child'
 import { bush, islandParts, palmParts, rock, TOYS } from './scenery'
 import { ball, faceted, sculpt, smooth } from './sculpt'
-import { labels, sky, useWorld } from './world'
+import { fitting, labels, sky, useWorld } from './world'
 
 export interface Place extends Shore { id: string; open: boolean }
 
@@ -75,16 +76,28 @@ function Island({ place, index }: { place: Place; index: number }) {
   )
 }
 
+/** The child's character while clothes are tried on. It can be turned round. */
+function Fitting({ character }: { character: Character }) {
+  const group = useRef<THREE.Group>(null)
+  useFrame((_, delta) => {
+    if (group.current) group.current.rotation.y += (fitting.turn - group.current.rotation.y) * (still ? 1 : 1 - Math.exp(-7 * Math.min(delta, 0.05)))
+  })
+  // The place where the figure stands is made of the same character every time, so it jumps only for new clothes.
+  return <group ref={group} position={[0.1, 0, 1.05]}><Child character={character} glad={fitting.changes && character} scale={0.74} /></group>
+}
+
 /** The child's own character, or both of them before one is chosen. */
 function Children() {
   const shot = useWorld((s) => s.shot)
   const chosen = useWorld((s) => s.chosen)
+  const trying = useWorld((s) => s.trying)
   const character = useCharacter((s) => s.character)
+  if (shot === 'dress' && character) return <Fitting character={trying ?? character} />
   if (shot === 'map' && character) return <Child key={character.body} character={character} waving position={[0.45, 0, 0.95]} scale={0.74} />
   return (
     <>
-      <Child character={{ body: 'girl' }} waving glad={chosen === 'girl'} position={[-0.42, 0, 1.05]} scale={0.74} rotation={[0, 0.12, 0]} />
-      <Child character={{ body: 'boy' }} waving glad={chosen === 'boy'} position={[0.62, 0, 1.05]} scale={0.74} rotation={[0, -0.12, 0]} />
+      <Child character={GIRL} waving glad={chosen === 'girl'} position={[-0.42, 0, 1.05]} scale={0.74} rotation={[0, 0.12, 0]} />
+      <Child character={BOY} waving glad={chosen === 'boy'} position={[0.62, 0, 1.05]} scale={0.74} rotation={[0, -0.12, 0]} />
     </>
   )
 }

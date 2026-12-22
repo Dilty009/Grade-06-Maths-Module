@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import * as THREE from 'three'
 import { useCharacter } from '../../character'
+import { BOY, GIRL } from '../../wardrobe'
 import Figure, { type Pose } from '../../three/people/Figure'
 import Plate from '../../three/Plate'
 import { box, rod, sculpt, smooth, type Part } from '../../three/sculpt'
@@ -20,7 +21,7 @@ const track = sculpt([
 export default function TrackScene({ run, screen, closed }: { run: Run | null; screen: string; closed: boolean }) {
   const mover = useRef<THREE.Group>(null)
   const beat = useRef(0)
-  const body = useCharacter((s) => s.character?.body) === 'girl' ? 'boy' : 'girl'
+  const body = useCharacter((s) => s.character?.body) === 'girl' ? BOY : GIRL
   const share = () => (run ? Math.min(1.24, (performance.now() - run.began) / 1000 / run.seconds) : 0)
   useFrame(() => {
     if (mover.current) mover.current.position.x = START + (END - START) * share()

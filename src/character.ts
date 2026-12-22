@@ -1,11 +1,10 @@
 import { create } from 'zustand'
-import { readJson, removeKey, writeJson } from './lib/storage'
+import { readJson, writeJson } from './lib/storage'
+import type { Character } from './wardrobe'
 
-/** The child's own figure in the 3D world. More choices, such as hair and clothes, can be added here later. */
-export interface Character {
-  body: 'girl' | 'boy'
-}
+export type { Character }
 const key = (userId: string) => `g6.character.${userId}`
+const toldKey = (userId: string) => `g6.prizes.${userId}`
 
 /**
  * Chosen by the child, and kept on this device only. It is a game figure, not a record of who the child is,
@@ -18,7 +17,8 @@ export function saveCharacter(userId: string, character: Character) {
   writeJson(key(userId), character)
   useCharacter.setState({ character })
 }
-export function forgetCharacter(userId: string) {
-  removeKey(key(userId))
-  useCharacter.setState({ character: null })
-}
+
+/** The number of stars up to which the child has been told about new clothes, and up to which they have looked at them. */
+interface Told { told: number; seen: number }
+export const readTold = (userId: string) => readJson<Told>(toldKey(userId), { told: 0, seen: 0 })
+export const saveTold = (userId: string, change: Partial<Told>) => writeJson(toldKey(userId), { ...readTold(userId), ...change })
