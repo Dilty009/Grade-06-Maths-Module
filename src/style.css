@@ -50,10 +50,11 @@ input, textarea { width: 100%; font: inherit; color: inherit; background: #fff; 
 .choices [aria-pressed=true] { background: var(--sun); box-shadow: 0 2px 0 #d6920b; }
 .tabs { display: flex; background: #e2f1f1; border-radius: 14px; padding: 4px; }
 .tabs button { flex: 1; }
-.tabs.wide button { white-space: nowrap; }
+/* Each keeps its own width, or many names in a row are squeezed until they run over each other. */
+.tabs.wide button { flex: none; white-space: nowrap; }
 .tabs button { transition: background .2s, color .2s; }
 .tabs [aria-pressed=true] { background: var(--deep); color: #fff; }
-.tabs.wide { margin-bottom: 10px; flex-wrap: wrap; width: fit-content; background: #ffffff80; }
+.tabs.wide { margin-bottom: 10px; flex-wrap: wrap; width: fit-content; max-width: 100%; background: #ffffff80; }
 .tabs:empty { display: none; }
 
 /* The 3D world lies behind everything. Screens let touches through except where they have something to press. */
