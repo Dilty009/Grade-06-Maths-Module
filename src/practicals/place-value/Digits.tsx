@@ -1,8 +1,10 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, useState } from 'react'
+import { cheer, oops } from '../../fx/bus'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { useApp } from '../../store'
 import { PLACE_VALUE_DIGITS } from '../catalog'
+import Practical from '../Practical'
 import { starsFor } from './logic'
 import { DIGITS, problemWith, toNumber, type Mission } from './missions'
 
@@ -41,19 +43,20 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
   }
 
   const finish = () => {
-    play('done')
     setPhase('done')
     void record({ practical: PLACE_VALUE_DIGITS, part: mission.id, stars, feeling: 0 })
   }
   const check = () => {
     const problem = problemWith(mission, slots.map((tile) => DIGITS[tile!]))
     if (!problem) {
-      play('found')
+      play('right')
+      cheer(2)
       setPhase('built')
       setMessage('නියමයි, හරි!')
       return
     }
     play('wrong')
+    oops()
     setMistakes(mistakes + 1)
     setMessage({
       'leading-zero': `0 මුලට දැම්මොත් ඒක ඉලක්කම් ${mission.length}ක සංඛ්‍යාවක් වෙන්නේ නැහැ`,
@@ -66,12 +69,14 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
   const choose = (option: string) => {
     if (phase !== 'then') return
     if (option === mission.then!.answer) {
-      play('found')
+      play('right')
+      cheer(2)
       setPhase('answered')
       setMessage('හරි!')
       return
     }
     play('wrong')
+    oops()
     setWrong([...wrong, option])
     setMistakes(mistakes + 1)
     setMessage('පඩිපෙළේ අගයන් ආයේ බලන්න')
@@ -80,14 +85,10 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
   const digits = slots.map((tile) => (tile === null ? null : DIGITS[tile]))
   const shown = full && digits[0] !== 0 ? spaced(toNumber(digits as number[])) : digits.map((d) => d ?? '_').join(' ')
   return (
-    <div className="practical">
-      <div className="stage">
-        <Suspense fallback={<p className="loading">3D ලෝකය ලෑස්ති වෙනවා</p>}>
-          <DigitsScene slots={slots} onTap={tap} onMove={move} />
-        </Suspense>
-        <button className="back over" onClick={onExit}>ආපහු</button>
-      </div>
-      <section className="panel" aria-label={`අභියෝගය ${mission.id}`}>
+    <Practical
+      label={`අභියෝගය ${mission.id}`} onExit={onExit}
+      scene={<DigitsScene key={mission.id} slots={slots} onTap={tap} onMove={move} />}
+    >
         {phase === 'done' ? (
           <Result
             title={`අභියෝගය ${mission.id} දිනුවා!`} practical={PLACE_VALUE_DIGITS} part={mission.id} stars={stars}
@@ -97,7 +98,7 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
           <div className="quiz">
             <p className="step">අභියෝගය {mission.id}</p>
             <h2>{phase === 'then' || phase === 'answered' ? mission.then!.ask : mission.ask}</h2>
-            <p className="bignumber">{shown}</p>
+            <p className="bignumber"><i key={shown}>{shown}</i></p>
             {(phase === 'then' || phase === 'answered') && (
               <div className={/\D/.test(mission.then!.answer) ? 'options words one' : 'options'}>
                 {mission.then!.options.filter((o) => phase === 'then' || o === mission.then!.answer).map((o) => (
@@ -108,7 +109,7 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
                 ))}
               </div>
             )}
-            <p className="message" role="status">{message}</p>
+            <p className="message" role="status"><span key={message}>{message}</span></p>
             {phase === 'build' && <button className="main" disabled={!full} onClick={check}>හරිද බලමු</button>}
             {phase === 'built' && (mission.then
               ? <button className="main" onClick={() => { setPhase('then'); setMessage(' ') }}>තව එක ප්‍රශ්නයක්</button>
@@ -123,7 +124,6 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
             )}
           </div>
         )}
-      </section>
-    </div>
+    </Practical>
   )
 }

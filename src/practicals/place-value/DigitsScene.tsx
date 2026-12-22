@@ -3,7 +3,6 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { useDrag } from '../../three/motion'
 import { paint, write } from '../../three/paint'
-import { World } from '../../three/World'
 import { DIGITS } from './missions'
 
 const PITCH = 1.44
@@ -23,11 +22,12 @@ interface TileProps {
   tile: number
   home: THREE.Vector3
   length: number
+  seated: boolean
   onTap(): void
   onDrop(slot: number | null): void
 }
 
-function Tile({ tile, home, length, onTap, onDrop }: TileProps) {
+function Tile({ tile, home, length, seated, onTap, onDrop }: TileProps) {
   const group = useRef<THREE.Group>(null)
   const texture = useMemo(
     () => paint(200, 200, (g) => {
@@ -39,17 +39,17 @@ function Tile({ tile, home, length, onTap, onDrop }: TileProps) {
     [tile],
   )
   useEffect(() => () => texture.dispose(), [texture])
-  const handlers = useDrag(
-    group,
-    (target) => void target.copy(home),
+  const handlers = useDrag(group, {
+    order: tile, colour: TILE_COLOUR[tile], seated,
+    rest: (target) => void target.copy(home),
     onTap,
-    (x, z) => {
+    onDrop: (x, z) => {
       const slot = Math.round(x / PITCH + (length - 1) / 2)
       onDrop(Math.abs(z - STEP_Z) < 1.5 && slot >= 0 && slot < length ? slot : null)
     },
-  )
+  })
   return (
-    <group ref={group} position={home}>
+    <group ref={group}>
       <mesh geometry={tileGeometry} castShadow {...handlers}>
         <meshStandardMaterial color={TILE_COLOUR[tile]} roughness={0.5} />
       </mesh>
@@ -111,14 +111,14 @@ export default function DigitsScene({ slots, onTap, onMove }: SceneProps) {
     [slots, length],
   )
   return (
-    <World>
+    <>
       {slots.map((_, slot) => <Step key={slot} slot={slot} length={length} />)}
       {DIGITS.map((digit, tile) => (
         <Tile
-          key={digit} tile={tile} home={homes[tile]} length={length}
+          key={digit} tile={tile} home={homes[tile]} length={length} seated={slots.includes(tile)}
           onTap={() => onTap(tile)} onDrop={(slot) => onMove(tile, slot)}
         />
       ))}
-    </World>
+    </>
   )
 }

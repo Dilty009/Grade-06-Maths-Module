@@ -1,57 +1,106 @@
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
+import { still } from '../lib/motion'
+import { sparkle } from './Sparkles'
+import { trunkTip } from './world'
 
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** Moves an object towards a target and keeps drawing only while it is moving. */
-export function glide(object: THREE.Object3D, target: THREE.Vector3, delta: number, invalidate: () => void) {
-  if (object.position.distanceToSquared(target) < 0.00002) {
-    object.position.copy(target)
-    return
-  }
-  if (still) object.position.copy(target)
-  else object.position.lerp(target, 1 - Math.exp(-11 * Math.min(delta, 0.05)))
-  invalidate()
-}
-
-const DRAG_HEIGHT = 0.6
+const DRAG_HEIGHT = 0.75
 const raycaster = new THREE.Raycaster()
 const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -DRAG_HEIGHT)
 
-/**
- * Lets a child drag an object across the table or tap it.
- * `rest` sets where the object belongs while nobody is holding it.
- */
-export function useDrag(
-  group: RefObject<THREE.Group | null>,
-  rest: (target: THREE.Vector3) => void,
-  onTap: () => void,
-  onDrop: (x: number, z: number) => void,
-) {
+/** Pulls an object to a target like a spring, so that it overshoots a little and settles. */
+export function spring(at: THREE.Vector3, speed: THREE.Vector3, target: THREE.Vector3, delta: number, pull = 150, damping = 16) {
+  if (still) {
+    at.copy(target)
+    speed.set(0, 0, 0)
+    return
+  }
+  const steps = Math.ceil(Math.min(delta, 0.05) * 120)
+  const step = Math.min(delta, 0.05) / Math.max(steps, 1)
+  for (let i = 0; i < steps; i++) {
+    speed.x += ((target.x - at.x) * pull - speed.x * damping) * step
+    speed.y += ((target.y - at.y) * pull - speed.y * damping) * step
+    speed.z += ((target.z - at.z) * pull - speed.z * damping) * step
+    at.addScaledVector(speed, step)
+  }
+}
+
+interface DragOptions {
+  /** Sets where the object belongs while nobody is holding it. */
+  rest(target: THREE.Vector3): void
+  onTap(): void
+  onDrop(x: number, z: number): void
+  /** Its turn to fly out of the elephant's trunk when the table is laid. */
+  order: number
+  colour: string
+  /** Whether it is in its right place, where it lands with a sparkle. */
+  seated: boolean
+}
+
+/** Lets a child drag an object across the table or tap it. The object moves with some weight. */
+export function useDrag(group: RefObject<THREE.Group | null>, options: DragOptions) {
   const camera = useThree((s) => s.camera)
   const canvas = useThree((s) => s.gl.domElement)
-  const invalidate = useThree((s) => s.invalidate)
-  const target = useRef(new THREE.Vector3())
-  const drag = useRef<{ moved: boolean } | null>(null)
+  const target = useMemo(() => new THREE.Vector3(), [])
+  const speed = useMemo(() => new THREE.Vector3(), [])
+  const state = useRef({ age: 0, born: false, over: false, moved: false, held: false, landing: false, seated: false, size: 0 })
   const listeners = useRef<AbortController | null>(null)
-  const latest = useRef({ onTap, onDrop })
+  const latest = useRef(options)
   useEffect(() => {
-    latest.current = { onTap, onDrop }
+    latest.current = options
   })
-  useEffect(() => () => listeners.current?.abort(), [])
+  useEffect(() => () => {
+    listeners.current?.abort()
+    document.body.style.cursor = ''
+  }, [])
 
   useFrame((_, delta) => {
-    if (!group.current) return
-    if (!drag.current?.moved) rest(target.current)
-    glide(group.current, target.current, delta, invalidate)
+    const object = group.current
+    const s = state.current
+    if (!object) return
+    s.age += Math.min(delta, 0.05)
+    if (!s.born) {
+      object.visible = still || s.age > 0.35 + latest.current.order * 0.09
+      if (!object.visible) return
+      s.born = true
+      s.size = still ? 1 : 0.1
+      object.position.copy(trunkTip)
+      speed.set((Math.random() - 0.5) * 6, 9, 4)
+    }
+    const dragging = s.held && s.moved
+    if (!dragging) {
+      latest.current.rest(target)
+      if (s.over) target.y += 0.1
+    }
+    if (latest.current.seated !== s.seated) {
+      s.seated = latest.current.seated
+      s.landing = s.seated
+    }
+    spring(object.position, speed, target, delta, dragging ? 620 : 150, dragging ? 42 : 16)
+    // Never sink through the table while bouncing.
+    if (!dragging && object.position.y < target.y - 0.03) {
+      object.position.y = target.y - 0.03
+      speed.y = Math.abs(speed.y) * 0.3
+    }
+    if (s.landing && object.position.distanceToSquared(target) < 0.02) {
+      s.landing = false
+      sparkle(object.position, latest.current.colour)
+    }
+    const blend = 1 - Math.exp(-14 * Math.min(delta, 0.05))
+    const lean = (value: number) => THREE.MathUtils.clamp(value, -0.5, 0.5)
+    object.rotation.z = THREE.MathUtils.lerp(object.rotation.z, still ? 0 : lean(-speed.x * 0.04), blend)
+    object.rotation.x = THREE.MathUtils.lerp(object.rotation.x, still ? 0 : lean(speed.z * 0.04), blend)
+    s.size = THREE.MathUtils.lerp(s.size, dragging ? 1.12 : s.over ? 1.05 : 1, blend)
+    object.scale.setScalar(s.size)
   })
 
   // Listens on the window, so a fast finger that leaves the card or the canvas never drops it midway.
   const down = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation()
     const object = group.current
-    if (!object || drag.current) return
+    const s = state.current
+    if (!object || s.held) return
     const pointOn = (event: PointerEvent) => {
       const box = canvas.getBoundingClientRect()
       const at = new THREE.Vector2(
@@ -65,24 +114,22 @@ export function useDrag(
     const grabbed = pointOn(e.nativeEvent)
     if (!grabbed) return
     const offset = object.position.clone().sub(grabbed)
-    const d: { moved: boolean } = { moved: false }
-    drag.current = d
+    s.held = true
+    s.moved = false
 
     const move = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return
-      if (!d.moved && Math.hypot(event.clientX - clientX, event.clientY - clientY) < 7) return
-      d.moved = true
+      if (!s.moved && Math.hypot(event.clientX - clientX, event.clientY - clientY) < 7) return
+      s.moved = true
       const point = pointOn(event)
-      if (point) target.current.set(point.x + offset.x, DRAG_HEIGHT, point.z + offset.z)
-      invalidate()
+      if (point) target.set(point.x + offset.x, DRAG_HEIGHT, point.z + offset.z)
     }
     const finish = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return
       stop.abort()
-      drag.current = null
-      invalidate()
+      s.held = false
       if (event.type === 'pointercancel') return
-      if (!d.moved) return latest.current.onTap()
+      if (!s.moved) return latest.current.onTap()
       const point = pointOn(event)
       latest.current.onDrop(point ? point.x + offset.x : Infinity, point ? point.z + offset.z : Infinity)
     }
@@ -94,7 +141,14 @@ export function useDrag(
   }
   return {
     onPointerDown: down,
-    onPointerOver: () => void (document.body.style.cursor = 'grab'),
-    onPointerOut: () => void (document.body.style.cursor = ''),
+    onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+      document.body.style.cursor = 'grab'
+      // A finger has no hover, and would leave the card raised.
+      state.current.over = e.pointerType === 'mouse'
+    },
+    onPointerOut: () => {
+      document.body.style.cursor = ''
+      state.current.over = false
+    },
   }
 }

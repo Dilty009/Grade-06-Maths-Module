@@ -1,8 +1,10 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, useMemo, useState } from 'react'
+import { cheer, oops } from '../../fx/bus'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { useApp } from '../../store'
 import { PLACE_VALUE_MONEY } from '../catalog'
+import Practical from '../Practical'
 import { shuffle, starsFor } from './logic'
 import {
   askedPlace, MONEY_PLACES, MONEY_VALUE, moneyDigits, placeOf, totalOf, type MoneyPlace, type Purse,
@@ -27,34 +29,34 @@ export default function Money({ purse, onExit, onNext }: { purse: Purse; onExit(
     const right = placeOf(value)
     if (place !== right) {
       play('wrong')
+      oops()
       setMessage(`රු. ${value} කියන්නේ ${PARTS_OF[right]} කොටස් ${value / MONEY_VALUE[right]}යි`)
       return
     }
     setTrays(trays.map((t, i) => (i === index ? place : t)))
     setSelected(null)
-    play(left === 1 ? 'done' : 'place')
+    play(left === 1 ? 'right' : 'place')
+    if (left === 1) cheer(2)
     setMessage(left === 1 ? 'හරි! දැන් එකතුව හොයමු' : `තව ${left - 1}ක් තියෙනවා`)
   }
   const nextItem = selected ?? trays.indexOf(null)
 
   return (
-    <div className="practical">
-      <div className="stage">
-        <Suspense fallback={<p className="loading">3D ලෝකය ලෑස්ති වෙනවා</p>}>
-          <MoneyScene
-            money={money} trays={trays} selected={selected} onPut={put}
-            onSelect={(i) => { if (!trays[i]) setSelected(selected === i ? null : i) }}
-            onTray={(place) => { if (selected !== null) put(selected, place) }}
-          />
-        </Suspense>
-        <button className="back over" onClick={onExit}>ආපහු</button>
-      </div>
-      <section className="panel" aria-label={`${purse.owner}ගේ සල්ලි`}>
+    <Practical
+      label={`${purse.owner}ගේ සල්ලි`} onExit={onExit}
+      scene={(
+        <MoneyScene
+          key={purse.id} money={money} trays={trays} selected={selected} onPut={put}
+          onSelect={(i) => { if (!trays[i]) setSelected(selected === i ? null : i) }}
+          onTray={(place) => { if (selected !== null) put(selected, place) }}
+        />
+      )}
+    >
         {asking ? <Questions purse={purse} onExit={onExit} onNext={onNext} /> : (
           <>
             <h2>{purse.owner}ගේ සල්ලි කීයද?</h2>
             <p className="note">නෝට්ටුව හෝ කාසිය තැටියට අදින්න. නැත්නම් ඒක ඔබලා, ඊට පස්සේ තැටිය ඔබන්න.</p>
-            <p className="message" role="status">{message}</p>
+            <p className="message" role="status"><span key={message}>{message}</span></p>
             {left === 0 && <button className="main" onClick={() => setAsking(true)}>එකතුව හොයමු</button>}
             {nextItem >= 0 && (
               <div className="keys">
@@ -65,8 +67,7 @@ export default function Money({ purse, onExit, onNext }: { purse: Purse; onExit(
             )}
           </>
         )}
-      </section>
-    </div>
+    </Practical>
   )
 }
 
@@ -97,23 +98,28 @@ function Questions({ purse, onExit, onNext }: { purse: Purse; onExit(): void; on
     if (right) return
     if (given !== correct) {
       play('wrong')
+      oops()
       setWrong([...wrong, given])
       return
     }
-    play('found')
+    play('right')
+    cheer(2)
     if (!wrong.length) setFirstTry(firstTry + 1)
     setRight(true)
   }
   const next = () => {
+    play('tap')
     if (at + 1 === STEPS.length) {
-      play('done')
       void record({ practical: PLACE_VALUE_MONEY, part: purse.id, stars: starsFor(firstTry, STEPS.length), feeling: 0 })
     }
     setAt(at + 1)
     setWrong([])
     setRight(false)
   }
-  const change = (p: MoneyPlace, by: number) => setDigits({ ...digits, [p]: (digits[p] + by + 10) % 10 })
+  const change = (p: MoneyPlace, by: number) => {
+    play('tap')
+    setDigits({ ...digits, [p]: (digits[p] + by + 10) % 10 })
+  }
 
   const shown = moneyDigits(total)
   const visible = MONEY_PLACES.filter((p) => total >= MONEY_VALUE[p])
@@ -126,7 +132,7 @@ function Questions({ purse, onExit, onNext }: { purse: Purse; onExit(): void; on
       : { number: 'හැම තැටියක ම වටිනාකම බලන්න. හිස් තැටියට 0', place: 'දකුණු පැත්තේ එකස්ථානයෙන් පටන් ගෙන බලන්න', value: `${purse.digit} තියෙන්නේ ${MONEY_AT[place]}` }[step]
 
   return (
-    <div className="quiz">
+    <div className="quiz" key={at}>
       <p className="step">ප්‍රශ්න {at + 1}/{STEPS.length}</p>
       {step === 'number' ? (
         <>
@@ -135,7 +141,7 @@ function Questions({ purse, onExit, onNext }: { purse: Purse; onExit(): void; on
             {MONEY_PLACES.map((p) => (
               <div key={p}>
                 <button disabled={right} aria-label={`${MONEY_NAME[p]} වැඩි කරන්න`} onClick={() => change(p, 1)}>+</button>
-                <b style={{ background: MONEY_COLOUR[p] }}>{digits[p]}</b>
+                <b style={{ background: MONEY_COLOUR[p] }}><span key={digits[p]}>{digits[p]}</span></b>
                 <button disabled={right} aria-label={`${MONEY_NAME[p]} අඩු කරන්න`} onClick={() => change(p, -1)}>−</button>
                 <span>{MONEY_NAME[p]}</span>
               </div>
@@ -160,7 +166,7 @@ function Questions({ purse, onExit, onNext }: { purse: Purse; onExit(): void; on
           </div>
         </>
       )}
-      <p className="message" role="status">{feedback}</p>
+      <p className="message" role="status"><span key={feedback}>{feedback}</span></p>
       {right
         ? <button className="main" onClick={next}>{at + 1 === STEPS.length ? 'ප්‍රතිඵලය බලමු' : 'ඊළඟ ප්‍රශ්නය'}</button>
         : step === 'number' && <button className="main" onClick={() => answer(String(typed), String(total))}>හරිද බලමු</button>}

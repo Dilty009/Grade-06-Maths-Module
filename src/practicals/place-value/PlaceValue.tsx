@@ -1,9 +1,12 @@
-import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react'
+import { lazy, useCallback, useMemo, useRef, useState } from 'react'
+import { cheer, oops } from '../../fx/bus'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { Stars } from '../../screens/ui'
 import { useApp } from '../../store'
-import { PLACE_VALUE_CARDS, PLACE_VALUE_DIGITS, PLACE_VALUE_MONEY } from '../catalog'
+import Hole from '../../three/Hole'
+import { ACTIVITIES, PLACE_VALUE_CARDS, PLACE_VALUE_DIGITS, PLACE_VALUE_MONEY } from '../catalog'
+import Practical from '../Practical'
 import {
   allNumbers, CARD_SETS, digitsOf, EMPTY_SLOTS, makeQuestions, numberFrom, PLACES, PLACE_VALUE, shuffle, starsFor,
   type CardSet, type Place, type Question, type Slots,
@@ -39,42 +42,43 @@ function Picker({ onPick, onExit }: { onPick(open: Open): void; onExit(): void }
   const progress = useApp((s) => s.progress)
   const stars = (practical: string, part: string) =>
     progress.find((p) => p.practical === practical && p.part === part)?.stars ?? 0
+  // The first level without stars is the one to try next.
+  const next = ACTIVITIES.flatMap((a) => a.parts.map((p) => ({ practical: a.id, part: p.id }))).find((l) => !stars(l.practical, l.part))
+  const level = (practical: string, part: string, label: string, open: Open) => {
+    const won = stars(practical, part)
+    const suggested = next?.practical === practical && next.part === part
+    return (
+      <button key={part} className={`level ${won ? 'won' : ''} ${suggested ? 'next' : ''}`} onClick={() => { play('tap'); onPick(open) }}>
+        <strong>{label}</strong>
+        <Stars count={won} />
+      </button>
+    )
+  }
   return (
-    <main className="page">
-      <button className="back" onClick={onExit}>ආපහු</button>
-      <h1>ස්ථානීය අගය</h1>
-      <h2>1. කාඩ්පත් තුනකින් සංඛ්‍යාවක්</h2>
-      <p className="lead">හැම කට්ටලයකින් ම සංඛ්‍යා 12ක් හදන්න පුළුවන්. ඔක්කොම හොයාගන්න!</p>
-      <div className="groups">
-        {CARD_SETS.map((set, index) => (
-          <button key={set.id} className="group" onClick={() => onPick({ activity: 'cards', index })}>
-            <span className="fan" aria-hidden="true">
-              {PLACES.map((p) => <i key={p} style={{ background: PLACE_COLOUR[p] }}>{set.digits[p][0]}</i>)}
-            </span>
-            <strong>{set.id} කට්ටලය</strong>
-            <Stars count={stars(PLACE_VALUE_CARDS, set.id)} />
-          </button>
-        ))}
-      </div>
-      <h2 className="section">2. සල්ලි කීයද?</h2>
-      <p className="lead">නෝට්ටු සහ කාසි හරි තැටියට දාලා, මුදල හොයාගන්න.</p>
-      <div className="groups purses">
-        {PURSES.map((purse, index) => (
-          <button key={purse.id} className="group" onClick={() => onPick({ activity: 'money', index })}>
-            <strong>{purse.owner}</strong>
-            <Stars count={stars(PLACE_VALUE_MONEY, purse.id)} />
-          </button>
-        ))}
-      </div>
-      <h2 className="section">3. ලොකු ම සහ කුඩා ම සංඛ්‍යා</h2>
-      <p className="lead">{DIGITS.join(', ')} ඉලක්කම් මාරු කරලා අභියෝග {MISSIONS.length} ම දිනන්න.</p>
-      <div className="groups purses">
-        {MISSIONS.map((mission, index) => (
-          <button key={mission.id} className="group" onClick={() => onPick({ activity: 'digits', index })}>
-            <strong>අභියෝගය {mission.id}</strong>
-            <Stars count={stars(PLACE_VALUE_DIGITS, mission.id)} />
-          </button>
-        ))}
+    <main className="practical lesson">
+      <Hole shot="lesson"><button className="back over" onClick={onExit}>සිතියමට</button></Hole>
+      <div className="panel">
+        <h1>ස්ථානීය අගය</h1>
+        <section className="activity green">
+          <span className="fan" aria-hidden="true">
+            {PLACES.map((p) => <i key={p} style={{ background: PLACE_COLOUR[p] }}>{CARD_SETS[0].digits[p][0]}</i>)}
+          </span>
+          <h2>කාඩ්පත් තුනකින් සංඛ්‍යාවක්</h2>
+          <p>හැම කට්ටලයකින් ම සංඛ්‍යා 12ක් හදන්න පුළුවන්. ඔක්කොම හොයාගන්න!</p>
+          <div className="levels">{CARD_SETS.map((set, index) => level(PLACE_VALUE_CARDS, set.id, set.id, { activity: 'cards', index }))}</div>
+        </section>
+        <section className="activity gold">
+          <span className="fan coins" aria-hidden="true"><i>1</i><i>10</i><i>5</i></span>
+          <h2>සල්ලි කීයද?</h2>
+          <p>නෝට්ටු සහ කාසි හරි තැටියට දාලා, මුදල හොයාගන්න.</p>
+          <div className="levels names">{PURSES.map((purse, index) => level(PLACE_VALUE_MONEY, purse.id, purse.owner, { activity: 'money', index }))}</div>
+        </section>
+        <section className="activity blue">
+          <span className="fan tiles" aria-hidden="true">{DIGITS.slice(0, 3).map((d) => <i key={d}>{d}</i>)}</span>
+          <h2>ලොකු ම සහ කුඩා ම සංඛ්‍යා</h2>
+          <p>{DIGITS.join(', ')} ඉලක්කම් මාරු කරලා අභියෝග {MISSIONS.length} ම දිනන්න.</p>
+          <div className="levels">{MISSIONS.map((mission, index) => level(PLACE_VALUE_DIGITS, mission.id, mission.id, { activity: 'digits', index }))}</div>
+        </section>
       </div>
     </main>
   )
@@ -101,6 +105,7 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
     }
     if (over !== card.place) {
       play('wrong')
+      oops()
       setMessage(WRONG_PLACE[card.place])
       return
     }
@@ -115,7 +120,9 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
       play('place')
       setMessage(found.length === total ? ALL_FOUND : `${made} කලින් හොයාගත්තා. කාඩ්පතක් මාරු කරලා බලන්න`)
     } else {
-      play(found.length + 1 === total ? 'done' : 'found')
+      const last = found.length + 1 === total
+      play(last ? 'right' : 'found')
+      cheer(last ? 2 : 1)
       setFound([...found, made])
       setHint(null)
       setMessage(found.length + 1 === total ? ALL_FOUND : `අලුත් එකක්: ${made}. දැන් කාඩ්පතක් මාරු කරන්න`)
@@ -130,14 +137,10 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
   }
 
   return (
-    <div className="practical">
-      <div className="stage">
-        <Suspense fallback={<p className="loading">3D ලෝකය ලෑස්ති වෙනවා</p>}>
-          <Scene cards={cards} slots={slots} hint={hint} onPlace={place} />
-        </Suspense>
-        <button className="back over" onClick={onExit}>ආපහු</button>
-      </div>
-      <section className="panel" aria-label={`${set.id} කට්ටලය`}>
+    <Practical
+      label={`${set.id} කට්ටලය`} onExit={onExit}
+      scene={<Scene key={set.id} cards={cards} slots={slots} hint={hint} onPlace={place} />}
+    >
         {questions ? (
           <Quiz set={set} questions={questions} onExit={onExit} onNext={onNext} />
         ) : (
@@ -145,7 +148,7 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
             <div className="readout">
               {PLACES.map((p) => (
                 <div key={p} className="digit" style={{ background: PLACE_COLOUR[p] }}>
-                  <b>{slots[p] ?? '–'}</b>
+                  <b key={slots[p]}>{slots[p] ?? '–'}</b>
                   <span>{PLACE_NAME[p]}</span>
                 </div>
               ))}
@@ -153,7 +156,7 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
             <p className="sum">
               {number === null ? ' ' : `${PLACES.map((p) => slots[p]! * PLACE_VALUE[p]).join(' + ')} = ${number}`}
             </p>
-            <p className="message" role="status">{message}</p>
+            <p className="message" role="status"><span key={message}>{message}</span></p>
             <h2>හොයාගත්ත සංඛ්‍යා {found.length}/{total}</h2>
             <ol className="found">
               {Array.from({ length: total }, (_, i) => <li key={i} className={found[i] ? 'on' : ''}>{found[i] ?? ''}</li>)}
@@ -170,8 +173,7 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
             </div>
           </>
         )}
-      </section>
-    </div>
+    </Practical>
   )
 }
 
@@ -194,21 +196,23 @@ function Quiz({ set, questions, onExit, onNext }: {
     )
   }
 
-  const choose = (option: number) => {
+  const choose = (option: number, button: Element) => {
     if (right) return
     if (option !== question.answer) {
       play('wrong')
+      oops()
       setWrong([...wrong, option])
       return
     }
-    play('found')
+    play('right')
+    cheer(2, button)
     if (!wrong.length) firstTry.current++
     setRight(true)
   }
   const next = () => {
+    play('tap')
     // Save as soon as the last answer is in, even if the child skips the faces.
     if (at + 1 === questions.length) {
-      play('done')
       void record({ practical: PLACE_VALUE_CARDS, part: set.id, stars: starsFor(firstTry.current, questions.length), feeling: 0 })
     }
     setAt(at + 1)
@@ -217,7 +221,7 @@ function Quiz({ set, questions, onExit, onNext }: {
   }
 
   return (
-    <div className="quiz">
+    <div className="quiz" key={at}>
       <p className="step">ප්‍රශ්න {at + 1}/{questions.length}</p>
       <p className="bignumber" aria-label={String(question.number)}>
         {PLACES.map((p) => (
@@ -230,7 +234,7 @@ function Quiz({ set, questions, onExit, onNext }: {
       <div className="options">
         {question.options.map((o) => (
           <button
-            key={o} disabled={wrong.includes(o)} onClick={() => choose(o)}
+            key={o} disabled={wrong.includes(o)} onClick={(e) => choose(o, e.currentTarget)}
             className={right && o === question.answer ? 'right' : wrong.includes(o) ? 'wrong' : ''}
           >{o}</button>
         ))}

@@ -3,6 +3,7 @@ import { backend } from '../backend'
 import { TRIAL_LOGIN } from '../backend/local'
 import { BackendError, type User } from '../backend/types'
 import { useApp } from '../store'
+import Hole from '../three/Hole'
 
 const MESSAGES: Record<BackendError['code'], string> = {
   'bad-login': 'විස්තර ගැළපෙන්නේ නැහැ. ආයේ බලලා දාන්න.',
@@ -44,9 +45,7 @@ export default function Login() {
 
   return (
     <main className="login">
-      <div className="hero" aria-hidden="true">
-        <i className="plate" /><i className="rod" /><i className="rod" /><i className="cube" /><i className="cube" /><i className="cube" />
-      </div>
+      <Hole shot="login" />
       <div className="sheet">
         <h1>6 ශ්‍රේණිය ගණිතය</h1>
         <p className="lead">අතින් අල්ලලා, හදලා, හොයාගෙන ඉගෙන ගමු</p>

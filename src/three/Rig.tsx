@@ -1,0 +1,122 @@
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import * as THREE from 'three'
+import { onMoment } from '../fx/bus'
+import { still } from '../lib/motion'
+import type { Place } from './Islands'
+import { useWorld, view } from './world'
+
+interface Framing { focus: THREE.Vector3; from: THREE.Vector3; keep: THREE.Vector3[]; fill: number }
+const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
+
+const TABLE: Record<'lesson' | 'play' | 'finale', Framing> = {
+  play: { focus: v(0, 0, 0.75), from: v(0, 1.22, 1), keep: [v(-3.95, 0, 5), v(3.95, 0, 5), v(-3.95, 0, -2.8), v(0, 1.9, -3.75)], fill: 0.99 },
+  lesson: { focus: v(0, 0.9, -1.6), from: v(-0.42, 0.42, 1), keep: [v(-2.9, 0, 0), v(2.9, 0, 0), v(0, 2.9, -3.7), v(0, -0.3, 1)], fill: 0.9 },
+  finale: { focus: v(0, 4.1, -4), from: v(0, -0.02, 1), keep: [v(-2.6, 0.2, -3.7), v(2.6, 0.2, -3.7), v(0, 8.3, -4), v(0, -0.2, -3)], fill: 0.98 },
+}
+
+function onMap(places: Place[], login: boolean): Framing {
+  if (login) {
+    const { x, z } = places[0]
+    return { focus: v(x, 0.7, z), from: v(0.25, 0.3, 1), keep: [v(x - 2.3, 0, z), v(x + 2.3, 0, z), v(x, 2.1, z), v(x, -0.9, z + 2)], fill: 0.95 }
+  }
+  const xs = places.flatMap((p) => [p.x - p.radius - 0.2, p.x + p.radius + 0.2])
+  const near = Math.max(...places.map((p) => p.z + p.radius)) + 2.6
+  const far = Math.min(...places.map((p) => p.z - p.radius))
+  const [left, right] = [Math.min(...xs), Math.max(...xs)]
+  return {
+    focus: v((left + right) / 2, 0, (near + far) / 2), from: v(0, 1.25, 1),
+    keep: [v(left, 0, near - 2.6), v(right, 0, near - 2.6), v(left, 0, far), v(right, 1.4, far), v(0, -0.5, near)], fill: 0.98,
+  }
+}
+
+const trial = new THREE.PerspectiveCamera(36, 1, 0.1, 400)
+
+/** The nearest spot from which everything in `keep` is in the picture, whatever the shape of the screen. */
+function standAt({ focus, from, keep, fill }: Framing, aspect: number) {
+  trial.aspect = aspect
+  trial.updateProjectionMatrix()
+  const way = from.clone().normalize()
+  const point = new THREE.Vector3()
+  let near = 3
+  let far = 90
+  for (let i = 0; i < 14; i++) {
+    const distance = (near + far) / 2
+    trial.position.copy(focus).addScaledVector(way, distance)
+    trial.lookAt(focus)
+    trial.updateMatrixWorld()
+    const fits = keep.every((k) => {
+      point.copy(k).applyMatrix4(trial.matrixWorldInverse)
+      if (point.z > -0.5) return false
+      point.applyMatrix4(trial.projectionMatrix)
+      return Math.abs(point.x) < fill && Math.abs(point.y) < fill
+    })
+    if (fits) far = distance
+    else near = distance
+  }
+  return far
+}
+
+/** Flies the camera between shots and keeps each shot inside the uncovered part of the window. */
+export default function Rig({ places }: { places: Place[] }) {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
+  const now = useRef({ at: v(0, 9, 14), look: v(0, 0, 0), x: 0, y: 0, width: 0, height: 0, table: false, kick: 0, dive: 0, key: '', goal: v(0, 9, 14), focus: v(0, 0, 0) })
+  const aim = useMemo(() => v(0, 0, 0), [])
+  useEffect(() => onMoment((m) => {
+    if (m.kind === 'cheer' && m.size === 2) now.current.kick = 1
+  }), [])
+
+  // Runs before the drag handlers, so they always see this frame's camera.
+  useFrame(({ size, clock }, delta) => {
+    const { shot, finale, diving } = useWorld.getState()
+    if (!shot) return
+    const n = now.current
+    const table = shot === 'lesson' || shot === 'play'
+    const aspect = view.width / view.height
+    const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}`
+    if (key !== n.key) {
+      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, shot === 'login')
+      n.key = key
+      n.focus.copy(framing.focus)
+      n.goal.copy(framing.focus).addScaledVector(framing.from.clone().normalize(), standAt(framing, aspect))
+    }
+    const jump = still || n.width === 0 || n.table !== table
+    if (jump) {
+      n.look.copy(n.focus)
+      // Come out of the clouds a little too far away, then settle.
+      n.at.copy(n.goal).sub(n.focus).multiplyScalar(still ? 1 : 1.7).add(n.focus)
+      n.table = table
+      n.dive = 0
+    }
+    const step = Math.min(delta, 0.05)
+    const ease = jump && still ? 1 : 1 - Math.exp(-(finale !== null ? 2.2 : 3.6) * step)
+    n.at.lerp(n.goal, ease)
+    n.look.lerp(n.focus, ease)
+    const slide = jump ? 1 : 1 - Math.exp(-6 * step)
+    n.x += (view.x - n.x) * slide
+    n.y += (view.y - n.y) * slide
+    n.width += (view.width - n.width) * slide
+    n.height += (view.height - n.height) * slide
+    n.kick *= Math.exp(-5 * step)
+    n.dive += ((diving ? 1 : 0) - n.dive) * (1 - Math.exp(-5 * step))
+
+    camera.position.copy(n.at)
+    aim.copy(n.look)
+    if (!still && shot !== 'play') {
+      camera.position.x += Math.sin(clock.elapsedTime * 0.3) * 0.22
+      camera.position.y += Math.sin(clock.elapsedTime * 0.23) * 0.1
+    }
+    if (n.dive > 0.01 && !table) {
+      const home = places[0]
+      camera.position.lerp(v(home.x, 3.2, home.z + 5), n.dive * 0.9)
+      aim.lerp(v(home.x, 0.4, home.z), n.dive)
+    }
+    camera.lookAt(aim)
+    camera.fov = 36 - n.kick * 1.6
+    camera.aspect = n.width / n.height
+    // The frame of the shot is the open part; the camera also draws what lies behind the panels.
+    camera.setViewOffset(n.width, n.height, -n.x, -n.y, size.width, size.height)
+    camera.updateMatrixWorld()
+  }, -1)
+  return null
+}

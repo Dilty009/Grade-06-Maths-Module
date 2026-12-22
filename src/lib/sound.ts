@@ -1,6 +1,8 @@
 import { readJson, writeJson } from './storage'
 
 let context: AudioContext | null = null
+let output: AudioNode | null = null
+let noise: AudioBuffer | null = null
 let muted = readJson('g6.muted', false)
 
 export const isMuted = () => muted
@@ -9,25 +11,92 @@ export function setMuted(value: boolean) {
   writeJson('g6.muted', value)
 }
 
-const TUNES = { place: [330], found: [523, 659], wrong: [196], done: [523, 659, 784, 1047] }
+function begin() {
+  if (!context) {
+    context = new AudioContext()
+    const limiter = context.createDynamicsCompressor()
+    limiter.connect(context.destination)
+    // A quiet echo makes the bells sound as if they are outdoors.
+    const echo = context.createDelay()
+    const fade = context.createGain()
+    echo.delayTime.value = 0.17
+    fade.gain.value = 0.24
+    const input = context.createGain()
+    input.connect(limiter)
+    input.connect(echo).connect(fade).connect(limiter)
+    fade.connect(echo)
+    output = input
+    noise = context.createBuffer(1, context.sampleRate, context.sampleRate)
+    const data = noise.getChannelData(0)
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+  }
+  void context.resume()
+  return context
+}
 
-export function play(name: keyof typeof TUNES) {
+interface Tone { type?: OscillatorType; to?: number; volume?: number; length?: number; at?: number }
+
+function tone(frequency: number, { type = 'triangle', to, volume = 0.15, length = 0.25, at = 0 }: Tone = {}) {
+  const start = context!.currentTime + at
+  const source = context!.createOscillator()
+  const level = context!.createGain()
+  source.type = type
+  source.frequency.setValueAtTime(frequency, start)
+  if (to) source.frequency.exponentialRampToValueAtTime(to, start + length)
+  level.gain.setValueAtTime(0.0001, start)
+  level.gain.exponentialRampToValueAtTime(volume, start + 0.012)
+  level.gain.exponentialRampToValueAtTime(0.0001, start + length)
+  source.connect(level).connect(output!)
+  source.start(start)
+  source.stop(start + length + 0.02)
+}
+
+function hiss(from: number, to: number, volume: number, length: number, at = 0) {
+  const start = context!.currentTime + at
+  const source = context!.createBufferSource()
+  const filter = context!.createBiquadFilter()
+  const level = context!.createGain()
+  source.buffer = noise
+  source.loop = true
+  filter.type = 'lowpass'
+  filter.frequency.setValueAtTime(from, start)
+  filter.frequency.exponentialRampToValueAtTime(to, start + length)
+  level.gain.setValueAtTime(0.0001, start)
+  level.gain.exponentialRampToValueAtTime(volume, start + Math.min(0.03, length / 4))
+  level.gain.exponentialRampToValueAtTime(0.0001, start + length)
+  source.connect(filter).connect(level).connect(output!)
+  source.start(start, Math.random() * 0.5)
+  source.stop(start + length + 0.02)
+}
+
+const bell = (frequency: number, at: number, volume = 0.13) => {
+  tone(frequency, { type: 'sine', volume, length: 0.7, at })
+  tone(frequency * 2.01, { type: 'sine', volume: volume * 0.35, length: 0.35, at })
+}
+
+const SOUNDS = {
+  tap: () => tone(520, { to: 760, volume: 0.07, length: 0.08 }),
+  place: () => { tone(240, { to: 110, volume: 0.25, length: 0.12 }); hiss(1800, 300, 0.09, 0.07) },
+  wrong: () => { tone(230, { to: 170, volume: 0.13, length: 0.2 }); tone(190, { to: 130, volume: 0.13, length: 0.3, at: 0.17 }) },
+  found: () => [659, 784, 1047].forEach((f, i) => bell(f, i * 0.07)),
+  right: () => [523, 659, 784, 1047, 1319].forEach((f, i) => bell(f, i * 0.075)),
+  done: () => {
+    ;[523, 523, 523, 698, 880, 1047].forEach((f, i) => tone(f, { type: 'sawtooth', volume: 0.06, length: i > 2 ? 0.5 : 0.13, at: [0, 0.14, 0.28, 0.42, 0.6, 0.78][i] }))
+    ;[349, 440, 523, 698].forEach((f) => bell(f, 0.78, 0.08))
+  },
+  star: () => { bell(1175, 0, 0.12); bell(1760, 0.06, 0.12) },
+  whoosh: () => hiss(300, 2600, 0.1, 0.55),
+  rocket: () => tone(500, { type: 'sine', to: 1700, volume: 0.025, length: 0.65 }),
+  boom: () => { hiss(1500, 90, 0.32, 0.8); tone(110, { type: 'sine', to: 38, volume: 0.3, length: 0.45 }); hiss(7000, 3500, 0.035, 0.7, 0.18) },
+  // The elephant.
+  trumpet: () => { tone(330, { type: 'sawtooth', to: 620, volume: 0.05, length: 0.22 }); tone(620, { type: 'sawtooth', to: 540, volume: 0.05, length: 0.4, at: 0.2 }) },
+}
+
+export function play(name: keyof typeof SOUNDS) {
   if (muted) return
   try {
-    context ??= new AudioContext()
-    void context.resume()
-    TUNES[name].forEach((frequency, i) => {
-      const start = context!.currentTime + i * 0.1
-      const tone = context!.createOscillator()
-      const volume = context!.createGain()
-      tone.type = 'triangle'
-      tone.frequency.value = frequency
-      volume.gain.setValueAtTime(0.16, start)
-      volume.gain.exponentialRampToValueAtTime(0.001, start + 0.22)
-      tone.connect(volume).connect(context!.destination)
-      tone.start(start)
-      tone.stop(start + 0.24)
-    })
+    begin()
+    SOUNDS[name]()
   } catch {
     // The app works the same without sound.
   }

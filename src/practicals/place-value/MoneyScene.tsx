@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useDrag } from '../../three/motion'
 import { paint, write } from '../../three/paint'
-import { World } from '../../three/World'
 import { isCoin, MONEY_PLACES, MONEY_VALUE, type MoneyPlace } from './money'
 import { MONEY_COLOUR } from './text'
 
@@ -23,7 +22,7 @@ const noteFace = (value: number) =>
   paint(320, 160, (g) => {
     g.fillStyle = NOTE_COLOUR[value]
     g.fillRect(0, 0, 320, 160)
-    g.fillStyle = 'rgba(255,255,255,.22)'
+    g.fillStyle = 'rgba(255,255,255,.07)'
     for (let i = 0; i < 6; i++) {
       g.beginPath()
       g.arc(160, 80, 150 - i * 24, 0, Math.PI * 2)
@@ -61,29 +60,31 @@ interface ItemProps {
   value: number
   home: THREE.Vector3
   selected: boolean
+  order: number
+  seated: boolean
   onTap(): void
   onDrop(place: MoneyPlace | null): void
 }
 
-function Item({ value, home, selected, onTap, onDrop }: ItemProps) {
+function Item({ value, home, selected, order, seated, onTap, onDrop }: ItemProps) {
   const group = useRef<THREE.Group>(null)
   const coin = isCoin(value)
   const texture = useMemo(() => (coin ? coinFace(value) : noteFace(value)), [coin, value])
   useEffect(() => () => texture.dispose(), [texture])
-  const handlers = useDrag(
-    group,
-    (target) => {
+  const handlers = useDrag(group, {
+    order, colour: '#ffd447', seated,
+    rest: (target) => {
       target.copy(home)
       if (selected) target.y += 0.4
     },
     onTap,
-    (x, z) => {
+    onDrop: (x, z) => {
       const inside = Math.abs(z - TRAY_Z) < TRAY.depth / 2 + 0.25
       onDrop((inside && MONEY_PLACES.find((p) => Math.abs(x - trayX(p)) < PITCH / 2)) || null)
     },
-  )
+  })
   return (
-    <group ref={group} position={home}>
+    <group ref={group}>
       {coin && <mesh geometry={coinGrip} {...handlers}><meshBasicMaterial colorWrite={false} depthWrite={false} /></mesh>}
       <mesh geometry={coin ? coinGeometry : noteGeometry} castShadow {...handlers}>
         <meshStandardMaterial color={coin ? COIN_COLOUR[value] : NOTE_COLOUR[value]} roughness={0.5} />
@@ -149,14 +150,14 @@ export default function MoneyScene({ money, trays, selected, onSelect, onPut, on
     })
   }, [money, trays])
   return (
-    <World>
+    <>
       {MONEY_PLACES.map((place) => <Tray key={place} place={place} onTap={() => onTray(place)} />)}
       {money.map((value, i) => (
         <Item
-          key={i} value={value} home={homes[i]} selected={selected === i}
+          key={i} value={value} home={homes[i]} selected={selected === i} order={i} seated={trays[i] !== null}
           onTap={() => onSelect(i)} onDrop={(place) => onPut(i, place)}
         />
       ))}
-    </World>
+    </>
   )
 }
