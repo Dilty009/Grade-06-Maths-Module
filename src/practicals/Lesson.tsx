@@ -31,7 +31,7 @@ export default function Lesson({ title, sections, onPick, onExit }: {
   const next = activities.flatMap((a) => a.parts.map((p) => ({ id: a.id, part: p.id }))).find((l) => !stars(l.id, l.part))
   return (
     <main className="practical lesson">
-      <Hole shot="lesson"><button className="back over" onClick={onExit}>{L('සිතියමට', 'To the map')}</button></Hole>
+      <Hole shot="lesson"><button className="back over" onClick={onExit}>{L('Map එකට', 'To the map')}</button></Hole>
       <div className="panel">
         <h1>{title}</h1>
         {activities.map((a) => (

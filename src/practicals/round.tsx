@@ -82,5 +82,5 @@ export function Choose({ items, right, hint, praise, round, onChange, onRight }:
   )
 }
 export const Next = ({ last, onClick }: { last: boolean; onClick(): void }) => (
-  <button className="main" onClick={() => { play('tap'); onClick() }}>{last ? L('ප්‍රතිඵලය බලමු', 'See the result') : L('ඊළඟ එක', 'Next one')}</button>
+  <button className="main" onClick={() => { play('tap'); onClick() }}>{last ? L('Result එක බලමු', 'See the result') : 'Next'}</button>
 )

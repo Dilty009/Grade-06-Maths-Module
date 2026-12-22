@@ -61,7 +61,7 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
       )}
     >
       {round.done ? (
-        <Result title={name.trim() ? L(`${name.trim()} හැදුවා!`, `You made ${name.trim()}!`) : L('නටන රූපය හැදුවා!', 'You made the dancer!')} practical={practical} part="1" stars={round.stars} nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit} />
+        <Result title={name.trim() ? L(`${name.trim()} හැදුවා!`, `You made ${name.trim()}!`) : L('නටන රූපය හැදුවා!', 'You made the dancer!')} practical={practical} part="1" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : !whole ? (
         <div className="quiz farm">
           <h2>{L('අකුරු පිළිවෙළට තිත් යා කරන්න', 'Join the points in the order of the letters')}</h2>

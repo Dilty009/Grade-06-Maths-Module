@@ -57,7 +57,7 @@ export function PickAngles({ practical, onExit, onNext }: LevelProps) {
       )}
     >
       {round.done ? (
-        <Result title={L("කෝණ අඳුනගත්තා!", 'You know the angles!')} practical={practical} part="1" stars={round.stars} nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit} />
+        <Result title={L("කෝණ අඳුනගත්තා!", 'You know the angles!')} practical={practical} part="1" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm">
           <h2>{L('කෝණ තියෙන්නේ කොයි රූපවලද?', 'Which figures are angles?')}</h2>
@@ -100,7 +100,7 @@ export function Bigger({ practical, onExit, onNext }: LevelProps) {
       scene={<Board key="pairs" lines={lines} marks={marks} closed={round.done} pads={SIDES.map((spot, i) => ({ at: spot, size: [3.6, 6], colour: right && (answer === NAMES[1] || answer === NAMES[i * 2]) ? '#a9e5b0' : '#fffaf0' }))} />}
     >
       {round.done ? (
-        <Result title={L("කෝණ සැසඳුවා!", 'You compared the angles!')} practical={practical} part="2" stars={round.stars} nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit} />
+        <Result title={L("කෝණ සැසඳුවා!", 'You compared the angles!')} practical={practical} part="2" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm" key={at}>
           <p className="step">{L(<>ප්‍රශ්න {at + 1}/{PAIRS.length}</>, <>Question {at + 1}/{PAIRS.length}</>)}</p>

@@ -27,15 +27,15 @@ export function ChildCountries({ studentId, name, progress, openings, busy, onOp
             <li key={country.id}>
               <span>
                 <strong>{country.number}. {country.name}</strong>
-                <small>{won ? L('ඉවරයි, stamp එක ලැබුණා', 'Finished, stamp received') : !open ? L('තාම lock', 'Still locked') : L(`ඇරලා. මට්ටම් ${done}/${of}`, `Open. Levels ${done}/${of}`)}{!won && (forClass ? L('. පන්තියට ම ඔයා ඇරියා', '. You opened it for the class') : forChild ? L('. ඔයා ඇරියා', '. You opened it') : '')}</small>
+                <small>{won ? L('ඉවරයි, stamp එක ලැබුණා', 'Finished, stamp received') : !open ? L('තාම lock', 'Still locked') : `Open. Levels ${done}/${of}`}{!won && (forClass ? L('. පන්තියට ම ඔයා unlock කළා', '. You opened it for the class') : forChild ? L('. ඔයා unlock කළා', '. You opened it') : '')}</small>
               </span>
               {forChild ? <button className="quiet" disabled={busy} onClick={() => onOpening({ studentId, country: country.number }, false)}>{L('ආයේ lock කරන්න', 'Lock again')}</button>
-                : !open && <button className="quiet" disabled={busy} onClick={() => onOpening({ studentId, country: country.number }, true)} aria-label={L(`${country.name}, ${name}ට අරින්න`, `Open ${country.name} for ${name}`)}>{L('අරින්න', 'Open')}</button>}
+                : !open && <button className="quiet" disabled={busy} onClick={() => onOpening({ studentId, country: country.number }, true)} aria-label={L(`${country.name}, ${name}ට unlock කරන්න`, `Open ${country.name} for ${name}`)}>{L('Unlock', 'Open')}</button>}
             </li>
           )
         })}
       </ul>
-      <p className="note">{L('ඔයා ඇරියාම ඒ රටේ පාඩම් දූපත් ඔක්කොම එකපාර ඇරෙනවා. Lock කළත් ළමයා දැනටමත් පටන් ගත්ත රටක් වැහෙන්නේ නැහැ.', 'When you open a country, all its lesson islands open at once. Locking it again does not close a country where the student has already started.')}</p>
+      <p className="note">{L('ඔයා unlock කළාම ඒ රටේ පාඩම් දූපත් ඔක්කොම එකපාර open වෙනවා. Lock කළත් ළමයා දැනටමත් පටන් ගත්ත රටක් lock වෙන්නේ නැහැ.', 'When you open a country, all its lesson islands open at once. Locking it again does not close a country where the student has already started.')}</p>
     </section>
   )
 }
@@ -51,14 +51,14 @@ export function CountryHead({ index, reached, children, openings, busy, onOpenin
   }
   return (
     <header className="landhead">
-      <div><h3>{L(<>රට {number}: {name}</>, <>Country {number}: {name}</>)}</h3><small>{open ? L('පන්තියට ම ඇරලා', 'Open for the whole class') : L(`ළමයි ${children}න් ${reached}කට ඇරලා`, `Open for ${reached} of ${count(children, 'students')}`)}</small></div>
+      <div><h3>{L(<>රට {number}: {name}</>, <>Country {number}: {name}</>)}</h3><small>{open ? L('පන්තියට ම open', 'Open for the whole class') : L(`ළමයි ${children}න් ${reached}කට open`, `Open for ${reached} of ${count(children, 'students')}`)}</small></div>
       {index > 0 && children > 0 && !asking && (open
         ? <button className="quiet" disabled={busy} onClick={() => set(false)}>{L('ආයේ lock කරන්න', 'Lock again')}</button>
-        : reached < children && <button className="quiet" disabled={busy} onClick={() => setAsking(true)}>{L('පන්තියට ම අරින්න', 'Open for the class')}</button>)}
+        : reached < children && <button className="quiet" disabled={busy} onClick={() => setAsking(true)}>{L('පන්තියට ම unlock කරන්න', 'Open for the class')}</button>)}
       {asking && (
         <div className="asking">
-          <p>{L('කලින් රට ඉවර නොකළ ළමයින්ටත් මේ රටට යන්න පුළුවන් වෙනවා. පාඩම් දූපත් ඔක්කොම එකපාර ඇරෙනවා.', 'Students who have not finished the country before can also go to this one. All its lesson islands open at once.')}</p>
-          <button className="main" disabled={busy} onClick={() => set(true)}>{L('ඔව්, අරින්න', 'Yes, open it')}</button><button className="quiet" onClick={() => setAsking(false)}>{L('එපා', 'Cancel')}</button>
+          <p>{L('කලින් රට ඉවර නොකළ ළමයින්ටත් මේ රටට යන්න පුළුවන් වෙනවා. පාඩම් දූපත් ඔක්කොම එකපාර open වෙනවා.', 'Students who have not finished the country before can also go to this one. All its lesson islands open at once.')}</p>
+          <button className="main" disabled={busy} onClick={() => set(true)}>{L('ඔව්, unlock කරන්න', 'Yes, open it')}</button><button className="quiet" onClick={() => setAsking(false)}>Cancel</button>
         </div>
       )}
     </header>

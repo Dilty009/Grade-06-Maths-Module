@@ -69,7 +69,7 @@ export default function FrogPond({ pond, practical, onExit, onNext }: { pond: Po
           {ordering && (
             <div className="chips">{asks.map((n) => <button key={n} disabled={ordered.includes(n)} onClick={(e) => pick(n, e.currentTarget)}>{num(n)}</button>)}</div>
           )}
-          {solved && <button className="main" onClick={() => { play('tap'); setDone(true); void record({ practical, part: pond.id, stars, feeling: 0 }) }}>{L('ප්‍රතිඵලය බලමු', 'See the result')}</button>}
+          {solved && <button className="main" onClick={() => { play('tap'); setDone(true); void record({ practical, part: pond.id, stars, feeling: 0 }) }}>{L('Result එක බලමු', 'See the result')}</button>}
           {want !== undefined && <div className="keys">{marksOf(line).map((n, i) => <button key={n} onClick={() => jump(n)}>{L(<>ලකුණ {i + 1}</>, <>Mark {i + 1}</>)}</button>)}</div>}
         </div>
       )}

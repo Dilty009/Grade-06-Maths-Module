@@ -27,7 +27,7 @@ export default function NewPassword({ onDone }: { onDone(): void }) {
       <form className="card" onSubmit={save}>
         <p className="error" role="alert">{error}</p>
         <PasswordField fresh />
-        <button className="main" disabled={busy}>{L('Save කරලා ඇතුළු වෙන්න', 'Save and log in')}</button>
+        <button className="main" disabled={busy}>{L('Save කරලා login වෙන්න', 'Save and log in')}</button>
       </form>
     </main>
   )

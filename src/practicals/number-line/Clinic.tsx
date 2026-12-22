@@ -23,7 +23,7 @@ function Places({ practical, onExit, onNext }: LevelProps) {
   return (
     <Practical label={LABEL} page={level.page} onExit={onExit} scene={<ClinicScene key="places" placed={placed} onPick={now && !round.done ? put : undefined} />}>
       {round.done ? (
-        <Result title={L("8 දෙනා ම තැන්වල!", 'All 8 are in their places!')} practical={practical} part={level.id} stars={round.stars} nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit} />
+        <Result title={L("8 දෙනා ම තැන්වල!", 'All 8 are in their places!')} practical={practical} part={level.id} stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm">
           {now && <p className="step">{placed + 1}/{PEOPLE.length}</p>}
@@ -42,7 +42,7 @@ function Reading(props: LevelProps) {
   const [, level] = CLINIC_LEVELS
   return (
     <Quiz
-      {...props} part={level.id} label={LABEL} page={level.page} start={L("සංඛ්‍යා රේඛාව බලලා උත්තර දෙන්න", 'Look at the number line and answer')} title={L("සංඛ්‍යා රේඛාව කියෙව්වා!", 'You read the number line!')} nextLabel={L("ඊළඟ එකට", 'Next one')}
+      {...props} part={level.id} label={LABEL} page={level.page} start={L("සංඛ්‍යා රේඛාව බලලා උත්තර දෙන්න", 'Look at the number line and answer')} title={L("සංඛ්‍යා රේඛාව කියෙව්වා!", 'You read the number line!')} nextLabel="Next"
       questions={CLINIC_ROUNDS.map((r) => r.question)}
       scene={({ at, solved, closed, chosen }) => <ClinicScene key="reading" placed={PEOPLE.length} lit={closed ? [] : solved ? CLINIC_ROUNDS[at].lit : chosen} />}
     />

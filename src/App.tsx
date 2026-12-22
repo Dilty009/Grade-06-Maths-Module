@@ -58,7 +58,7 @@ function Screen() {
     if (teacher) useWorld.setState({ shot: null })
   }, [teacher])
 
-  if (!ready) return <p className="loading">{L('ලෑස්ති වෙනවා', 'Getting ready')}</p>
+  if (!ready) return <p className="loading">{L('Loading…', 'Getting ready')}</p>
   if (!user) return <Login />
   if (user.role === 'teacher') return renewing ? <NewPassword onDone={() => setRenewing(false)} /> : <TeacherHome />
   if (!character) return <ChooseCharacter key={user.id} user={user} onDone={() => setDressing(true)} />

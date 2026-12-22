@@ -91,7 +91,7 @@ export default function Divide({ sharing, practical, onExit, onNext }: { sharing
           </div>
           <p className="message" role="status"><span key={message}>{message}</span></p>
           {solved ? (
-            <button className="main" onClick={() => { play('tap'); setDone(true); void record({ practical, part: sharing.id, stars, feeling: 0 }) }}>{L('ප්‍රතිඵලය බලමු', 'See the result')}</button>
+            <button className="main" onClick={() => { play('tap'); setDone(true); void record({ practical, part: sharing.id, stars, feeling: 0 }) }}>{L('Result එක බලමු', 'See the result')}</button>
           ) : (
             <>
               <div className="pad">{[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => <button key={n} onClick={() => put(n)}>{n}</button>)}</div>

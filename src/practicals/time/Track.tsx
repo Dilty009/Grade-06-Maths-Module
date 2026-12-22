@@ -40,7 +40,7 @@ export default function Track({ practical, onExit, onNext }: LevelProps) {
       // Nobody stopped the watch.
       setPhase('ready')
       setRun(null)
-      round.slip(L('ඔරලෝසුව නැවැත්තුවේ නැහැ. ආයේ උත්සාහ කරමු', 'The stopwatch was not stopped. Let us try again'))
+      round.slip(L('ඔරලෝසුව නැවැත්තුවේ නැහැ. ආයේ try කරමු', 'The stopwatch was not stopped. Let us try again'))
     }, 60)
     return () => clearInterval(timer)
   })
@@ -78,7 +78,7 @@ export default function Track({ practical, onExit, onNext }: LevelProps) {
   return (
     <Practical label={L("අපි ඇවිදිමු, අපි දුවමු", 'Let us walk, let us run')} page="121-122" onExit={onExit} scene={<TrackScene key="track" run={run} screen={now ? to : `${times[0]} − ${times[2]}`} closed={round.done} />}>
       {round.done ? (
-        <Result title={L("මීටර් 100 මැනලා ඉවරයි!", 'You measured 100 metres!')} practical={practical} part="2" stars={round.stars} nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit} />
+        <Result title={L("මීටර් 100 මැනලා ඉවරයි!", 'You measured 100 metres!')} practical={practical} part="2" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : now ? (
         <div className="quiz farm" key={at}>
           <p className="step">{L(<>මීටර් 100 · {at + 1}/{RUNS.length}</>, <>100 metres · {at + 1}/{RUNS.length}</>)}</p>
@@ -86,7 +86,7 @@ export default function Track({ practical, onExit, onNext }: LevelProps) {
           <p className="split">{from} → {phase === 'ready' ? '…' : <b>{to}</b>}</p>
           <Message round={round} />
           {phase === 'ready' && <button className="main" onClick={go}>{L('යමු!', 'Go!')}</button>}
-          {phase === 'running' && <button className="main" onClick={(e) => stop(e.currentTarget)}>{L('නවත්තන්න!', 'Stop!')}</button>}
+          {phase === 'running' && <button className="main" onClick={(e) => stop(e.currentTarget)}>Stop!</button>}
           {phase === 'timed' && (
             <Pad
               before={L("ගත වූ කාලය තත්පර", 'Time elapsed, in seconds')} onEnter={(n, button) => {

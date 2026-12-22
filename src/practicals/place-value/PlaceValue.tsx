@@ -229,7 +229,7 @@ function Quiz({ set, questions, onExit, onNext }: {
           ? L(`හරි! ${question.digit} තියෙන්නේ ${AT_PLACE[question.place]}. ඒ නිසා අගය ${question.answer}`, `Correct! ${question.digit} is in the ${AT_PLACE[question.place]}, so its value is ${question.answer}`)
           : wrong.length ? L(`${question.digit} තියෙන්නේ කොයි ස්ථානයේද කියලා බලන්න`, `Look at which place ${question.digit} is in`) : ' '}
       </p>
-      {right && <button className="main" onClick={next}>{at + 1 === questions.length ? L('ප්‍රතිඵලය බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>}
+      {right && <button className="main" onClick={next}>{at + 1 === questions.length ? L('Result එක බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>}
     </div>
   )
 }

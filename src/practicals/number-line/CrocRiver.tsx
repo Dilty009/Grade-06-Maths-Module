@@ -73,7 +73,7 @@ export default function CrocRiver({ feast, practical, onExit, onNext }: { feast:
           <p className="step">{L(<>ප්‍රශ්න {at + 1}/{feast.meals.length}</>, <>Question {at + 1}/{feast.meals.length}</>)}</p>
           <p className="bignumber sumline">{num(left)} <i key={choice}>{options ? truth : choice ?? '□'}</i> {options ? (number === null ? '□' : num(number)) : num(right)}</p>
           <p className="message" role="status"><span key={message}>{message}</span></p>
-          {fed ? <button className="main" onClick={next}>{at + 1 === feast.meals.length ? L('ප්‍රතිඵලය බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button> : (
+          {fed ? <button className="main" onClick={next}>{at + 1 === feast.meals.length ? L('Result එක බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button> : (
             <div className="options">
               {options ? options.map((n) => <button key={n} onClick={(e) => offer(n, e.currentTarget)}>{num(n)}</button>)
                 : (['<', '=', '>'] as const).map((s) => <button key={s} onClick={(e) => choose(s, e.currentTarget)}>{s}</button>)}

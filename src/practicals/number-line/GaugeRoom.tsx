@@ -85,13 +85,13 @@ export default function GaugeRoom({ gauge, practical, onExit, onNext }: { gauge:
   return (
     <Practical label={words.label} page={gauge.page} onExit={onExit} scene={<GaugeScene key={gauge.id} gauge={gauge} level={level} found={found} closed={!task} onSlide={movable ? setLevel : undefined} />}>
       {!task ? (
-        <Result title={words.win} practical={practical} part={gauge.id} stars={stars} nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit} />
+        <Result title={words.win} practical={practical} part={gauge.id} stars={stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm gauge" key={at}>
           <p className="step">{L(<>ප්‍රශ්න {at + 1}/{gauge.tasks.length}</>, <>Question {at + 1}/{gauge.tasks.length}</>)}</p>
           <h2>{task.kind === 'set' ? `${task.icon} ${task.text}` : task.text}</h2>
           <p className="message" role="status"><span key={message}>{message}</span></p>
-          {right ? <button className="main" onClick={next}>{at + 1 === gauge.tasks.length ? L('ප්‍රතිඵලය බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button> : options ? (
+          {right ? <button className="main" onClick={next}>{at + 1 === gauge.tasks.length ? L('Result එක බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button> : options ? (
             <div className="options">
               {options.map((o) => <button key={o} className={wrong.includes(o) ? 'wrong' : ''} disabled={wrong.includes(o)} onClick={(e) => answer(o, e.currentTarget)}>{o}</button>)}
             </div>

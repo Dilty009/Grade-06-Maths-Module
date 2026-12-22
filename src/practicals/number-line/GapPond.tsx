@@ -73,7 +73,7 @@ export default function GapPond({ level, practical, onExit, onNext }: { level: G
           <p className="step">{L(<>ප්‍රශ්න {at + 1}/{level.gaps.length}</>, <>Question {at + 1}/{level.gaps.length}</>)}</p>
           <h2>{L(<><b>{name(gap.a)}</b> සහ <b>{name(gap.b)}</b> අතර තියෙන {gap.only ? <b>{gap.only === '+' ? 'ධන නිඛිල' : 'සෘණ නිඛිල'}</b> : things} ඔක්කොම හොයන්න</>, <>Find all the {gap.only ? <b>{gap.only === '+' ? 'positive integers' : 'negative integers'}</b> : things} between <b>{name(gap.a)}</b> and <b>{name(gap.b)}</b></>)}</h2>
           <p className="message" role="status"><span key={message}>{message}</span></p>
-          {right ? <button className="main" onClick={next}>{at + 1 === level.gaps.length ? L('ප්‍රතිඵලය බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>
+          {right ? <button className="main" onClick={next}>{at + 1 === level.gaps.length ? L('Result එක බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>
             : <button className="main" onClick={(e) => check(e.currentTarget)}>{L('හරිද බලමු', 'Check my answer')}</button>}
           {!right && <div className="keys">{marksOf(level.line).map((n, i) => <button key={n} aria-pressed={picked.includes(n)} onClick={() => toggle(n)}>{L(<>ලකුණ {i + 1}</>, <>Mark {i + 1}</>)}</button>)}</div>}
         </div>

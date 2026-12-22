@@ -33,7 +33,7 @@ export default function Practical({ label, scene, page, onExit, children }: Prop
   return (
     <div className={finale ? 'practical finale' : 'practical'}>
       <Hole shot="play">
-        <button className="back over" onClick={onExit}>{L('ආපහු', 'Back')}</button>
+        <button className="back over" onClick={onExit}>Back</button>
         {page && !finale && <p className="bookpage">{L(<>📖 <span>පෙළපොත, </span>පිටුව {page}</>, <>📖 <span>Textbook, </span>page {page}</>)}</p>}
         {finale && <p className="wishes"><strong>{L('සුබ පැතුම්!', 'Congratulations!')}</strong><b>{name}</b></p>}
       </Hole>

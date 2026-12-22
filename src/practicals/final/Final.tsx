@@ -75,13 +75,13 @@ function Challenge({ country, turn, onExit, onAgain }: { country: Country; turn:
       label={L("අවසන් අභියෝගය", 'Final challenge')} page={stage === 'asking' ? page : undefined} onExit={onExit}
       scene={<GateScene key={`final-${country.number}-${turn}`} lamps={lamps} board={stage === 'asking' ? board : undefined} angle={stage === 'asking' ? angle : undefined} open={stage === 'opening'} closed={stage === 'won'} />}
     >
-      {stage === 'won' ? <Result title={L(`${country.name} රට දිනුවා!`, `You won ${country.name}!`)} practical={country.final} part="1" stars={stars} nextLabel="" onExit={onExit} exitLabel={L("සිතියමට යමු", 'Go to the map')} />
+      {stage === 'won' ? <Result title={L(`${country.name} රට දිනුවා!`, `You won ${country.name}!`)} practical={country.final} part="1" stars={stars} nextLabel="" onExit={onExit} exitLabel={L("Map එකට යමු", 'Go to the map')} />
         : stage === 'opening' ? <div className="quiz farm"><h2>{L(<>ලාම්පු {lit}ක් පත්තු වුණා. දොර ඇරෙනවා!</>, <>{lit} lamps are lit. The gate is opening!</>)}</h2></div>
         : stage === 'lost' ? (
           <div className="quiz farm">
             <h2>{L('තව පොඩ්ඩයි!', 'Almost there!')}</h2>
             <p className="message">{L(<>ලාම්පු {lit}ක් පත්තු වුණා. දොර අරින්න {NEEDED}ක් ඕන. අලුත් ප්‍රශ්න ටිකකින් දැන් ම ආයේ බලමු.</>, <>{lit} {lit === 1 ? 'lamp is' : 'lamps are'} lit. You need {NEEDED} to open the gate. Try again now with some new questions.</>)}</p>
-            <button className="main" onClick={() => { play('tap'); onAgain() }}>{L('ආයේ උත්සාහ කරමු', 'Try again')}</button>
+            <button className="main" onClick={() => { play('tap'); onAgain() }}>{L('ආයේ try කරමු', 'Try again')}</button>
             <button className="quiet" onClick={onExit}>{L('පාඩම් ටිකක් බලලා එන්නම්', 'I will look at the lessons first')}</button>
           </div>
         ) : (

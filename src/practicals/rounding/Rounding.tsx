@@ -15,7 +15,7 @@ const SightScene = lazy(() => import('./SightScene'))
 function Seeds(props: LevelProps) {
   return (
     <Quiz
-      {...props} part="1" label={L("බීජ නිමානය", 'Estimating seeds')} page={pageBefore('133-135')} start={L("ඔක්කොම බීජ එකින් එක ගණන් කරන්න ඕන නැහැ", 'You do not have to count all the seeds one by one')} title={L("බීජ ගණන නිමානය කළා!", 'You estimated the seeds!')} nextLabel={L("ඊළඟ එකට", 'Next one')} questions={seedQuestions}
+      {...props} part="1" label={L("බීජ නිමානය", 'Estimating seeds')} page={pageBefore('133-135')} start={L("ඔක්කොම බීජ එකින් එක ගණන් කරන්න ඕන නැහැ", 'You do not have to count all the seeds one by one')} title={L("බීජ ගණන නිමානය කළා!", 'You estimated the seeds!')} nextLabel="Next" questions={seedQuestions}
       scene={({ at, step, closed }) => <SeedScene key={`seed${at}`} at={at} step={step} closed={closed} />}
     />
   )
@@ -26,7 +26,7 @@ function Look({ index, ...props }: { index: number } & LevelProps) {
   const questions = useMemo(() => [question], [question])
   return (
     <Quiz
-      {...props} part={id} label={label} page={page} start={L("පොඩි කොටසක් ගණන් කරලා, මුළු ගණන හොයමු", 'Count a small section and estimate the total')} title={L("එකින් එක ගණන් නොකර ම හෙව්වා!", 'You estimated it without counting one by one!')} nextLabel={L("ඊළඟ එකට", 'Next one')} questions={questions}
+      {...props} part={id} label={label} page={page} start={L("පොඩි කොටසක් ගණන් කරලා, මුළු ගණන හොයමු", 'Count a small section and estimate the total')} title={L("එකින් එක ගණන් නොකර ම හෙව්වා!", 'You estimated it without counting one by one!')} nextLabel="Next" questions={questions}
       scene={({ step, closed }) => <SightScene key={sight} sight={sight} step={step} closed={closed} />}
     />
   )
@@ -36,7 +36,7 @@ function Rain(props: LevelProps) {
   const [goals, setGoals] = useState<Record<number, number>>({})
   return (
     <Quiz
-      {...props} part="1" label={L("වැස්ස එනවා!", 'Here comes the rain!')} page={pageBefore('138-140')} start={L("කුඩයක් නැහැ! ළඟ ම තැනට දුවමු", 'No umbrella! Run to the nearest place')} title={L("තෙමෙන්නේ නැතුව බේරුණා!", 'You are safe from the rain!')} nextLabel={L("ඊළඟ එකට", 'Next one')} questions={RAIN}
+      {...props} part="1" label={L("වැස්ස එනවා!", 'Here comes the rain!')} page={pageBefore('138-140')} start={L("කුඩයක් නැහැ! ළඟ ම තැනට දුවමු", 'No umbrella! Run to the nearest place')} title={L("තෙමෙන්නේ නැතුව බේරුණා!", 'You are safe from the rain!')} nextLabel="Next" questions={RAIN}
       onAnswer={(at, _, given) => { if (typeof given === 'string') setGoals({ ...goals, [at]: PLACES.indexOf(given) * 10 }) }}
       scene={({ at, solved, closed }) => (at < WALKS.length
         ? <RainScene key={`rain${at}`} walked={WALKS[at]} goal={goals[at] ?? null} closed={closed} />
@@ -51,7 +51,7 @@ function Hills({ level, unit, ...props }: { level: RoundLevel; unit: number } & 
   const questions = useMemo(() => level.rounds.map((r) => r.question), [level])
   return (
     <Quiz
-      {...props} part={level.id} label={level.label} page={level.page} questions={questions} title={L(`ආසන්න ${unit}ට වටැයුවා!`, `You rounded off to the nearest ${unit}!`)} nextLabel={L("ඊළඟ එකට", 'Next one')}
+      {...props} part={level.id} label={level.label} page={level.page} questions={questions} title={L(`ආසන්න ${unit}ට වටැයුවා!`, `You rounded off to the nearest ${unit}!`)} nextLabel="Next"
       start={L("බෝලය පෙරළෙන්නේ ළඟ ම ගුණාකාරයට. හරි මැද නම් ඉස්සරහට", 'The ball rolls to the nearest multiple. From the middle it goes forward')}
       scene={({ at, step, solved, closed }) => {
         const { hill, open } = level.rounds[at]

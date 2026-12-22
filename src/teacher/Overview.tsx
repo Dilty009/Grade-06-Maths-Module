@@ -35,18 +35,18 @@ export default function Overview({ only, room, children, results, onLesson, onCh
   if (only) return lessons
   return (
     <>
-      <p className="code">{L(<>පන්ති කේතය <b>{room.code}</b></>, <>Class code <b>{room.code}</b></>)}</p>
+      <p className="code">Class code <b>{room.code}</b></p>
       {!children.length ? (
         <section className="card empty">
           <h2>{L('පන්තියේ තාම ළමයි නැහැ', 'There are no students in the class yet')}</h2>
           <p>{L('නම් ටික දැම්මාම හැම ළමයෙකුට ම PIN එකක් හැදෙනවා.', 'When you enter the names, a PIN is made for every student.')}</p>
-          <button className="main" onClick={onAdd}>{L('ළමයින් එකතු කරන්න', 'Add students')}</button>
+          <button className="main" onClick={onAdd}>{L('ළමයින් add කරන්න', 'Add students')}</button>
         </section>
       ) : (
         <div className="figures">
           <p className="card">{L(<><b>{children.length}</b>ළමයි</>, <><b>{children.length}</b>{children.length === 1 ? 'student' : 'students'}</>)}</p>
           <p className="card">{L(<><b>{view.today}</b>අද ආවා</>, <><b>{view.today}</b>here today</>)}</p>
-          <p className="card">{L(<><b>{view.average}%</b>පන්තියේ සාමාන්‍ය ප්‍රගතිය<Bar value={view.average} label="සාමාන්‍ය ප්‍රගතිය" /></>, <><b>{view.average}%</b>average progress of the class<Bar value={view.average} label="Average progress" /></>)}</p>
+          <p className="card">{L(<><b>{view.average}%</b>පන්තියේ average progress එක<Bar value={view.average} label="Average progress" /></>, <><b>{view.average}%</b>average progress of the class<Bar value={view.average} label="Average progress" /></>)}</p>
         </div>
       )}
       {children.length > 0 && (
@@ -65,7 +65,7 @@ export default function Overview({ only, room, children, results, onLesson, onCh
             ))}
           </ul>
           {help.length > FEW && <button className="quiet" onClick={() => setAll(!all)}>{all ? L('අඩුවෙන් පෙන්නන්න', 'Show fewer') : L(`${help.length} දෙනා ම පෙන්නන්න`, `Show all ${help.length}`)}</button>}
-          {help.length > 0 && <p className="note">{L('අන්තිම මට්ටම් 5න් 3ක් අමාරු වුණු අය, දවස් 7ක් හරි ඊට වැඩියෙන් හරි නොආපු අය, සහ තාම පටන් නොගත්ත අය.', 'Those who found 3 of their last 5 levels hard, those who have not come for 7 days or more, and those who have not started yet.')}</p>}
+          {help.length > 0 && <p className="note">{L('අන්තිම levels 5න් 3ක් අමාරු වුණු අය, දවස් 7ක් හරි ඊට වැඩියෙන් හරි නොආපු අය, සහ තාම පටන් නොගත්ත අය.', 'Those who found 3 of their last 5 levels hard, those who have not come for 7 days or more, and those who have not started yet.')}</p>}
         </section>
       )}
       {lessons}

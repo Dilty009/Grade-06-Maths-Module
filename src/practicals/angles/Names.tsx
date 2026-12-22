@@ -75,7 +75,7 @@ export default function Names({ naming, practical, onExit, onNext }: { naming: (
   return (
     <Practical label={L("කෝණයට නමක්", 'Name the angle')} page={naming.page} onExit={onExit} scene={<Board key={naming.id} pads={[{ at: [0, 1], size: [7.4, 7.4], colour: '#fffaf0' }]} lines={lines} letters={letters} marks={marks} closed={round.done} />}>
       {round.done ? (
-        <Result title={L("කෝණවලට නම් දුන්නා!", 'You named the angles!')} practical={practical} part={naming.id} stars={round.stars} nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit} />
+        <Result title={L("කෝණවලට නම් දුන්නා!", 'You named the angles!')} practical={practical} part={naming.id} stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm letters" key={at}>
           <p className="step">{L(<>ප්‍රශ්න {at + 1}/{questions.length}</>, <>Question {at + 1}/{questions.length}</>)}</p>

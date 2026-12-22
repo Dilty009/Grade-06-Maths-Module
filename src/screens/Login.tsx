@@ -9,13 +9,13 @@ import TeacherLogin from './TeacherLogin'
 
 const MESSAGES: Record<BackendError['code'], string> = {
   'bad-login': L('විස්තර ගැළපෙන්නේ නැහැ. ආයේ බලලා දාන්න.', 'These details do not match. Check them and try again.'),
-  offline: L('මුලින් ම ඇතුළු වෙන්න internet ඕන. ඊට පස්සේ නැතුවත් පුළුවන්.', 'You need internet to log in the first time. After that you can go without it.'),
+  offline: L('මුලින් ම login වෙන්න internet ඕන. ඊට පස්සේ නැතුවත් පුළුවන්.', 'You need internet to log in the first time. After that you can go without it.'),
   'confirm-email': L('ඔයාගේ email එකට link එකක් යැව්වා.', 'A link was sent to your email.'),
-  'not-confirmed': L('ගිණුම තාම තහවුරු කරලා නැහැ. Email එකට ආපු link එක ඔබන්න.', 'The account is not confirmed yet. Press the link in the email you received.'),
-  registered: L('මේ email එකෙන් ගිණුමක් දැනටමත් තියෙනවා. මුලින් දාපු password එකෙන් ඇතුළු වෙන්න.', 'There is already an account with this email. Log in with the password you chose before.'),
-  'too-many': L('වාර ගොඩක් උත්සාහ කළා. පැයකින් විතර ආයේ බලන්න.', 'Too many tries. Try again in about an hour.'),
+  'not-confirmed': L('Account එක තාම confirm කරලා නැහැ. Email එකට ආපු link එක click කරන්න.', 'The account is not confirmed yet. Press the link in the email you received.'),
+  registered: L('මේ email එකෙන් account එකක් දැනටමත් තියෙනවා. මුලින් දාපු password එකෙන් login වෙන්න.', 'There is already an account with this email. Log in with the password you chose before.'),
+  'too-many': L('වාර ගොඩක් try කළා. පැයකින් විතර ආයේ try කරන්න.', 'Too many tries. Try again in about an hour.'),
   'weak-password': L('මේ password එක ලේසියි වැඩියි. දිග, අමාරු එකක් දාන්න.', 'This password is too easy. Choose a longer, harder one.'),
-  failed: L('වැඩේ වුණේ නැහැ. ටිකකින් ආයේ උත්සාහ කරන්න.', 'That did not work. Try again in a little while.'),
+  failed: L('වැඩේ වුණේ නැහැ. ටිකකින් ආයේ try කරන්න.', 'That did not work. Try again in a little while.'),
 }
 export const messageFor = (error: unknown) => MESSAGES[error instanceof BackendError ? error.code : 'failed']
 
@@ -57,7 +57,7 @@ export default function Login() {
       <div className="sheet">
         <h1>{L('6 ශ්‍රේණිය ගණිතය', 'Grade 6 Mathematics')}</h1>
         <p className="lead">{L('අතින් අල්ලලා, හදලා, හොයාගෙන ඉගෙන ගමු', 'Touch, build, discover and learn')}</p>
-        <div className="mediums" role="group" aria-label={L('Medium එක', 'Medium')}>
+        <div className="mediums" role="group" aria-label="Medium">
           <button lang="si" aria-pressed={medium === 'si'} onClick={() => changeMedium('si')}><b>සිංහල</b> medium</button>
           <button lang="en" aria-pressed={medium === 'en'} onClick={() => changeMedium('en')}><b>English</b> medium</button>
         </div>
@@ -67,25 +67,25 @@ export default function Login() {
         </div>
         {backend.trial ? (
           <div className="trial">
-            <p>{L('මේක අත්හදා බලන පිටපතක්. හැම දෙයක් ම save වෙන්නේ මේ device එකේ විතරයි. ළමයින්ගේ ඇත්ත නම් දාන්න එපා.', 'This is a trial copy. Everything is saved only on this device. Do not enter the real names of children.')}</p>
+            <p>{L('මේක trial copy එකක්. හැම දෙයක් ම save වෙන්නේ මේ device එකේ විතරයි. ළමයින්ගේ ඇත්ත නම් දාන්න එපා.', 'This is a trial copy. Everything is saved only on this device. Do not enter the real names of children.')}</p>
             <button
               className="main" disabled={busy}
               onClick={() => run(() => who === 'student'
                 ? backend.loginStudent(TRIAL_LOGIN.classCode, TRIAL_LOGIN.number, TRIAL_LOGIN.pin)
                 : backend.loginTeacher('', ''))}
-            >{who === 'student' ? L('නියැදි ළමයෙක් විදියට යන්න', 'Go in as a sample student') : L('නියැදි ගුරුවරයා විදියට යන්න', 'Go in as a sample teacher')}</button>
+            >{who === 'student' ? L('Sample ළමයෙක් විදියට login වෙන්න', 'Go in as a sample student') : L('Sample ගුරුවරයා විදියට login වෙන්න', 'Go in as a sample teacher')}</button>
           </div>
         ) : null}
         {who === 'student' ? (
           <form key="student" onSubmit={submit}>
-            <label htmlFor="class">{L('පන්ති කේතය', 'Class code')}</label>
+            <label htmlFor="class">Class code</label>
             <input id="class" name="class" required autoCapitalize="characters" autoComplete="off" maxLength={6} placeholder="ABC234" />
             <div className="pair">
-              <div><label htmlFor="number">{L('අංකය', 'Number')}</label><input id="number" name="number" required inputMode="numeric" pattern="[0-9]{1,3}" autoComplete="off" /></div>
-              <div><label htmlFor="pin">{L('PIN එක', 'PIN')}</label><input id="pin" name="pin" type="password" required inputMode="numeric" pattern="[0-9]{6}" autoComplete="off" /></div>
+              <div><label htmlFor="number">Number</label><input id="number" name="number" required inputMode="numeric" pattern="[0-9]{1,3}" autoComplete="off" /></div>
+              <div><label htmlFor="pin">PIN</label><input id="pin" name="pin" type="password" required inputMode="numeric" pattern="[0-9]{6}" autoComplete="off" /></div>
             </div>
-            <button className={backend.trial ? 'quiet' : 'main'} disabled={busy}>{L('ඇතුළු වෙන්න', 'Log in')}</button>
-            <p className="note">{L('පන්ති කේතය, අංකය සහ PIN එක දෙන්නේ ඔයාගේ ගුරුවරයා.', 'Your teacher will give you the class code, the number and the PIN.')}</p>
+            <button className={backend.trial ? 'quiet' : 'main'} disabled={busy}>{L('Login', 'Log in')}</button>
+            <p className="note">{L('Class code එක, number එක සහ PIN එක දෙන්නේ ඔයාගේ ගුරුවරයා.', 'Your teacher will give you the class code, the number and the PIN.')}</p>
           </form>
         ) : backend.trial ? null : <TeacherLogin expired={expired} />}
         <p className="error" role="alert">{error}</p>

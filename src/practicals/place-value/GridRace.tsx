@@ -128,7 +128,7 @@ export default function GridRace({ race, onExit, onNext }: { race: Race; onExit(
               : digits || '…'}
           </p>
           <p className="message" role="status"><span key={message}>{message}</span></p>
-          {phase === 'found' && <button className="main" onClick={next}>{answered === grid.tasks.length ? L('ප්‍රතිඵලය බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>}
+          {phase === 'found' && <button className="main" onClick={next}>{answered === grid.tasks.length ? L('Result එක බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>}
           {phase === 'look' && (
             <div className="keys">
               {grid.runs.map((run) => (

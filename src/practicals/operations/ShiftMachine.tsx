@@ -23,7 +23,7 @@ export default function ShiftMachine({ machine, practical, onExit, onNext }: { m
   const [tiles, setTiles] = useState(() => lay(machine.tasks[0].n, 0))
   const [right, setRight] = useState(false)
   const [mistakes, setMistakes] = useState(0)
-  const [message, setMessage] = useState(L('බොත්තම ඔබලා ඉලක්කම් තැන් මාරු කරන්න', 'Press the button to move the digits to new places'))
+  const [message, setMessage] = useState(L('Button එක ඔබලා ඉලක්කම් තැන් මාරු කරන්න', 'Press the button to move the digits to new places'))
   const task = machine.tasks[at]
   const stars = farmStars(mistakes)
   // The groups of three stay together, and a long sum breaks only before its sign.
@@ -81,7 +81,7 @@ export default function ShiftMachine({ machine, practical, onExit, onNext }: { m
           <p className="bignumber sumline">{sum}</p>
           <p className="split">{L(<>දැන් තියෙන්නේ <b key={value}>{spaced(value)}</b></>, <>Now you have <b key={value}>{spaced(value)}</b></>)}</p>
           <p className="message" role="status"><span key={message}>{message}</span></p>
-          {right ? <button className="main" onClick={next}>{at + 1 === machine.tasks.length ? L('ප්‍රතිඵලය බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>
+          {right ? <button className="main" onClick={next}>{at + 1 === machine.tasks.length ? L('Result එක බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>
             : <button className="main" onClick={(e) => check(e.currentTarget)}>{L('හරිද බලමු', 'Check my answer')}</button>}
           <div className="keys"><button onClick={() => press('×')}>×10</button><button onClick={() => press('÷')}>÷10</button></div>
         </div>

@@ -169,7 +169,7 @@ function Questions({ purse, onExit, onNext }: { purse: Purse; onExit(): void; on
       )}
       <p className="message" role="status"><span key={feedback}>{feedback}</span></p>
       {right
-        ? <button className="main" onClick={next}>{at + 1 === STEPS.length ? L('ප්‍රතිඵලය බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>
+        ? <button className="main" onClick={next}>{at + 1 === STEPS.length ? L('Result එක බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>
         : step === 'number' && <button className="main" onClick={() => answer(String(typed), String(total))}>{L('හරිද බලමු', 'Check my answer')}</button>}
     </div>
   )

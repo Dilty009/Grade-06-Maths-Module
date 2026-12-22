@@ -29,7 +29,7 @@ export const Reading = (props: LevelProps) => (
 const ONE = { big: 1, rest: 0 }
 export const Units = (props: LevelProps) => (
   <Quiz
-    {...props} part="3" label={L("කාලය මනින ඒකක", 'Units of measuring time')} page="98-99" start={L("මේ කාලය කියන්න ලේසි ම ඒකකය තෝරන්න", 'Choose the unit that is best for telling this time')} title={L("ඒකක හරියට තේරුවා!", 'You chose the units well!')} nextLabel={L("ඊළඟ එකට", 'Next one')} questions={DEEDS}
+    {...props} part="3" label={L("කාලය මනින ඒකක", 'Units of measuring time')} page="98-99" start={L("මේ කාලය කියන්න ලේසි ම ඒකකය තෝරන්න", 'Choose the unit that is best for telling this time')} title={L("ඒකක හරියට තේරුවා!", 'You chose the units well!')} nextLabel="Next" questions={DEEDS}
     scene={({ closed }) => <GlassScene key="units" amount={ONE} per={0} heaped={false} counted parted total={60} totalKnown={false} closed={closed} />}
   />
 )
@@ -42,7 +42,7 @@ export function Convert({ conversion, ...props }: { conversion: Conversion } & L
   const heaped = way === 'down' || way === 'split'
   return (
     <Quiz
-      {...props} part={id} label={L(`${big} සහ ${small}`, `${big} and ${small}`)} page={page} questions={questions} title={L(`${big} සහ ${small} මාරු කළා!`, `You converted ${big} and ${small}!`)} nextLabel={L("ඊළඟ එකට", 'Next one')}
+      {...props} part={id} label={L(`${big} සහ ${small}`, `${big} and ${small}`)} page={page} questions={questions} title={L(`${big} සහ ${small} මාරු කළා!`, `You converted ${big} and ${small}!`)} nextLabel="Next"
       start={heaped ? L(`වැලි ගොඩේ ${small} තියෙනවා. ඒවා පැය වීදුරුවලට පුරවමු`, `There are ${small} in the sand pile. Let us fill them into hourglasses`) : L(`එක පැය වීදුරුවක් ${big} 1යි`, `One hourglass is ${count(1, big)}`)}
       scene={({ at, step, solved, closed }) => {
         // The first question starts by asking how many small units are in a big one.
@@ -63,7 +63,7 @@ export const Digital = (props: LevelProps) => (
 const HALVED = TO_12.map(to12)
 export const Halved = (props: LevelProps) => (
   <Quiz
-    {...props} part="3" label={L("පැය 12 ඔරලෝසුව", '12 - hour clock')} page="117" start={L("මුලින් පෙරවරුද පස්වරුද කියලා හොයමු", 'First let us find out whether it is a.m. or p.m.')} title={L("ඔරලෝසු දෙක ම කියවන්න පුළුවන්!", 'You can read both clocks!')} nextLabel={L("ඊළඟ එකට", 'Next one')} questions={HALVED}
+    {...props} part="3" label={L("පැය 12 ඔරලෝසුව", '12 - hour clock')} page="117" start={L("මුලින් පෙරවරුද පස්වරුද කියලා හොයමු", 'First let us find out whether it is a.m. or p.m.')} title={L("ඔරලෝසු දෙක ම කියවන්න පුළුවන්!", 'You can read both clocks!')} nextLabel="Next" questions={HALVED}
     scene={({ at, closed }) => <ClockScene key="halved" ring time={TO_12[at]} screen={digital(TO_12[at], TO_12[at] % 60 > 0)} closed={closed} />}
   />
 )
@@ -73,7 +73,7 @@ export function Dates(props: LevelProps) {
   const questions = useMemo(() => stamps.map((s) => s.question), [stamps])
   return (
     <Quiz
-      {...props} part="1" label={L("දිනය සම්මත ආකාරයට", 'The date in standard form')} page="118" start={L("කැලැන්ඩරය බලන්න", 'Look at the calendar')} title={L("දිනය සම්මත ආකාරයට ලිව්වා!", 'You wrote the dates in standard form!')} nextLabel={L("ඊළඟ එකට", 'Next one')} questions={questions}
+      {...props} part="1" label={L("දිනය සම්මත ආකාරයට", 'The date in standard form')} page="118" start={L("කැලැන්ඩරය බලන්න", 'Look at the calendar')} title={L("දිනය සම්මත ආකාරයට ලිව්වා!", 'You wrote the dates in standard form!')} nextLabel="Next" questions={questions}
       scene={({ at, step, closed }) => {
         const { tiles } = stamps[at]
         return <DateScene key={`date${at}`} tiles={tiles} shown={shownTiles(tiles, step)} day={tiles.includes('-') && step > 2 ? Number(tiles.slice(8)) : null} closed={closed} />

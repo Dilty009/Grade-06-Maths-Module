@@ -43,6 +43,8 @@ A child or a teacher chooses Sinhala or English medium when logging in, and can 
 
 Both versions are written where they are used: `L('සිංහල', 'English')` from `src/lang.ts`. It works for texts, page numbers and examples alike. The medium is fixed while the app is open, and changing it loads the app again. Every new text needs both; `src/english.test.ts` fails if Sinhala is left in the English lessons.
 
+The Sinhala side keeps the English words people use for apps: Login, Logout, Password, Account, Class code, Back, Next, Map, Level, Add, Delete, Lock. Sentences around them, and everything about maths, stay in Sinhala as in the textbook.
+
 The English side follows the English medium textbook, not a translation: its terms ("ones place", "digital index", "round off"), names and page numbers. Where the books differ:
 
 - Module 3 up to p. 186: the English book is one page earlier (`pageBefore`).

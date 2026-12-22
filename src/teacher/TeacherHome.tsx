@@ -12,7 +12,7 @@ import { about, type Results } from './summary'
 import { Icon } from './parts'
 
 type Tab = 'home' | 'lessons' | 'children'
-const TABS = [['home', 'home', L('මුල් පිටුව', 'Home')], ['lessons', 'book', L('පාඩම්', 'Lessons')], ['children', 'people', L('ළමයි', 'Students')]] as const
+const TABS = [['home', 'home', 'Home'], ['lessons', 'book', L('පාඩම්', 'Lessons')], ['children', 'people', L('ළමයි', 'Students')]] as const
 
 export default function TeacherHome() {
   const leave = useApp((s) => s.leave)
@@ -54,9 +54,9 @@ export default function TeacherHome() {
           {classes && <button className="add" aria-expanded={adding} onClick={() => setAdding(!adding)}>{L('+ පන්තියක්', '+ Class')}</button>}
         </div>
         {!pins && <button className="exit" lang={L('en', 'si')} aria-label={L('Change to English medium', 'සිංහල medium එකට මාරු වෙන්න')} onClick={() => changeMedium(EN ? 'si' : 'en')}>{L('EN', 'සිං')}</button>}
-        <button className="exit" onClick={() => void leave()}>{L('ඉවත් වෙන්න', 'Log out')}</button>
+        <button className="exit" onClick={() => void leave()}>{L('Logout', 'Log out')}</button>
       </header>
-      {backend.trial && <p className="sample">{L('අත්හදා බලන පිටපතක්. මේ ළමයි සහ ලකුණු ඇත්ත ඒවා නෙවෙයි.', 'This is a trial copy. These students and results are not real.')}</p>}
+      {backend.trial && <p className="sample">{L('මේක trial copy එකක්. මේ ළමයි සහ ලකුණු ඇත්ත ඒවා නෙවෙයි.', 'This is a trial copy. These students and results are not real.')}</p>}
       <p className="error" role="alert">{error}</p>
       {(adding || classes?.length === 0) && (
         <form className="card" onSubmit={create}>
@@ -65,7 +65,7 @@ export default function TeacherHome() {
           <button className="main">{L('පන්තිය හදන්න', 'Make the class')}</button>
         </form>
       )}
-      {!classes && !error && <p className="waiting">{L('පන්ති ගේනවා', 'Getting the classes')}</p>}
+      {!classes && !error && <p className="waiting">{L('Loading…', 'Getting the classes')}</p>}
       {room && <ClassView key={room.id} room={room} onPins={setPins} />}
     </main>
   )
@@ -133,7 +133,7 @@ function ClassView({ room, onPins }: { room: ClassRoom; onPins(shown: boolean): 
           <button className="main" onClick={() => setLogins([])}>{L('ලියාගත්තා', 'I have written them down')}</button>
         </section>
       )}
-      {!data ? !error && <p className="waiting">{L('ලකුණු ගේනවා', 'Getting the results')}</p>
+      {!data ? !error && <p className="waiting">{L('Loading…', 'Getting the results')}</p>
         : chosen ? (
           <Child
             child={chosen} progress={data.results[chosen.student.id] ?? []} openings={data.openings} onOpening={onOpening} busy={busy} onBack={() => setChild(null)}

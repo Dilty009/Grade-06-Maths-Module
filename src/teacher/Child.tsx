@@ -13,14 +13,14 @@ export default function Child({ child, progress, busy, onBack, onPin, onRemove, 
   const { student, medals, hard } = child
   return (
     <>
-      <button className="goback" onClick={onBack}>{L(<><Icon name="back" />ආපහු</>, <><Icon name="back" />Back</>)}</button>
+      <button className="goback" onClick={onBack}><Icon name="back" />Back</button>
       <header className="who">
         <Avatar {...student} />
-        <div><h1>{student.name}</h1><p>{L(<>අංක {student.number}. {lastPlayed(child.away)}</>, <>Number {student.number}. {lastPlayed(child.away)}</>)}</p></div>
+        <div><h1>{student.name}</h1><p>Number {student.number}. {lastPlayed(child.away)}</p></div>
       </header>
       <div className="figures">
         <p className="card">{L(<><b>★ {child.stars}</b>තරු {levelCount() * 3}න්</>, <><b>★ {child.stars}</b>of {levelCount() * 3} stars</>)}</p>
-        <p className="card">{L(<><b>{child.done}</b>ඉවර කළ මට්ටම් {levelCount()}න්</>, <><b>{child.done}</b>of {levelCount()} levels finished</>)}</p>
+        <p className="card">{L(<><b>{child.done}</b>ඉවර කළ levels {levelCount()}න්</>, <><b>{child.done}</b>of {levelCount()} levels finished</>)}</p>
         <p className="card medals" aria-label={L(`රන් ${medals[0]}, රිදී ${medals[1]}, ලෝකඩ ${medals[2]}`, `Gold ${medals[0]}, silver ${medals[1]}, bronze ${medals[2]}`)}>
           {['🥇', '🥈', '🥉'].map((m, i) => <span key={m} aria-hidden="true"><i>{m}</i><b>{medals[i]}</b></span>)}
         </p>
@@ -40,7 +40,7 @@ export default function Child({ child, progress, busy, onBack, onPin, onRemove, 
             </li>
           ))}
         </ul>
-        {hard.length > FEW && <p className="note">{L(<>තව මට්ටම් {hard.length - FEW}ක් අමාරු වුණා.</>, <>{count(hard.length - FEW, 'more levels')} {hard.length - FEW === 1 ? 'was' : 'were'} hard.</>)}</p>}
+        {hard.length > FEW && <p className="note">{L(<>තව levels {hard.length - FEW}ක් අමාරු වුණා.</>, <>{count(hard.length - FEW, 'more levels')} {hard.length - FEW === 1 ? 'was' : 'were'} hard.</>)}</p>}
       </section>
       <ChildCountries {...opening} studentId={student.id} name={student.name} progress={progress} busy={busy} />
       <section className="card">
@@ -52,17 +52,17 @@ export default function Child({ child, progress, busy, onBack, onPin, onRemove, 
         </ul>
       </section>
       <section className="card manage">
-        <h2>{L('ගිණුම', 'Account')}</h2>
+        <h2>Account</h2>
         {removing ? (
           <>
-            <p>{L(<>{student.name} අයින් කළාම තරු සහ ලකුණු ඔක්කොම මැකෙනවා. ආයේ ගන්න බැහැ.</>, <>If you remove {student.name}, all their stars and results are deleted. You cannot get them back.</>)}</p>
-            <button className="danger" disabled={busy} onClick={onRemove}>{L('ඔව්, මකන්න', 'Yes, delete')}</button>
-            <button className="quiet" onClick={() => setRemoving(false)}>{L('එපා', 'Cancel')}</button>
+            <p>{L(<>{student.name} remove කළාම තරු සහ ලකුණු ඔක්කොම delete වෙනවා. ආයේ ගන්න බැහැ.</>, <>If you remove {student.name}, all their stars and results are deleted. You cannot get them back.</>)}</p>
+            <button className="danger" disabled={busy} onClick={onRemove}>{L('ඔව්, delete කරන්න', 'Yes, delete')}</button>
+            <button className="quiet" onClick={() => setRemoving(false)}>Cancel</button>
           </>
         ) : (
           <>
             <button className="quiet" disabled={busy} onClick={onPin}>{L('PIN එක අමතකද? අලුත් එකක් දෙන්න', 'Forgot the PIN? Give a new one')}</button>
-            <button className="remove" onClick={() => setRemoving(true)}>{L('පන්තියෙන් අයින් කරන්න', 'Remove from the class')}</button>
+            <button className="remove" onClick={() => setRemoving(true)}>{L('පන්තියෙන් remove කරන්න', 'Remove from the class')}</button>
           </>
         )}
       </section>

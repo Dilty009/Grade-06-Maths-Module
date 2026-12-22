@@ -75,7 +75,7 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
         <div className="slots">
           {SLOTS.map((s) => (
             <button key={s.slot} aria-pressed={s.slot === slot} onClick={() => open(s.slot)}>
-              <i aria-hidden="true">{s.icon}</i>{s.name}{s.items.some(isNew) && <b className="fresh" aria-label={L("අලුත්", 'New')} />}
+              <i aria-hidden="true">{s.icon}</i>{s.name}{s.items.some(isNew) && <b className="fresh" aria-label="New" />}
             </button>
           ))}
         </div>
@@ -87,7 +87,7 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
                 {item.icon.startsWith('#') ? <i className="paint" style={{ background: item.icon }} aria-hidden="true" /> : <i aria-hidden="true">{item.icon}</i>}
                 <span>{item.name}</span>
                 {!has && <b>{item.lesson ? '🎁' : `★ ${item.stars}`}</b>}
-                {isNew(item) && <b className="open">{L('අලුත්!', 'New!')}</b>}
+                {isNew(item) && <b className="open">New!</b>}
               </button>
             )
           })}

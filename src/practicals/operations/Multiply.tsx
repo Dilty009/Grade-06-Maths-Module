@@ -63,7 +63,7 @@ export default function Multiply({ field, practical, onExit, onNext }: { field: 
       {done ? (
         <Result
           title={`${across} × ${rows} = ${spaced(across * rows)}`} practical={practical} part={field.id} stars={stars}
-          nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit}
+          nextLabel="Next" onNext={onNext} onExit={onExit}
         />
       ) : (
         <div className="quiz farm">
@@ -75,7 +75,7 @@ export default function Multiply({ field, practical, onExit, onNext }: { field: 
           </p>
           <p className="message" role="status"><span key={message}>{message}</span></p>
           {cut !== null && !solved && <Pad key={at} before={`${sums[at].ask} =`} onEnter={answer} />}
-          {solved && <button className="main" onClick={() => { play('tap'); setDone(true); void record({ practical, part: field.id, stars, feeling: 0 }) }}>{L('ප්‍රතිඵලය බලමු', 'See the result')}</button>}
+          {solved && <button className="main" onClick={() => { play('tap'); setDone(true); void record({ practical, part: field.id, stars, feeling: 0 }) }}>{L('Result එක බලමු', 'See the result')}</button>}
           {cut === null && (
             <div className="keys">{Array.from({ length: rows - 1 }, (_, i) => <button key={i} onClick={() => fence(i + 1)}>{L(<>ගොඩවල් {i + 1}කට පස්සේ ලෑල්ල තියන්න</>, <>Put the plank after {i + 1} lots</>)}</button>)}</div>
           )}

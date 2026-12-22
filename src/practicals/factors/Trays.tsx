@@ -56,7 +56,7 @@ export default function Trays({ tray, practical, onExit, onNext }: { tray: Tray 
       scene={<GroupScene key={`tray${n}`} show={{ kind: 'heap', thing, n, rows: rows || undefined, sign: rows ? (n % rows ? `${rows} × ${across} + ${n % rows}` : `${rows} × ${across}`) : String(n) }} closed={round.done} />}
     >
       {round.done ? (
-        <Result title={L("සාධක හොයාගත්තා!", 'You found the factors!')} practical={practical} part={id} stars={round.stars} nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit} />
+        <Result title={L("සාධක හොයාගත්තා!", 'You found the factors!')} practical={practical} part={id} stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm gauge" key={at}>
           {numbers.length > 1 && <p className="step">{L(<>සංඛ්‍යා {at + 1}/{numbers.length}</>, <>Number {at + 1}/{numbers.length}</>)}</p>}

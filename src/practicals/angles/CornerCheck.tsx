@@ -53,7 +53,7 @@ export default function CornerCheck({ check, practical, onExit, onNext }: { chec
       )}
     >
       {round.done ? (
-        <Result title={check.id === '1' ? L('කඩදාසි මුල්ල හැදුවා!', 'You made a right angled corner!') : L(`${KINDS[kindOf(angle.sweep)].name} හොයාගත්තා!`, `You found the ${KINDS[kindOf(angle.sweep)].name}!`)} practical={practical} part={check.id} stars={round.stars} nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit} />
+        <Result title={check.id === '1' ? L('කඩදාසි මුල්ල හැදුවා!', 'You made a right angled corner!') : L(`${KINDS[kindOf(angle.sweep)].name} හොයාගත්තා!`, `You found the ${KINDS[kindOf(angle.sweep)].name}!`)} practical={practical} part={check.id} stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : folds !== null ? (
         <div className="quiz farm">
           <h2>{L('ඍජුකෝණී මුල්ලක් හදමු', 'Let us make a right angled corner')}</h2>

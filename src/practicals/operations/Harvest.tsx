@@ -108,7 +108,7 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
       {done ? (
         <Result
           title={`${spaced(job.a)} ${job.sign} ${spaced(job.b)} = ${spaced(resultOf(job))}`} practical={practical} part={job.id} stars={stars}
-          nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit}
+          nextLabel="Next" onNext={onNext} onExit={onExit}
         />
       ) : (
         <div className="quiz farm">
@@ -121,7 +121,7 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
             <span className="answer" />{cells('answer', columns.map((place) => farm.digits[place] ?? ''))}
           </div>
           <p className="message" role="status"><span key={message}>{message}</span></p>
-          {solved ? <button className="main" onClick={finish}>{L('ප්‍රතිඵලය බලමු', 'See the result')}</button> : (
+          {solved ? <button className="main" onClick={finish}>{L('Result එක බලමු', 'See the result')}</button> : (
             <div className="pad">{[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => <button key={n} onClick={() => put(n)}>{n}</button>)}</div>
           )}
           {!solved && (

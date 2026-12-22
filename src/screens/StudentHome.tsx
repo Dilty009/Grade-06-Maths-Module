@@ -146,7 +146,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
       play('wrong')
       const before = standing[i - 1]
       const left = before.of - before.done
-      return setNote(L(`තාම lock. ${before.country.name} රටේ ${left ? `තව මට්ටම් ${left}කුයි අවසන් අභියෝගයයි` : 'අවසන් අභියෝගය'} ඉතුරුයි.`, `Still locked. In ${before.country.name}, ${left ? `${count(left, 'levels')} and the final challenge are` : 'the final challenge is'} left.`))
+      return setNote(L(`තාම lock. ${before.country.name} රටේ ${left ? `තව levels ${left}කුයි අවසන් අභියෝගයයි` : 'අවසන් අභියෝගය'} ඉතුරුයි.`, `Still locked. In ${before.country.name}, ${left ? `${count(left, 'levels')} and the final challenge are` : 'the final challenge is'} left.`))
     }
     play('whoosh')
     setNote('')
@@ -170,7 +170,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
     if (isles[index].open) return onOpen(isles[index].id)
     play('wrong')
     const left = isles.slice(0, index).findLast((i) => i.done < i.of)!
-    setNote(index === isles.length - 1 ? L(`තාම lock. මේ රටේ තව මට්ටම් ${here!.of - here!.done}ක් ඉතුරුයි.`, `Still locked. ${count(here!.of - here!.done, 'levels')} left in this country.`) : L(`තාම lock. "${titleOf(left.id)}" දූපතේ තව මට්ටම් ${left.of - left.done}ක් ඉතුරුයි.`, `Still locked. ${count(left.of - left.done, 'levels')} left on the island “${titleOf(left.id)}”.`))
+    setNote(index === isles.length - 1 ? L(`තාම lock. මේ රටේ තව levels ${here!.of - here!.done}ක් ඉතුරුයි.`, `Still locked. ${count(here!.of - here!.done, 'levels')} left in this country.`) : L(`තාම lock. "${titleOf(left.id)}" දූපතේ තව levels ${left.of - left.done}ක් ඉතුරුයි.`, `Still locked. ${count(left.of - left.done, 'levels')} left on the island “${titleOf(left.id)}”.`))
   }
   const starsIn = (lesson: string) => {
     const activities = ACTIVITIES.filter((a) => a.lesson === lesson)
@@ -185,21 +185,21 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" /><path d="M4.5 20.5q0-6.5 7.5-6.5t7.5 6.5" /></svg>
           <span>{L(<><i>මගේ </i>චරිතය</>, <><i>My </i>Character</>)}</span>{fresh && <b className="fresh" />}
         </button>
-        <button aria-label={L("පාස්පෝට් එක", 'Passport')} onClick={() => { play('tap'); setPassport({ fresh: null }) }}>
+        <button aria-label="Passport" onClick={() => { play('tap'); setPassport({ fresh: null }) }}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.500" /><circle cx="12" cy="10.500" r="3.500" /><path d="M9 17.500h6M8.500 10.500h7" /></svg>
         </button>
         <button className="tongue" lang={L('en', 'si')} aria-label={L('Change to English medium', 'සිංහල medium එකට මාරු වෙන්න')} onClick={() => changeMedium(EN ? 'si' : 'en')}>{L('EN', 'සිං')}</button>
-        <button aria-label={quiet ? L('සද්දේ දාන්න', 'Turn the sound on') : L('සද්දේ නවත්තන්න', 'Turn the sound off')} onClick={() => { setMuted(!quiet); setQuiet(!quiet) }}>
+        <button aria-label={quiet ? L('Sound on කරන්න', 'Turn the sound on') : L('Sound off කරන්න', 'Turn the sound off')} onClick={() => { setMuted(!quiet); setQuiet(!quiet) }}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="currentColor" /><path d={quiet ? 'M15.5 9.5l5 5m0-5l-5 5' : 'M15.5 9q2.5 3 0 6m2.8-8.5q4.6 5.5 0 11'} /></svg>
         </button>
-        <button aria-label={L("ඉවත් වෙන්න", 'Log out')} onClick={() => void leave()}>
+        <button aria-label={L('Logout', 'Log out')} onClick={() => void leave()}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H6v16h7M10.5 12H20m-3.5-3.5L20.5 12 17 15.5" /></svg>
         </button>
       </header>
       <div className="greeting" key={`greeting-${country}`}>
         {here ? (
           <>
-            <button className="toworld" disabled={!!hop || !!chest} onClick={() => { play('whoosh'); setNote(''); setArrived(null); useWorld.setState({ country: null }) }}>{L(<><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>ලෝක සිතියම</>, <><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>World map</>)}</button>
+            <button className="toworld" disabled={!!hop || !!chest} onClick={() => { play('whoosh'); setNote(''); setArrived(null); useWorld.setState({ country: null }) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>World map</button>
             <h1>{here.country.name}</h1>
             <p role="status">{chest ? L(`"${titleOf(chest.isle)}" දූපත ඉවරයි!`, `You finished the island “${titleOf(chest.isle)}”!`) : hop ? (hop.step === 'lock' ? L('බලන්න…', 'Look…') : L(`අලුත් දූපතක් ඇරුණා: ${titleOf(hop.to)}`, `A new island is open: ${titleOf(hop.to)}`)) : note || (here.won ? L('මේ රට ඉවරයි! තරු වැඩි කරගන්න ආයේ යන්න පුළුවන්', 'You finished this country! You can go back for more stars') : here.ready ? L('දොර ළඟට යමු. අවසන් අභියෝගය බලාගෙන ඉන්නවා!', 'Go to the gate. The final challenge is waiting!') : L('අද මොන දූපතටද යන්නේ?', 'Which island shall we visit today?'))}</p>
           </>
@@ -209,7 +209,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
             <p role="status">{voyage ? '' : note || (every ? L('රටවල් ඔක්කොම දිනුවා! ආයේ ඕන රටකට යන්න', 'You won all the countries! Go back to any of them') : L('අද මොන රටටද යන්නේ?', 'Which country shall we visit today?'))}</p>
           </>
         )}
-        {waiting > 0 && <p className="note">{L(<>Internet ආවාම ප්‍රතිඵල {waiting}ක් ගුරුවරයාට යනවා. ඒවා මේ device එකේ ආරක්ෂිතයි.</>, <>{count(waiting, 'results')} will go to your teacher when there is internet. They are safe on this device.</>)}</p>}
+        {waiting > 0 && <p className="note">{L(<>Internet ආවාම results {waiting}ක් ගුරුවරයාට යනවා. ඒවා මේ device එකේ safe.</>, <>{count(waiting, 'results')} will go to your teacher when there is internet. They are safe on this device.</>)}</p>}
       </div>
       <Hole shot={country === null ? 'world' : 'map'} />
       {treasure ? (
@@ -230,7 +230,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
               <button className={s.open ? '' : 'locked'} onClick={() => enter(i)}>
                 <small>{L(<>රට {s.country.number}</>, <>Country {s.country.number}</>)}</small>
                 <strong>{!s.open && <Lock />}{s.country.name}</strong>
-                {s.open && <><span className="meter"><i style={{ width: `${(s.done / s.of) * 100}%` }} /></span><span>{s.won ? L('✓ ඉවරයි', '✓ Finished') : L(`මට්ටම් ${s.done}/${s.of}`, `Levels ${s.done}/${s.of}`)}{s.isles.some((i) => i.done === i.of && treasureIn(i.id) && !readJourney(user.id).chests.includes(i.id)) && ' 🎁'}</span></>}
+                {s.open && <><span className="meter"><i style={{ width: `${(s.done / s.of) * 100}%` }} /></span><span>{s.won ? L('✓ ඉවරයි', '✓ Finished') : `Levels ${s.done}/${s.of}`}{s.isles.some((i) => i.done === i.of && treasureIn(i.id) && !readJourney(user.id).chests.includes(i.id)) && ' 🎁'}</span></>}
               </button>
             </li>
           ))}
@@ -249,7 +249,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
           <li ref={pin(here.country.final)}>
             <button className={here.ready ? 'gate' : 'locked'} onClick={() => visit(here.isles.length - 1)}>
               <strong>{L(<>{!here.ready && <Lock />}අවසන් අභියෝගය</>, <>{!here.ready && <Lock />}Final challenge</>)}</strong>
-              <span>{here.won ? `✓ ★ ${here.won.stars}` : here.ready ? L('දැන් යමු!', 'Let us go!') : L(`තව මට්ටම් ${here.of - here.done}`, `${count(here.of - here.done, 'levels')} left`)}</span>
+              <span>{here.won ? `✓ ★ ${here.won.stars}` : here.ready ? L('දැන් යමු!', 'Let us go!') : L(`තව levels ${here.of - here.done}`, `${count(here.of - here.done, 'levels')} left`)}</span>
             </button>
           </li>
         </ol>

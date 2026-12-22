@@ -29,7 +29,7 @@ export default function Rehearsal({ user, standing, country, hidden }: { user: S
     <div className="rehearsal" style={{ visibility: hidden ? 'hidden' : undefined }}>
       <b>Test:</b>
       {isle && <button onClick={() => finish([isle.id])}>{L('දූපත ඉවර කරන්න', 'Finish the island')}</button>}
-      {now && !now.ready && <button onClick={() => finish(now.country.lessons)}>{L('රටේ මට්ටම් ඉවර කරන්න', 'Finish the levels of the country')}</button>}
+      {now && !now.ready && <button onClick={() => finish(now.country.lessons)}>{L('රටේ levels ඉවර කරන්න', 'Finish the levels of the country')}</button>}
       {now?.ready && <button onClick={() => become([...progress, row(now.country.final, '1')])}>{L('අභියෝගය දිනන්න', 'Win the challenge')}</button>}
       <button onClick={() => { saveJourney(user.id, { opened: [1], stamps: [], isles: [], chests: [] }); become([]); useWorld.setState(ATLAS) }}>{L('මුල ඉඳන්', 'From the start')}</button>
     </div>

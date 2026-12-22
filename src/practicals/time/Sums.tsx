@@ -51,7 +51,7 @@ export default function Sums({ level, practical, onExit, onNext }: { level: SumL
       scene={<SumScene key={`${sign}${level.id}${at}`} big={glasses} small={beads} first={plus ? a[1] : a[1]} per={per} closed={round.done} />}
     >
       {round.done ? (
-        <Result title={plus ? L('කාලය එකතු කළා!', 'You added the times!') : L('කාලය අඩු කළා!', 'You subtracted the times!')} practical={practical} part={level.id} stars={round.stars} nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit} />
+        <Result title={plus ? L('කාලය එකතු කළා!', 'You added the times!') : L('කාලය අඩු කළා!', 'You subtracted the times!')} practical={practical} part={level.id} stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm" key={at}>
           <p className="step">{at + 1}/{sums.length}</p>

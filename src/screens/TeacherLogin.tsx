@@ -7,7 +7,7 @@ import { messageFor } from './Login'
 import PasswordField from './PasswordField'
 
 type Mode = 'login' | 'new' | 'forgot' | 'mail'
-const BUTTON = { login: L('ඇතුළු වෙන්න', 'Log in'), new: L('ගිණුම හදන්න', 'Make an account'), forgot: L('Link එකක් එවන්න', 'Send a link') }
+const BUTTON = { login: L('Login', 'Log in'), new: L('Account එක හදන්න', 'Make an account'), forgot: L('Link එකක් එවන්න', 'Send a link') }
 
 /** Logging in, making an account, and the ways out when either gets stuck. */
 export default function TeacherLogin({ expired }: { expired: boolean }) {
@@ -17,7 +17,7 @@ export default function TeacherLogin({ expired }: { expired: boolean }) {
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState(expired ? L('මේ link එක කලින් පාවිච්චි කරලා, නැත්නම් පරණ වැඩියි. ගිණුම හැදුවා නම් email එකයි password එකයි දාලා ඇතුළු වෙන්න.', 'This link has been used before, or it is too old. If you have made an account, log in with your email and password.') : '')
+  const [notice, setNotice] = useState(expired ? L('මේ link එක කලින් පාවිච්චි කරලා, නැත්නම් පරණ වැඩියි. Account එක හැදුවා නම් email එකයි password එකයි දාලා login වෙන්න.', 'This link has been used before, or it is too old. If you have made an account, log in with your email and password.') : '')
   const [unconfirmed, setUnconfirmed] = useState(false)
 
   const go = (to: Mode, say = '') => {
@@ -50,21 +50,21 @@ export default function TeacherLogin({ expired }: { expired: boolean }) {
     void attempt(async () => {
       if (mode === 'forgot') {
         await backend.sendReset(email)
-        return go('login', L(`${email} වලින් ගිණුමක් තියෙනවා නම්, අලුත් password එකක් දාන්න link එකක් දැන් එනවා. Spam එකත් බලන්න.`, `If there is an account for ${email}, a link to set a new password is on its way. Look in spam as well.`))
+        return go('login', L(`${email} වලින් account එකක් තියෙනවා නම්, අලුත් password එකක් දාන්න link එකක් දැන් එනවා. Spam එකත් check කරන්න.`, `If there is an account for ${email}, a link to set a new password is on its way. Look in spam as well.`))
       }
       await enter(await (mode === 'new' ? backend.signUpTeacher : backend.loginTeacher)(email, password))
     })
   }
   const resend = () => attempt(async () => {
     await backend.resendConfirmation(email)
-    setNotice(L(`${email} එකට අලුත් link එකක් යැව්වා. අන්තිමට ආපු email එකේ link එක ඔබන්න.`, `A new link was sent to ${email}. Press the link in the latest email.`))
+    setNotice(L(`${email} එකට අලුත් link එකක් යැව්වා. අන්තිමට ආපු email එකේ link එක click කරන්න.`, `A new link was sent to ${email}. Press the link in the latest email.`))
   })
 
   if (mode === 'mail') return (
     <div>
-      <p className="notice" role="status">{notice || <>{L(<><b>{email}</b> එකට link එකක් යැව්වා. ඒක එක පාරක් ඔබන්න, එතකොට ගිණුම හැදිලා කෙලින් ම ඇතුළු වෙනවා. Spam එකත් බලන්න.</>, <>A link was sent to <b>{email}</b>. Press it once. Your account will be made and you will be logged in. Look in spam as well.</>)}</>}</p>
+      <p className="notice" role="status">{notice || <>{L(<><b>{email}</b> එකට link එකක් යැව්වා. ඒක එක පාරක් click කරන්න, එතකොට account එක හැදිලා කෙලින් ම login වෙනවා. Spam එකත් check කරන්න.</>, <>A link was sent to <b>{email}</b>. Press it once. Your account will be made and you will be logged in. Look in spam as well.</>)}</>}</p>
       <p className="error" role="alert">{error}</p>
-      <button className="main" onClick={() => go('login')}>{L('Link එක එබුවා, දැන් ඇතුළු වෙන්න', 'I pressed the link, log in now')}</button>
+      <button className="main" onClick={() => go('login')}>{L('Link එක click කළා, දැන් login වෙන්න', 'I pressed the link, log in now')}</button>
       <button className="quiet" disabled={busy} onClick={resend}>{L('Email එක ආවේ නැද්ද? ආයේ එවන්න', 'No email? Send it again')}</button>
     </div>
   )
@@ -76,9 +76,9 @@ export default function TeacherLogin({ expired }: { expired: boolean }) {
       <input id="email" name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value.trim())} />
       {mode !== 'forgot' && <PasswordField key={mode} fresh={mode === 'new'} />}
       <button className="main" disabled={busy}>{BUTTON[mode]}</button>
-      {unconfirmed && <button type="button" className="quiet" disabled={busy} onClick={resend}>{L('තහවුරු කරන link එක ආයේ එවන්න', 'Send the confirmation link again')}</button>}
+      {unconfirmed && <button type="button" className="quiet" disabled={busy} onClick={resend}>{L('Confirm කරන link එක ආයේ එවන්න', 'Send the confirmation link again')}</button>}
       {mode === 'login' && <button type="button" className="link" onClick={() => go('forgot')}>{L('Password එක අමතකද?', 'Forgot the password?')}</button>}
-      <button type="button" className="quiet" onClick={() => go(mode === 'login' ? 'new' : 'login')}>{mode === 'login' ? L('අලුත් ගිණුමක් හදන්න', 'Make a new account') : L('මට ගිණුමක් තියෙනවා', 'I have an account')}</button>
+      <button type="button" className="quiet" onClick={() => go(mode === 'login' ? 'new' : 'login')}>{mode === 'login' ? L('අලුත් account එකක් හදන්න', 'Make a new account') : L('මට account එකක් තියෙනවා', 'I have an account')}</button>
     </form>
   )
 }

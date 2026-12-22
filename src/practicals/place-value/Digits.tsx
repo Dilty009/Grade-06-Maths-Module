@@ -114,8 +114,8 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
             {phase === 'build' && <button className="main" disabled={!full} onClick={check}>{L('හරිද බලමු', 'Check my answer')}</button>}
             {phase === 'built' && (mission.then
               ? <button className="main" onClick={() => { setPhase('then'); setMessage(' ') }}>{L('තව එක ප්‍රශ්නයක්', 'One more question')}</button>
-              : <button className="main" onClick={finish}>{L('ප්‍රතිඵලය බලමු', 'See the result')}</button>)}
-            {phase === 'answered' && <button className="main" onClick={finish}>{L('ප්‍රතිඵලය බලමු', 'See the result')}</button>}
+              : <button className="main" onClick={finish}>{L('Result එක බලමු', 'See the result')}</button>)}
+            {phase === 'answered' && <button className="main" onClick={finish}>{L('Result එක බලමු', 'See the result')}</button>}
             {phase === 'build' && (
               <div className="keys">
                 {DIGITS.map((digit, tile) => (

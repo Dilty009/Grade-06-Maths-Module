@@ -53,7 +53,7 @@ export default function Tape({ practical, onExit, onNext }: LevelProps) {
       )}
     >
       {round.done ? (
-        <Result title={L("පටි සිතුවම ඉවරයි!", 'The tape picture is finished!')} practical={practical} part="1" stars={round.stars} nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit} />
+        <Result title={L("පටි සිතුවම ඉවරයි!", 'The tape picture is finished!')} practical={practical} part="1" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm">
           <p className="step">{L(<>කෝණ {painted.length}/{ANGLES_WANTED} · {left ? `⏳ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'වේලාව ඉවරයි, ඒත් දිගට ම කරන්න'}</>, <>Angles {painted.length}/{ANGLES_WANTED} · {left ? `⏳ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Time is up, but keep going'}</>)}</p>
