@@ -1,30 +1,45 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../lib/motion'
 import { useCharacter } from '../character'
 import { BOY, GIRL, type Character } from '../wardrobe'
+import { COUNTRIES } from '../countries'
 import { LESSONS } from '../practicals/catalog'
 import type { Shore } from './Air'
 import { cloud } from './Air'
+import CountryMark from './CountryMark'
 import Child from './people/Child'
-import { bush, islandParts, palmParts, rock, TOYS } from './scenery'
+import Voyage from './Voyage'
+import { bush, islandParts, LANDS, rock, TOYS, TREES } from './scenery'
 import { ball, faceted, sculpt, smooth } from './sculpt'
-import { fitting, labels, sky, useWorld } from './world'
+import { fitting, labels, sky, useWorld, view } from './world'
 
-export interface Place extends Shore { id: string; open: boolean }
+export interface Place extends Shore {
+  /** A lesson, or the final challenge of a country. */
+  id: string
+  /** Counted from 0. */
+  country: number
+  gate: boolean
+}
 
-/** Two islands across on a phone, four on a wide screen, always starting at the front. */
+type Spots = [number, number][]
+/** Where the countries lie, and the islands in each. The gate of the final challenge comes last, at the back. */
+const TALL: { countries: Spots; two: Spots; three: Spots } = {
+  countries: [[-3.2, 0], [3.4, -11], [-3.2, -21.5]],
+  two: [[-2.2, 2.2], [2.4, -0.3], [-1.7, -3.6]], three: [[-2.2, 3.2], [2.6, 1.2], [-2.4, -1.9], [2.2, -4.2]],
+}
+const WIDE: typeof TALL = {
+  countries: [[-10.5, 3], [1, -10.5], [12.5, 3]],
+  two: [[-4.6, 1.2], [0, -1.2], [4.6, 0.9]], three: [[-6.4, 1.2], [-2, -1.6], [2.2, 1.5], [6.2, -1.3]],
+}
+
 export function layOut(tall: boolean): Place[] {
-  const across = tall ? 2 : 4
-  return LESSONS.map((lesson, i) => {
-    const row = Math.floor(i / across)
-    const along = row % 2 ? across - 1 - (i % across) : i % across
-    return {
-      id: lesson.id, open: lesson.open, radius: i === 0 ? 2.15 : 1.6,
-      x: (along - (across - 1) / 2) * (tall ? 5 : 5.6) + (row % 2 ? 0.35 : -0.35),
-      z: -row * (tall ? 5.1 : 5.8) + (along % 2 ? -1.1 : 0.4),
-    }
+  const plan = tall ? TALL : WIDE
+  return COUNTRIES.flatMap(({ lessons, final }, country) => {
+    const [x, z] = plan.countries[country]
+    const spots = lessons.length === 2 ? plan.two : plan.three
+    return [...lessons, final].map((id, i): Place => ({ id, country, gate: id === final, radius: id === LESSONS[0].id ? 2.05 : 1.6, x: x + spots[i][0], z: z + spots[i][1] }))
   })
 }
 
@@ -33,47 +48,59 @@ function Island({ place, index }: { place: Place; index: number }) {
   const toy = useRef<THREE.Mesh>(null)
   const camera = useThree((s) => s.camera)
   const size = useThree((s) => s.size)
-  // The login and the choice of a character are always at the first island.
-  const here = useWorld((s) => (s.shot === 'map' ? s.island === place.id : index === 0))
+  const open = useWorld((s) => s.open[place.country] && (!place.gate || s.gates[place.country]))
+  // The login and the choice of a character are always at the first island. At sea the child is on the boat.
+  const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' ? s.island === place.id && s.voyage?.step !== 'sail' : index === 0))
   const spot = useMemo(() => new THREE.Vector3(), [])
   const [land, thing] = useMemo(() => {
     // Islands that are not open yet look pale, as if seen through mist.
-    const mist = place.open ? 0 : 0.42
+    const mist = open ? 0 : 0.5
     const r = place.radius
+    const tree = TREES[place.country]
     return [
       sculpt([
-        ...islandParts(r, index * 91 + 7), ...palmParts(-r * 0.62, -r * 0.45, 0.62 + (index % 3) * 0.08, index % 2 ? 0.14 : -0.14),
-        ...bush(r * 0.66, -r * 0.5, 0.75), ...rock(r * 0.6, r * 0.5, 0.7), ...(index % 2 ? palmParts(r * 0.5, -r * 0.68, 0.5) : bush(-r * 0.7, r * 0.3, 0.6)),
+        ...islandParts(r, index * 91 + 7, LANDS[place.country]), ...tree(-r * 0.62, -r * 0.45, 0.62 + (index % 3) * 0.08),
+        ...bush(r * 0.66, -r * 0.5, 0.75), ...rock(r * 0.6, r * 0.5, 0.7), ...(index % 2 && !place.gate ? tree(r * 0.5, -r * 0.68, 0.5) : bush(-r * 0.7, r * 0.3, 0.6)),
       ], '#dff1f2', mist),
-      sculpt(TOYS[place.id], '#dff1f2', mist * 0.8),
+      sculpt(TOYS[place.gate ? 'gate' : place.id], '#dff1f2', mist * 0.8),
     ]
-  }, [place, index])
+  }, [place, index, open])
+  useEffect(() => () => { land.dispose(); thing.dispose() }, [land, thing])
   useFrame(({ clock }) => {
     const t = still ? 0 : clock.elapsedTime
     if (group.current) group.current.position.y = Math.sin(t * 0.8 + index * 1.7) * 0.05
-    if (toy.current) {
-      toy.current.position.y = 0.02 + Math.abs(Math.sin(t * 1.3 + index)) * (place.open ? 0.12 : 0.04)
+    if (toy.current && !place.gate) {
+      toy.current.position.y = 0.02 + Math.abs(Math.sin(t * 1.3 + index)) * (open ? 0.12 : 0.04)
       toy.current.rotation.y = Math.sin(t * 0.6 + index) * 0.12
     }
     const label = labels.get(place.id)
-    if (!label) return
-    spot.set(place.x, -0.5, place.z + place.radius + 0.35).project(camera)
-    label.style.transform = `translate(-50%, 0) translate(${((spot.x + 1) / 2) * size.width}px, ${((1 - spot.y) / 2) * size.height}px)`
+    if (label) stick(label, spot.set(place.x, -0.5, place.z + place.radius + 0.35), camera, size)
   })
+  // From far away a touch means the whole country.
+  const button = () => (labels.get(place.id) ?? labels.get(COUNTRIES[place.country].id))?.querySelector('button')
   return (
     <group
       position={[place.x, 0, place.z]}
-      onClick={() => labels.get(place.id)?.querySelector('button')?.click()}
-      onPointerOver={() => { if (place.open && labels.has(place.id)) document.body.style.cursor = 'pointer' }}
+      onClick={() => button()?.click()}
+      onPointerOver={() => { if (button()) document.body.style.cursor = 'pointer' }}
       onPointerOut={() => { document.body.style.cursor = '' }}
     >
       <group ref={group}>
         <mesh geometry={land} material={faceted} castShadow receiveShadow />
-        <mesh ref={toy} geometry={thing} material={smooth} castShadow position-z={place.id === 'place-value' ? -0.35 : 0.1} />
+        <mesh ref={toy} geometry={thing} material={smooth} castShadow position-z={index === 0 || place.gate ? -0.35 : 0.1} />
         {here && <Children />}
       </group>
     </group>
   )
+}
+
+/** Moves a name button to its place in the picture. */
+export function stick(label: HTMLElement, at: THREE.Vector3, camera: THREE.Camera, size: { width: number; height: number }) {
+  at.project(camera)
+  // Kept on the screen while the camera flies past.
+  const half = label.offsetWidth / 2 + 6
+  const x = THREE.MathUtils.clamp(((at.x + 1) / 2) * size.width, half, Math.max(half, size.width - half))
+  label.style.transform = `translate(-50%, 0) translate(${x}px, ${Math.min(((1 - at.y) / 2) * size.height, view.y + view.height - label.offsetHeight - 8)}px)`
 }
 
 /** The child's character while clothes are tried on. It can be turned round. */
@@ -93,7 +120,7 @@ function Children() {
   const trying = useWorld((s) => s.trying)
   const character = useCharacter((s) => s.character)
   if (shot === 'dress' && character) return <Fitting character={trying ?? character} />
-  if (shot === 'map' && character) return <Child key={character.body} character={character} waving position={[0.45, 0, 0.95]} scale={0.74} />
+  if ((shot === 'map' || shot === 'world') && character) return <Child key={character.body} character={character} waving position={[0.45, 0, 0.95]} scale={0.74} />
   return (
     <>
       <Child character={GIRL} waving glad={chosen === 'girl'} position={[-0.42, 0, 1.05]} scale={0.74} rotation={[0, 0.12, 0]} />
@@ -102,11 +129,11 @@ function Children() {
   )
 }
 
-const hull = sculpt([
+export const hull = sculpt([
   { shape: ball, colour: '#ff7043', size: [0.62, 0.2, 0.24] }, { shape: ball, colour: '#ffd9a8', at: [0, 0.1, 0], size: [0.5, 0.12, 0.17] },
   { shape: ball, colour: '#8a5a33', at: [0, 0.6, 0], size: [0.025, 0.6, 0.025] },
 ])
-const sail = new THREE.BufferGeometry()
+export const sail = new THREE.BufferGeometry()
 sail.setAttribute('position', new THREE.Float32BufferAttribute([0.04, 0.2, 0, 0.62, 0.25, 0, 0.04, 1.2, 0, -0.04, 0.25, 0, -0.42, 0.25, 0, -0.04, 1, 0], 3))
 sail.computeVertexNormals()
 
@@ -125,10 +152,11 @@ function Boat({ centre }: { centre: [number, number] }) {
   )
 }
 
-/** The map: one island for each lesson, joined by a line of floats. */
+/** The map: a group of islands for each country, joined by a line of floats. */
 export default function Islands({ places }: { places: Place[] }) {
-  const floats = useMemo(() => sculpt(places.slice(1).flatMap((to, i) => {
-    const from = places[i]
+  const floats = useMemo(() => sculpt(places.flatMap((to, i) => {
+    const from = places[i - 1]
+    if (from?.country !== to.country) return []
     const way = new THREE.Vector2(to.x - from.x, to.z - from.z)
     const length = way.length()
     const start = from.radius + 0.75
@@ -140,6 +168,7 @@ export default function Islands({ places }: { places: Place[] }) {
   })), [places])
   const clouds = useRef<THREE.Group>(null)
   const depth = Math.min(...places.map((p) => p.z))
+  const sailing = useWorld((s) => s.voyage?.step === 'sail')
   useFrame(({ clock }) => {
     clouds.current?.children.forEach((c, i) => {
       c.position.x = (((still ? 0 : clock.elapsedTime * 0.25) + i * 9.5) % 38) - 19
@@ -149,8 +178,10 @@ export default function Islands({ places }: { places: Place[] }) {
   return (
     <>
       {places.map((place, i) => <Island key={place.id} place={place} index={i} />)}
+      {COUNTRIES.map((c, i) => <CountryMark key={c.id} index={i} places={places} />)}
       <mesh geometry={floats} material={smooth} />
       <Boat centre={[0, depth - 4.2]} />
+      {sailing && <Voyage places={places} />}
       <group ref={clouds}>
         {[0, 1, 2, 3].map((i) => <mesh key={i} geometry={cloud} material={smooth} position={[0, 1.6 + (i % 2) * 0.6, depth - 5.5 - (i % 3) * 2.4]} scale={0.75 + (i % 2) * 0.35} />)}
       </group>

@@ -44,7 +44,8 @@ const seaFragment = /* glsl */ `
   varying vec3 at;
   uniform float night, time;
   uniform vec3 flash;
-  uniform vec3 shores[9];
+  uniform vec3 shores[12];
+  uniform float clear;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.55); }
   float noise(vec2 p) {
     vec2 i = floor(p), f = fract(p);
@@ -54,8 +55,8 @@ const seaFragment = /* glsl */ `
   void main() {
     float shore = 60.0;
     float wobble = noise(at.xz * .9) * .5;
-    for (int i = 0; i < 9; i++) if (shores[i].z > 0.0) shore = min(shore, length(at.xz - shores[i].xy) - shores[i].z - wobble);
-    float far = smoothstep(18.0, 85.0, length(at - cameraPosition));
+    for (int i = 0; i < 12; i++) if (shores[i].z > 0.0) shore = min(shore, length(at.xz - shores[i].xy) - shores[i].z - wobble);
+    float far = smoothstep(18.0 * clear, 85.0 * clear, length(at - cameraPosition));
     vec3 day = mix(vec3(.52,.93,.86), vec3(.13,.68,.80), smoothstep(0.0, 2.6, shore));
     day = mix(day, vec3(.07,.50,.73), smoothstep(2.0, 12.0, shore));
     vec3 dark = mix(vec3(.12,.34,.46), vec3(.05,.12,.29), smoothstep(0.0, 4.0, shore));
@@ -81,13 +82,15 @@ export function Sea({ shores }: { shores: Shore[] }) {
     vertexShader: seaVertex, fragmentShader: seaFragment,
     uniforms: {
       night: { value: 0 }, time: { value: 0 }, flash: { value: sky.flash },
-      shores: { value: Array.from({ length: 9 }, () => new THREE.Vector3()) },
+      clear: { value: 1 },
+      shores: { value: Array.from({ length: 12 }, () => new THREE.Vector3()) },
     },
   }), [])
   const uniforms = material.uniforms
   useFrame(({ clock }) => {
     uniforms.night.value = sky.night
     uniforms.time.value = still ? 0 : clock.elapsedTime
+    uniforms.clear.value = sky.clear
     ;(uniforms.shores.value as THREE.Vector3[]).forEach((shore, i) => shore.set(shores[i]?.x ?? 0, shores[i]?.z ?? 0, shores[i]?.radius ?? 0))
   })
   return (
@@ -106,7 +109,7 @@ const cloud = sculpt([
 const CLOUDS = [[-13, 7, -20, 1.7], [4, 9, -27, 2.3], [15, 6.4, -19, 1.5], [-24, 9.5, -30, 2.4], [25, 9, -31, 2.2], [-3, 5.6, -34, 1.7]]
 
 /** Sky, clouds and the lights, which all turn to night together for a finale. */
-export function Sky({ wide }: { wide: boolean }) {
+export function Sky({ wide, centre, reach }: { wide: boolean; /** What the sun lights, and how far around it shadows fall. */ centre: [number, number]; reach: number }) {
   const material = useMemo(() => new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, vertexShader: skyVertex, fragmentShader: skyFragment,
     uniforms: { night: { value: 0 }, time: { value: 0 }, flash: { value: sky.flash } },
@@ -122,12 +125,16 @@ export function Sky({ wide }: { wide: boolean }) {
     sunDay: new THREE.Color('#fff1d6'), sunNight: new THREE.Color('#a9bcff'),
   }), [])
   useFrame(({ clock }, delta) => {
-    const { finale, dusk } = useWorld.getState()
+    const { finale, dusk, shot } = useWorld.getState()
     const goal = finale === null ? dusk ?? 0 : 1
     sky.night += (goal - sky.night) * (still ? 1 : 1 - Math.exp(-2.4 * Math.min(delta, 0.05)))
     if (Math.abs(goal - sky.night) < 0.002) sky.night = goal
     const n = sky.night
     uniforms.night.value = n
+    // From high above all countries the air must be clearer, or they would be lost in haze.
+    sky.clear += ((shot === 'world' ? 2.4 : 1) - sky.clear) * (1 - Math.exp(-3 * Math.min(delta, 0.05)))
+    const fog = scene.fog as THREE.Fog | null
+    if (fog) Object.assign(fog, { near: 34 * sky.clear, far: 95 * sky.clear })
     uniforms.time.value = still ? 0 : clock.elapsedTime
     ;(scene.fog as THREE.Fog | null)?.color.lerpColors(colours.fogDay, colours.fogNight, n)
     if (above.current) {
@@ -142,7 +149,8 @@ export function Sky({ wide }: { wide: boolean }) {
       if (!still) c.position.x = CLOUDS[i][0] + Math.sin(clock.elapsedTime * 0.05 + i) * 3
     })
   })
-  const reach = wide ? 15 : 7.5
+  const target = useMemo(() => new THREE.Object3D(), [])
+  target.position.set(centre[0], 0, centre[1])
   return (
     <>
       <fog attach="fog" args={['#d6f4f7', 34, 95]} />
@@ -152,9 +160,10 @@ export function Sky({ wide }: { wide: boolean }) {
       </group>
       <hemisphereLight ref={above} args={['#ffffff', '#b9d79c', 2.1]} />
       <directionalLight
-        key={reach} ref={sun} position={[-6, 11, 6]} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0008} shadow-normalBias={0.02}
-        shadow-camera-left={-reach} shadow-camera-right={reach} shadow-camera-top={reach} shadow-camera-bottom={-reach} shadow-camera-far={40}
+        key={reach} ref={sun} target={target} position={[centre[0] - reach * 0.8, reach * 1.46, centre[1] + reach * 0.8]} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0008} shadow-normalBias={0.02}
+        shadow-camera-left={-reach} shadow-camera-right={reach} shadow-camera-top={reach} shadow-camera-bottom={-reach} shadow-camera-far={reach * 4}
       />
+      <primitive object={target} />
     </>
   )
 }

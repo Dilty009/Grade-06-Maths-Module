@@ -21,7 +21,9 @@ import TeacherHome from './teacher/TeacherHome'
 import Wardrobe from './screens/Wardrobe'
 import { useApp } from './store'
 import Universe from './three/Universe'
-import { useWorld } from './three/world'
+import { COUNTRIES } from './countries'
+import Final from './practicals/final/Final'
+import { ATLAS, useWorld } from './three/world'
 
 const PAGES: Record<string, typeof PlaceValue> = { 'place-value': PlaceValue, operations: Operations, 'number-line': NumberLine, angles: Angles, time: Time, estimation: Rounding, factors: Factors, 'number-types': NumberTypes }
 
@@ -48,6 +50,7 @@ function Screen() {
     if (user) return
     setPlaying(null)
     setDressing(false)
+    useWorld.setState(ATLAS)
   }, [user])
   useEffect(() => {
     // The teacher's tables cover the island, so stop drawing it.
@@ -60,6 +63,8 @@ function Screen() {
   if (!character) return <ChooseCharacter key={user.id} user={user} onDone={() => setDressing(true)} />
   if (dressing) return <Wardrobe user={user} onExit={() => setDressing(false)} />
   if (playing) {
+    const last = COUNTRIES.find((c) => c.final === playing)
+    if (last) return <Final country={last} onExit={() => travel(() => setPlaying(null))} />
     const Page = PAGES[playing]
     return <Page title={LESSONS.find((l) => l.id === playing)!.title} onExit={() => travel(() => setPlaying(null))} />
   }

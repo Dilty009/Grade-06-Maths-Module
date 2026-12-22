@@ -1,7 +1,7 @@
 import { AuthError, AuthRetryableFetchError, createClient, type User as AuthUser } from '@supabase/supabase-js'
 import { readJson, removeKey, writeJson } from '../lib/storage'
 import { readArrival } from './arrival'
-import { BackendError, type Backend, type ClassRoom, type NewLogin, type Progress, type Student, type User } from './types'
+import { BackendError, type Backend, type ClassRoom, type Opening, type NewLogin, type Progress, type Student, type User } from './types'
 
 // Children have no email address. Their login name is built from the class code and register number.
 // Keep in step with supabase/functions/manage-students/index.ts.
@@ -122,6 +122,20 @@ export function createSupabaseBackend(url: string, key: string): Backend {
     async saveProgress(rows) {
       const { error } = await db.rpc('save_progress', { rows })
       if (error) throw new BackendError('failed')
+    },
+    async myOpenings() {
+      return check(await db.from('openings').select('country').returns<{ country: number }[]>()).map((o) => o.country)
+    },
+    async openings(classId) {
+      return check(await db.from('openings').select('studentId:student_id, country').eq('class_id', classId).returns<Opening[]>())
+    },
+    async setOpening(classId, { studentId, country }, open) {
+      const row = { class_id: classId, student_id: studentId, country }
+      const table = db.from('openings')
+      const { error } = open
+        ? await table.upsert(row, { onConflict: 'class_id,student_id,country', ignoreDuplicates: true })
+        : await (studentId ? table.delete().eq('student_id', studentId) : table.delete().is('student_id', null)).eq('class_id', classId).eq('country', country)
+      if (error) throw new BackendError(navigator.onLine ? 'failed' : 'offline')
     },
     async classes() {
       return check(await db.from('classes').select('id, name, code').order('created_at').returns<ClassRoom[]>())

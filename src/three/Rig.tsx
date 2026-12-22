@@ -15,8 +15,9 @@ const TABLE: Record<'lesson' | 'play' | 'finale', Framing> = {
   finale: { focus: v(0.15, 3.25, -4), from: v(0, -0.01, 1), keep: [v(-1.7, 0.2, -3.7), v(2.3, 0.2, -3.7), v(0, 6.7, -4), v(0, -0.2, -3)], fill: 0.98 },
 }
 
-function onMap(places: Place[], shot: Shot): Framing {
-  const { x, z } = places[0]
+function onMap(all: Place[], shot: Shot, country: number | null): Framing {
+  const places = shot === 'map' && country !== null ? all.filter((p) => p.country === country) : all
+  const { x, z } = all[0]
   if (shot === 'choose') {
     return { focus: v(x + 0.1, 0.72, z + 1), from: v(0, 0.16, 1), keep: [v(x - 1, 0, z + 1), v(x + 1.2, 0, z + 1), v(x, 1.75, z + 1), v(x, -0.1, z + 1.2)], fill: 0.95 }
   }
@@ -26,13 +27,15 @@ function onMap(places: Place[], shot: Shot): Framing {
   if (shot === 'login') {
     return { focus: v(x, 0.7, z), from: v(0.25, 0.3, 1), keep: [v(x - 2.3, 0, z), v(x + 2.3, 0, z), v(x, 2.1, z), v(x, -0.9, z + 2)], fill: 0.95 }
   }
+  // Space below for the name buttons, which look bigger from far away.
+  const room = shot === 'world' ? 5 : 2.6
   const xs = places.flatMap((p) => [p.x - p.radius - 0.2, p.x + p.radius + 0.2])
-  const near = Math.max(...places.map((p) => p.z + p.radius)) + 2.6
+  const near = Math.max(...places.map((p) => p.z + p.radius)) + room
   const far = Math.min(...places.map((p) => p.z - p.radius))
   const [left, right] = [Math.min(...xs), Math.max(...xs)]
   return {
     focus: v((left + right) / 2, 0, (near + far) / 2), from: v(0, 1.25, 1),
-    keep: [v(left, 0, near - 2.6), v(right, 0, near - 2.6), v(left, 0, far), v(right, 1.4, far), v(0, -0.5, near)], fill: 0.98,
+    keep: [v(left, 0, near - room), v(right, 0, near - room), v(left, 0, far), v(right, 1.4, far), v((left + right) / 2, -0.5, near)], fill: 0.98,
   }
 }
 
@@ -45,8 +48,8 @@ function standAt({ focus, from, keep, fill }: Framing, aspect: number) {
   const way = from.clone().normalize()
   const point = new THREE.Vector3()
   let near = 3
-  let far = 90
-  for (let i = 0; i < 14; i++) {
+  let far = 140
+  for (let i = 0; i < 15; i++) {
     const distance = (near + far) / 2
     trial.position.copy(focus).addScaledVector(way, distance)
     trial.lookAt(focus)
@@ -74,14 +77,14 @@ export default function Rig({ places }: { places: Place[] }) {
 
   // Runs before the drag handlers, so they always see this frame's camera.
   useFrame(({ size, clock }, delta) => {
-    const { shot, finale, diving } = useWorld.getState()
+    const { shot, finale, diving, country, island } = useWorld.getState()
     if (!shot) return
     const n = now.current
     const table = shot === 'lesson' || shot === 'play'
     const aspect = view.width / view.height
-    const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}`
+    const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}`
     if (key !== n.key) {
-      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, shot)
+      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, shot, country)
       n.key = key
       n.focus.copy(framing.focus)
       n.goal.copy(framing.focus).addScaledVector(framing.from.clone().normalize(), standAt(framing, aspect))
@@ -95,7 +98,7 @@ export default function Rig({ places }: { places: Place[] }) {
       n.dive = 0
     }
     const step = Math.min(delta, 0.05)
-    const ease = jump && still ? 1 : 1 - Math.exp(-(finale !== null ? 2.2 : 3.6) * step)
+    const ease = jump && still ? 1 : 1 - Math.exp(-(finale !== null ? 2.2 : shot === 'world' || shot === 'map' ? 2.6 : 3.6) * step)
     n.at.lerp(n.goal, ease)
     n.look.lerp(n.focus, ease)
     const slide = jump ? 1 : 1 - Math.exp(-6 * step)
@@ -113,7 +116,7 @@ export default function Rig({ places }: { places: Place[] }) {
       camera.position.y += Math.sin(clock.elapsedTime * 0.23) * 0.1
     }
     if (n.dive > 0.01 && !table) {
-      const home = places[0]
+      const home = places.find((p) => p.id === island) ?? places[0]
       camera.position.lerp(v(home.x, 3.2, home.z + 5), n.dive * 0.9)
       aim.lerp(v(home.x, 0.4, home.z), n.dive)
     }

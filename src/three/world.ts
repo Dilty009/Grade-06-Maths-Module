@@ -4,8 +4,8 @@ import { create } from 'zustand'
 import type { Character } from '../character'
 import { LESSONS } from '../practicals/catalog'
 
-/** Where the camera looks. The first four show the map of islands, the others the table. */
-export type Shot = 'login' | 'choose' | 'dress' | 'map' | 'lesson' | 'play'
+/** Where the camera looks: all countries, one country, one island, or the table. */
+export type Shot = 'login' | 'choose' | 'dress' | 'world' | 'map' | 'lesson' | 'play'
 
 interface WorldState {
   shot: Shot | null
@@ -23,9 +23,20 @@ interface WorldState {
   diving: boolean
   /** The island where the child stands: the last one visited. */
   island: string
+  /** The country on the screen, counted from 0. Null shows all of them. */
+  country: number | null
+  /** Which countries are open, as the map shows it now. */
+  open: boolean[]
+  /** Which final challenges can be played. */
+  gates: boolean[]
+  /** A new country is being opened: its lock shakes, it breaks, then the child sails there. */
+  voyage: { from: number; to: number; step: 'lock' | 'break' | 'sail' } | null
 }
 
-export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, trying: null, diving: false, island: LESSONS[0].id }))
+/** The map before a child has logged in. */
+export const ATLAS = { island: LESSONS[0].id, country: null, open: [true, false, false], gates: [false, false, false], voyage: null }
+
+export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, trying: null, diving: false, ...ATLAS }))
 
 /** The part of the window that is not covered by a panel. Read every frame, so it is not React state. */
 export const view = { x: 0, y: 0, width: 1, height: 1 }
@@ -33,8 +44,8 @@ export const view = { x: 0, y: 0, width: 1, height: 1 }
 /** How far the child's figure is turned while it is dressed, and how many things have been put on. */
 export const fitting = { turn: 0, changes: 0 }
 
-/** Shared by the sky, the sea and the lights. `night` goes from 0 to 1. */
-export const sky = { night: 0, flash: new THREE.Color(0, 0, 0) }
+/** Shared by the sky, the sea and the lights. `night` goes from 0 to 1, `clear` is how far one can see. */
+export const sky = { night: 0, clear: 1, flash: new THREE.Color(0, 0, 0) }
 
 /** The name buttons on the map, moved with their islands every frame. */
 export const labels = new Map<string, HTMLElement>()

@@ -15,10 +15,11 @@ interface Props {
   nextLabel: string
   onNext?: () => void
   onExit(): void
+  exitLabel?: string
 }
 
 /** The last step of every practical: night falls, the fireworks start, the stars land, and the child says how it felt. */
-export default function Result({ title, practical, part, stars, nextLabel, onNext, onExit }: Props) {
+export default function Result({ title, practical, part, stars, nextLabel, onNext, onExit, exitLabel = 'ලැයිස්තුවට' }: Props) {
   const record = useApp((s) => s.record)
   const [feeling, setFeeling] = useState(0)
   const user = useApp((s) => s.user)
@@ -59,7 +60,7 @@ export default function Result({ title, practical, part, stars, nextLabel, onNex
       </div>
       <p className="message">{feeling ? FACES[feeling - 1] : ' '}</p>
       {onNext && <button className="main" onClick={onNext}>{nextLabel}</button>}
-      <button className="quiet" onClick={onExit}>ලැයිස්තුවට</button>
+      <button className={onNext ? 'quiet' : 'main'} onClick={onExit}>{exitLabel}</button>
     </div>
   )
 }

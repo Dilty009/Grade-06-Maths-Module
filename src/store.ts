@@ -7,6 +7,7 @@ import { loadCharacter } from './character'
 import { readJson, writeJson } from './lib/storage'
 
 const cacheKey = (id: string) => `g6.progress.${id}`
+const openingsKey = (id: string) => `g6.openings.${id}`
 const outboxKey = (id: string) => `g6.outbox.${id}`
 
 // Mistakes since the level was opened. Every practical tells of a mistake through `oops()`.
@@ -21,6 +22,8 @@ interface State {
   user: User | null
   ready: boolean
   progress: Progress[]
+  /** Countries the teacher opened for this child. */
+  openings: number[]
   /** Results still waiting to reach the server. */
   waiting: number
   start(): Promise<void>
@@ -35,6 +38,7 @@ export const useApp = create<State>((set, get) => ({
   user: null,
   ready: false,
   progress: [],
+  openings: [],
   waiting: 0,
 
   async start() {
@@ -53,6 +57,7 @@ export const useApp = create<State>((set, get) => ({
       loadCharacter(user.id)
       set({
         progress: readJson<Progress[]>(cacheKey(user.id), []),
+        openings: readJson<number[]>(openingsKey(user.id), []),
         waiting: readJson<Progress[]>(outboxKey(user.id), []).length,
       })
     }
@@ -63,7 +68,7 @@ export const useApp = create<State>((set, get) => ({
   async leave() {
     await get().sync()
     await backend.logout()
-    set({ user: null, progress: [], waiting: 0 })
+    set({ user: null, progress: [], openings: [], waiting: 0 })
   },
 
   // Saved on the device first, so a result is never lost when the connection drops.
@@ -99,6 +104,10 @@ export const useApp = create<State>((set, get) => ({
       const merged = mergeAll(get().progress, remote)
       writeJson(cacheKey(user.id), merged)
       set({ progress: merged })
+      const openings = await backend.myOpenings()
+      if (get().user?.id !== user.id) return
+      writeJson(openingsKey(user.id), openings)
+      if (openings.join() !== get().openings.join()) set({ openings })
     } catch (error) {
       console.warn('Sync will be tried again later', error)
     }

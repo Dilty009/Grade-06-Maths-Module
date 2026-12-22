@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import type { ClassRoom } from '../backend/types'
-import { classOverview, needingHelp, type About } from './summary'
+import { COUNTRIES } from '../countries'
+import { countriesOf, CountryHead, type OpeningsProps } from './Countries'
+import { classOverview, needingHelp, type About, type Results } from './summary'
 import { Avatar, Bar, Icon, reason, Ring } from './parts'
 
 const FEW = 4
 
 /** The first page: how the class is doing, who needs help, and the lessons. */
-export default function Overview({ only, room, children, onLesson, onChild, onAdd }: {
-  only?: 'lessons'; room: ClassRoom; children: About[]; onLesson(id: string): void; onChild(id: string): void; onAdd(): void
+export default function Overview({ only, room, children, results, onLesson, onChild, onAdd, ...opening }: OpeningsProps & {
+  only?: 'lessons'; room: ClassRoom; children: About[]; results: Results; onLesson(id: string): void; onChild(id: string): void; onAdd(): void
 }) {
   const [all, setAll] = useState(false)
   const view = classOverview(children)
@@ -15,8 +17,10 @@ export default function Overview({ only, room, children, onLesson, onChild, onAd
   const lessons = (
     <section aria-label="පාඩම්">
       <h2>පාඩම් {view.lessons.length}</h2>
+      {COUNTRIES.map((country, index) => <div key={country.id}>
+      <CountryHead {...opening} index={index} children={children.length} reached={children.filter((c) => countriesOf(c.student.id, results[c.student.id] ?? [], opening.openings)[index].open).length} />
       <div className="lessoncards">
-        {view.lessons.map((l, i) => (
+        {view.lessons.map((l, i) => country.lessons.includes(l.id) && (
           <button key={l.id} className="card" onClick={() => onLesson(l.id)}>
             <Ring value={l.average} />
             <span><strong>{i + 1}. {l.title}</strong><small>{l.started ? `ඉවර කළා ${l.finished}, පටන් ගත්තා ${l.started}` : 'තාම කවුරුත් පටන් ගත්තේ නැහැ'}</small></span>
@@ -24,6 +28,7 @@ export default function Overview({ only, room, children, onLesson, onChild, onAd
           </button>
         ))}
       </div>
+      </div>)}
     </section>
   )
   if (only) return lessons

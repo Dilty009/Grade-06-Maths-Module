@@ -27,6 +27,16 @@ Teachers sign up with an email address. Children have no email: they log in with
 
 On the free plan, Supabase pauses a project after a week without use, for example in school holidays. It has to be started again from the dashboard.
 
+## Branches
+
+Work goes to `dev` first. `main` is the live site and only gets work that has been looked at and approved. Test versions on Vercel, and the single-file build, keep all data on the device and never reach Supabase.
+
+Before merging the countries to `main`, apply `supabase/migrations/20261224000000_openings.sql` to the live database. It only adds a table.
+
+## Countries
+
+Each module of the textbook is a country (`src/countries.ts`), its lessons are islands. A country opens when the final challenge of the one before is won, or when the teacher opens it for a child or the class. The final challenge opens when every level of the country is done, with any number of stars. Its questions are in `src/practicals/final/pool.ts`: 8 are asked, and 6 right at the first try open the gate. A country where a child has already played never closes.
+
 ## Layout
 
 - `src/practicals/catalog.ts`: lessons in textbook order

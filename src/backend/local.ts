@@ -1,7 +1,7 @@
 import { readJson, removeKey, writeJson } from '../lib/storage'
 import { mergeAll } from './progress'
 import { SAMPLE_NAMES, sampleProgress } from './sample'
-import { BackendError, type Backend, type ClassRoom, type Progress, type Student, type User } from './types'
+import { BackendError, type Backend, type ClassRoom, type Opening, type Progress, type Student, type User } from './types'
 
 // Trial mode: one sample class kept on this device. Not for real children's data.
 export const TRIAL_LOGIN = { classCode: 'TRY234', number: 1, pin: '123456' }
@@ -10,6 +10,7 @@ interface Db {
   classes: ClassRoom[]
   students: (Student & { classId: string; pin: string })[]
   progress: Record<string, Progress[]>
+  openings?: (Opening & { classId: string })[]
   /** The sample children are in. */
   sampled?: boolean
 }
@@ -41,6 +42,13 @@ const digits = '0123456789'
 const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const pick = (from: string, length: number) =>
   Array.from(crypto.getRandomValues(new Uint32Array(length)), (n) => from[n % from.length]).join('')
+
+/** Trial mode only: replaces everything the visiting child has done, to look at a later part of the map. */
+export function rehearse(studentId: string, progress: Progress[]) {
+  const db = load()
+  db.progress[studentId] = progress
+  save(db)
+}
 
 export const localBackend: Backend = {
   trial: true,
@@ -80,6 +88,21 @@ export const localBackend: Backend = {
     if (!user) return
     const db = load()
     db.progress[user.id] = mergeAll(db.progress[user.id] ?? [], rows)
+    save(db)
+  },
+  async myOpenings() {
+    const user = readJson<User | null>(SESSION_KEY, null)
+    const db = load()
+    const classId = db.students.find((s) => s.id === user?.id)?.classId
+    return (db.openings ?? []).filter((o) => o.classId === classId && (!o.studentId || o.studentId === user?.id)).map((o) => o.country)
+  },
+  async openings(classId) {
+    return (load().openings ?? []).filter((o) => o.classId === classId)
+  },
+  async setOpening(classId, { studentId, country }, open) {
+    const db = load()
+    db.openings = (db.openings ?? []).filter((o) => !(o.classId === classId && o.studentId === studentId && o.country === country))
+    if (open) db.openings.push({ classId, studentId, country })
     save(db)
   },
   async classes() {

@@ -1,0 +1,61 @@
+import { useEffect } from 'react'
+import type { StudentUser } from '../backend/types'
+import type { Standing } from '../countries'
+import { cheer } from '../fx/bus'
+import { play } from '../lib/sound'
+
+const INKS = ['#1f8a4c', '#b8590c', '#6a3fb5']
+const day = (time: string) => {
+  const d = new Date(time)
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+}
+
+/** The mark of a finished country: round, eight-sided or with a wavy edge. */
+function Stamp({ index, won }: { index: number; won: string }) {
+  const edge = Array.from({ length: 48 }, (_, i) => {
+    const a = (i / 48) * Math.PI * 2 + (index === 1 ? Math.PI / 8 : 0)
+    const r = index === 2 ? 55 + Math.cos(a * 12) * 3 : index === 1 ? 54 / Math.cos(((a + Math.PI / 8) % (Math.PI / 4)) - Math.PI / 8) : 57
+    return `${(60 + Math.cos(a) * r).toFixed(1)},${(60 + Math.sin(a) * r).toFixed(1)}`
+  }).join(' ')
+  return (
+    <svg viewBox="-2 -2 124 124" aria-hidden="true" style={{ color: INKS[index % 3] }}>
+      <polygon points={edge} className="line thick" /><circle cx="60" cy="60" r="44" className="line" />
+      <path d="M60 24l6.500 13.200 14.500 2.100-10.500 10.200 2.500 14.500L60 57.200 47 64l2.500-14.500L39 39.300l14.500-2.100z" />
+      <text x="60" y="80">{day(won)}</text>
+    </svg>
+  )
+}
+
+/** The child's passport. `fresh` is a stamp that falls on the page now. */
+export default function Passport({ user, standing, fresh, onClose }: { user: StudentUser; standing: Standing[]; fresh: number | null; onClose(): void }) {
+  useEffect(() => {
+    if (fresh === null) return
+    const timer = setTimeout(() => {
+      play('boom')
+      cheer(2)
+    }, 900)
+    return () => clearTimeout(timer)
+  }, [fresh])
+  const every = standing.every((s) => s.won)
+  return (
+    <div className="veil">
+      <section className="passport" role="dialog" aria-modal="true" aria-label="පාස්පෝට් එක">
+        <header>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3.500 3 3.500 15 0 18M12 3c-3.500 3-3.500 15 0 18" /></svg>
+          <div><small>ගණිත ලෝකයේ පාස්පෝට් එක</small><h2>{user.name}</h2></div>
+        </header>
+        <ul>
+          {standing.map(({ country, won, done, of }, i) => (
+            <li key={country.id} className={won ? (fresh === i ? 'stamped fresh-stamp' : 'stamped') : ''}>
+              <span>{won ? <Stamp index={i} won={won.updatedAt} /> : <i>?</i>}</span>
+              <strong>{country.name}</strong>
+              <small>{won ? 'ඉවරයි!' : done === of ? 'අවසන් අභියෝගය ඉතුරුයි' : `මට්ටම් ${done}/${of}`}</small>
+            </li>
+          ))}
+        </ul>
+        {every && <p className="notice">රටවල් {standing.length} ම දිනුවා! ඔයා ගණිත ලෝකයේ ගවේෂකයෙක්.</p>}
+        <button className="main" autoFocus onClick={() => { play('tap'); onClose() }}>{fresh !== null && !every ? 'ගමන දිගට ම යමු' : 'හරි'}</button>
+      </section>
+    </div>
+  )
+}

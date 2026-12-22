@@ -36,12 +36,20 @@ function Everything() {
   const content = useWorld((s) => s.content)
   const tall = useThree((s) => s.size.width < s.size.height * 1.05)
   const places = useMemo(() => layOut(tall), [tall])
+  const country = useWorld((s) => s.country)
   const table = shot === 'lesson' || shot === 'play'
   const shores = useMemo(() => (table ? [{ x: 0, z: 0, radius: 8.55 }] : places.map((p) => ({ ...p, radius: p.radius + 0.55 }))), [table, places])
+  const light = useMemo(() => {
+    if (table) return { centre: [0, 0] as [number, number], reach: 7.5 }
+    const lit = shot === 'world' ? places : places.filter((p) => p.country === (shot === 'map' ? country ?? 0 : 0))
+    const middle = (axis: 'x' | 'z') => (Math.min(...lit.map((p) => p[axis])) + Math.max(...lit.map((p) => p[axis]))) / 2
+    const centre: [number, number] = [middle('x'), middle('z')]
+    return { centre, reach: Math.max(...lit.map((p) => Math.hypot(p.x - centre[0], p.z - centre[1]))) + 4 }
+  }, [table, shot, places, country])
   return (
     <>
       <Rig places={places} />
-      <Sky wide={!table} />
+      <Sky wide={!table} {...light} />
       <Sea shores={shores} />
       {table ? <Table /> : <Islands places={places} />}
       {table && <Suspense fallback={null}>{content}</Suspense>}

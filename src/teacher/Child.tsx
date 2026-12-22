@@ -1,11 +1,13 @@
 import { useState } from 'react'
+import type { Progress } from '../backend/types'
 import { Face, FACES, Stars } from '../screens/ui'
+import { ChildCountries, type OpeningsProps } from './Countries'
 import { levelCount, type About } from './summary'
 import { Avatar, Bar, Icon, lastPlayed } from './parts'
 
 const FEW = 5
 
-export default function Child({ child, busy, onBack, onPin, onRemove }: { child: About; busy: boolean; onBack(): void; onPin(): void; onRemove(): void }) {
+export default function Child({ child, progress, busy, onBack, onPin, onRemove, ...opening }: OpeningsProps & { child: About; progress: Progress[]; onBack(): void; onPin(): void; onRemove(): void }) {
   const [removing, setRemoving] = useState(false)
   const { student, medals, hard } = child
   return (
@@ -39,6 +41,7 @@ export default function Child({ child, busy, onBack, onPin, onRemove }: { child:
         </ul>
         {hard.length > FEW && <p className="note">තව මට්ටම් {hard.length - FEW}ක් අමාරු වුණා.</p>}
       </section>
+      <ChildCountries {...opening} studentId={student.id} name={student.name} progress={progress} busy={busy} />
       <section className="card">
         <h2>පාඩම්</h2>
         <ul className="progresslist">

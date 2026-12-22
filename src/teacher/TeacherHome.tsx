@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { backend } from '../backend'
-import type { ClassRoom, NewLogin, Student } from '../backend/types'
+import type { ClassRoom, NewLogin, Opening, Student } from '../backend/types'
 import { messageFor } from '../screens/Login'
 import { useApp } from '../store'
 import Child from './Child'
@@ -68,7 +68,7 @@ export default function TeacherHome() {
 }
 
 function ClassView({ room }: { room: ClassRoom }) {
-  const [data, setData] = useState<{ students: Student[]; results: Results; at: Date } | null>(null)
+  const [data, setData] = useState<{ students: Student[]; results: Results; openings: Opening[]; at: Date } | null>(null)
   const [logins, setLogins] = useState<NewLogin[]>([])
   const [tab, setTab] = useState<Tab>('home')
   const [lesson, setLesson] = useState<string | null>(null)
@@ -77,8 +77,8 @@ function ClassView({ room }: { room: ClassRoom }) {
   const [error, setError] = useState('')
 
   const refresh = useCallback(async () => {
-    const [students, results] = await Promise.all([backend.students(room.id), backend.classProgress(room.id)])
-    setData({ students, results, at: new Date() })
+    const [students, results, openings] = await Promise.all([backend.students(room.id), backend.classProgress(room.id), backend.openings(room.id)])
+    setData({ students, results, openings, at: new Date() })
   }, [room.id])
   useEffect(() => {
     const look = () => {
@@ -105,6 +105,7 @@ function ClassView({ room }: { room: ClassRoom }) {
   const children = useMemo(() => data?.students.map((s) => about(s, data.results, data.at)) ?? [], [data])
   const chosen = children.find((c) => c.student.id === child)
 
+  const onOpening = (opening: Opening, open: boolean) => void run(() => backend.setOpening(room.id, opening, open))
   const show = (to: Tab) => {
     setTab(to)
     setLesson(null)
@@ -127,7 +128,7 @@ function ClassView({ room }: { room: ClassRoom }) {
       {!data ? !error && <p className="waiting">ලකුණු ගේනවා</p>
         : chosen ? (
           <Child
-            child={chosen} busy={busy} onBack={() => setChild(null)}
+            child={chosen} progress={data.results[chosen.student.id] ?? []} openings={data.openings} onOpening={onOpening} busy={busy} onBack={() => setChild(null)}
             onPin={() => run(async () => { setLogins([{ number: chosen.student.number, name: chosen.student.name, pin: await backend.resetPin(chosen.student.id) }]); scrollTo(0, 0) })}
             onRemove={() => run(async () => { await backend.removeStudent(chosen.student.id); setChild(null) })}
           />
@@ -139,7 +140,7 @@ function ClassView({ room }: { room: ClassRoom }) {
             onAdd={(names) => run(async () => { setLogins(await backend.addStudents(room.id, names)); scrollTo(0, 0) })}
           />
         )
-        : <Overview only={tab === 'lessons' ? 'lessons' : undefined} room={room} children={children} onLesson={setLesson} onChild={setChild} onAdd={() => show('children')} />}
+        : <Overview only={tab === 'lessons' ? 'lessons' : undefined} room={room} children={children} results={data.results} openings={data.openings} busy={busy} onOpening={onOpening} onLesson={setLesson} onChild={setChild} onAdd={() => show('children')} />}
     </>
   )
 }

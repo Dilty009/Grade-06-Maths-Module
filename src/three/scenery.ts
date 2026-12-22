@@ -53,7 +53,7 @@ const flower = (x: number, z: number, colour: string): Part[] => [
 ]
 
 /** A round island with an uneven edge, its grass at height 0. */
-export function islandParts(radius: number, seed: number): Part[] {
+export function islandParts(radius: number, seed: number, { sand, side, grass }: Land = LANDS[0]): Part[] {
   const roll = dice(seed)
   const bumps = Array.from({ length: 5 }, () => roll() * Math.PI * 2)
   const disc = (r: number, bottom: number, top: number, slope: number) => {
@@ -70,11 +70,28 @@ export function islandParts(radius: number, seed: number): Part[] {
     return shape
   }
   return [
-    { shape: disc(radius * 1.0 + 0.32, -1.3, -0.34, 0.42), colour: '#f6dfa3' },
-    { shape: disc(radius, -0.6, -0.12, 0.12), colour: '#5fbf5a' },
-    { shape: disc(radius - 0.05, -0.2, 0, 0.05), colour: '#84d66b' },
+    { shape: disc(radius * 1.0 + 0.32, -1.3, -0.34, 0.42), colour: sand },
+    { shape: disc(radius, -0.6, -0.12, 0.12), colour: side },
+    { shape: disc(radius - 0.05, -0.2, 0, 0.05), colour: grass },
   ]
 }
+
+/** Trees that shape each country, next to its colours. */
+const cypress = (x: number, z: number, size: number): Part[] => [
+  { shape: rod, colour: '#8a5a33', at: [x, 0.18 * size, z], size: [0.09 * size, 0.4 * size, 0.09 * size] },
+  ...[0, 1, 2].map((i): Part => ({ shape: cone, colour: i % 2 ? '#2f8f6b' : '#257a5c', at: [x, (0.75 + i * 0.5) * size, z], turn: [0, i, 0], size: [(0.5 - i * 0.11) * size, 0.9 * size, (0.5 - i * 0.11) * size] })),
+]
+const blossom = (x: number, z: number, size: number): Part[] => [
+  { shape: rod, colour: '#7a5147', at: [x, 0.5 * size, z], turn: [0, 0, 0.08], size: [0.09 * size, 1.05 * size, 0.09 * size] },
+  ...[[0, 1.35, 0, 0.55], [0.42, 1.15, 0.1, 0.4], [-0.4, 1.2, 0.12, 0.42], [0.08, 1.2, 0.4, 0.38], [0, 1.75, -0.05, 0.36]].map(([dx, y, dz, r], i): Part => ({ shape: pebble, colour: ['#ff9ecb', '#ffb9da', '#ff86bd'][i % 3], at: [x + dx * size, y * size, z + dz * size], size: r * size })),
+]
+
+interface Land { sand: string; side: string; grass: string }
+/** Green palms, golden hills with dark cypresses, and violet meadows with blossom. */
+export const LANDS: Land[] = [
+  { sand: '#f6dfa3', side: '#5fbf5a', grass: '#84d66b' }, { sand: '#f3c08a', side: '#d9952f', grass: '#f7cf5c' }, { sand: '#fbe6f1', side: '#7f6bd0', grass: '#b7a4f5' },
+]
+export const TREES = [(x: number, z: number, size: number) => palmParts(x, z, size, x > 0 ? -0.14 : 0.14), (x: number, z: number, size: number) => cypress(x, z, size * 0.95), (x: number, z: number, size: number) => blossom(x, z, size * 0.95)]
 
 const arc = (r: number, tube: number, angle: number) => new THREE.TorusGeometry(r, tube, 6, 28, angle)
 const RED = '#ff5a4f', BLUE = '#3b8bff', GREEN = '#2fbf71', SUN = '#ffc93c', PURPLE = '#9a6bff', WHITE = '#fffaf0'
@@ -114,6 +131,15 @@ export const TOYS: Record<string, Part[]> = {
     { shape: rod, colour: BLUE, at: [-0.8, 0.62, 0], size: [0.38, 0.07, 0.38] }, { shape: rod, colour: BLUE, at: [0.8, 0.86, 0], size: [0.38, 0.07, 0.38] },
     { shape: rod, colour: WHITE, at: [-0.8, 0.78, 0], size: [0.02, 0.36, 0.02] }, { shape: rod, colour: WHITE, at: [0.8, 1.02, 0], size: [0.02, 0.36, 0.02] },
     { shape: ball, colour: RED, at: [-0.88, 0.76, 0.1], size: 0.14 }, { shape: ball, colour: '#ff9f43', at: [-0.68, 0.76, 0.05], size: 0.14 }, { shape: ball, colour: RED, at: [0.8, 1.0, 0.1], size: 0.14 },
+  ],
+  gate: [
+    ...[-0.95, 0.95].flatMap((x): Part[] => [
+      { shape: rod, colour: '#e9e2d2', at: [x, 0.8, 0], size: [0.4, 1.6, 0.4] }, { shape: rod, colour: '#cfc5b0', at: [x, 1.62, 0], size: [0.48, 0.14, 0.48] }, { shape: cone, colour: RED, at: [x, 2.05, 0], size: [0.5, 0.8, 0.5] },
+      { shape: ball, colour: SUN, at: [x, 2.5, 0], size: 0.09 },
+    ]),
+    { shape: box, colour: '#e9e2d2', at: [0, 1.32, 0], size: [1.5, 0.42, 0.5] }, { shape: box, colour: '#cfc5b0', at: [0, 1.58, 0], size: [1.6, 0.12, 0.56] },
+    ...[-0.31, 0.31].map((x): Part => ({ shape: box, colour: '#9a5b2e', at: [x, 0.55, 0], size: [0.6, 1.12, 0.16] })), ...[-0.12, 0.12].map((x): Part => ({ shape: ball, colour: SUN, at: [x, 0.55, 0.12], size: 0.07 })),
+    { shape: ball, colour: SUN, at: [0, 1.36, 0.27], size: 0.16 },
   ],
   factors: Array.from({ length: 12 }, (_, i): Part => ({
     shape: ball, colour: [RED, SUN, BLUE][i % 3], at: [-0.42 + (i % 3) * 0.42, 0.2, -0.65 + Math.floor(i / 3) * 0.42], size: 0.19,

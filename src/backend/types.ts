@@ -34,6 +34,11 @@ export interface Student {
   number: number
   name: string
 }
+/** A country that the teacher opened early, for one child or for the whole class. */
+export interface Opening {
+  studentId: string | null
+  country: number
+}
 export interface NewLogin {
   number: number
   name: string
@@ -65,6 +70,8 @@ export interface Backend {
 
   myProgress(): Promise<Progress[]>
   saveProgress(rows: Progress[]): Promise<void>
+  /** Numbers of the countries that the teacher opened for this child. */
+  myOpenings(): Promise<number[]>
 
   classes(): Promise<ClassRoom[]>
   createClass(name: string): Promise<ClassRoom>
@@ -73,4 +80,7 @@ export interface Backend {
   resetPin(studentId: string): Promise<string>
   removeStudent(studentId: string): Promise<void>
   classProgress(classId: string): Promise<Record<string, Progress[]>>
+  openings(classId: string): Promise<Opening[]>
+  /** Opens a country, or takes that back. */
+  setOpening(classId: string, opening: Opening, open: boolean): Promise<void>
 }

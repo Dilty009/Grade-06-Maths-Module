@@ -8,6 +8,7 @@ create function auth.uid() returns uuid language sql stable as
 grant usage on schema auth, public to anon, authenticated, service_role;
 \i supabase/migrations/20261222000000_classes_and_progress.sql
 \i supabase/migrations/20261223000000_mistakes.sql
+\i supabase/migrations/20261224000000_openings.sql
 
 insert into auth.users select ('00000000-0000-0000-0000-00000000000' || n)::uuid from generate_series(1, 4) n;
 create function pg_temp.be(n int) returns void language sql as
@@ -27,6 +28,9 @@ select pg_temp.be(2); insert into classes (name) values ('6 B');
 reset role;
 insert into students select ('00000000-0000-0000-0000-00000000000' || n)::uuid, (select id from classes where name = '6 A'), n - 2, 'child ' || n
   from generate_series(3, 4) n;
+
+create temp table room as select id as class_id from classes where name = '6 A';
+grant select on pg_temp.room to authenticated;
 
 set role authenticated;
 select pg_temp.be(3);
@@ -50,7 +54,28 @@ select pg_temp.want('teacher sees own class', (select count(*) = 2 from students
 select pg_temp.be(2);
 select pg_temp.want('teacher cannot see another class',
   (select count(*) = 0 from students) and (select count(*) = 0 from progress) and (select count(*) = 1 from classes));
+select pg_temp.refused('teacher cannot open a country for another class', $$insert into openings (class_id, country) values ((select class_id from pg_temp.room), 2)$$);
+select pg_temp.be(1);
+insert into openings (class_id, country) select class_id, 2 from pg_temp.room;
+insert into openings (class_id, student_id, country) select class_id, '00000000-0000-0000-0000-000000000004', 3 from pg_temp.room;
+insert into openings (class_id, country) select class_id, 2 from pg_temp.room on conflict do nothing;
+select pg_temp.want('opening twice counts once', (select count(*) = 2 from openings));
+select pg_temp.refused('teacher cannot open for a child of another class', $$insert into openings (class_id, student_id, country) select id, '00000000-0000-0000-0000-000000000009', 2 from classes$$);
+select pg_temp.be(2);
+select pg_temp.want('teacher cannot see openings of another class', (select count(*) = 0 from openings));
+delete from openings;
+select pg_temp.be(3);
+select pg_temp.want('child sees what is open for the class only', (select array_agg(country) = '{2}' from openings));
+select pg_temp.refused('child cannot open a country', $$insert into openings (class_id, country) select class_id, 3 from pg_temp.room$$);
+select pg_temp.be(4);
+select pg_temp.want('child sees own openings too', (select count(*) = 2 from openings));
+delete from openings;
+select pg_temp.want('child and other teachers cannot close one', (select count(*) = 2 from openings));
+select pg_temp.be(1); delete from openings where student_id is null;
+select pg_temp.want('teacher closes one', (select count(*) = 1 from openings));
+select pg_temp.be(2);
 reset role; set role anon;
+select pg_temp.refused('visitor cannot see openings', 'select * from openings');
 select pg_temp.refused('visitor sees nothing', 'select * from students');
 select pg_temp.refused('visitor cannot save', $$select save_progress('[]')$$);
 reset role;
