@@ -30,7 +30,7 @@ On the free plan, Supabase pauses a project after a week without use, for exampl
 ## Layout
 
 - `src/practicals/catalog.ts`: lessons in textbook order
-- `src/practicals/place-value/`: rules (`logic.ts`, `money.ts`, tested), 3D (`Scene.tsx`, `MoneyScene.tsx`) and screens
+- `src/practicals/place-value/`: rules (`logic.ts`, `money.ts`, `missions.ts`, tested), 3D (`Scene.tsx`, `MoneyScene.tsx`, `DigitsScene.tsx`) and screens
 - `src/three/`: the island, table and dragging, shared by all practicals
 - `src/backend/`: one interface with two versions, trial (`local.ts`) and real (`supabase.ts`)
 - `src/store.ts`: saves results on the device first, then sends them when there is a connection

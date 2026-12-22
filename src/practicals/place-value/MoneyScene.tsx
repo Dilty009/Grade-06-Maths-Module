@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useDrag } from '../../three/motion'
+import { paint, write } from '../../three/paint'
 import { World } from '../../three/World'
 import { isCoin, MONEY_PLACES, MONEY_VALUE, type MoneyPlace } from './money'
 import { MONEY_COLOUR } from './text'
@@ -17,25 +18,6 @@ const NOTE_COLOUR: Record<number, string> = {
   20: '#b0568f', 50: '#3f7fb5', 100: '#e2703a', 500: '#7d62ab', 1000: '#5a9b48', 5000: '#b8973a',
 }
 const COIN_COLOUR: Record<number, string> = { 1: '#c9a24a', 5: '#e3b73c', 10: '#b9c3c8' }
-
-function paint(width: number, height: number, draw: (g: CanvasRenderingContext2D) => void) {
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  draw(canvas.getContext('2d')!)
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 4
-  return texture
-}
-
-function write(g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number) {
-  g.font = `700 ${size}px "Gemunu Libre", "Trebuchet MS", sans-serif`
-  g.textAlign = 'center'
-  g.textBaseline = 'alphabetic'
-  const box = g.measureText(text)
-  g.fillText(text, x, y + (box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2)
-}
 
 const noteFace = (value: number) =>
   paint(320, 160, (g) => {

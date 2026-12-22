@@ -3,11 +3,13 @@ import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { Stars } from '../../screens/ui'
 import { useApp } from '../../store'
-import { PLACE_VALUE_CARDS, PLACE_VALUE_MONEY } from '../catalog'
+import { PLACE_VALUE_CARDS, PLACE_VALUE_DIGITS, PLACE_VALUE_MONEY } from '../catalog'
 import {
   allNumbers, CARD_SETS, digitsOf, EMPTY_SLOTS, makeQuestions, numberFrom, PLACES, PLACE_VALUE, shuffle, starsFor,
   type CardSet, type Place, type Question, type Slots,
 } from './logic'
+import Digits from './Digits'
+import { DIGITS, MISSIONS } from './missions'
 import Money from './Money'
 import { PURSES } from './money'
 import type { Card } from './Scene'
@@ -17,20 +19,20 @@ const ALL_FOUND = 'නියමයි! සංඛ්‍යා 12 ම හොයා
 
 const Scene = lazy(() => import('./Scene'))
 
-type Open = { activity: 'cards' | 'money'; index: number } | null
+type Open = { activity: 'cards' | 'money' | 'digits'; index: number } | null
 
 export default function PlaceValue({ onExit }: { onExit(): void }) {
   const [open, setOpen] = useState<Open>(null)
   if (!open) return <Picker onPick={setOpen} onExit={onExit} />
   const { activity, index } = open
-  const count = activity === 'cards' ? CARD_SETS.length : PURSES.length
+  const count = { cards: CARD_SETS, money: PURSES, digits: MISSIONS }[activity].length
   const shared = {
     onExit: () => setOpen(null),
     onNext: index + 1 < count ? () => setOpen({ activity, index: index + 1 }) : undefined,
   }
-  return activity === 'cards'
-    ? <Group key={index} set={CARD_SETS[index]} {...shared} />
-    : <Money key={index} purse={PURSES[index]} {...shared} />
+  if (activity === 'cards') return <Group key={index} set={CARD_SETS[index]} {...shared} />
+  if (activity === 'money') return <Money key={index} purse={PURSES[index]} {...shared} />
+  return <Digits key={index} mission={MISSIONS[index]} {...shared} />
 }
 
 function Picker({ onPick, onExit }: { onPick(open: Open): void; onExit(): void }) {
@@ -61,6 +63,16 @@ function Picker({ onPick, onExit }: { onPick(open: Open): void; onExit(): void }
           <button key={purse.id} className="group" onClick={() => onPick({ activity: 'money', index })}>
             <strong>{purse.owner}</strong>
             <Stars count={stars(PLACE_VALUE_MONEY, purse.id)} />
+          </button>
+        ))}
+      </div>
+      <h2 className="section">3. ලොකු ම සහ කුඩා ම සංඛ්‍යා</h2>
+      <p className="lead">{DIGITS.join(', ')} ඉලක්කම් මාරු කරලා අභියෝග {MISSIONS.length} ම දිනන්න.</p>
+      <div className="groups purses">
+        {MISSIONS.map((mission, index) => (
+          <button key={mission.id} className="group" onClick={() => onPick({ activity: 'digits', index })}>
+            <strong>අභියෝගය {mission.id}</strong>
+            <Stars count={stars(PLACE_VALUE_DIGITS, mission.id)} />
           </button>
         ))}
       </div>

@@ -130,6 +130,7 @@ thead th { font-size: 14px; }
 .page > h2 { font-size: 26px; }
 .purses { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 .options.words { grid-template-columns: repeat(2, 1fr); }
+.options.words.one { grid-template-columns: 1fr; }
 .options.words button { font-family: 'Noto Sans Sinhala', sans-serif; font-size: 16px; min-height: 52px; }
 .options:has(:nth-child(4)):not(.words) { grid-template-columns: repeat(4, 1fr); }
 .options:has(:nth-child(4)):not(.words) button { font-size: 24px; padding: 4px; }
