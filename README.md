@@ -42,8 +42,6 @@ Before merging the countries to `main`, apply `supabase/migrations/2026122400000
 
 ## Countries
 
-The names of the countries are in one line, `NAMES` in `src/countries.ts`. The name of the module in the textbook is always shown small next to it.
-
 Each module of the textbook is a country (`src/countries.ts`), its lessons are islands. A country opens when the final challenge of the one before is won, or when the teacher opens it for a child or the class. The final challenge opens when every level of the country is done, with any number of stars. Inside a country the islands open one after the other, each when every level of the one before is finished; a country opened by the teacher has all its lesson islands open. Each finished island gives a treasure chest with one thing for the child's character (`lesson` in `src/wardrobe.ts`); the right to it comes from the saved results, not from the device. The final's questions are in `src/practicals/final/pool.ts`: 8 are asked, and 6 right at the first try open the gate. A country where a child has already played never closes.
 
 ## Mediums

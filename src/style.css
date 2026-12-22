@@ -523,7 +523,6 @@ body:has(.page) .universe { display: none; }
 .sheet .logo ~ .lead { margin: 2px 0 12px; }
 .lead b { display: inline-block; margin-left: 6px; padding: 0 12px; border-radius: 99px; background: var(--sun); font: 700 17px/26px 'Gemunu Libre', sans-serif; }
 .greeting .logo { width: 172px; margin: 4px auto 0; filter: drop-shadow(0 2px 6px #0b5a78); }
-.greeting .module { font-size: 14px; }
 .teacher .brand { margin: 0 0 12px; }
 .teacher .brand .logo { width: 172px; color: #000; }
 .passport .brand { margin: 10px 20px 0; padding-top: 12px; border-top: 2px dashed #0d5c6333; }

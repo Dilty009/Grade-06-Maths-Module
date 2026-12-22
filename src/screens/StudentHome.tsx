@@ -4,7 +4,7 @@ import { backend } from '../backend'
 import { Logo } from '../brand/Logo'
 import type { StudentUser } from '../backend/types'
 import { readTold, saveCharacter, useCharacter } from '../character'
-import { countryOf, inside, standings, type Standing } from '../countries'
+import { countryOf, standings, type Standing } from '../countries'
 import { cheer } from '../fx/bus'
 import { readJourney, saveJourney } from '../journey'
 import { still } from '../lib/motion'
@@ -147,7 +147,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
       play('wrong')
       const before = standing[i - 1]
       const left = before.of - before.done
-      return setNote(L(`තාම lock. ${inside(before.country.name)} ${left ? `තව levels ${left}කුයි අවසන් අභියෝගයයි` : 'අවසන් අභියෝගය'} ඉතුරුයි.`, `Still locked. In ${before.country.name}, ${left ? `${count(left, 'levels')} and the final challenge are` : 'the final challenge is'} left.`))
+      return setNote(L(`තාම lock. ${before.country.name} රටේ ${left ? `තව levels ${left}කුයි අවසන් අභියෝගයයි` : 'අවසන් අභියෝගය'} ඉතුරුයි.`, `Still locked. In ${before.country.name}, ${left ? `${count(left, 'levels')} and the final challenge are` : 'the final challenge is'} left.`))
     }
     play('whoosh')
     setNote('')
@@ -202,7 +202,6 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
           <>
             <button className="toworld" disabled={!!hop || !!chest} onClick={() => { play('whoosh'); setNote(''); setArrived(null); useWorld.setState({ country: null }) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>World map</button>
             <h1>{here.country.name}</h1>
-            <p className="module">{L('පොතේ:', 'In the book:')} {here.country.module}</p>
             <p role="status">{chest ? L(`"${titleOf(chest.isle)}" දූපත ඉවරයි!`, `You finished the island “${titleOf(chest.isle)}”!`) : hop ? (hop.step === 'lock' ? L('බලන්න…', 'Look…') : L(`අලුත් දූපතක් ඇරුණා: ${titleOf(hop.to)}`, `A new island is open: ${titleOf(hop.to)}`)) : note || (here.won ? L('මේ රට ඉවරයි! තරු වැඩි කරගන්න ආයේ යන්න පුළුවන්', 'You finished this country! You can go back for more stars') : here.ready ? L('දොර ළඟට යමු. අවසන් අභියෝගය බලාගෙන ඉන්නවා!', 'Go to the gate. The final challenge is waiting!') : L('අද මොන දූපතටද යන්නේ?', 'Which island shall we visit today?'))}</p>
           </>
         ) : (
@@ -231,7 +230,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
           {standing.map((s, i) => (
             <li key={s.country.id} ref={pin(s.country.id)}>
               <button className={s.open ? '' : 'locked'} onClick={() => enter(i)}>
-                <small>{L(<>රට {s.country.number}</>, <>Country {s.country.number}</>)} · {s.country.module}</small>
+                <small>{L(<>රට {s.country.number}</>, <>Country {s.country.number}</>)}</small>
                 <strong>{!s.open && <Lock />}{s.country.name}</strong>
                 {s.open && <><span className="meter"><i style={{ width: `${(s.done / s.of) * 100}%` }} /></span><span>{s.won ? L('✓ ඉවරයි', '✓ Finished') : `Levels ${s.done}/${s.of}`}{s.isles.some((i) => i.done === i.of && treasureIn(i.id) && !readJourney(user.id).chests.includes(i.id)) && ' 🎁'}</span></>}
               </button>
@@ -260,7 +259,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
       {arrived !== null && (
         <section className="arrival" role="status">
           <h2>{L('අලුත් රටක් ඇරුණා!', 'A new country is open!')}</h2>
-          <p><b>{standing[arrived].country.name}</b><br /><small>{standing[arrived].country.module}</small>{!standing[arrived - 1]?.won && openings.includes(arrived + 1) && <>{L(<><br />ගුරුවරයා ඔයාට මේ රට ඇරලා දුන්නා</>, <><br />Your teacher opened this country for you</>)}</>}</p>
+          <p><b>{standing[arrived].country.name}</b>{!standing[arrived - 1]?.won && openings.includes(arrived + 1) && <>{L(<><br />ගුරුවරයා ඔයාට මේ රට ඇරලා දුන්නා</>, <><br />Your teacher opened this country for you</>)}</>}</p>
           {!voyage && <button className="main" onClick={() => { play('tap'); setArrived(null) }}>{L('ගවේෂණය පටන් ගමු', 'Start exploring')}</button>}
         </section>
       )}

@@ -51,7 +51,6 @@ export default function Passport({ user, standing, fresh, onClose }: { user: Stu
             <li key={country.id} className={won ? (fresh === i ? 'stamped fresh-stamp' : 'stamped') : ''}>
               <span>{won ? <Stamp index={i} won={won.updatedAt} /> : <i>?</i>}</span>
               <strong>{country.name}</strong>
-              <small>{country.module}</small>
               <small>{won ? L('ඉවරයි!', 'Finished!') : done === of ? L('අවසන් අභියෝගය ඉතුරුයි', 'The final challenge is left') : `Levels ${done}/${of}`}</small>
             </li>
           ))}

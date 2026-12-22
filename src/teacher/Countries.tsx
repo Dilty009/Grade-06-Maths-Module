@@ -27,7 +27,6 @@ export function ChildCountries({ studentId, name, progress, openings, busy, onOp
             <li key={country.id}>
               <span>
                 <strong>{country.number}. {country.name}</strong>
-                <small>{country.module}</small>
                 <small>{won ? L('ඉවරයි, stamp එක ලැබුණා', 'Finished, stamp received') : !open ? L('තාම lock', 'Still locked') : `Open. Levels ${done}/${of}`}{!won && (forClass ? L('. පන්තියට ම ඔයා unlock කළා', '. You opened it for the class') : forChild ? L('. ඔයා unlock කළා', '. You opened it') : '')}</small>
               </span>
               {forChild ? <button className="quiet" disabled={busy} onClick={() => onOpening({ studentId, country: country.number }, false)}>{L('ආයේ lock කරන්න', 'Lock again')}</button>
@@ -44,7 +43,7 @@ export function ChildCountries({ studentId, name, progress, openings, busy, onOp
 /** Above the lessons of a country: how many children are there, and a button to open it for everyone. */
 export function CountryHead({ index, reached, children, openings, busy, onOpening }: OpeningsProps & { index: number; reached: number; children: number }) {
   const [asking, setAsking] = useState(false)
-  const { number, name, module } = COUNTRIES[index]
+  const { number, name } = COUNTRIES[index]
   const open = has(openings, null, number)
   const set = (to: boolean) => {
     setAsking(false)
@@ -52,7 +51,7 @@ export function CountryHead({ index, reached, children, openings, busy, onOpenin
   }
   return (
     <header className="landhead">
-      <div><h3>{L(<>රට {number}: {name}</>, <>Country {number}: {name}</>)}</h3><small>{module} · {open ? L('පන්තියට ම open', 'Open for the whole class') : L(`ළමයි ${children}න් ${reached}කට open`, `Open for ${reached} of ${count(children, 'students')}`)}</small></div>
+      <div><h3>{L(<>රට {number}: {name}</>, <>Country {number}: {name}</>)}</h3><small>{open ? L('පන්තියට ම open', 'Open for the whole class') : L(`ළමයි ${children}න් ${reached}කට open`, `Open for ${reached} of ${count(children, 'students')}`)}</small></div>
       {index > 0 && children > 0 && !asking && (open
         ? <button className="quiet" disabled={busy} onClick={() => set(false)}>{L('ආයේ lock කරන්න', 'Lock again')}</button>
         : reached < children && <button className="quiet" disabled={busy} onClick={() => setAsking(true)}>{L('පන්තියට ම unlock කරන්න', 'Open for the class')}</button>)}
