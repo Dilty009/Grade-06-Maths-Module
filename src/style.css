@@ -88,7 +88,9 @@ body:has(.page) .universe { display: none; }
 .activity:nth-of-type(1) { animation-delay: .15s; }
 .activity:nth-of-type(2) { animation-delay: .25s; }
 .activity:nth-of-type(3) { animation-delay: .35s; }
+.activity:nth-of-type(4) { animation-delay: .45s; }
 .activity.gold { --c: #c97a08; --soft: #ffefc4; }
+.activity.rose { --c: #c2304f; --soft: #ffe1e4; }
 .activity.blue { --c: #2f73d0; --soft: #dcebff; }
 .panel .activity h2 { font: 700 23px/1.25 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; color: color-mix(in srgb, var(--c) 78%, #000); margin: 0 108px 4px 0; min-height: 44px; display: flex; align-items: center; }
 .activity p { font-size: 14px; margin: 0 0 10px; }
@@ -111,6 +113,9 @@ body:has(.page) .universe { display: none; }
 .activity:hover .fan i:last-child { transform: rotate(22deg) translate(5px, -3px); }
 .coins i { width: 42px; height: 42px; line-height: 38px; font-size: 21px; border-radius: 50%; background: #e3b73c; color: #4a370a; border-color: #fff0b8; }
 .coins i:nth-child(2) { background: #c3ced3; border-color: #f4f8fa; }
+.train i { width: auto; min-width: 24px; padding: 0 6px; height: 36px; font-size: 19px; line-height: 32px; margin: 0 1px; transform: none !important; background: #ee7a12; }
+.train i:nth-child(2) { background: #1f9350; }
+.train i:nth-child(3) { background: #d8343c; }
 .tiles i { height: 38px; width: 38px; line-height: 34px; background: #c2417c; }
 .tiles i:nth-child(2) { background: #2f9e5b; }
 .tiles i:nth-child(3) { background: #d9702f; }
@@ -186,7 +191,9 @@ thead th { font-size: 14px; }
 
 .options.words { grid-template-columns: repeat(2, 1fr); }
 .options.words.one { grid-template-columns: 1fr; }
+.options.words.one:has(:nth-child(3)) { gap: 8px; margin: 8px 0; }
 .options.words button { font-family: 'Noto Sans Sinhala', sans-serif; font-size: 16px; min-height: 52px; }
+.options.words.one button { font-size: 15px; line-height: 1.35; padding: 5px 10px; min-height: 48px; }
 .options:has(:nth-child(4)):not(.words) { grid-template-columns: repeat(4, 1fr); }
 .options:has(:nth-child(4)):not(.words) button { font-size: 24px; padding: 4px; }
 .dials { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
@@ -211,6 +218,16 @@ thead th { font-size: 14px; }
 .clouds .right { animation: cloud-right .6s cubic-bezier(.5,0,.2,1) both; }
 .clouds.opening .left { animation: cloud-left-out .85s cubic-bezier(.6,0,.6,1) both; }
 .clouds.opening .right { animation: cloud-right-out .85s cubic-bezier(.6,0,.6,1) both; }
+
+.bignumber b { display: inline-block; color: #fff; border-radius: 12px; padding: 0 9px; margin: 0 3px 4px; animation: pop .45s cubic-bezier(.2,1.6,.4,1) both; }
+.bignumber b, .bignumber.long { font-size: 44px; }
+.bignumber.long i, .bignumber.long b { font-size: clamp(30px, 8.6vw, 38px); }
+.bignumber.long b { font-size: clamp(25px, 7.6vw, 31px); padding: 0 6px; margin: 0 2px 4px; }
+.activity.rose .levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+@media (max-width: 420px) { .activity.rose .levels { grid-template-columns: repeat(3, 1fr); } }
+.options .right { grid-column: 1 / -1; }
+.options.numbers { grid-template-columns: 1fr; }
+.options.numbers button { min-height: 54px; }
 
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(60px); opacity: 0; } }

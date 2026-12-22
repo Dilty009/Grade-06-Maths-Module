@@ -30,7 +30,7 @@ On the free plan, Supabase pauses a project after a week without use, for exampl
 ## Layout
 
 - `src/practicals/catalog.ts`: lessons in textbook order
-- `src/practicals/place-value/`: rules (`logic.ts`, `money.ts`, `missions.ts`, tested), 3D (`Scene.tsx`, `MoneyScene.tsx`, `DigitsScene.tsx`) and screens
+- `src/practicals/place-value/`: rules (`logic.ts`, `money.ts`, `missions.ts`, `zones.ts`, tested), 3D (`Scene.tsx`, `MoneyScene.tsx`, `DigitsScene.tsx`, `TrainScene.tsx`) and screens
 - `src/three/`: the one 3D world behind every child screen (`Universe.tsx`): the map (`Islands.tsx`), the table island (`Table.tsx`), the
   sky and sea, and the camera (`Rig.tsx`). A screen leaves a `Hole` where the world should show and names the shot it wants.
   Fewer pixels are drawn on slow devices; add `?quality=high` to the address to keep full sharpness.

@@ -5,7 +5,7 @@ import Result from '../../screens/Result'
 import { Stars } from '../../screens/ui'
 import { useApp } from '../../store'
 import Hole from '../../three/Hole'
-import { ACTIVITIES, PLACE_VALUE_CARDS, PLACE_VALUE_DIGITS, PLACE_VALUE_MONEY } from '../catalog'
+import { ACTIVITIES, PLACE_VALUE_CARDS, PLACE_VALUE_DIGITS, PLACE_VALUE_MONEY, PLACE_VALUE_ZONES } from '../catalog'
 import Practical from '../Practical'
 import {
   allNumbers, CARD_SETS, digitsOf, EMPTY_SLOTS, makeQuestions, numberFrom, PLACES, PLACE_VALUE, shuffle, starsFor,
@@ -16,25 +16,28 @@ import { DIGITS, MISSIONS } from './missions'
 import Money from './Money'
 import { PURSES } from './money'
 import type { Card } from './Scene'
+import Train from './Train'
+import { CARGOES } from './zones'
 import { AT_PLACE, PLACE_COLOUR, PLACE_NAME, WRONG_PLACE } from './text'
 
 const ALL_FOUND = 'නියමයි! සංඛ්‍යා 12 ම හොයාගත්තා'
 
 const Scene = lazy(() => import('./Scene'))
 
-type Open = { activity: 'cards' | 'money' | 'digits'; index: number } | null
+type Open = { activity: 'cards' | 'money' | 'digits' | 'train'; index: number } | null
 
 export default function PlaceValue({ onExit }: { onExit(): void }) {
   const [open, setOpen] = useState<Open>(null)
   if (!open) return <Picker onPick={setOpen} onExit={onExit} />
   const { activity, index } = open
-  const count = { cards: CARD_SETS, money: PURSES, digits: MISSIONS }[activity].length
+  const count = { cards: CARD_SETS, money: PURSES, digits: MISSIONS, train: CARGOES }[activity].length
   const shared = {
     onExit: () => setOpen(null),
     onNext: index + 1 < count ? () => setOpen({ activity, index: index + 1 }) : undefined,
   }
   if (activity === 'cards') return <Group key={index} set={CARD_SETS[index]} {...shared} />
   if (activity === 'money') return <Money key={index} purse={PURSES[index]} {...shared} />
+  if (activity === 'train') return <Train key={index} cargo={CARGOES[index]} {...shared} />
   return <Digits key={index} mission={MISSIONS[index]} {...shared} />
 }
 
@@ -78,6 +81,12 @@ function Picker({ onPick, onExit }: { onPick(open: Open): void; onExit(): void }
           <h2>ලොකු ම සහ කුඩා ම සංඛ්‍යා</h2>
           <p>{DIGITS.join(', ')} ඉලක්කම් මාරු කරලා අභියෝග {MISSIONS.length} ම දිනන්න.</p>
           <div className="levels">{MISSIONS.map((mission, index) => level(PLACE_VALUE_DIGITS, mission.id, mission.id, { activity: 'digits', index }))}</div>
+        </section>
+        <section className="activity rose">
+          <span className="fan train" aria-hidden="true"><i>1</i><i>444</i><i>885</i></span>
+          <h2>සංඛ්‍යා දුම්රිය</h2>
+          <p>බිලියන දක්වා ලොකු සංඛ්‍යා කලාප වලට වෙන් කරලා, දුම්රියට පටවලා කියවන්න.</p>
+          <div className="levels">{CARGOES.map((cargo, index) => level(PLACE_VALUE_ZONES, cargo.id, cargo.id, { activity: 'train', index }))}</div>
         </section>
       </div>
     </main>
