@@ -67,7 +67,9 @@ export function createSupabaseBackend(url: string, key: string): Backend {
     loginStudent: (classCode, number, pin) => signIn(studentEmail(classCode, number), pin),
     loginTeacher: signIn,
     async signUpTeacher(email, password) {
-      const { data, error } = await db.auth.signUp({ email, password })
+      const { data, error } = await db.auth.signUp({
+        email, password, options: { emailRedirectTo: location.origin + location.pathname },
+      })
       if (error) throw new BackendError(error instanceof AuthRetryableFetchError ? 'offline' : 'failed')
       if (!data.session || !data.user) throw new BackendError('confirm-email')
       return profile(data.user)
