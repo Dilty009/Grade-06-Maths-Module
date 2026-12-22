@@ -1,0 +1,65 @@
+export interface StudentUser {
+  role: 'student'
+  id: string
+  name: string
+  number: number
+  classCode: string
+}
+export interface TeacherUser {
+  role: 'teacher'
+  id: string
+}
+export type User = StudentUser | TeacherUser
+
+export interface Progress {
+  practical: string
+  part: string
+  stars: number
+  /** The child's own rating, 1 to 5. 0 = not given. */
+  feeling: number
+  updatedAt: string
+}
+
+export interface ClassRoom {
+  id: string
+  name: string
+  code: string
+}
+export interface Student {
+  id: string
+  number: number
+  name: string
+}
+export interface NewLogin {
+  number: number
+  name: string
+  pin: string
+}
+
+/** `code` picks the Sinhala message shown to the person. */
+export class BackendError extends Error {
+  constructor(public code: 'bad-login' | 'offline' | 'confirm-email' | 'failed') {
+    super(code)
+  }
+}
+
+export interface Backend {
+  /** Trial mode keeps everything on this device. */
+  trial: boolean
+  restore(): Promise<User | null>
+  loginStudent(classCode: string, number: number, pin: string): Promise<User>
+  loginTeacher(email: string, password: string): Promise<User>
+  signUpTeacher(email: string, password: string): Promise<User>
+  logout(): Promise<void>
+
+  myProgress(): Promise<Progress[]>
+  saveProgress(rows: Progress[]): Promise<void>
+
+  classes(): Promise<ClassRoom[]>
+  createClass(name: string): Promise<ClassRoom>
+  students(classId: string): Promise<Student[]>
+  addStudents(classId: string, names: string[]): Promise<NewLogin[]>
+  resetPin(studentId: string): Promise<string>
+  removeStudent(studentId: string): Promise<void>
+  classProgress(classId: string): Promise<Record<string, Progress[]>>
+}

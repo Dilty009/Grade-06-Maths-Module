@@ -1,0 +1,109 @@
+import { AuthRetryableFetchError, createClient, type User as AuthUser } from '@supabase/supabase-js'
+import { readJson, removeKey, writeJson } from '../lib/storage'
+import { BackendError, type Backend, type ClassRoom, type NewLogin, type Progress, type Student, type User } from './types'
+
+// Children have no email address. Their login name is built from the class code and register number.
+// Keep in step with supabase/functions/manage-students/index.ts.
+const studentEmail = (classCode: string, number: number) =>
+  `${classCode.toLowerCase()}-${number}@students.invalid`
+
+const PROFILE_KEY = 'g6.profile'
+
+interface ProgressRow {
+  student_id: string
+  practical: string
+  part: string
+  stars: number
+  feeling: number
+  updated_at: string
+}
+const toProgress = (r: ProgressRow): Progress => ({
+  practical: r.practical, part: r.part, stars: r.stars, feeling: r.feeling, updatedAt: r.updated_at,
+})
+
+export function createSupabaseBackend(url: string, key: string): Backend {
+  const db = createClient(url, key)
+
+  function check<T>({ data, error }: { data: T | null; error: unknown }): T {
+    if (error || data === null) {
+      console.error(error)
+      throw new BackendError(navigator.onLine ? 'failed' : 'offline')
+    }
+    return data
+  }
+
+  async function profile(authUser: AuthUser): Promise<User> {
+    const rows = check(
+      await db.from('students').select('id, name, number, classes(code)').eq('id', authUser.id).returns<
+        { id: string; name: string; number: number; classes: { code: string } }[]
+      >(),
+    )
+    const user: User = rows[0]
+      ? { role: 'student', id: rows[0].id, name: rows[0].name, number: rows[0].number, classCode: rows[0].classes.code }
+      : { role: 'teacher', id: authUser.id }
+    writeJson(PROFILE_KEY, user)
+    return user
+  }
+
+  async function signIn(email: string, password: string) {
+    const { data, error } = await db.auth.signInWithPassword({ email, password })
+    if (error) throw new BackendError(error instanceof AuthRetryableFetchError ? 'offline' : 'bad-login')
+    return profile(data.user)
+  }
+
+  async function manage<T>(body: Record<string, unknown>): Promise<T> {
+    return check(await db.functions.invoke<T>('manage-students', { body }))
+  }
+
+  return {
+    trial: false,
+    async restore() {
+      // getSession reads the saved session, so a child who logged in before can open the app offline.
+      const { data } = await db.auth.getSession()
+      const saved = readJson<User | null>(PROFILE_KEY, null)
+      if (data.session) return saved?.id === data.session.user.id ? saved : profile(data.session.user)
+      return navigator.onLine ? null : saved
+    },
+    loginStudent: (classCode, number, pin) => signIn(studentEmail(classCode, number), pin),
+    loginTeacher: signIn,
+    async signUpTeacher(email, password) {
+      const { data, error } = await db.auth.signUp({ email, password })
+      if (error) throw new BackendError(error instanceof AuthRetryableFetchError ? 'offline' : 'failed')
+      if (!data.session || !data.user) throw new BackendError('confirm-email')
+      return profile(data.user)
+    },
+    async logout() {
+      removeKey(PROFILE_KEY)
+      await db.auth.signOut({ scope: 'local' })
+    },
+    async myProgress() {
+      return check(await db.from('progress').select().returns<ProgressRow[]>()).map(toProgress)
+    },
+    async saveProgress(rows) {
+      const { error } = await db.rpc('save_progress', { rows })
+      if (error) throw new BackendError('failed')
+    },
+    async classes() {
+      return check(await db.from('classes').select('id, name, code').order('created_at').returns<ClassRoom[]>())
+    },
+    async createClass(name) {
+      return check(await db.from('classes').insert({ name }).select('id, name, code').single<ClassRoom>())
+    },
+    async students(classId) {
+      return check(
+        await db.from('students').select('id, number, name').eq('class_id', classId).order('number').returns<Student[]>(),
+      )
+    },
+    addStudents: (classId, names) => manage<NewLogin[]>({ action: 'add', classId, names }),
+    resetPin: async (studentId) => (await manage<{ pin: string }>({ action: 'reset-pin', studentId })).pin,
+    removeStudent: async (studentId) => void (await manage({ action: 'remove', studentId })),
+    async classProgress(classId) {
+      const rows = check(
+        await db.from('progress').select('*, students!inner(class_id)').eq('students.class_id', classId).returns<ProgressRow[]>(),
+      )
+      const byStudent: Record<string, Progress[]> = {}
+      for (const row of rows) (byStudent[row.student_id] ??= []).push(toProgress(row))
+      return byStudent
+    },
+  }
+}

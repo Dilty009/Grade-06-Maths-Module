@@ -1,0 +1,230 @@
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react'
+import { play } from '../../lib/sound'
+import { Face, FACES, Stars } from '../../screens/ui'
+import { useApp } from '../../store'
+import { PLACE_VALUE_CARDS } from '../catalog'
+import {
+  allNumbers, CARD_SETS, digitsOf, EMPTY_SLOTS, makeQuestions, numberFrom, PLACES, PLACE_VALUE, shuffle, starsFor,
+  type CardSet, type Place, type Question, type Slots,
+} from './logic'
+import type { Card } from './Scene'
+import { AT_PLACE, PLACE_COLOUR, PLACE_NAME, WRONG_PLACE } from './text'
+
+const ALL_FOUND = 'නියමයි! සංඛ්‍යා 12 ම හොයාගත්තා'
+
+const Scene = lazy(() => import('./Scene'))
+
+export default function PlaceValue({ onExit }: { onExit(): void }) {
+  const [index, setIndex] = useState<number | null>(null)
+  if (index === null) return <GroupPicker onPick={setIndex} onExit={onExit} />
+  return (
+    <Group
+      key={index} set={CARD_SETS[index]} onExit={() => setIndex(null)}
+      onNext={index + 1 < CARD_SETS.length ? () => setIndex(index + 1) : undefined}
+    />
+  )
+}
+
+function GroupPicker({ onPick, onExit }: { onPick(i: number): void; onExit(): void }) {
+  const progress = useApp((s) => s.progress)
+  return (
+    <main className="page">
+      <button className="back" onClick={onExit}>ආපහු</button>
+      <h1>කාඩ්පත් තුනකින් සංඛ්‍යාවක්</h1>
+      <p className="lead">කාඩ්පත් කට්ටලයක් තෝරන්න. හැම කට්ටලයකින් ම සංඛ්‍යා 12ක් හදන්න පුළුවන්. ඔක්කොම හොයාගන්න!</p>
+      <div className="groups">
+        {CARD_SETS.map((set, i) => (
+          <button key={set.id} className="group" onClick={() => onPick(i)}>
+            <span className="fan" aria-hidden="true">
+              {PLACES.map((p) => <i key={p} style={{ background: PLACE_COLOUR[p] }}>{set.digits[p][0]}</i>)}
+            </span>
+            <strong>{set.id} කට්ටලය</strong>
+            <Stars count={progress.find((p) => p.practical === PLACE_VALUE_CARDS && p.part === set.id)?.stars ?? 0} />
+          </button>
+        ))}
+      </div>
+    </main>
+  )
+}
+
+function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?: () => void }) {
+  const cards = useMemo<Card[]>(
+    () => shuffle(PLACES.flatMap((place) => set.digits[place].map((digit) => ({ place, digit })))),
+    [set],
+  )
+  const [slots, setSlots] = useState<Slots>(EMPTY_SLOTS)
+  const [found, setFound] = useState<number[]>([])
+  const [hint, setHint] = useState<Slots | null>(null)
+  const [message, setMessage] = useState('කාඩ්පත් තුනක් මේසේ කොටු තුනට දාන්න')
+  const [questions, setQuestions] = useState<Question[] | null>(null)
+  const number = numberFrom(slots)
+  const total = allNumbers(set).length
+
+  const place = useCallback((card: Card, over: Place | null) => {
+    if (over === null) {
+      // Dropped away from the slots: take the card off the table if it was on it.
+      if (slots[card.place] === card.digit) setSlots({ ...slots, [card.place]: null })
+      return
+    }
+    if (over !== card.place) {
+      play('wrong')
+      setMessage(WRONG_PLACE[card.place])
+      return
+    }
+    if (slots[card.place] === card.digit) return
+    const next = { ...slots, [card.place]: card.digit }
+    setSlots(next)
+    const made = numberFrom(next)
+    if (made === null) {
+      play('place')
+      setMessage('තව කාඩ්පත් දාන්න')
+    } else if (found.includes(made)) {
+      play('place')
+      setMessage(found.length === total ? ALL_FOUND : `${made} කලින් හොයාගත්තා. කාඩ්පතක් මාරු කරලා බලන්න`)
+    } else {
+      play(found.length + 1 === total ? 'done' : 'found')
+      setFound([...found, made])
+      setHint(null)
+      setMessage(found.length + 1 === total ? ALL_FOUND : `අලුත් එකක්: ${made}. දැන් කාඩ්පතක් මාරු කරන්න`)
+    }
+  }, [slots, found, total])
+
+  const showHint = () => {
+    const missing = shuffle(allNumbers(set)).find((n) => !found.includes(n))
+    if (missing === undefined) return
+    setHint(digitsOf(missing))
+    setMessage('උඩට ආපු කාඩ්පත් තුන දාලා බලන්න')
+  }
+
+  return (
+    <div className="practical">
+      <div className="stage">
+        <Suspense fallback={<p className="loading">3D ලෝකය ලෑස්ති වෙනවා</p>}>
+          <Scene cards={cards} slots={slots} hint={hint} onPlace={place} />
+        </Suspense>
+        <button className="back over" onClick={onExit}>ආපහු</button>
+      </div>
+      <section className="panel" aria-label={`${set.id} කට්ටලය`}>
+        {questions ? (
+          <Quiz set={set} questions={questions} onExit={onExit} onNext={onNext} />
+        ) : (
+          <>
+            <div className="readout">
+              {PLACES.map((p) => (
+                <div key={p} className="digit" style={{ background: PLACE_COLOUR[p] }}>
+                  <b>{slots[p] ?? '–'}</b>
+                  <span>{PLACE_NAME[p]}</span>
+                </div>
+              ))}
+            </div>
+            <p className="sum">
+              {number === null ? ' ' : `${PLACES.map((p) => slots[p]! * PLACE_VALUE[p]).join(' + ')} = ${number}`}
+            </p>
+            <p className="message" role="status">{message}</p>
+            <h2>හොයාගත්ත සංඛ්‍යා {found.length}/{total}</h2>
+            <ol className="found">
+              {Array.from({ length: total }, (_, i) => <li key={i} className={found[i] ? 'on' : ''}>{found[i] ?? ''}</li>)}
+            </ol>
+            {found.length === total
+              ? <button className="main" onClick={() => setQuestions(makeQuestions(set))}>ප්‍රශ්න තුනට යමු</button>
+              : <button className="quiet" onClick={showHint}>උදව්වක් දෙන්න</button>}
+            <div className="keys">
+              {cards.map((c) => (
+                <button key={`${c.place}${c.digit}`} onClick={() => place(c, c.place)}>
+                  {PLACE_NAME[c.place]} {c.digit}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+    </div>
+  )
+}
+
+function Quiz({ set, questions, onExit, onNext }: {
+  set: CardSet; questions: Question[]; onExit(): void; onNext?: () => void
+}) {
+  const record = useApp((s) => s.record)
+  const [at, setAt] = useState(0)
+  const [wrong, setWrong] = useState<number[]>([])
+  const [right, setRight] = useState(false)
+  const [feeling, setFeeling] = useState(0)
+  const firstTry = useRef(0)
+  const question = questions[at]
+
+  if (!question) {
+    const stars = starsFor(firstTry.current, questions.length)
+    return (
+      <div className="result">
+        <h2>{set.id} කට්ටලය ඉවරයි!</h2>
+        <Stars count={stars} big />
+        <p>මේක කරද්දී ඔයාට දැනුණේ කොහොමද?</p>
+        <div className="faces">
+          {FACES.map((label, i) => (
+            <button
+              key={label} aria-label={label} aria-pressed={feeling === i + 1}
+              onClick={() => {
+                setFeeling(i + 1)
+                void record({ practical: PLACE_VALUE_CARDS, part: set.id, stars, feeling: i + 1 })
+              }}
+            ><Face level={i + 1} /></button>
+          ))}
+        </div>
+        <p className="message">{feeling ? FACES[feeling - 1] : ' '}</p>
+        {onNext && <button className="main" onClick={onNext}>ඊළඟ කට්ටලයට</button>}
+        <button className="quiet" onClick={onExit}>කට්ටල ලැයිස්තුවට</button>
+      </div>
+    )
+  }
+
+  const choose = (option: number) => {
+    if (right) return
+    if (option !== question.answer) {
+      play('wrong')
+      setWrong([...wrong, option])
+      return
+    }
+    play('found')
+    if (!wrong.length) firstTry.current++
+    setRight(true)
+  }
+  const next = () => {
+    // Save as soon as the last answer is in, even if the child skips the faces.
+    if (at + 1 === questions.length) {
+      play('done')
+      void record({ practical: PLACE_VALUE_CARDS, part: set.id, stars: starsFor(firstTry.current, questions.length), feeling: 0 })
+    }
+    setAt(at + 1)
+    setWrong([])
+    setRight(false)
+  }
+
+  return (
+    <div className="quiz">
+      <p className="step">ප්‍රශ්න {at + 1}/{questions.length}</p>
+      <p className="bignumber" aria-label={String(question.number)}>
+        {PLACES.map((p) => (
+          <span key={p} style={p === question.place ? { color: '#fff', background: PLACE_COLOUR[p] } : undefined}>
+            {digitsOf(question.number)[p]}
+          </span>
+        ))}
+      </p>
+      <h2>{question.number} සංඛ්‍යාවේ {question.digit} ඉලක්කමෙන් දැක්වෙන අගය කීයද?</h2>
+      <div className="options">
+        {question.options.map((o) => (
+          <button
+            key={o} disabled={wrong.includes(o)} onClick={() => choose(o)}
+            className={right && o === question.answer ? 'right' : wrong.includes(o) ? 'wrong' : ''}
+          >{o}</button>
+        ))}
+      </div>
+      <p className="message" role="status">
+        {right
+          ? `හරි! ${question.digit} තියෙන්නේ ${AT_PLACE[question.place]}. ඒ නිසා අගය ${question.answer}`
+          : wrong.length ? `${question.digit} තියෙන්නේ කොයි ස්ථානයේද කියලා බලන්න` : ' '}
+      </p>
+      {right && <button className="main" onClick={next}>{at + 1 === questions.length ? 'ප්‍රතිඵලය බලමු' : 'ඊළඟ ප්‍රශ්නය'}</button>}
+    </div>
+  )
+}

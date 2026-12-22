@@ -1,0 +1,13 @@
+// Lessons in the order of the student book, first term.
+export const LESSONS = [
+  { id: 'place-value', title: 'ස්ථානීය අගය', module: 'සංඛ්‍යා I', open: true },
+  { id: 'operations', title: 'සංඛ්‍යා සහ ගණිත කර්ම', module: 'සංඛ්‍යා I', open: false },
+  { id: 'number-line', title: 'සංඛ්‍යා රේඛාව', module: 'සංඛ්‍යා I', open: false },
+  { id: 'angles', title: 'කෝණ', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: false },
+  { id: 'time', title: 'කාලය', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: false },
+  { id: 'estimation', title: 'නිමානය හා වටැයීම', module: 'සංඛ්‍යා II', open: false },
+  { id: 'factors', title: 'සාධක හා ගුණාකාර', module: 'සංඛ්‍යා II', open: false },
+  { id: 'number-types', title: 'සංඛ්‍යා වර්ග හා රටා', module: 'සංඛ්‍යා II', open: false },
+]
+
+export const PLACE_VALUE_CARDS = 'place-value-cards'

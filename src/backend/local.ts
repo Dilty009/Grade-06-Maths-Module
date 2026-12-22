@@ -1,0 +1,108 @@
+import { readJson, removeKey, writeJson } from '../lib/storage'
+import { mergeAll } from './progress'
+import { BackendError, type Backend, type ClassRoom, type Progress, type Student, type User } from './types'
+
+// Trial mode: one sample class kept on this device. Not for real children's data.
+export const TRIAL_LOGIN = { classCode: 'TRY234', number: 1, pin: '123456' }
+
+interface Db {
+  classes: ClassRoom[]
+  students: (Student & { classId: string; pin: string })[]
+  progress: Record<string, Progress[]>
+}
+const DB_KEY = 'g6.trial'
+const SESSION_KEY = 'g6.trial.session'
+const TEACHER: User = { role: 'teacher', id: 'trial-teacher' }
+
+const seed: Db = {
+  classes: [{ id: 'c1', name: '6 A', code: TRIAL_LOGIN.classCode }],
+  students: ['සඳුනි', 'කවිඳු', 'ෆාතිමා', 'අර්ජුන්'].map((name, i) => ({
+    id: `s${i + 1}`, classId: 'c1', number: i + 1, name, pin: TRIAL_LOGIN.pin,
+  })),
+  progress: {},
+}
+const load = () => readJson<Db>(DB_KEY, seed)
+const save = (db: Db) => writeJson(DB_KEY, db)
+
+const digits = '0123456789'
+const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const pick = (from: string, length: number) =>
+  Array.from(crypto.getRandomValues(new Uint32Array(length)), (n) => from[n % from.length]).join('')
+
+export const localBackend: Backend = {
+  trial: true,
+  async restore() {
+    return readJson<User | null>(SESSION_KEY, null)
+  },
+  async loginStudent(classCode, number, pin) {
+    const db = load()
+    const room = db.classes.find((c) => c.code === classCode)
+    const found = db.students.find((s) => s.classId === room?.id && s.number === number && s.pin === pin)
+    if (!room || !found) throw new BackendError('bad-login')
+    const user: User = { role: 'student', id: found.id, name: found.name, number, classCode }
+    writeJson(SESSION_KEY, user)
+    return user
+  },
+  async loginTeacher() {
+    writeJson(SESSION_KEY, TEACHER)
+    return TEACHER
+  },
+  async signUpTeacher() {
+    return this.loginTeacher('', '')
+  },
+  async logout() {
+    removeKey(SESSION_KEY)
+  },
+  async myProgress() {
+    const user = readJson<User | null>(SESSION_KEY, null)
+    return user ? (load().progress[user.id] ?? []) : []
+  },
+  async saveProgress(rows) {
+    const user = readJson<User | null>(SESSION_KEY, null)
+    if (!user) return
+    const db = load()
+    db.progress[user.id] = mergeAll(db.progress[user.id] ?? [], rows)
+    save(db)
+  },
+  async classes() {
+    return load().classes
+  },
+  async createClass(name) {
+    const db = load()
+    const room = { id: crypto.randomUUID(), name, code: pick(letters, 6) }
+    db.classes.push(room)
+    save(db)
+    return room
+  },
+  async students(classId) {
+    return load().students.filter((s) => s.classId === classId).map(({ id, number, name }) => ({ id, number, name }))
+  },
+  async addStudents(classId, names) {
+    const db = load()
+    let number = Math.max(0, ...db.students.filter((s) => s.classId === classId).map((s) => s.number))
+    const added = names.map((name) => ({ id: crypto.randomUUID(), classId, number: ++number, name, pin: pick(digits, 6) }))
+    db.students.push(...added)
+    save(db)
+    return added.map(({ number, name, pin }) => ({ number, name, pin }))
+  },
+  async resetPin(studentId) {
+    const db = load()
+    const student = db.students.find((s) => s.id === studentId)
+    if (!student) throw new BackendError('failed')
+    student.pin = pick(digits, 6)
+    save(db)
+    return student.pin
+  },
+  async removeStudent(studentId) {
+    const db = load()
+    db.students = db.students.filter((s) => s.id !== studentId)
+    delete db.progress[studentId]
+    save(db)
+  },
+  async classProgress(classId) {
+    const db = load()
+    return Object.fromEntries(
+      db.students.filter((s) => s.classId === classId).map((s) => [s.id, db.progress[s.id] ?? []]),
+    )
+  },
+}

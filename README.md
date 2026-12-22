@@ -1,0 +1,37 @@
+# 6 ශ්‍රේණිය ගණිතය
+
+Grade 6 maths practicals (Sri Lanka, Sinhala medium) as 3D activities in the browser. Works on phones and computers, and offline after the first load.
+
+## Run
+
+```
+npm install
+npm run dev
+npm test            # maths and progress rules
+npm run test:db     # database access rules, needs a local Postgres, not as root
+npm run build       # site with offline support, in dist/
+npm run build:single  # one HTML file for a preview, in dist-single/
+```
+
+Without a `.env` file the app runs in trial mode: a sample class, saved only on that device. Do not enter real children's names in trial mode.
+
+## Real logins (Supabase)
+
+1. Create a project at supabase.com.
+2. Install the Supabase CLI, then run `supabase link`, `supabase db push` and `supabase functions deploy manage-students`.
+3. Copy `.env.example` to `.env` and fill in the project URL and the **publishable** key. Never put the secret key in this app.
+4. Build and host `dist/` on any static host.
+
+Teachers sign up with an email address. Children have no email: they log in with a class code, a register number and a 6-digit PIN from the teacher. For a child we store a first name, a number, stars and a self-rating, and nothing else. Removing a child deletes their results too.
+
+On the free plan, Supabase pauses a project after a week without use, for example in school holidays. It has to be started again from the dashboard.
+
+## Layout
+
+- `src/practicals/catalog.ts`: lessons in textbook order
+- `src/practicals/place-value/`: `logic.ts` (rules, tested), `Scene.tsx` (3D), `PlaceValue.tsx` (screens)
+- `src/backend/`: one interface with two versions, trial (`local.ts`) and real (`supabase.ts`)
+- `src/store.ts`: saves results on the device first, then sends them when there is a connection
+- `supabase/`: tables, access rules, and the function that creates children's logins
+
+Answers are always calculated in code, not copied from the textbook, because the printed keys contain mistakes. Do not copy textbook pictures or text: they belong to the National Institute of Education.
