@@ -1,5 +1,5 @@
 import { spaced } from '../place-value/zones'
-import type { Question, Step } from './question'
+import type { Question, Step } from '../question'
 
 /** What lies on the table: full hourglasses and the single small units beside them. */
 export interface Amount { big: number; rest: number }

@@ -1,4 +1,4 @@
-import type { Question, Step } from './question'
+import type { Question, Step } from '../question'
 
 /** Seconds from midnight. */
 export const at = (hour: number, minute = 0, second = 0) => hour * 3600 + minute * 60 + second

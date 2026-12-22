@@ -95,7 +95,7 @@ export default function Party() {
           g.lineWidth = 10 * left
           g.globalAlpha = left * 0.5
           g.beginPath()
-          g.arc(b.x, b.y, b.size * (1 - left * left), 0, 7)
+          g.arc(b.x, b.y, b.size * Math.max(0, 1 - left * left), 0, 7)
           g.stroke()
         } else if (light || b.kind === 'rocket') {
           g.lineWidth = b.size

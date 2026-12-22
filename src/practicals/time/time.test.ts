@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { digital, FACES, HANDS, HALF_DAYS, readingOf, shownTiles, spoken, stampsOf, TO_12, to12, TO_24, to24 } from './clock'
 import { amountsOf, CONVERSIONS, questionsOf } from './convert'
-import { isRight } from './question'
+import { isRight } from '../question'
 import { resultOf, tableAt, TIME_DIFFERENCES, TIME_SUMS } from './sums'
 
 test('the worked conversions of the book', () => {

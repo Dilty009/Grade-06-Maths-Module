@@ -6,7 +6,7 @@ import Pad from '../operations/Pad'
 import Practical from '../Practical'
 import { Ask, Message, Next, useRound, type LevelProps } from '../round'
 import { HALF_DAYS, SUNS } from './clock'
-import { isRight } from './question'
+import { isRight } from '../question'
 
 const DayScene = lazy(() => import('./DayScene'))
 const DAY = 86400

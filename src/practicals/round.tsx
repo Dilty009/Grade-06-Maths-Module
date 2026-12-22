@@ -55,6 +55,31 @@ export function Ask({ options, right, hint, praise, round, onRight, wide }: {
     </div>
   )
 }
+/** Things to choose several of, checked together. */
+export function Choose({ items, right, hint, praise, round, onChange, onRight }: {
+  items: string[]; right: string[]; hint: string; praise: string; round: Round; onChange(chosen: string[]): void; onRight(): void
+}) {
+  const [chosen, setChosen] = useState<string[]>([])
+  const toggle = (item: string) => {
+    play('tap')
+    const next = chosen.includes(item) ? chosen.filter((c) => c !== item) : [...chosen, item]
+    setChosen(next)
+    onChange(next)
+  }
+  const check = (button: Element) => {
+    const extra = chosen.find((c) => !right.includes(c))
+    if (extra) return round.slip(`${extra} ගැළපෙන්නේ නැහැ. ${hint}`)
+    if (chosen.length < right.length) return round.slip(`තව ${right.length - chosen.length}ක් හොයන්න තියෙනවා. ${hint}`)
+    round.hit(praise, 2, button)
+    onRight()
+  }
+  return (
+    <>
+      <div className="picks">{items.map((i) => <button key={i} aria-pressed={chosen.includes(i)} onClick={() => toggle(i)}>{i}</button>)}</div>
+      <button className="main" disabled={!chosen.length} onClick={(e) => check(e.currentTarget)}>හරිද බලමු</button>
+    </>
+  )
+}
 export const Next = ({ last, onClick }: { last: boolean; onClick(): void }) => (
   <button className="main" onClick={() => { play('tap'); onClick() }}>{last ? 'ප්‍රතිඵලය බලමු' : 'ඊළඟ එක'}</button>
 )

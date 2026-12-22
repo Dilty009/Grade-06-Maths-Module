@@ -1,4 +1,7 @@
 import { CONVERSIONS } from './time/convert'
+import { MULTIPLES, RIDDLES, SHARES, SIXES, THREES, TRAYS, TWOS } from './factors/levels'
+import { SIGHTS } from './rounding/estimates'
+import { HUNDREDS, TENS } from './rounding/numbers'
 import { TIME_DIFFERENCES, TIME_SUMS } from './time/sums'
 import { CHECKS, DOT_GAMES, FLAKES, HUNTS, NAMINGS } from './angles/figures'
 import { FEASTS } from './number-line/croc'
@@ -22,8 +25,8 @@ export const LESSONS = [
   { id: 'number-line', title: 'සංඛ්‍යා රේඛාව', module: 'සංඛ්‍යා I', open: true },
   { id: 'angles', title: 'කෝණ', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: true },
   { id: 'time', title: 'කාලය', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: true },
-  { id: 'estimation', title: 'නිමානය හා වටැයීම', module: 'සංඛ්‍යා II', open: false },
-  { id: 'factors', title: 'සාධක හා ගුණාකාර', module: 'සංඛ්‍යා II', open: false },
+  { id: 'estimation', title: 'නිමානය හා වටැයීම', module: 'සංඛ්‍යා II', open: true },
+  { id: 'factors', title: 'සාධක හා ගුණාකාර', module: 'සංඛ්‍යා II', open: true },
   { id: 'number-types', title: 'සංඛ්‍යා වර්ග හා රටා', module: 'සංඛ්‍යා II', open: false },
 ]
 
@@ -59,6 +62,18 @@ export const TIME_DATE = 'time-date'
 export const TIME_ELAPSED = 'time-elapsed'
 export const TIME_ADD = 'time-add'
 export const TIME_SUBTRACT = 'time-subtract'
+export const ESTIMATE_SEEDS = 'estimate-seeds'
+export const ESTIMATE_SIGHTS = 'estimate-sights'
+export const ROUND_RAIN = 'round-rain'
+export const ROUND_TENS = 'round-tens'
+export const ROUND_HUNDREDS = 'round-hundreds'
+export const FACTOR_TRAYS = 'factor-trays'
+export const FACTOR_SHARE = 'factor-share'
+export const MULTIPLES_ID = 'multiples'
+export const DIVIDE_TWO = 'divide-two'
+export const DIVIDE_THREE = 'divide-three'
+export const DIVIDE_SIX = 'divide-six'
+export const FACTOR_RIDDLES = 'factor-riddles'
 
 /** Finished activities and the parts that earn stars. */
 export const ACTIVITIES = [
@@ -94,4 +109,16 @@ export const ACTIVITIES = [
   { id: TIME_ELAPSED, lesson: 'time', title: 'ගත වූ කාලය', parts: ['1', '2'].map((id) => ({ id, label: id })) },
   { id: TIME_ADD, lesson: 'time', title: 'කාලය +', parts: TIME_SUMS.map((p) => ({ id: p.id, label: p.id })) },
   { id: TIME_SUBTRACT, lesson: 'time', title: 'කාලය −', parts: TIME_DIFFERENCES.map((p) => ({ id: p.id, label: p.id })) },
+  { id: ESTIMATE_SEEDS, lesson: 'estimation', title: 'බීජ', parts: [{ id: '1', label: '1' }] },
+  { id: ESTIMATE_SIGHTS, lesson: 'estimation', title: 'නිමානය', parts: SIGHTS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: ROUND_RAIN, lesson: 'estimation', title: 'වැස්ස', parts: [{ id: '1', label: '1' }] },
+  { id: ROUND_TENS, lesson: 'estimation', title: 'ආසන්න 10', parts: TENS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: ROUND_HUNDREDS, lesson: 'estimation', title: 'ආසන්න 100', parts: HUNDREDS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: FACTOR_TRAYS, lesson: 'factors', title: 'තැටි', parts: TRAYS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: FACTOR_SHARE, lesson: 'factors', title: 'බෙදමු', parts: SHARES.map((p) => ({ id: p.id, label: p.id })) },
+  { id: MULTIPLES_ID, lesson: 'factors', title: 'ගුණාකාර', parts: MULTIPLES.map((p) => ({ id: p.id, label: p.id })) },
+  { id: DIVIDE_TWO, lesson: 'factors', title: '2, 5, 10', parts: TWOS.map((p) => ({ id: p.id, label: p.id })) },
+  { id: DIVIDE_THREE, lesson: 'factors', title: '3, 9', parts: THREES.map((p) => ({ id: p.id, label: p.id })) },
+  { id: DIVIDE_SIX, lesson: 'factors', title: '4, 6', parts: SIXES.map((p) => ({ id: p.id, label: p.id })) },
+  { id: FACTOR_RIDDLES, lesson: 'factors', title: 'ප්‍රහේලිකා', parts: RIDDLES.map((p) => ({ id: p.id, label: p.id })) },
 ]

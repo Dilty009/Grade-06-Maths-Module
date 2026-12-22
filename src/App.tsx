@@ -6,6 +6,8 @@ import { travel } from './fx/travel'
 import { LESSONS } from './practicals/catalog'
 import NumberLine from './practicals/number-line/NumberLine'
 import Angles from './practicals/angles/Angles'
+import Factors from './practicals/factors/Factors'
+import Rounding from './practicals/rounding/Rounding'
 import Time from './practicals/time/Time'
 import Operations from './practicals/operations/Operations'
 import PlaceValue from './practicals/place-value/PlaceValue'
@@ -17,7 +19,7 @@ import { useApp } from './store'
 import Universe from './three/Universe'
 import { useWorld } from './three/world'
 
-const PAGES: Record<string, typeof PlaceValue> = { 'place-value': PlaceValue, operations: Operations, 'number-line': NumberLine, angles: Angles, time: Time }
+const PAGES: Record<string, typeof PlaceValue> = { 'place-value': PlaceValue, operations: Operations, 'number-line': NumberLine, angles: Angles, time: Time, estimation: Rounding, factors: Factors }
 
 export default function App() {
   return (

@@ -8,6 +8,8 @@ export interface Step {
   /** For questions about the child, where any sensible number is right. */
   fits?(n: number): boolean
   options?: string[]
+  /** Things to choose several of. `right` lists them all. */
+  pick?: string[]
   /** All the options that are right. */
   right?: string[]
   hint: string

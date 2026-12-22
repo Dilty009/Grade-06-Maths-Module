@@ -2,8 +2,8 @@ import { lazy, useMemo, useState } from 'react'
 import type { LevelProps } from '../round'
 import { at as clockAt, chess, CHESS, DEEDS, digital, FACES, HANDS, readingOf, shownTiles, stampsOf, TO_12, to12, TO_24, to24 } from './clock'
 import { amountsOf, questionsOf, totalOf, type Conversion } from './convert'
-import Quiz from './Quiz'
-import type { Question } from './question'
+import Quiz from '../Quiz'
+import type { Question } from '../question'
 
 const ClockScene = lazy(() => import('./ClockScene'))
 const GlassScene = lazy(() => import('./GlassScene'))
