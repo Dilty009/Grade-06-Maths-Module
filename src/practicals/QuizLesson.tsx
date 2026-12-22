@@ -18,7 +18,8 @@ interface Props<Show> {
   title: string
   onExit(): void
   sections: Section[]
-  levels: Record<string, QuizLevel<Show>[]>
+  /** A level left undefined is played in another way. */
+  levels: Record<string, (QuizLevel<Show> | undefined)[]>
   /** Draws what a round shows. `turn` changes with the question. */
   draw(show: Show, turn: string, closed: boolean): ReactNode
   /** Levels that are played in another way. */

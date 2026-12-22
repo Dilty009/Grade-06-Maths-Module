@@ -1,10 +1,9 @@
-import type { Bulbs } from '../BulbScene'
+import { choices, type Bulbs } from '../bulbs'
 import type { Card } from '../CardScene'
 import type { Heap } from '../heap'
 import { spaced } from '../place-value/zones'
 import type { QuizLevel } from '../QuizLesson'
-import type { QuizState } from '../Quiz'
-import type { Question, Step } from '../question'
+import { choose, one, pad, pick, type Step } from '../question'
 import type { Thing } from '../../three/things'
 import { digitsOf, divides, factorsOf, indexOf, pairsOf, working } from './numbers'
 
@@ -15,21 +14,14 @@ export type Show = Heap | Bulbs | Card
 type Level = QuizLevel<Show>
 type Round = Level['rounds'][number]
 
-const pad = (ask: string, before: string, answer: number, hint: string, praise: string, after?: string): Step => ({ ask, before, answer, hint, praise, after })
-const choose = (ask: string, options: string[], right: string | string[], hint: string, praise: string): Step => ({ ask, options, right: [right].flat(), hint, praise })
-const pick = (ask: string, items: (number | string)[], fits: (n: number) => boolean, hint: string, praise: string): Step => ({ ask, pick: items.map(String), right: items.filter((i) => fits(Number(i))).map(String), hint, praise })
-const one = (step: Step): Question => ({ text: step.ask!, steps: [step] })
 const YES = 'ඉතිරි නැතුව බෙදෙනවා'
 const NO = 'ඉතිරි වෙනවා'
 
-/** Bulbs with the numbers to choose from. Those chosen light up. */
-const choices = (items: (number | string)[]) => (s: QuizState): Show => ({
-  kind: 'bulbs', columns: items.length > 12 ? 6 : Math.ceil(items.length / (items.length > 4 ? 2 : 1)), count: items.length, lit: items.map((i) => s.chosen.includes(String(i))), colours: ['#ffd21f'], labels: items.map(String),
-})
 const picking = (step: Step): Round => ({ question: one(step), show: choices(step.pick!) })
 
 /* ---- Trays, pp. 151-157: played in Trays.tsx ---- */
-export const TRAYS: { id: string; page: string; thing: Thing; numbers: number[]; story: string }[] = [
+export interface Tray { id: string; page: string; thing: Thing; numbers: number[]; story: string }
+export const TRAYS: Tray[] = [
   { id: '1', page: '151-153', thing: 'pot', numbers: [12], story: 'තවාන් තැටියක බඳුන්' },
   { id: '2', page: '154-155', thing: 'counter', numbers: [5, 8, 7, 15], story: 'බෝතල් මූඩි' },
   { id: '3', page: '156', thing: 'counter', numbers: [20, 36], story: 'බෝතල් මූඩි' },

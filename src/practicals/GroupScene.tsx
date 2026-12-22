@@ -11,11 +11,11 @@ const red = new THREE.MeshLambertMaterial({ color: '#ffb3ad' })
 
 /** A number of things that arrange themselves in rows or on plates. What is left over turns red. */
 export default function GroupScene({ show, closed }: { show: Heap; closed: boolean }) {
-  const { thing: name, n, rows, plates, sign } = show
+  const { thing: name, n, rows, plates, columns, triangle, pile, sign } = show
   const { places, size, discs, tint } = useMemo(() => {
-    const plan = layout({ kind: 'heap', thing: name, n, rows, plates })
+    const plan = layout({ kind: 'heap', thing: name, n, rows, plates, columns, triangle, pile })
     return { ...plan, tint: (i: number) => (i >= n - plan.rest ? '#ff5a5a' : undefined) }
-  }, [name, n, rows, plates])
+  }, [name, n, rows, plates, columns, triangle, pile])
   if (closed) return null
   return (
     <>

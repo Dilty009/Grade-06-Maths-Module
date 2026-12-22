@@ -2,7 +2,7 @@ import { lazy, type ReactNode } from 'react'
 import { FACTOR_SHARE, FACTOR_TRAYS, FACTOR_RIDDLES, DIVIDE_SIX, DIVIDE_THREE, DIVIDE_TWO, MULTIPLES_ID } from '../catalog'
 import type { Section } from '../Lesson'
 import QuizLesson from '../QuizLesson'
-import { MULTIPLES, RIDDLES, SHARES, SIXES, THREES, TWOS, type Show } from './levels'
+import { MULTIPLES, RIDDLES, SHARES, SIXES, THREES, TRAYS, TWOS, type Show } from './levels'
 import Trays from './Trays'
 
 const GroupScene = lazy(() => import('../GroupScene'))
@@ -37,5 +37,5 @@ function draw(show: Show, turn: string, closed: boolean) {
 const LEVELS = { [FACTOR_SHARE]: SHARES, [MULTIPLES_ID]: MULTIPLES, [DIVIDE_TWO]: TWOS, [DIVIDE_THREE]: THREES, [DIVIDE_SIX]: SIXES, [FACTOR_RIDDLES]: RIDDLES }
 
 export default function Factors({ title, onExit }: { title: string; onExit(): void }) {
-  return <QuizLesson title={title} onExit={onExit} sections={SECTIONS} levels={LEVELS} draw={draw} other={(_, index, props) => <Trays key={index} index={index} {...props} />} />
+  return <QuizLesson title={title} onExit={onExit} sections={SECTIONS} levels={LEVELS} draw={draw} other={(_, index, props) => <Trays key={index} tray={TRAYS[index]} {...props} />} />
 }

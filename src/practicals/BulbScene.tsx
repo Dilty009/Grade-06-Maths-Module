@@ -2,20 +2,10 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../lib/motion'
+import type { Bulbs } from './bulbs'
 import Plate from '../three/Plate'
 import { ball, rod, sculpt, smooth } from '../three/sculpt'
 
-export interface Bulbs {
-  kind: 'bulbs'
-  columns: number
-  count: number
-  /** Which bulbs are on. */
-  lit: boolean[]
-  /** Colour of each row, or one for all. */
-  colours: string[]
-  /** Written in front of each bulb, or above each column where there are only that many. */
-  labels: (string | undefined)[]
-}
 const base = sculpt([{ shape: rod, colour: '#4a5561', at: [0, 0.12, 0], size: [0.2, 0.24, 0.2] }])
 const shine = new THREE.MeshBasicMaterial()
 const spot = new THREE.Object3D()

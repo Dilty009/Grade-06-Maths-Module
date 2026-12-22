@@ -4,7 +4,7 @@ import Result from '../../screens/Result'
 import Pad from '../operations/Pad'
 import Practical from '../Practical'
 import { Message, Next, useRound, type LevelProps } from '../round'
-import { TRAYS } from './levels'
+import type { Tray } from './levels'
 import { factorsOf, pairsOf } from './numbers'
 
 const GroupScene = lazy(() => import('../GroupScene'))
@@ -12,8 +12,8 @@ const GroupScene = lazy(() => import('../GroupScene'))
 const MOST = 12
 
 /** One number of things, laid in rows until every rectangle is found. The sides are its factors. */
-export default function Trays({ index, practical, onExit, onNext }: { index: number } & LevelProps) {
-  const { id, page, thing, numbers, story } = TRAYS[index]
+export default function Trays({ tray, practical, onExit, onNext }: { tray: Tray } & LevelProps) {
+  const { id, page, thing, numbers, story } = tray
   const round = useRound(practical, id, 'පේළි ගණන වෙනස් කරලා, හරියට ම කොටුවක් හැදෙන විදි හොයමු')
   const [at, setAt] = useState(0)
   const [rows, setRows] = useState(0)

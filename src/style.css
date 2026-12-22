@@ -354,3 +354,5 @@ thead th { font-size: 14px; }
 .picks button[aria-pressed='true'] { background: #ffc93c; box-shadow: 0 4px 0 #d99a13; }
 .pairs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 4px 0; min-height: 32px; font: 700 19px/1.2 'Gemunu Libre', sans-serif; }
 .pairs b { padding: 4px 9px; border-radius: 10px; background: #ffe9a6; animation: pop .45s cubic-bezier(.2,1.6,.4,1) backwards; }
+.picks.many { grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.picks.many button { min-height: 38px; font-size: 18px; border-radius: 10px; padding: 0; }

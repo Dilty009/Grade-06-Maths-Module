@@ -75,7 +75,7 @@ export function Choose({ items, right, hint, praise, round, onChange, onRight }:
   }
   return (
     <>
-      <div className="picks">{items.map((i) => <button key={i} aria-pressed={chosen.includes(i)} onClick={() => toggle(i)}>{i}</button>)}</div>
+      <div className={items.length > 20 ? 'picks many' : 'picks'}>{items.map((i) => <button key={i} aria-pressed={chosen.includes(i)} onClick={() => toggle(i)}>{i}</button>)}</div>
       <button className="main" disabled={!chosen.length} onClick={(e) => check(e.currentTarget)}>හරිද බලමු</button>
     </>
   )

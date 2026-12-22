@@ -40,6 +40,7 @@ On the free plan, Supabase pauses a project after a week without use, for exampl
 - `src/practicals/time/`: lesson 5, time. `clock.ts` and `convert.ts` hold the questions; `sums.ts` holds the sums in columns of 60 and 24.
 - `src/practicals/rounding/`: lesson 6, estimation and rounding. A ball rolls off a hill to the nearest ten or hundred.
 - `src/practicals/factors/`: lesson 7, factors and multiples. `levels.ts` holds every question with what the table shows for it; `Trays.tsx` is the one level that is played differently.
+- `src/practicals/number-types/`: lesson 8, odd and even, primes, square and triangular numbers, patterns. `levels.ts` holds every question.
 - `src/practicals/Quiz.tsx`: runs step-by-step questions (typed, chosen, or several chosen). `QuizLesson.tsx` makes a lesson page of such levels. Shared tables for them: `GroupScene` (things in rows or on plates), `BulbScene`, `CardScene` (a number, its digits and two gates).
 - `src/practicals/Lesson.tsx`: the list of activities of a lesson
 - `src/three/`: the one 3D world behind every child screen (`Universe.tsx`): the map (`Islands.tsx`), the table island (`Table.tsx`), the

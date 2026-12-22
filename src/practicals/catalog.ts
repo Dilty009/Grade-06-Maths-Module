@@ -1,5 +1,6 @@
 import { CONVERSIONS } from './time/convert'
 import { MULTIPLES, RIDDLES, SHARES, SIXES, THREES, TRAYS, TWOS } from './factors/levels'
+import { EGGS, ODD_EVEN, PATTERNS, PRIMES, SHAPES } from './number-types/levels'
 import { SIGHTS } from './rounding/estimates'
 import { HUNDREDS, TENS } from './rounding/numbers'
 import { TIME_DIFFERENCES, TIME_SUMS } from './time/sums'
@@ -27,7 +28,7 @@ export const LESSONS = [
   { id: 'time', title: 'කාලය', module: 'ජ්‍යාමිතිය සහ මිනුම්', open: true },
   { id: 'estimation', title: 'නිමානය හා වටැයීම', module: 'සංඛ්‍යා II', open: true },
   { id: 'factors', title: 'සාධක හා ගුණාකාර', module: 'සංඛ්‍යා II', open: true },
-  { id: 'number-types', title: 'සංඛ්‍යා වර්ග හා රටා', module: 'සංඛ්‍යා II', open: false },
+  { id: 'number-types', title: 'සංඛ්‍යා වර්ග හා රටා', module: 'සංඛ්‍යා II', open: true },
 ]
 
 export const PLACE_VALUE_CARDS = 'place-value-cards'
@@ -74,6 +75,10 @@ export const DIVIDE_TWO = 'divide-two'
 export const DIVIDE_THREE = 'divide-three'
 export const DIVIDE_SIX = 'divide-six'
 export const FACTOR_RIDDLES = 'factor-riddles'
+export const KIND_ODD = 'odd-even'
+export const KIND_PRIME = 'primes'
+export const KIND_SHAPE = 'shape-numbers'
+export const PATTERN = 'patterns'
 
 /** Finished activities and the parts that earn stars. */
 export const ACTIVITIES = [
@@ -121,4 +126,8 @@ export const ACTIVITIES = [
   { id: DIVIDE_THREE, lesson: 'factors', title: '3, 9', parts: THREES.map((p) => ({ id: p.id, label: p.id })) },
   { id: DIVIDE_SIX, lesson: 'factors', title: '4, 6', parts: SIXES.map((p) => ({ id: p.id, label: p.id })) },
   { id: FACTOR_RIDDLES, lesson: 'factors', title: 'ප්‍රහේලිකා', parts: RIDDLES.map((p) => ({ id: p.id, label: p.id })) },
+  { id: KIND_ODD, lesson: 'number-types', title: 'ඔත්තේ, ඉරට්ට', parts: ODD_EVEN.map((p) => ({ id: p.id, label: p.id })) },
+  { id: KIND_PRIME, lesson: 'number-types', title: 'ප්‍රථමක', parts: [EGGS, ...PRIMES].map((p) => ({ id: p.id, label: p.id })) },
+  { id: KIND_SHAPE, lesson: 'number-types', title: 'හැඩ සංඛ්‍යා', parts: SHAPES.map((p) => ({ id: p.id, label: p.id })) },
+  { id: PATTERN, lesson: 'number-types', title: 'රටා', parts: PATTERNS.map((p) => ({ id: p.id, label: p.id })) },
 ]
