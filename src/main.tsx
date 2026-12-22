@@ -9,7 +9,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import './style.css'
 
-// Load the digit font before any card is drawn onto a canvas.
-document.fonts.load('700 40px "Gemunu Libre"', '0123456789').finally(() => {
+// Load the font of digits and names before any of them is drawn onto a canvas.
+document.fonts.load('700 40px "Gemunu Libre"', '0123456789අ').finally(() => {
   createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
 })

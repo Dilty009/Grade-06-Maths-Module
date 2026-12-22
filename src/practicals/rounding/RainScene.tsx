@@ -5,9 +5,11 @@ import { useCharacter } from '../../character'
 import { BOY, GIRL } from '../../wardrobe'
 import { still } from '../../lib/motion'
 import Figure, { type Pose } from '../../three/people/Figure'
+import NameTag from '../../three/NameTag'
 import Plate from '../../three/Plate'
 import { box, cone, orb, pebble, sculpt, smooth, type Part } from '../../three/sculpt'
 import { useWorld } from '../../three/world'
+import { PLACES } from './numbers'
 
 const roof = new THREE.ConeGeometry(1, 1, 4)
 const xOf = (metres: number) => (metres / 20 - 0.5) * 5.6
@@ -88,6 +90,7 @@ export default function RainScene({ walked, goal, closed }: { walked: number; go
       <group ref={sky}>{[-2.4, 0, 2.4].map((x, i) => <mesh key={x} geometry={cloud} material={smooth} position={[x, i % 2 ? 0.2 : 0, -2.6]} raycast={() => null} />)}</group>
       <instancedMesh ref={rain} args={[streak, water, DROPS]} frustumCulled={false} raycast={() => null} />
       <group ref={mover} position={[xOf(0), 0.1, 0.75]}><Figure who={friend} act={act} scale={0.7} /></group>
+      {PLACES.map((name, i) => <NameTag key={name} front lines={name.split(' ')} width={2.1} height={name.includes(' ') ? 1.2 : 0.75} position={[xOf(i * 10), 2.1, -1.1]} rotation-x={-0.7} />)}
       {[0, 10, 20].map((m) => <Plate key={m} text={`${m} m`} colour="#c2304f" width={1.15} height={0.6} position={[Math.max(-3.1, Math.min(3.1, xOf(m))), 0.3, 2.6]} rotation-x={-0.8} />)}
       <Plate text={`${walked} m`} colour="#ffc93c" ink="#12343b" width={1.15} height={0.6} position={[xOf(walked), 0.3, 3.5]} rotation-x={-0.8} />
     </>

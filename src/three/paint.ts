@@ -12,9 +12,9 @@ export function paint(width: number, height: number, draw: (g: CanvasRenderingCo
   return texture
 }
 
-/** Writes centred text. Digits only: 3D labels carry no Sinhala, which stays in the page. */
+/** Writes centred text. */
 export function write(g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number) {
-  g.font = `700 ${size}px "Gemunu Libre", "Trebuchet MS", sans-serif`
+  g.font = `700 ${size}px "Gemunu Libre", "Noto Sans Sinhala", "Trebuchet MS", sans-serif`
   g.textAlign = 'center'
   g.textBaseline = 'alphabetic'
   const box = g.measureText(text)

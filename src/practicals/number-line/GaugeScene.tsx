@@ -2,6 +2,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../../lib/motion'
+import NameTag from '../../three/NameTag'
 import Plate from '../../three/Plate'
 import { ball, box, cone, faceted, rod, sculpt, smooth, type Part } from '../../three/sculpt'
 import { levelsOf, type Gauge } from './heat'
@@ -205,6 +206,7 @@ export default function GaugeScene({ gauge, level, found, closed, onSlide }: Pro
         {!heat && <mesh position-x={3.2}><boxGeometry args={[4.6, 0.03, 0.05]} /><meshBasicMaterial color="#ffc93c" /></mesh>}
       </group>
       {heat ? <Village level={shown} /> : gauge.scene === 'sea' ? <Sea z={z} found={found} /> : <Canal z={z} level={shown} />}
+      {gauge.tasks.map((t) => t.kind !== 'ask' && t.name && found.includes(t.to) && <NameTag key={t.name} front lines={[t.name]} width={t.name.length > 9 ? 2.9 : 1.9} height={0.72} position={[TUBE + (t.name.length > 9 ? 2.6 : 2.1), 0.14, z(t.to)]} rotation-x={-Math.PI / 2} />)}
       {onSlide && (
         <mesh
           position={[0, 0.4, 0.8]} rotation-x={-Math.PI / 2}

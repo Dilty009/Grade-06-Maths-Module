@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import NameTag from '../../three/NameTag'
 import Plate from '../../three/Plate'
 import { useMemo } from 'react'
 import { ball, sculpt } from '../../three/sculpt'
@@ -33,8 +34,8 @@ export default function VennScene({ show: { number, gone, before }, closed }: { 
       ))}
       <Movers shape={token} places={places} size={1} />
       {all.map(({ number: n, at: [x, z] }) => <Plate key={n} text={String(n)} colour="#fff3c9" ink="#12343b" width={0.56} height={0.44} position={[x, 0.42, z]} rotation-x={-1} />)}
-      <Plate text="5 × ?" colour="#2fae62" width={1.4} height={0.55} position={[-2.7, 0.5, -2.2]} rotation-x={-0.8} />
-      <Plate text="30 ÷ ?" colour="#2f73d0" width={1.6} height={0.55} position={[2.7, 0.5, -2.2]} rotation-x={-0.8} />
+      <NameTag lines={['5හි ගුණාකාර']} colour="#1f7f45" ink="#fff" width={2.9} height={0.66} position={[-2, 0.5, -2.3]} rotation-x={-0.8} />
+      <NameTag lines={['30හි සාධක']} colour="#2459a8" ink="#fff" width={2.9} height={0.66} position={[2, 0.5, -2.3]} rotation-x={-0.8} />
     </>
   )
 }

@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react'
 import type { ThreeElements } from '@react-three/fiber'
 import { paint, write } from './paint'
 
-/** A flat sign with digits or a sum. No Sinhala: that stays in the page. */
+/** A flat sign with digits or a sum. Names in Sinhala go on a NameTag. */
 export default function Plate({ text, colour, width, height, ink = '#fff', ...place }: { text: string; colour: string; width: number; height: number; ink?: string } & ThreeElements['mesh']) {
   const texture = useMemo(() => {
     const [w, h] = [Math.round(width * 200), Math.round(height * 200)]

@@ -85,7 +85,7 @@ export const ODD_EVEN: Level[] = [
   {
     id: '3', page: '191', label: 'ඔත්තේ ද, ඉරට්ට ද?', start: 'හරි දොරටුවට යවමු', title: 'හැම සංඛ්‍යාව ම හරි තැන!', rounds: [64, 1, 100, 27, 332, 99, 448, 56, 7035].map((n): Round => ({
       question: one(choose(`${spaced(n)}?`, [ODD, EVEN], kind(n), 'එකස්ථානයේ ඉලක්කම විතරක් බලන්න', `හරි! අන්තිම ඉලක්කම ${n % 10}යි`)),
-      show: (s) => ({ kind: 'card', number: String(n), tail: 1, gates: { left: '1 3 5 7 9', right: '0 2 4 6 8', gone: s.solved ? (isOdd(n) ? 'left' : 'right') : undefined } }),
+      show: (s) => ({ kind: 'card', number: String(n), tail: 1, gates: { left: '1 3 5 7 9', right: '0 2 4 6 8', names: [ODD, EVEN], gone: s.solved ? (isOdd(n) ? 'left' : 'right') : undefined } }),
     })),
   },
   {

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import NameTag from '../../three/NameTag'
 import Plate from '../../three/Plate'
 import { ball, box, cone, rod, sculpt, smooth, type Part } from '../../three/sculpt'
 import Swarm, { type Item } from '../../three/Swarm'
@@ -80,6 +81,7 @@ export default function MarketScene({ goods, at, quarters, closed }: Props) {
       {goods.map((v, i) => (
         <group key={v.name} position={[stallX(i), 0, 0]}>
           <mesh geometry={crate} material={smooth} position-z={-1.2} castShadow receiveShadow />
+          <NameTag lines={[v.name]} width={2.25} height={0.68} position={[0, 0.95, -1.95]} rotation-x={-0.75} />
           <Plate
             text={i < at ? String(quarterPrice(v)) : '?'} colour={i < at ? '#17693a' : i === at ? '#ffc93c' : '#fff6df'} ink={i < at ? '#fff' : '#12343b'}
             width={1.2} height={0.56} position={[0, 0.3, -0.35]} rotation-x={-0.75}

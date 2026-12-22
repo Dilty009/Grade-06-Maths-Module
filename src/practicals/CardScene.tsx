@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import * as THREE from 'three'
 import DigitTile from '../three/DigitTile'
+import NameTag from '../three/NameTag'
 import Plate from '../three/Plate'
 import { box, rod, sculpt, smooth } from '../three/sculpt'
 import { sparkle } from '../three/Sparkles'
@@ -14,7 +15,7 @@ export interface Card {
   /** Written below the number. */
   notes?: string[]
   /** Two gates, and the one the number has gone through. */
-  gates?: { left: string; right: string; gone?: 'left' | 'right' }
+  gates?: { left: string; right: string; names?: [string, string]; gone?: 'left' | 'right' }
 }
 const COLOURS = ['#c2304f', '#2f73d0', '#2f9e4f', '#8a4fd0', '#d9780f']
 const arch = (colour: string) => sculpt([
@@ -41,6 +42,7 @@ export default function CardScene({ show: { number, tail, notes = [], gates }, c
         <group key={i} position={[i ? 1.95 : -1.95, 0, -1.5]}>
           <mesh geometry={g} material={smooth} castShadow receiveShadow raycast={() => null} />
           <Plate text={i ? gates.right : gates.left} colour={i ? '#ff8a1f' : '#2fae62'} width={1.9} height={0.62} position={[0, 1.95, 0]} rotation-x={-0.5} />
+          {gates.names && <NameTag lines={[gates.names[i]]} width={1.9} height={0.7} position={[0, 2.6, -0.2]} rotation-x={-0.5} />}
         </group>
       ))}
       {digits.map((d, i) => (d === '_' ? <Plate key={i} text="?" colour="#ffd447" ink="#12343b" width={gap * 0.85} height={gap * 0.85} position={[x + (i - (digits.length - 1) / 2) * gap, 0.4, z]} rotation-x={-1} /> : (

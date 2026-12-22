@@ -55,7 +55,10 @@ export default function GaugeRoom({ gauge, practical, onExit, onNext }: { gauge:
   }
   const answer = (option: string, button: Element) => {
     if (task?.kind === 'read') {
-      if (option === num(task.to)) return win(`හරි! ${task.done}`, button)
+      if (option === num(task.to)) {
+        setFound([...found, task.to])
+        return win(`හරි! ${task.done}`, button)
+      }
       slip('බිංදුවේ ඉඳන් ගණන් කරන්න. පහළට නම් සෘණයි')
     } else if (task?.kind === 'ask') {
       if (option === task.right) return win('හරි!', button)
