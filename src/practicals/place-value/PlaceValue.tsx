@@ -5,7 +5,7 @@ import Result from '../../screens/Result'
 import { Stars } from '../../screens/ui'
 import { useApp } from '../../store'
 import Hole from '../../three/Hole'
-import { ACTIVITIES, PLACE_VALUE_CARDS, PLACE_VALUE_DIGITS, PLACE_VALUE_MONEY, PLACE_VALUE_ZONES } from '../catalog'
+import { ACTIVITIES, PLACE_VALUE_CARDS, PLACE_VALUE_DIGITS, PLACE_VALUE_GRID, PLACE_VALUE_MONEY, PLACE_VALUE_ZONES } from '../catalog'
 import Practical from '../Practical'
 import {
   allNumbers, CARD_SETS, digitsOf, EMPTY_SLOTS, makeQuestions, numberFrom, PLACES, PLACE_VALUE, shuffle, starsFor,
@@ -13,6 +13,8 @@ import {
 } from './logic'
 import Digits from './Digits'
 import { DIGITS, MISSIONS } from './missions'
+import { RACES } from './grid'
+import GridRace from './GridRace'
 import Money from './Money'
 import { PURSES } from './money'
 import type { Card } from './Scene'
@@ -24,13 +26,13 @@ const ALL_FOUND = 'නියමයි! සංඛ්‍යා 12 ම හොයා
 
 const Scene = lazy(() => import('./Scene'))
 
-type Open = { activity: 'cards' | 'money' | 'digits' | 'train'; index: number } | null
+type Open = { activity: 'cards' | 'money' | 'digits' | 'train' | 'grid'; index: number } | null
 
 export default function PlaceValue({ onExit }: { onExit(): void }) {
   const [open, setOpen] = useState<Open>(null)
   if (!open) return <Picker onPick={setOpen} onExit={onExit} />
   const { activity, index } = open
-  const count = { cards: CARD_SETS, money: PURSES, digits: MISSIONS, train: CARGOES }[activity].length
+  const count = { cards: CARD_SETS, money: PURSES, digits: MISSIONS, train: CARGOES, grid: RACES }[activity].length
   const shared = {
     onExit: () => setOpen(null),
     onNext: index + 1 < count ? () => setOpen({ activity, index: index + 1 }) : undefined,
@@ -38,6 +40,7 @@ export default function PlaceValue({ onExit }: { onExit(): void }) {
   if (activity === 'cards') return <Group key={index} set={CARD_SETS[index]} {...shared} />
   if (activity === 'money') return <Money key={index} purse={PURSES[index]} {...shared} />
   if (activity === 'train') return <Train key={index} cargo={CARGOES[index]} {...shared} />
+  if (activity === 'grid') return <GridRace key={index} race={RACES[index]} {...shared} />
   return <Digits key={index} mission={MISSIONS[index]} {...shared} />
 }
 
@@ -87,6 +90,12 @@ function Picker({ onPick, onExit }: { onPick(open: Open): void; onExit(): void }
           <h2>සංඛ්‍යා දුම්රිය</h2>
           <p>බිලියන දක්වා ලොකු සංඛ්‍යා කලාප වලට වෙන් කරලා, දුම්රියට පටවලා කියවන්න.</p>
           <div className="levels">{CARGOES.map((cargo, index) => level(PLACE_VALUE_ZONES, cargo.id, cargo.id, { activity: 'train', index }))}</div>
+        </section>
+        <section className="activity violet">
+          <span className="fan tiles" aria-hidden="true"><i>4</i><i /><i>7</i></span>
+          <h2>ඉලක්කම් කොටුවේ තරඟය</h2>
+          <p>කොටුවේ හැංගුණු සංඛ්‍යා ඉබ්බාට කලින් හොයාගන්න.</p>
+          <div className="levels names">{RACES.map((race, index) => level(PLACE_VALUE_GRID, race.id, `${race.size} × ${race.size}`, { activity: 'grid', index }))}</div>
         </section>
       </div>
     </main>

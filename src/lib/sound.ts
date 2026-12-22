@@ -89,6 +89,7 @@ const SOUNDS = {
   rocket: () => tone(500, { type: 'sine', to: 1700, volume: 0.025, length: 0.65 }),
   boom: () => { hiss(1500, 90, 0.32, 0.8); tone(110, { type: 'sine', to: 38, volume: 0.3, length: 0.45 }); hiss(7000, 3500, 0.035, 0.7, 0.18) },
   deal: () => [0, 1, 2, 3].forEach((i) => hiss(900, 3200, 0.06, 0.12, 0.3 + i * 0.13)),
+  horn: () => { for (const at of [0, 0.16]) for (const f of [392, 494]) tone(f, { type: 'square', volume: 0.025, length: 0.12, at }) },
   train: () => {
     for (const at of [0, 0.34]) for (const f of [587, 740]) tone(f, { type: 'square', volume: 0.025, length: at ? 0.6 : 0.24, at })
     for (let i = 0; i < 9; i++) hiss(1400, 300, 0.1, 0.1, 0.3 + i * 0.19 + i * i * 0.006)

@@ -89,7 +89,17 @@ body:has(.page) .universe { display: none; }
 .activity:nth-of-type(2) { animation-delay: .25s; }
 .activity:nth-of-type(3) { animation-delay: .35s; }
 .activity:nth-of-type(4) { animation-delay: .45s; }
+.activity:nth-of-type(5) { animation-delay: .55s; }
 .activity.gold { --c: #c97a08; --soft: #ffefc4; }
+.activity.violet { --c: #6a45b0; --soft: #eae1ff; }
+.violet .tiles i:nth-child(1), .violet .tiles i:nth-child(3) { background: #6a45b0; }
+.violet .tiles i:nth-child(2) { background: #3b4650; }
+.rules { text-align: left; margin: 8px 0; padding-left: 22px; line-height: 1.5; }
+.rules li { margin: 6px 0; }
+/* The table fits the space above the panel, so the panel must not change its height under a sliding finger. */
+.race .bignumber { height: 56px; line-height: 56px; margin: 4px 0; overflow: hidden; white-space: nowrap; }
+.race .bignumber b { line-height: 1.3; }
+.race .message { min-height: 3.2em; }
 .activity.rose { --c: #c2304f; --soft: #ffe1e4; }
 .activity.blue { --c: #2f73d0; --soft: #dcebff; }
 .panel .activity h2 { font: 700 23px/1.25 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; color: color-mix(in srgb, var(--c) 78%, #000); margin: 0 108px 4px 0; min-height: 44px; display: flex; align-items: center; }
@@ -223,8 +233,7 @@ thead th { font-size: 14px; }
 .bignumber b, .bignumber.long { font-size: 44px; }
 .bignumber.long i, .bignumber.long b { font-size: clamp(30px, 8.6vw, 38px); }
 .bignumber.long b { font-size: clamp(25px, 7.6vw, 31px); padding: 0 6px; margin: 0 2px 4px; }
-.activity.rose .levels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-@media (max-width: 420px) { .activity.rose .levels { grid-template-columns: repeat(3, 1fr); } }
+.activity.rose .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .options .right { grid-column: 1 / -1; }
 .options.numbers { grid-template-columns: 1fr; }
 .options.numbers button { min-height: 54px; }
