@@ -13,14 +13,14 @@ npm run build       # site with offline support, in dist/
 npm run build:single  # one HTML file for a preview, in dist-single/
 ```
 
-Without a `.env` file the app runs in trial mode: a sample class, saved only on that device. Do not enter real children's names in trial mode.
+`npm run dev` and `build:single` run in trial mode: a sample class, saved only on that device. `npm run build` uses the real database in `.env.production`. Do not enter real children's names in trial mode.
 
 ## Real logins (Supabase)
 
 1. Create a project at supabase.com.
 2. Install the Supabase CLI, then run `supabase link`, `supabase db push` and `supabase functions deploy manage-students`.
-3. Copy `.env.example` to `.env` and fill in the project URL and the **publishable** key. Never put the secret key in this app.
-4. Build and host `dist/` on any static host. This repository deploys `main` to GitHub Pages (`.github/workflows/deploy.yml`).
+3. In `.env.production`, fill in the project URL and the **publishable** key. Never put the secret key in this app.
+4. Build and host `dist/` on any static host. Vercel builds `main` from this repository with its default Vite settings.
 5. In Supabase, under Authentication > URL Configuration, set the Site URL to the address of the app, so the confirmation email leads back to it.
 
 Teachers sign up with an email address. Children have no email: they log in with a class code, a register number and a 6-digit PIN from the teacher. For a child we store a first name, a number, stars and a self-rating, and nothing else. Removing a child deletes their results too.
