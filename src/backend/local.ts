@@ -1,6 +1,7 @@
+import { L } from '../lang'
 import { readJson, removeKey, writeJson } from '../lib/storage'
 import { mergeAll } from './progress'
-import { SAMPLE_NAMES, sampleProgress } from './sample'
+import { SAMPLE_NAMES, sampleProgress, VISITOR } from './sample'
 import { BackendError, type Backend, type ClassRoom, type Opening, type Progress, type Student, type User } from './types'
 
 // Trial mode: one sample class kept on this device. Not for real children's data.
@@ -53,7 +54,8 @@ export function rehearse(studentId: string, progress: Progress[]) {
 export const localBackend: Backend = {
   trial: true,
   async restore() {
-    return readJson<User | null>(SESSION_KEY, null)
+    const user = readJson<User | null>(SESSION_KEY, null)
+    return user?.role === 'student' && user.name === SAMPLE_NAMES[0] ? { ...user, name: L(user.name, VISITOR) } : user
   },
   async loginStudent(classCode, number, pin) {
     const db = load()
@@ -62,7 +64,7 @@ export const localBackend: Backend = {
     if (!room || !found) throw new BackendError('bad-login')
     const user: User = { role: 'student', id: found.id, name: found.name, number, classCode }
     writeJson(SESSION_KEY, user)
-    return user
+    return (await this.restore())!
   },
   async loginTeacher() {
     writeJson(SESSION_KEY, TEACHER)

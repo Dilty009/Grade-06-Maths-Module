@@ -1,3 +1,4 @@
+import { L } from '../lang'
 import { useEffect, useState } from 'react'
 import { readTold, saveTold } from '../character'
 import { cheer } from '../fx/bus'
@@ -19,7 +20,7 @@ interface Props {
 }
 
 /** The last step of every practical: night falls, the fireworks start, the stars land, and the child says how it felt. */
-export default function Result({ title, practical, part, stars, nextLabel, onNext, onExit, exitLabel = 'ලැයිස්තුවට' }: Props) {
+export default function Result({ title, practical, part, stars, nextLabel, onNext, onExit, exitLabel = L('ලැයිස්තුවට', 'To the list') }: Props) {
   const record = useApp((s) => s.record)
   const [feeling, setFeeling] = useState(0)
   const user = useApp((s) => s.user)
@@ -44,8 +45,8 @@ export default function Result({ title, practical, part, stars, nextLabel, onNex
     <div className="result">
       <h2>{title}</h2>
       <Stars count={stars} big />
-      {gifts.length > 0 && <p className="gift"><i aria-hidden="true">🎁</i><span>අලුත් තෑග්ගක්! <b>{gifts.length > 2 ? `ඇඳුම් සහ දේවල් ${gifts.length}ක්` : gifts.map((g) => g.name).join(', ')}</b> දැන් ඔයාගේ. සිතියමේ "මගේ චරිතය" එකෙන් අඳින්න.</span></p>}
-      <p>මේක කරද්දී ඔයාට දැනුණේ කොහොමද?</p>
+      {gifts.length > 0 && <p className="gift"><i aria-hidden="true">🎁</i><span>{L(<>අලුත් තෑග්ගක්! <b>{gifts.length > 2 ? `ඇඳුම් සහ දේවල් ${gifts.length}ක්` : gifts.map((g) => g.name).join(', ')}</b> දැන් ඔයාගේ. සිතියමේ "මගේ චරිතය" එකෙන් අඳින්න.</>, <>A new gift! <b>{gifts.length > 2 ? `${gifts.length} clothes and other things` : gifts.map((g) => g.name).join(', ')}</b> {gifts.length > 1 ? 'are' : 'is'} yours now. Put {gifts.length > 1 ? 'them' : 'it'} on in “My character” on the map.</>)}</span></p>}
+      <p>{L('මේක කරද්දී ඔයාට දැනුණේ කොහොමද?', 'How did you feel when you were doing this?')}</p>
       <div className="faces">
         {FACES.map((label, i) => (
           <button

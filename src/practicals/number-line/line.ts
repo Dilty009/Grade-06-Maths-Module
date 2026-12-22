@@ -1,3 +1,4 @@
+import { L } from '../../lang'
 /** A stretch of the number line with evenly spaced marks. */
 export interface Line {
   from: number
@@ -28,15 +29,15 @@ export const PONDS: Pond[] = [
   { id: '1', page: 52, line: line(0, 9, 1), asks: [1, 3, 6], order: false },
   {
     id: '2', page: 52, line: line(0, 12, 1), asks: [1, 2, 9, 4, 12, 10], order: false,
-    about: ['🍞 පාන් පිටි 1 kg', '🍚 සීනි 2 kg', '🥔 අර්තාපල් 9 kg', '🎃 වට්ටක්කා 4 kg', '🔥 ගෑස් සිලින්ඩරය 12 kg', '🌾 සහල් 10 kg'],
+    about: [L('🍞 පාන් පිටි 1 kg', '🍞 Wheat flour 1 kg'), L('🍚 සීනි 2 kg', '🍚 Sugar 2 kg'), L('🥔 අර්තාපල් 9 kg', '🥔 Potatoes 9 kg'), L('🎃 වට්ටක්කා 4 kg', '🎃 Pumpkin 4 kg'), L('🔥 ගෑස් සිලින්ඩරය 12 kg', '🔥 Gas cylinder 12 kg'), L('🌾 සහල් 10 kg', '🌾 Rice 10 kg')],
   },
   {
     id: '3', page: 53, line: line(0, 20, 1, 5), asks: [15, 5, 11, 19], order: false,
-    about: ['A කණ්ඩායමට ලකුණු 15', 'B කණ්ඩායමට ලකුණු 5', 'C කණ්ඩායමට ලකුණු 11', 'D කණ්ඩායමට ලකුණු 19'],
+    about: [L('A කණ්ඩායමට ලකුණු 15', 'Team A got 15 marks'), L('B කණ්ඩායමට ලකුණු 5', 'Team B got 5 marks'), L('C කණ්ඩායමට ලකුණු 11', 'Team C got 11 marks'), L('D කණ්ඩායමට ලකුණු 19', 'Team D got 19 marks')],
   },
   {
     id: '4', page: 53, line: line(60, 100, 2, 10), asks: [62, 70, 78, 94, 100], order: false,
-    about: ['🥛 ඉරිදා කිරි ලීටර 62', '🥛 අඟහරුවාදා කිරි ලීටර 70', '🥛 සෙනසුරාදා කිරි ලීටර 78', '🥛 බදාදා සහ සිකුරාදා කිරි ලීටර 94', '🥛 සඳුදා කිරි ලීටර 100'],
+    about: [L('🥛 ඉරිදා කිරි ලීටර 62', '🥛 Sunday: 62 litres of milk'), L('🥛 අඟහරුවාදා කිරි ලීටර 70', '🥛 Tuesday: 70 litres of milk'), L('🥛 සෙනසුරාදා කිරි ලීටර 78', '🥛 Saturday: 78 litres of milk'), L('🥛 බදාදා සහ සිකුරාදා කිරි ලීටර 94', '🥛 Wednesday and Friday: 94 litres of milk'), L('🥛 සඳුදා කිරි ලීටර 100', '🥛 Monday: 100 litres of milk')],
   },
 ]
 

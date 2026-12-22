@@ -1,3 +1,4 @@
+import { L } from '../lang'
 import { useState, type FormEvent } from 'react'
 import { backend } from '../backend'
 import { messageFor } from './Login'
@@ -22,11 +23,11 @@ export default function NewPassword({ onDone }: { onDone(): void }) {
   }
   return (
     <main className="page teacher">
-      <h1>අලුත් password එකක්</h1>
+      <h1>{L('අලුත් password එකක්', 'A new password')}</h1>
       <form className="card" onSubmit={save}>
         <p className="error" role="alert">{error}</p>
         <PasswordField fresh />
-        <button className="main" disabled={busy}>Save කරලා ඇතුළු වෙන්න</button>
+        <button className="main" disabled={busy}>{L('Save කරලා ඇතුළු වෙන්න', 'Save and log in')}</button>
       </form>
     </main>
   )

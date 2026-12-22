@@ -1,3 +1,4 @@
+import { L } from '../../lang'
 import { useState, type ReactNode } from 'react'
 import { ACTIVITIES, ADDING, DIVIDING, MULTIPLYING, SELLING, SHIFTING, SUBTRACTING } from '../catalog'
 import Lesson, { type Section } from '../Lesson'
@@ -15,12 +16,12 @@ import ShiftMachine from './ShiftMachine'
 
 const art = (a: ReactNode, b: ReactNode, c: ReactNode) => <span className="fan tiles" aria-hidden="true"><i>{a}</i><i>{b}</i><i>{c}</i></span>
 const SECTIONS: Section[] = [
-  { id: ADDING, tone: 'green', title: 'එකතු කරමු', about: 'තැටියක 10ක් එකතු වුණාම ඊළඟ ස්ථානයට 1ක් යනවා!', art: art(8, '+', 5) },
-  { id: SUBTRACTING, tone: 'rose', title: 'අඩු කරමු', about: 'මදි වුණොත් වම් පැත්තේ එකක් කඩලා 10ක් ගන්න.', art: art(8, '-', 5) },
-  { id: MULTIPLYING, tone: 'gold', title: 'වෙරළු ගොඩවල්', about: 'ගොඩවල් ලෑල්ලකින් දෙකට බෙදලා, ලොකු ගුණ කිරීම් ලේසි කරගන්න.', art: art(8, '×', 5) },
-  { id: SHIFTING, tone: 'blue', title: '×10 ÷10 යන්ත්‍රය', about: '10, 100, 1 000න් ගුණ කරද්දී සහ බෙදද්දී ඉලක්කම් තැන් මාරු වෙනවා!', art: art(1, 0, 0) },
-  { id: DIVIDING, tone: 'violet', title: 'සමව බෙදමු', about: 'බණ්ඩක්කා, වෙරළු සහ තක්කාලි සමව බෙදන්න.', art: art(8, '÷', 5) },
-  { id: SELLING, tone: 'teal', title: 'එළවළු කඩේ පෝස්ටරය', about: 'බිලෙන් 250 g මිල හොයලා, කඩේට පෝස්ටරයක් හදන්න.', art: art(<Picture kind="carrot" />, <Picture kind="beetroot" />, <Picture kind="redCabbage" />) },
+  { id: ADDING, tone: 'green', title: L('එකතු කරමු', 'Let us add'), about: L('තැටියක 10ක් එකතු වුණාම ඊළඟ ස්ථානයට 1ක් යනවා!', 'When a tray has 10, 1 goes to the next place!'), art: art(8, '+', 5) },
+  { id: SUBTRACTING, tone: 'rose', title: L('අඩු කරමු', 'Let us subtract'), about: L('මදි වුණොත් වම් පැත්තේ එකක් කඩලා 10ක් ගන්න.', 'If there are not enough, open one from the left to get 10.'), art: art(8, '-', 5) },
+  { id: MULTIPLYING, tone: 'gold', title: L('වෙරළු ගොඩවල්', 'Lots of veralu'), about: L('ගොඩවල් ලෑල්ලකින් දෙකට බෙදලා, ලොකු ගුණ කිරීම් ලේසි කරගන්න.', 'Split the lots in two with a plank and make big multiplications easy.'), art: art(8, '×', 5) },
+  { id: SHIFTING, tone: 'blue', title: L('×10 ÷10 යන්ත්‍රය', 'The ×10 ÷10 machine'), about: L('10, 100, 1 000න් ගුණ කරද්දී සහ බෙදද්දී ඉලක්කම් තැන් මාරු වෙනවා!', 'When you multiply or divide by 10, 100 and 1 000, the digits change places!'), art: art(1, 0, 0) },
+  { id: DIVIDING, tone: 'violet', title: L('සමව බෙදමු', 'Let us share equally'), about: L('බණ්ඩක්කා, වෙරළු සහ තක්කාලි සමව බෙදන්න.', 'Divide lady\'s fingers, veralu and tomatoes equally.'), art: art(8, '÷', 5) },
+  { id: SELLING, tone: 'teal', title: L('එළවළු කඩේ පෝස්ටරය', 'The Fresh Market poster'), about: L('බිලෙන් 250 g මිල හොයලා, කඩේට පෝස්ටරයක් හදන්න.', 'Find the price of 250 g from the invoice and make a poster for the shop.'), art: art(<Picture kind="carrot" />, <Picture kind="beetroot" />, <Picture kind="redCabbage" />) },
 ]
 
 export default function Operations({ title, onExit }: { title: string; onExit(): void }) {

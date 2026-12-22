@@ -1,3 +1,4 @@
+import { L } from '../lang'
 import { useMemo, useState, type ReactNode } from 'react'
 import { ACTIVITIES } from './catalog'
 import Lesson, { type Section } from './Lesson'
@@ -30,7 +31,7 @@ function Level<Show>({ level, draw, ...props }: { level: QuizLevel<Show>; draw: 
   const questions = useMemo(() => level.rounds.map((r) => r.question), [level])
   return (
     <Quiz
-      {...props} part={level.id} label={level.label} page={level.page} start={level.start} title={level.title} nextLabel="ඊළඟ එකට" questions={questions}
+      {...props} part={level.id} label={level.label} page={level.page} start={level.start} title={level.title} nextLabel={L("ඊළඟ එකට", 'Next one')} questions={questions}
       scene={(state) => {
         const { show } = level.rounds[state.at]
         return draw(typeof show === 'function' ? (show as (state: QuizState) => Show)(state) : show, `${props.practical}${level.id}-${state.at}`, state.closed)

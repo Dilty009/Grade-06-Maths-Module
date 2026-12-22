@@ -1,3 +1,4 @@
+import { L } from '../../lang'
 import { useState, type ReactNode } from 'react'
 import { ACTIVITIES, BETWEEN, CLINIC, COMPARING, FROG, FROG_BELOW, GAUGE } from '../catalog'
 import Lesson, { type Section } from '../Lesson'
@@ -12,12 +13,12 @@ import { DEEP_PONDS, GAPS, num, PONDS } from './line'
 
 const art = (a: ReactNode, b: ReactNode, c: ReactNode) => <span className="fan tiles" aria-hidden="true"><i>{a}</i><i>{b}</i><i>{c}</i></span>
 const SECTIONS: Section[] = [
-  { id: FROG, tone: 'green', title: 'ගෙම්බාගේ පොකුණ', about: 'ගෙම්බා සංඛ්‍යා රේඛාවේ හරි තැනට පන්නන්න.', art: art('🐸', 5, 6) },
-  { id: GAUGE, tone: 'rose', title: 'රස්නෙයි සීතලයි', about: 'උෂ්ණත්වය බිංදුවටත් වඩා පහළට ගියොත්? සෘණ සංඛ්‍යා හඳුනාගමු.', art: art('☀️', 0, '❄️') },
-  { id: FROG_BELOW, tone: 'blue', title: 'බිංදුවෙන් එහාට', about: 'සෘණ සංඛ්‍යාත් එක්ක පනිමු. පස්සේ කුඩා එකේ ඉඳන් පිළිවෙළට!', art: art(num(-1), 0, 1) },
-  { id: COMPARING, tone: 'violet', title: 'බඩගිනි කිඹුලා', about: 'කිඹුලාගේ කට ඇරෙන්නේ විශාල සංඛ්‍යාවට. < = > තෝරන්න.', art: art(4, '>', 3) },
-  { id: BETWEEN, tone: 'gold', title: 'කොඩි දෙකක් අතර', about: 'නිඛිල දෙකක් අතර තියෙන නිඛිල ඔක්කොම හොයලා මල් පුබුදවන්න.', art: art('🚩', '🪷', '🚩') },
-  { id: CLINIC, tone: 'teal', title: 'සෞඛ්‍ය සායනය', about: 'හිතලු ළමයි 8 දෙනෙක්ගේ අගයන් සංඛ්‍යා රේඛාවේ තියලා, ඒක කියවමු.', art: art(num(-3), 0, '+3') },
+  { id: FROG, tone: 'green', title: L('ගෙම්බාගේ පොකුණ', 'The frog\'s pond'), about: L('ගෙම්බා සංඛ්‍යා රේඛාවේ හරි තැනට පන්නන්න.', 'Make the frog jump to the right place on the number line.'), art: art('🐸', 5, 6) },
+  { id: GAUGE, tone: 'rose', title: L('රස්නෙයි සීතලයි', 'Hot and cold'), about: L('උෂ්ණත්වය බිංදුවටත් වඩා පහළට ගියොත්? සෘණ සංඛ්‍යා හඳුනාගමු.', 'What if the temperature goes below zero? Let us identify negative numbers.'), art: art('☀️', 0, '❄️') },
+  { id: FROG_BELOW, tone: 'blue', title: L('බිංදුවෙන් එහාට', 'Beyond zero'), about: L('සෘණ සංඛ්‍යාත් එක්ක පනිමු. පස්සේ කුඩා එකේ ඉඳන් පිළිවෙළට!', 'Jump on negative numbers too. Then put them in ascending order!'), art: art(num(-1), 0, 1) },
+  { id: COMPARING, tone: 'violet', title: L('බඩගිනි කිඹුලා', 'The hungry crocodile'), about: L('කිඹුලාගේ කට ඇරෙන්නේ විශාල සංඛ්‍යාවට. < = > තෝරන්න.', 'The crocodile opens its mouth towards the larger number. Choose < = >.'), art: art(4, '>', 3) },
+  { id: BETWEEN, tone: 'gold', title: L('කොඩි දෙකක් අතර', 'Between two flags'), about: L('නිඛිල දෙකක් අතර තියෙන නිඛිල ඔක්කොම හොයලා මල් පුබුදවන්න.', 'Find all the integers between two integers and make the flowers open.'), art: art('🚩', '🪷', '🚩') },
+  { id: CLINIC, tone: 'teal', title: L('සෞඛ්‍ය සායනය', 'Health clinic'), about: L('හිතලු ළමයි 8 දෙනෙක්ගේ අගයන් සංඛ්‍යා රේඛාවේ තියලා, ඒක කියවමු.', 'Put the values of 8 made-up students on the number line and read it.'), art: art(num(-3), 0, '+3') },
 ]
 
 export default function NumberLine({ title, onExit }: { title: string; onExit(): void }) {

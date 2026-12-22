@@ -1,10 +1,11 @@
+import { L } from '../../lang'
 export interface Field { id: string; /** Page of the pupils' textbook. */ page: string; across: number; rows: number; story: string }
 
 // Each row is one of the piles of olives (weralu) in the pupils' textbook, which finds 26 × 13 as 26 × 10 and 26 × 3.
 export const FIELDS: Field[] = [
-  { id: '1', page: '33-34', across: 26, rows: 13, story: 'එක ගොඩක වෙරළු ගෙඩි 26යි. ගොඩවල් 13යි. ඔක්කොම කීයද?' },
-  { id: '2', page: '36', across: 83, rows: 18, story: '83 × 18 සුළු කරන්න' },
-  { id: '3', page: '37', across: 138, rows: 22, story: '138 × 22 සුළු කරන්න' },
+  { id: '1', page: '33-34', across: 26, rows: 13, story: L('එක ගොඩක වෙරළු ගෙඩි 26යි. ගොඩවල් 13යි. ඔක්කොම කීයද?', 'There are 26 veralu in a lot. There are 13 lots. How many are there in total?') },
+  { id: '2', page: '36', across: 83, rows: 18, story: L('83 × 18 සුළු කරන්න', 'Simplify 83 × 18') },
+  { id: '3', page: '37', across: 138, rows: 22, story: L('138 × 22 සුළු කරන්න', 'Simplify 138 × 22') },
 ]
 
 export const tensOf = (n: number) => n - (n % 10)

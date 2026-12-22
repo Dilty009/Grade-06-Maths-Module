@@ -1,3 +1,4 @@
+import { L } from './lang'
 /** What a child can wear, and how many stars each thing takes. Stars are only counted, never spent. */
 export interface Item {
   id: string
@@ -19,36 +20,36 @@ export const BOY: Character = { body: 'boy' }
 
 const NONE = (name: string): Item => ({ id: 'none', name, icon: '∅' })
 export const SLOTS: { slot: Slot; name: string; icon: string; items: Item[] }[] = [
-  { slot: 'outfit', name: 'ඇඳුම', icon: '👕', items: [
-    { id: 'uniform', name: 'පාසල් ඇඳුම', icon: '🏫' }, { id: 'tee', name: 'ටී ෂර්ට්', icon: '👕' }, { id: 'sport', name: 'ක්‍රිකට් ඇඳුම', icon: '🏏', stars: 15 }, { id: 'festive', name: 'අවුරුදු ඇඳුම', icon: '🪔', stars: 45 },
-    { id: 'science', name: 'විද්‍යාඥ කබාය', icon: '🔬', stars: 90 }, { id: 'hero', name: 'සුපිරි වීර ඇඳුම', icon: '🦸', stars: 150 }, { id: 'space', name: 'අභ්‍යවකාශ ඇඳුම', icon: '🚀', stars: 220 }, { id: 'royal', name: 'රාජකීය ඇඳුම', icon: '✨', stars: 320 },
+  { slot: 'outfit', name: L('ඇඳුම', 'Outfit'), icon: '👕', items: [
+    { id: 'uniform', name: L('පාසල් ඇඳුම', 'School uniform'), icon: '🏫' }, { id: 'tee', name: L('ටී ෂර්ට්', 'T-shirt'), icon: '👕' }, { id: 'sport', name: L('ක්‍රිකට් ඇඳුම', 'Cricket kit'), icon: '🏏', stars: 15 }, { id: 'festive', name: L('අවුරුදු ඇඳුම', 'New Year outfit'), icon: '🪔', stars: 45 },
+    { id: 'science', name: L('විද්‍යාඥ කබාය', 'Scientist\'s coat'), icon: '🔬', stars: 90 }, { id: 'hero', name: L('සුපිරි වීර ඇඳුම', 'Superhero suit'), icon: '🦸', stars: 150 }, { id: 'space', name: L('අභ්‍යවකාශ ඇඳුම', 'Space suit'), icon: '🚀', stars: 220 }, { id: 'royal', name: L('රාජකීය ඇඳුම', 'Royal robes'), icon: '✨', stars: 320 },
   ] },
-  { slot: 'hat', name: 'හිසට', icon: '🧢', items: [
-    NONE('මුකුත් නැහැ'), { id: 'cap', name: 'තොප්පිය', icon: '🧢', stars: 5 }, { id: 'flowers', name: 'මල් වළල්ල', icon: '🌸', stars: 25 }, { id: 'party', name: 'උත්සව තොප්පිය', icon: '🥳', stars: 60 },
-    { id: 'graduate', name: 'උපාධි තොප්පිය', icon: '🎓', stars: 180 }, { id: 'crown', name: 'ඔටුන්න', icon: '👑', stars: 280 },
-    { id: 'farmer', name: 'ගොවි තොප්පිය', icon: '👒', lesson: 'operations' }, { id: 'bulbs', name: 'බල්බ වැල', icon: '💡', lesson: 'factors' },
+  { slot: 'hat', name: L('හිසට', 'Head'), icon: '🧢', items: [
+    NONE(L('මුකුත් නැහැ', 'Nothing')), { id: 'cap', name: L('තොප්පිය', 'Cap'), icon: '🧢', stars: 5 }, { id: 'flowers', name: L('මල් වළල්ල', 'Flower crown'), icon: '🌸', stars: 25 }, { id: 'party', name: L('උත්සව තොප්පිය', 'Party hat'), icon: '🥳', stars: 60 },
+    { id: 'graduate', name: L('උපාධි තොප්පිය', 'Graduation cap'), icon: '🎓', stars: 180 }, { id: 'crown', name: L('ඔටුන්න', 'Crown'), icon: '👑', stars: 280 },
+    { id: 'farmer', name: L('ගොවි තොප්පිය', 'Farmer\'s hat'), icon: '👒', lesson: 'operations' }, { id: 'bulbs', name: L('බල්බ වැල', 'String of bulbs'), icon: '💡', lesson: 'factors' },
   ] },
-  { slot: 'glasses', name: 'කණ්ණාඩි', icon: '👓', items: [
-    NONE('මුකුත් නැහැ'), { id: 'round', name: 'කණ්ණාඩි', icon: '👓' }, { id: 'sun', name: 'අව් කණ්ණාඩි', icon: '🕶️', stars: 10 }, { id: 'star', name: 'තරු කණ්ණාඩි', icon: '🤩', stars: 75 },
+  { slot: 'glasses', name: L('කණ්ණාඩි', 'Glasses'), icon: '👓', items: [
+    NONE(L('මුකුත් නැහැ', 'Nothing')), { id: 'round', name: L('කණ්ණාඩි', 'Glasses'), icon: '👓' }, { id: 'sun', name: L('අව් කණ්ණාඩි', 'Sunglasses'), icon: '🕶️', stars: 10 }, { id: 'star', name: L('තරු කණ්ණාඩි', 'Star glasses'), icon: '🤩', stars: 75 },
   ] },
-  { slot: 'back', name: 'පිටට', icon: '🎒', items: [
-    { id: 'orange', name: 'තැඹිලි බෑග් එක', icon: '#ff8a3c' }, { id: 'teal', name: 'නිල් බෑග් එක', icon: '#19a7b8' }, NONE('මුකුත් නැහැ'), { id: 'cape', name: 'රතු සළුව', icon: '🦸', stars: 35 },
-    { id: 'wings', name: 'සමනල තටු', icon: '🦋', stars: 120 }, { id: 'jet', name: 'රොකට් බෑග් එක', icon: '🚀', stars: 250 }, { id: 'blocks', name: 'කැට බෑග් එක', icon: '🧊', lesson: 'place-value' },
+  { slot: 'back', name: L('පිටට', 'Back'), icon: '🎒', items: [
+    { id: 'orange', name: L('තැඹිලි බෑග් එක', 'Orange bag'), icon: '#ff8a3c' }, { id: 'teal', name: L('නිල් බෑග් එක', 'Blue bag'), icon: '#19a7b8' }, NONE(L('මුකුත් නැහැ', 'Nothing')), { id: 'cape', name: L('රතු සළුව', 'Red cape'), icon: '🦸', stars: 35 },
+    { id: 'wings', name: L('සමනල තටු', 'Butterfly wings'), icon: '🦋', stars: 120 }, { id: 'jet', name: L('රොකට් බෑග් එක', 'Rocket pack'), icon: '🚀', stars: 250 }, { id: 'blocks', name: L('කැට බෑග් එක', 'Bag of blocks'), icon: '🧊', lesson: 'place-value' },
   ] },
-  { slot: 'friend', name: 'යාළුවා', icon: '🐾', items: [NONE('මුකුත් නැහැ'), { id: 'frog', name: 'පොකුණේ ගෙම්බා', icon: '🐸', lesson: 'number-line' }, { id: 'chick', name: 'කුකුල් පැටියා', icon: '🐥', lesson: 'number-types' }] },
-  { slot: 'hold', name: 'අතට', icon: '✋🏽', items: [NONE('මුකුත් නැහැ'), { id: 'protractor', name: 'රන් කෝණමානය', icon: '📐', lesson: 'angles' }, { id: 'umbrella', name: 'දේදුනු කුඩය', icon: '☂️', lesson: 'estimation' }] },
-  { slot: 'wrist', name: 'මැණික් කටුවට', icon: '⌚', items: [NONE('මුකුත් නැහැ'), { id: 'watch', name: 'දිලිසෙන අත් ඔරලෝසුව', icon: '⌚', lesson: 'time' }] },
-  { slot: 'shoes', name: 'සපත්තු', icon: '👟', items: [
-    { id: 'black', name: 'කළු', icon: '#23262e' }, { id: 'white', name: 'සුදු', icon: '#f3f1ea' }, { id: 'red', name: 'රතු', icon: '#e0403f', stars: 20 }, { id: 'blue', name: 'නිල්', icon: '#2f73d0', stars: 50 }, { id: 'gold', name: 'රන්', icon: '#ffc52e', stars: 200 },
+  { slot: 'friend', name: L('යාළුවා', 'Friend'), icon: '🐾', items: [NONE(L('මුකුත් නැහැ', 'Nothing')), { id: 'frog', name: L('පොකුණේ ගෙම්බා', 'Pond frog'), icon: '🐸', lesson: 'number-line' }, { id: 'chick', name: L('කුකුල් පැටියා', 'Chick'), icon: '🐥', lesson: 'number-types' }] },
+  { slot: 'hold', name: L('අතට', 'Hand'), icon: '✋🏽', items: [NONE(L('මුකුත් නැහැ', 'Nothing')), { id: 'protractor', name: L('රන් කෝණමානය', 'Golden protractor'), icon: '📐', lesson: 'angles' }, { id: 'umbrella', name: L('දේදුනු කුඩය', 'Rainbow umbrella'), icon: '☂️', lesson: 'estimation' }] },
+  { slot: 'wrist', name: L('මැණික් කටුවට', 'Wrist'), icon: '⌚', items: [NONE(L('මුකුත් නැහැ', 'Nothing')), { id: 'watch', name: L('දිලිසෙන අත් ඔරලෝසුව', 'Shining watch'), icon: '⌚', lesson: 'time' }] },
+  { slot: 'shoes', name: L('සපත්තු', 'Shoes'), icon: '👟', items: [
+    { id: 'black', name: L('කළු', 'Black'), icon: '#23262e' }, { id: 'white', name: L('සුදු', 'White'), icon: '#f3f1ea' }, { id: 'red', name: L('රතු', 'Red'), icon: '#e0403f', stars: 20 }, { id: 'blue', name: L('නිල්', 'Blue'), icon: '#2f73d0', stars: 50 }, { id: 'gold', name: L('රන්', 'Gold'), icon: '#ffc52e', stars: 200 },
   ] },
-  { slot: 'hair', name: 'කොණ්ඩය', icon: '💇', items: [
-    { id: 'plaits', name: 'කරල් දෙක', icon: '🎀' }, { id: 'short', name: 'කොට', icon: '👦' }, { id: 'bob', name: 'බොබ්', icon: '👧' }, { id: 'tail', name: 'පෝනි ටේල්', icon: '🐴' }, { id: 'bun', name: 'කොණ්ඩේ බැඳලා', icon: '🧶' }, { id: 'curly', name: 'රැලි', icon: '🌀' }, { id: 'scarf', name: 'හිස් වැස්ම', icon: '🧕' },
+  { slot: 'hair', name: L('කොණ්ඩය', 'Hair'), icon: '💇', items: [
+    { id: 'plaits', name: L('කරල් දෙක', 'Two plaits'), icon: '🎀' }, { id: 'short', name: L('කොට', 'Short'), icon: '👦' }, { id: 'bob', name: L('බොබ්', 'Bob'), icon: '👧' }, { id: 'tail', name: L('පෝනි ටේල්', 'Ponytail'), icon: '🐴' }, { id: 'bun', name: L('කොණ්ඩේ බැඳලා', 'Bun'), icon: '🧶' }, { id: 'curly', name: L('රැලි', 'Curly'), icon: '🌀' }, { id: 'scarf', name: L('හිස් වැස්ම', 'Headscarf'), icon: '🧕' },
   ] },
-  { slot: 'tint', name: 'කොණ්ඩේ පාට', icon: '🎨', items: [
-    { id: '#221a1c', name: 'කළු', icon: '#221a1c' }, { id: '#4a2c20', name: 'දුඹුරු', icon: '#4a2c20' }, { id: '#7a4526', name: 'ලා දුඹුරු', icon: '#7a4526' }, { id: '#2f5bd0', name: 'නිල්', icon: '#2f5bd0', stars: 100 }, { id: '#e0479a', name: 'රෝස', icon: '#e0479a', stars: 135 }, { id: '#7b3fd0', name: 'දම්', icon: '#7b3fd0', stars: 165 },
+  { slot: 'tint', name: L('කොණ්ඩේ පාට', 'Hair colour'), icon: '🎨', items: [
+    { id: '#221a1c', name: L('කළු', 'Black'), icon: '#221a1c' }, { id: '#4a2c20', name: L('දුඹුරු', 'Brown'), icon: '#4a2c20' }, { id: '#7a4526', name: L('ලා දුඹුරු', 'Light brown'), icon: '#7a4526' }, { id: '#2f5bd0', name: L('නිල්', 'Blue'), icon: '#2f5bd0', stars: 100 }, { id: '#e0479a', name: L('රෝස', 'Pink'), icon: '#e0479a', stars: 135 }, { id: '#7b3fd0', name: L('දම්', 'Purple'), icon: '#7b3fd0', stars: 165 },
   ] },
-  { slot: 'skin', name: 'සමේ පාට', icon: '🖐🏽', items: ['#c98d5f', '#e3b08a', '#b0744a', '#8f5a38', '#6d432b'].map((c, i) => ({ id: c, name: `පාට ${i + 1}`, icon: c })) },
-  { slot: 'body', name: 'ළමයා', icon: '🧒', items: [{ id: 'girl', name: 'ගැහැණු ළමයා', icon: '👧🏽' }, { id: 'boy', name: 'පිරිමි ළමයා', icon: '👦🏽' }] },
+  { slot: 'skin', name: L('සමේ පාට', 'Skin colour'), icon: '🖐🏽', items: ['#c98d5f', '#e3b08a', '#b0744a', '#8f5a38', '#6d432b'].map((c, i) => ({ id: c, name: L(`පාට ${i + 1}`, `Colour ${i + 1}`), icon: c })) },
+  { slot: 'body', name: L('ළමයා', 'Child'), icon: '🧒', items: [{ id: 'girl', name: L('ගැහැණු ළමයා', 'Girl'), icon: '👧🏽' }, { id: 'boy', name: L('පිරිමි ළමයා', 'Boy'), icon: '👦🏽' }] },
 ]
 export const itemsOf = (slot: Slot) => SLOTS.find((s) => s.slot === slot)!.items
 

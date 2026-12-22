@@ -1,3 +1,4 @@
+import { L, one as unit } from '../../lang'
 import { lazy, useState } from 'react'
 import { cheer, oops } from '../../fx/bus'
 import { play } from '../../lib/sound'
@@ -10,7 +11,7 @@ import { give, leading, linesOf, openPile, pileOf, quotient, remainder, startSha
 import { COLUMN_COLOUR } from './text'
 
 const ShareScene = lazy(() => import('./ShareScene'))
-const CROP_NAME: Record<Crop, string> = { tomato: 'තක්කාලි', okra: 'බණ්ඩක්කා', olive: 'වෙරළු' }
+const CROP_NAME: Record<Crop, string> = { tomato: L('තක්කාලි', 'tomatoes'), okra: L('බණ්ඩක්කා', 'lady\'s fingers'), olive: L('වෙරළු', 'veralu') }
 
 /** Whether the pile must be opened before anything can be written. */
 const mustOpen = (share: Share) =>
@@ -18,10 +19,10 @@ const mustOpen = (share: Share) =>
 
 function prompt(share: Share) {
   const count = pileOf(share).length
-  const name = [CROP_NAME[share.sharing.crop], 'මලු', 'පෙට්ටි'][share.place]
-  if (share.written) return `හරි! ${name} ${count}ක් ඉතිරියි. ගොඩ ඔබලා ඒවා කඩන්න`
-  if (mustOpen(share)) return `${name} ${count}ක් ${share.sharing.friends}ට බෙදන්න මදි. ගොඩ ඔබලා ඒවා කඩන්න`
-  return `${name} ${count}ක් තියෙනවා. ${share.sharing.each} කීයද?`
+  const name = [CROP_NAME[share.sharing.crop], L('මලු', 'bags'), L('පෙට්ටි', 'crates')][share.place]
+  if (share.written) return L(`හරි! ${name} ${count}ක් ඉතිරියි. ගොඩ ඔබලා ඒවා කඩන්න`, `Correct! ${count} ${count === 1 ? unit(name) : name} left. Tap the pile to open them`)
+  if (mustOpen(share)) return L(`${name} ${count}ක් ${share.sharing.friends}ට බෙදන්න මදි. ගොඩ ඔබලා ඒවා කඩන්න`, `${count} ${count === 1 ? unit(name) : name} ${count === 1 ? 'is' : 'are'} not enough to divide among ${share.sharing.friends}. Tap the pile to open them`)
+  return L(`${name} ${count}ක් තියෙනවා. ${share.sharing.each} කීයද?`, `${count === 1 ? `There is 1 ${unit(name)}` : `There are ${count} ${name}`}. How many for ${share.sharing.each}?`)
 }
 
 /** Sharing from the biggest place down, with the long division of the book written beside it. */
@@ -35,7 +36,7 @@ export default function Divide({ sharing, practical, onExit, onNext }: { sharing
   const stars = farmStars(mistakes)
   const solved = share.place < 0
   const left = remainder(sharing)
-  const result = `${total} ÷ ${friends} = ${quotient(sharing)}${left ? `, ඉතිරි ${left}` : ''}`
+  const result = L(`${total} ÷ ${friends} = ${quotient(sharing)}${left ? `, ඉතිරි ${left}` : ''}`, `${total} ÷ ${friends} = ${quotient(sharing)}${left ? `, remainder ${left}` : ''}`)
 
   const nudge = (text: string, slip = false) => {
     play('wrong')
@@ -46,7 +47,7 @@ export default function Divide({ sharing, practical, onExit, onNext }: { sharing
   const open = () => {
     if (solved) return
     const move = openPile(share)
-    if ('no' in move) return nudge(move.no === 'last' ? 'මේවා කඩන්න බැහැ' : `මුලින් ${sharing.each} කීයද කියලා ලියන්න`)
+    if ('no' in move) return nudge(move.no === 'last' ? L('මේවා කඩන්න බැහැ', 'These cannot be opened') : L(`මුලින් ${sharing.each} කීයද කියලා ලියන්න`, `First write how many for ${sharing.each}`))
     play('found')
     setShare(move.share)
     setMessage(prompt(move.share))
@@ -55,14 +56,14 @@ export default function Divide({ sharing, practical, onExit, onNext }: { sharing
     const move = give(share, digit)
     if ('no' in move) {
       const count = pileOf(share).length
-      if (move.no === 'open') return nudge('මුලින් ගොඩ ඔබලා කඩන්න')
-      return nudge(move.no === 'big' ? `${friends} × ${digit} = ${friends * digit}. තියෙන්නේ ${count}යි, ඒ නිසා මදි` : `${sharing.each} මීට වඩා දෙන්න පුළුවන්. ${count}න් ${friends} ඒවා කීයද?`, true)
+      if (move.no === 'open') return nudge(L('මුලින් ගොඩ ඔබලා කඩන්න', 'First tap the pile to open it'))
+      return nudge(move.no === 'big' ? L(`${friends} × ${digit} = ${friends * digit}. තියෙන්නේ ${count}යි, ඒ නිසා මදි`, `${friends} × ${digit} = ${friends * digit}. There are only ${count}, so that is not enough`) : L(`${sharing.each} මීට වඩා දෙන්න පුළුවන්. ${count}න් ${friends} ඒවා කීයද?`, `You can give more to ${sharing.each}. How many ${friends}s are there in ${count}?`), true)
     }
     setShare(move.share)
     const finished = move.share.place < 0
     play(finished ? 'right' : 'deal')
     cheer(finished ? 2 : 1)
-    setMessage(finished ? `නියමයි! ${sharing.meaning(quotient(sharing))}${left ? `, ඉතිරි ${left}යි` : ''}` : prompt(move.share))
+    setMessage(finished ? L(`නියමයි! ${sharing.meaning(quotient(sharing))}${left ? `, ඉතිරි ${left}යි` : ''}`, `Excellent! ${sharing.meaning(quotient(sharing)).replace(/^e/, 'E')}${left ? `, and ${left} left over` : ''}`) : prompt(move.share))
   }
 
   const length = String(total).length
@@ -75,7 +76,7 @@ export default function Divide({ sharing, practical, onExit, onNext }: { sharing
   return (
     <Practical label={`${total} ÷ ${friends}`} page={sharing.page} onExit={onExit} scene={<ShareScene key={sharing.id} share={share} ready={!solved && mustOpen(share)} onOpen={open} />}>
       {done ? (
-        <Result title={result} practical={practical} part={sharing.id} stars={stars} nextLabel="ඊළඟ බෙදීමට" onNext={onNext} onExit={onExit} />
+        <Result title={result} practical={practical} part={sharing.id} stars={stars} nextLabel={L("ඊළඟ බෙදීමට", 'To the next division')} onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm">
           <h2>{sharing.story}</h2>
@@ -90,11 +91,11 @@ export default function Divide({ sharing, practical, onExit, onNext }: { sharing
           </div>
           <p className="message" role="status"><span key={message}>{message}</span></p>
           {solved ? (
-            <button className="main" onClick={() => { play('tap'); setDone(true); void record({ practical, part: sharing.id, stars, feeling: 0 }) }}>ප්‍රතිඵලය බලමු</button>
+            <button className="main" onClick={() => { play('tap'); setDone(true); void record({ practical, part: sharing.id, stars, feeling: 0 }) }}>{L('ප්‍රතිඵලය බලමු', 'See the result')}</button>
           ) : (
             <>
               <div className="pad">{[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => <button key={n} onClick={() => put(n)}>{n}</button>)}</div>
-              <div className="keys"><button onClick={open}>ගොඩ කඩන්න</button></div>
+              <div className="keys"><button onClick={open}>{L('ගොඩ කඩන්න', 'Open the pile')}</button></div>
             </>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { L } from '../lang'
 import { isValidElement, useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { deal } from '../fx/bus'
 import { play } from '../lib/sound'
@@ -32,9 +33,9 @@ export default function Practical({ label, scene, page, onExit, children }: Prop
   return (
     <div className={finale ? 'practical finale' : 'practical'}>
       <Hole shot="play">
-        <button className="back over" onClick={onExit}>ආපහු</button>
-        {page && !finale && <p className="bookpage">📖 <span>පෙළපොත, </span>පිටුව {page}</p>}
-        {finale && <p className="wishes"><strong>සුබ පැතුම්!</strong><b>{name}</b></p>}
+        <button className="back over" onClick={onExit}>{L('ආපහු', 'Back')}</button>
+        {page && !finale && <p className="bookpage">{L(<>📖 <span>පෙළපොත, </span>පිටුව {page}</>, <>📖 <span>Textbook, </span>page {page}</>)}</p>}
+        {finale && <p className="wishes"><strong>{L('සුබ පැතුම්!', 'Congratulations!')}</strong><b>{name}</b></p>}
       </Hole>
       <section className="panel" aria-label={label}>{children}</section>
     </div>

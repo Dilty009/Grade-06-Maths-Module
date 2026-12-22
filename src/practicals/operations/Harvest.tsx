@@ -1,3 +1,4 @@
+import { L } from '../../lang'
 import { lazy, useState } from 'react'
 import { cheer, oops } from '../../fx/bus'
 import { play } from '../../lib/sound'
@@ -24,14 +25,14 @@ function sumOf(farm: Farm) {
 function why(farm: Farm, reason: Reason) {
   const count = countIn(farm, farm.column)
   const texts: Record<Reason, string> = {
-    few: `මෙතන තියෙන්නේ ${count}යි. 10ක් නැති නිසා ඊළඟ තැටියට යවන්න ඕන නැහැ`,
-    pack: `${count}ක් තියෙනවා. මුලින් තැටිය ඔබලා, 10ක් ඊළඟ තැටියට යවන්න`,
-    open: `${count}න් ${toTake(farm)}ක් අයින් කරන්න බැහැ. වම් පැත්තේ තැටියෙන් එකක් ${farm.job.money ? 'මාරු කරගන්න' : 'කඩන්න'}`,
-    nearer: 'ඊට වඩා ළඟ තැටියකින් එකක් ගන්න පුළුවන්',
-    enough: 'මෙතන ඇති තරම් තියෙනවා. වම් පැත්තෙන් ගන්න ඕන නැහැ',
-    take: `මුලින් දිලිසෙන තැටිය ඔබලා, ${toTake(farm)}ක් අයින් කරන්න`,
-    count: 'ආයේ ගණන් කරන්න. දිලිසෙන තැටියේ දැන් කීයක් තියෙනවද?',
-    other: 'දැන් වැඩ කරන්නේ දිලිසෙන තැටියේ',
+    few: L(`මෙතන තියෙන්නේ ${count}යි. 10ක් නැති නිසා ඊළඟ තැටියට යවන්න ඕන නැහැ`, `There are only ${count} here. That is less than 10, so nothing has to go to the next tray`),
+    pack: L(`${count}ක් තියෙනවා. මුලින් තැටිය ඔබලා, 10ක් ඊළඟ තැටියට යවන්න`, `There are ${count}. First tap the tray to send 10 to the next tray`),
+    open: L(`${count}න් ${toTake(farm)}ක් අයින් කරන්න බැහැ. වම් පැත්තේ තැටියෙන් එකක් ${farm.job.money ? 'මාරු කරගන්න' : 'කඩන්න'}`, `You cannot take ${toTake(farm)} from ${count}. ${farm.job.money ? 'Change' : 'Open'} one from the tray on the left`),
+    nearer: L('ඊට වඩා ළඟ තැටියකින් එකක් ගන්න පුළුවන්', 'You can take one from a tray that is closer'),
+    enough: L('මෙතන ඇති තරම් තියෙනවා. වම් පැත්තෙන් ගන්න ඕන නැහැ', 'There are enough here. You do not need to take from the left'),
+    take: L(`මුලින් දිලිසෙන තැටිය ඔබලා, ${toTake(farm)}ක් අයින් කරන්න`, `First tap the shining tray to take away ${toTake(farm)}`),
+    count: L('ආයේ ගණන් කරන්න. දිලිසෙන තැටියේ දැන් කීයක් තියෙනවද?', 'Count again. How many are on the shining tray now?'),
+    other: L('දැන් වැඩ කරන්නේ දිලිසෙන තැටියේ', 'Now we are working on the shining tray'),
   }
   return texts[reason]
 }
@@ -62,9 +63,9 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
     play(job.sign === '+' || place !== farm.column ? 'found' : 'whoosh')
     cheer(1)
     setFarm(next)
-    if (job.sign === '+') setMessage(`10ක් එකතු වෙලා ${AT_PLACES[farm.column + 1]} 1ක් වුණා! දැන් ඉතිරි ගණන ලියන්න`)
-    else if (place === farm.column) setMessage('දැන් ඉතිරි ගණන ලියන්න')
-    else setMessage(`එකක් ${job.money ? 'මාරු කළාම' : 'කැඩුවාම'} ${AT_PLACES[place - 1]} 10ක් වුණා! ${countIn(next, farm.column) < toTake(next) ? 'තව එක පාරක් කරන්න' : `දැන් ${toTake(next)}ක් අයින් කරන්න`}`)
+    if (job.sign === '+') setMessage(L(`10ක් එකතු වෙලා ${AT_PLACES[farm.column + 1]} 1ක් වුණා! දැන් ඉතිරි ගණන ලියන්න`, `10 came together and became 1 in the ${AT_PLACES[farm.column + 1]}! Now write how many are left here`))
+    else if (place === farm.column) setMessage(L('දැන් ඉතිරි ගණන ලියන්න', 'Now write how many are left'))
+    else setMessage(L(`එකක් ${job.money ? 'මාරු කළාම' : 'කැඩුවාම'} ${AT_PLACES[place - 1]} 10ක් වුණා! ${countIn(next, farm.column) < toTake(next) ? 'තව එක පාරක් කරන්න' : `දැන් ${toTake(next)}ක් අයින් කරන්න`}`, `One became 10 in the ${AT_PLACES[place - 1]}! ${countIn(next, farm.column) < toTake(next) ? 'Do it once more' : `Now take away ${toTake(next)}`}`))
   }
   const put = (digit: number) => {
     const move = writeDigit(farm, digit)
@@ -72,12 +73,12 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
     setFarm(move.farm)
     if (move.farm.column < farm.columns) {
       play('place')
-      setMessage(`හරි! ${sumOf(move.farm)}`)
+      setMessage(L(`හරි! ${sumOf(move.farm)}`, `Correct! ${sumOf(move.farm)}`))
       return
     }
     play('right')
     cheer(2)
-    setMessage(`හරි! ${spaced(resultOf(job))}`)
+    setMessage(L(`හරි! ${spaced(resultOf(job))}`, `Correct! ${spaced(resultOf(job))}`))
   }
   const finish = () => {
     play('tap')
@@ -101,13 +102,13 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
   })
   return (
     <Practical
-      label={job.sign === '+' ? 'එකතු කිරීම' : 'අඩු කිරීම'} page={job.page} onExit={onExit}
+      label={job.sign === '+' ? L('එකතු කිරීම', 'Addition') : L('අඩු කිරීම', 'Subtraction')} page={job.page} onExit={onExit}
       scene={<HarvestScene key={job.id} farm={farm} onTouch={press} />}
     >
       {done ? (
         <Result
           title={`${spaced(job.a)} ${job.sign} ${spaced(job.b)} = ${spaced(resultOf(job))}`} practical={practical} part={job.id} stars={stars}
-          nextLabel="ඊළඟ එකට" onNext={onNext} onExit={onExit}
+          nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit}
         />
       ) : (
         <div className="quiz farm">
@@ -120,11 +121,11 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
             <span className="answer" />{cells('answer', columns.map((place) => farm.digits[place] ?? ''))}
           </div>
           <p className="message" role="status"><span key={message}>{message}</span></p>
-          {solved ? <button className="main" onClick={finish}>ප්‍රතිඵලය බලමු</button> : (
+          {solved ? <button className="main" onClick={finish}>{L('ප්‍රතිඵලය බලමු', 'See the result')}</button> : (
             <div className="pad">{[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => <button key={n} onClick={() => put(n)}>{n}</button>)}</div>
           )}
           {!solved && (
-            <div className="keys">{columns.map((place) => <button key={place} onClick={() => press(place)}>{placeName(place)} තැටිය</button>)}</div>
+            <div className="keys">{columns.map((place) => <button key={place} onClick={() => press(place)}>{L(<>{placeName(place)} තැටිය</>, <>{placeName(place)} tray</>)}</button>)}</div>
           )}
         </div>
       )}

@@ -1,3 +1,4 @@
+import { L } from '../../lang'
 import { lazy, useEffect, useMemo, useState } from 'react'
 import { cheer, oops } from '../../fx/bus'
 import { play } from '../../lib/sound'
@@ -51,7 +52,7 @@ export default function GridRace({ race, onExit, onNext }: { race: Race; onExit(
     cheer(2)
     setFound(run)
     setPhase('found')
-    setMessage(`හරි! ${run.down ? 'උඩ ඉඳන් පහළට' : 'වමේ ඉඳන් දකුණට'} ඉලක්කම් ${run.cells.length}යි`)
+    setMessage(L(`හරි! ${run.down ? 'උඩ ඉඳන් පහළට' : 'වමේ ඉඳන් දකුණට'} ඉලක්කම් ${run.cells.length}යි`, `Correct! ${run.cells.length} digits, from ${run.down ? 'top to bottom' : 'left to right'}`))
   }
   const slide = (from: number, to: number) => {
     const cells = between(from, to, grid.size)
@@ -66,8 +67,8 @@ export default function GridRace({ race, onExit, onNext }: { race: Race; onExit(
     if (run) return answer(run)
     // Not a whole number yet, so it is not counted as a mistake.
     setPicked(NOTHING)
-    setMessage(cells.length < 2 ? 'පළවෙනි ඉලක්කමේ ඉඳන් අන්තිම ඉලක්කමට ඇඟිල්ල අදින්න' : 'සංඛ්‍යාව කළු කොටුවක ඉඳන් ඊළඟ කළු කොටුව දක්වා ම තෝරන්න')
-    if (cells.length > 1 && grid.cells[cells[0]] === 0) setMessage('0න් පටන් ගන්න කොටස් සංඛ්‍යා විදියට ගන්නේ නැහැ')
+    setMessage(cells.length < 2 ? L('පළවෙනි ඉලක්කමේ ඉඳන් අන්තිම ඉලක්කමට ඇඟිල්ල අදින්න', 'Slide your finger from the first digit to the last digit') : L('සංඛ්‍යාව කළු කොටුවක ඉඳන් ඊළඟ කළු කොටුව දක්වා ම තෝරන්න', 'Choose the whole number, from one black square to the next'))
+    if (cells.length > 1 && grid.cells[cells[0]] === 0) setMessage(L('0න් පටන් ගන්න කොටස් සංඛ්‍යා විදියට ගන්නේ නැහැ', 'A part that starts with 0 is not taken as a number'))
   }
   const next = () => {
     play('tap')
@@ -101,25 +102,25 @@ export default function GridRace({ race, onExit, onNext }: { race: Race; onExit(
     >
       {phase === 'done' ? (
         <Result
-          title={late ? 'තරඟය ඉවර කළා!' : 'ඉබ්බාට කලින් දිනුවා!'} practical={PLACE_VALUE_GRID} part={race.id} stars={stars}
-          nextLabel="ඊළඟ තරඟයට" onNext={onNext} onExit={onExit}
+          title={late ? L('තරඟය ඉවර කළා!', 'You finished the race!') : L('ඉබ්බාට කලින් දිනුවා!', 'You beat the tortoise!')} practical={PLACE_VALUE_GRID} part={race.id} stars={stars}
+          nextLabel={L("ඊළඟ තරඟයට", 'To the next race')} onNext={onNext} onExit={onExit}
         />
       ) : phase === 'ready' ? (
         <div className="quiz">
-          <h2>ඉබ්බාට කලින් ඉවර කරන්න!</h2>
+          <h2>{L('ඉබ්බාට කලින් ඉවර කරන්න!', 'Finish before the tortoise!')}</h2>
           <ul className="rules">
-            <li>සංඛ්‍යා කියවන්නේ වමේ ඉඳන් දකුණට, නැත්නම් උඩ ඉඳන් පහළට.</li>
-            <li>සංඛ්‍යාවක් කළු කොටුවක ඉඳන් ඊළඟ කළු කොටුව දක්වා යනවා.</li>
-            <li>මුල් ඉලක්කමේ ඉඳන් අන්තිම ඉලක්කමට ඇඟිල්ල අදින්න.</li>
+            <li>{L('සංඛ්‍යා කියවන්නේ වමේ ඉඳන් දකුණට, නැත්නම් උඩ ඉඳන් පහළට.', 'Read the numbers from left to right or from top to bottom.')}</li>
+            <li>{L('සංඛ්‍යාවක් කළු කොටුවක ඉඳන් ඊළඟ කළු කොටුව දක්වා යනවා.', 'A number goes from one black square to the next.')}</li>
+            <li>{L('මුල් ඉලක්කමේ ඉඳන් අන්තිම ඉලක්කමට ඇඟිල්ල අදින්න.', 'Slide your finger from the first digit to the last digit.')}</li>
           </ul>
-          <p className="message">ප්‍රශ්න {grid.tasks.length}යි, විනාඩි {limit / 60}යි</p>
-          <button className="main" onClick={() => { play('horn'); setPhase('look') }}>තරඟය පටන් ගමු</button>
+          <p className="message">{L(<>ප්‍රශ්න {grid.tasks.length}යි, විනාඩි {limit / 60}යි</>, <>{grid.tasks.length} questions, {limit / 60} minutes</>)}</p>
+          <button className="main" onClick={() => { play('horn'); setPhase('look') }}>{L('තරඟය පටන් ගමු', 'Start the race')}</button>
         </div>
       ) : (
         <div className="quiz race" key={at}>
-          <p className="step">
+          <p className="step">{L(<>
             ප්‍රශ්න {at + 1}/{grid.tasks.length} · {late ? 'ඉබ්බා ගියා, ඒත් දිගට ම කරන්න' : `ඉතිරි කාලය ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`}
-          </p>
+          </>, <>Question {at + 1}/{grid.tasks.length} · {late ? 'The tortoise has finished, but keep going' : `Time left ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`}</>)}</p>
           <h2>{task.ask}</h2>
           <p className={digits.length > 7 ? 'bignumber long' : 'bignumber'}>
             {found
@@ -127,11 +128,11 @@ export default function GridRace({ race, onExit, onNext }: { race: Race; onExit(
               : digits || '…'}
           </p>
           <p className="message" role="status"><span key={message}>{message}</span></p>
-          {phase === 'found' && <button className="main" onClick={next}>{answered === grid.tasks.length ? 'ප්‍රතිඵලය බලමු' : 'ඊළඟ ප්‍රශ්නය'}</button>}
+          {phase === 'found' && <button className="main" onClick={next}>{answered === grid.tasks.length ? L('ප්‍රතිඵලය බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>}
           {phase === 'look' && (
             <div className="keys">
               {grid.runs.map((run) => (
-                <button key={`${run.down}${run.cells[0]}`} onClick={() => answer(run)}>{run.down ? 'පහළට' : 'දකුණට'} {run.number}</button>
+                <button key={`${run.down}${run.cells[0]}`} onClick={() => answer(run)}>{run.down ? L('පහළට', 'Down') : L('දකුණට', 'Across')} {run.number}</button>
               ))}
             </div>
           )}

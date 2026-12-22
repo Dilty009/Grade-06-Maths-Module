@@ -1,3 +1,4 @@
+import { count, L } from '../lang'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { StudentUser } from '../backend/types'
 import { readTold, saveCharacter, saveTold, useCharacter } from '../character'
@@ -60,7 +61,7 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
   return (
     <main className="practical wardrobe">
       <Hole shot="dress">
-        <button className="back over" onClick={onExit}>හරි, යමු</button>
+        <button className="back over" onClick={onExit}>{L('හරි, යමු', 'OK, let us go')}</button>
         <div
           className="turner" aria-hidden="true"
           onPointerDown={(e) => { grip.current = { x: e.clientX, turn: fitting.turn }; e.currentTarget.setPointerCapture(e.pointerId) }}
@@ -69,12 +70,12 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
         />
         <p className="bookpage">★ {stars}</p>
       </Hole>
-      <section className="panel" aria-label="මගේ චරිතය">
-        <h1>මගේ චරිතය</h1>
+      <section className="panel" aria-label={L("මගේ චරිතය", 'My character')}>
+        <h1>{L('මගේ චරිතය', 'My character')}</h1>
         <div className="slots">
           {SLOTS.map((s) => (
             <button key={s.slot} aria-pressed={s.slot === slot} onClick={() => open(s.slot)}>
-              <i aria-hidden="true">{s.icon}</i>{s.name}{s.items.some(isNew) && <b className="fresh" aria-label="අලුත්" />}
+              <i aria-hidden="true">{s.icon}</i>{s.name}{s.items.some(isNew) && <b className="fresh" aria-label={L("අලුත්", 'New')} />}
             </button>
           ))}
         </div>
@@ -86,15 +87,15 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
                 {item.icon.startsWith('#') ? <i className="paint" style={{ background: item.icon }} aria-hidden="true" /> : <i aria-hidden="true">{item.icon}</i>}
                 <span>{item.name}</span>
                 {!has && <b>{item.lesson ? '🎁' : `★ ${item.stars}`}</b>}
-                {isNew(item) && <b className="open">අලුත්!</b>}
+                {isNew(item) && <b className="open">{L('අලුත්!', 'New!')}</b>}
               </button>
             )
           })}
         </div>
         <p className="message" role="status">
-          {trying?.item.lesson ? <span key={trying.item.id}>මේක තියෙන්නේ "{LESSONS.find((l) => l.id === trying.item.lesson)!.title}" දූපතේ නිධන් පෙට්ටියේ. දූපත ඉවර කරලා දිනාගන්න!</span>
-            : trying ? <span key={trying.item.id}>ලස්සනයි නේද? තව තරු {trying.item.stars! - stars}ක් දිනුවාම {trying.item.name} ඔයාගේ!</span>
-            : next ? <span>ඊළඟ තෑග්ග: {next.name}. තව තරු {next.stars! - stars}යි</span> : <span>නියමයි! හැම තෑග්ගක් ම දිනලා ඉවරයි!</span>}
+          {trying?.item.lesson ? <span key={trying.item.id}>{L(<>මේක තියෙන්නේ "{LESSONS.find((l) => l.id === trying.item.lesson)!.title}" දූපතේ නිධන් පෙට්ටියේ. දූපත ඉවර කරලා දිනාගන්න!</>, <>This is in the treasure chest of the island “{LESSONS.find((l) => l.id === trying.item.lesson)!.title}”. Finish the island to win it!</>)}</span>
+            : trying ? <span key={trying.item.id}>{L(<>ලස්සනයි නේද? තව තරු {trying.item.stars! - stars}ක් දිනුවාම {trying.item.name} ඔයාගේ!</>, <>Beautiful, isn't it? Win {count(trying.item.stars! - stars, 'stars')} more and it is yours: {trying.item.name}</>)}</span>
+            : next ? <span>{L(<>ඊළඟ තෑග්ග: {next.name}. තව තරු {next.stars! - stars}යි</>, <>Next gift: {next.name}. {count(next.stars! - stars, 'stars')} to go</>)}</span> : <span>{L('නියමයි! හැම තෑග්ගක් ම දිනලා ඉවරයි!', 'Excellent! You have won all the gifts!')}</span>}
         </p>
       </section>
     </main>

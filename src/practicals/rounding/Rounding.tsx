@@ -1,3 +1,4 @@
+import { L, pageBefore } from '../../lang'
 import { lazy, useMemo, useState, type ReactNode } from 'react'
 import { ACTIVITIES, ESTIMATE_SEEDS, ESTIMATE_SIGHTS, ROUND_HUNDREDS, ROUND_RAIN, ROUND_TENS } from '../catalog'
 import Lesson, { type Section } from '../Lesson'
@@ -14,7 +15,7 @@ const SightScene = lazy(() => import('./SightScene'))
 function Seeds(props: LevelProps) {
   return (
     <Quiz
-      {...props} part="1" label="බීජ නිමානය" page="133-135" start="ඔක්කොම බීජ එකින් එක ගණන් කරන්න ඕන නැහැ" title="බීජ ගණන නිමානය කළා!" nextLabel="ඊළඟ එකට" questions={seedQuestions}
+      {...props} part="1" label={L("බීජ නිමානය", 'Estimating seeds')} page={pageBefore('133-135')} start={L("ඔක්කොම බීජ එකින් එක ගණන් කරන්න ඕන නැහැ", 'You do not have to count all the seeds one by one')} title={L("බීජ ගණන නිමානය කළා!", 'You estimated the seeds!')} nextLabel={L("ඊළඟ එකට", 'Next one')} questions={seedQuestions}
       scene={({ at, step, closed }) => <SeedScene key={`seed${at}`} at={at} step={step} closed={closed} />}
     />
   )
@@ -25,7 +26,7 @@ function Look({ index, ...props }: { index: number } & LevelProps) {
   const questions = useMemo(() => [question], [question])
   return (
     <Quiz
-      {...props} part={id} label={label} page={page} start="පොඩි කොටසක් ගණන් කරලා, මුළු ගණන හොයමු" title="එකින් එක ගණන් නොකර ම හෙව්වා!" nextLabel="ඊළඟ එකට" questions={questions}
+      {...props} part={id} label={label} page={page} start={L("පොඩි කොටසක් ගණන් කරලා, මුළු ගණන හොයමු", 'Count a small section and estimate the total')} title={L("එකින් එක ගණන් නොකර ම හෙව්වා!", 'You estimated it without counting one by one!')} nextLabel={L("ඊළඟ එකට", 'Next one')} questions={questions}
       scene={({ step, closed }) => <SightScene key={sight} sight={sight} step={step} closed={closed} />}
     />
   )
@@ -35,7 +36,7 @@ function Rain(props: LevelProps) {
   const [goals, setGoals] = useState<Record<number, number>>({})
   return (
     <Quiz
-      {...props} part="1" label="වැස්ස එනවා!" page="138-140" start="කුඩයක් නැහැ! ළඟ ම තැනට දුවමු" title="තෙමෙන්නේ නැතුව බේරුණා!" nextLabel="ඊළඟ එකට" questions={RAIN}
+      {...props} part="1" label={L("වැස්ස එනවා!", 'Here comes the rain!')} page={pageBefore('138-140')} start={L("කුඩයක් නැහැ! ළඟ ම තැනට දුවමු", 'No umbrella! Run to the nearest place')} title={L("තෙමෙන්නේ නැතුව බේරුණා!", 'You are safe from the rain!')} nextLabel={L("ඊළඟ එකට", 'Next one')} questions={RAIN}
       onAnswer={(at, _, given) => { if (typeof given === 'string') setGoals({ ...goals, [at]: PLACES.indexOf(given) * 10 }) }}
       scene={({ at, solved, closed }) => (at < WALKS.length
         ? <RainScene key={`rain${at}`} walked={WALKS[at]} goal={goals[at] ?? null} closed={closed} />
@@ -50,8 +51,8 @@ function Hills({ level, unit, ...props }: { level: RoundLevel; unit: number } & 
   const questions = useMemo(() => level.rounds.map((r) => r.question), [level])
   return (
     <Quiz
-      {...props} part={level.id} label={level.label} page={level.page} questions={questions} title={`ආසන්න ${unit}ට වටැයුවා!`} nextLabel="ඊළඟ එකට"
-      start="බෝලය පෙරළෙන්නේ ළඟ ම ගුණාකාරයට. හරි මැද නම් ඉස්සරහට"
+      {...props} part={level.id} label={level.label} page={level.page} questions={questions} title={L(`ආසන්න ${unit}ට වටැයුවා!`, `You rounded off to the nearest ${unit}!`)} nextLabel={L("ඊළඟ එකට", 'Next one')}
+      start={L("බෝලය පෙරළෙන්නේ ළඟ ම ගුණාකාරයට. හරි මැද නම් ඉස්සරහට", 'The ball rolls to the nearest multiple. From the middle it goes forward')}
       scene={({ at, step, solved, closed }) => {
         const { hill, open } = level.rounds[at]
         const all = open || solved
@@ -65,11 +66,11 @@ function Hills({ level, unit, ...props }: { level: RoundLevel; unit: number } & 
 
 const art = (a: ReactNode, b: ReactNode, c: ReactNode) => <span className="fan tiles" aria-hidden="true"><i>{a}</i><i>{b}</i><i>{c}</i></span>
 const SECTIONS: Section[] = [
-  { id: ESTIMATE_SEEDS, tone: 'green', title: 'බීජ කීයක් විතරද?', about: 'එක කෝප්පයක් ගණන් කරලා, මුළු මල්ලේ ම බීජ ගණන කියන්න.', art: art('🌱', '×', '🥤') },
-  { id: ESTIMATE_SIGHTS, tone: 'gold', title: 'බැලූ බැල්මට කීයද?', about: 'තෙල් බැරලය, වෙසක් කූඩු, පොල් වත්ත, රථ ගාල. පොඩි කොටසකින් මුළු ගණන හොයන්න.', art: art('🛢️', '🌴', '🚗') },
-  { id: ROUND_RAIN, tone: 'blue', title: 'වැස්සට දුවමු', about: 'පාරේ යද්දී වැස්සක්! ළඟ ම ගොඩනැගිල්ල මොකක්ද?', art: art('🌧️', '🏃', '🏫') },
-  { id: ROUND_TENS, tone: 'rose', title: 'ආසන්න 10ට පෙරළෙමු', about: 'කන්දේ බෝලය අතහැරියාම, පෙරළෙන්නේ ළඟ ම දහයට.', art: art(30, '34', 40) },
-  { id: ROUND_HUNDREDS, tone: 'violet', title: 'ආසන්න 100ට පෙරළෙමු', about: 'කැටේ රු. 682යි. බැංකුවට දාන්නේ කීයද?', art: art(600, '682', 700) },
+  { id: ESTIMATE_SEEDS, tone: 'green', title: L('බීජ කීයක් විතරද?', 'About how many seeds?'), about: L('එක කෝප්පයක් ගණන් කරලා, මුළු මල්ලේ ම බීජ ගණන කියන්න.', 'Count one cup and estimate the seeds in the whole bag.'), art: art('🌱', '×', '🥤') },
+  { id: ESTIMATE_SIGHTS, tone: 'gold', title: L('බැලූ බැල්මට කීයද?', 'How many, at a glance?'), about: L('තෙල් බැරලය, වෙසක් කූඩු, පොල් වත්ත, රථ ගාල. පොඩි කොටසකින් මුළු ගණන හොයන්න.', 'The oil barrel, lanterns, coconut estate and car park. Find the total from a small section.'), art: art('🛢️', '🌴', '🚗') },
+  { id: ROUND_RAIN, tone: 'blue', title: L('වැස්සට දුවමු', 'Run from the rain'), about: L('පාරේ යද්දී වැස්සක්! ළඟ ම ගොඩනැගිල්ල මොකක්ද?', 'It starts to rain on the way! Which is the nearest building?'), art: art('🌧️', '🏃', '🏫') },
+  { id: ROUND_TENS, tone: 'rose', title: L('ආසන්න 10ට පෙරළෙමු', 'Roll to the nearest 10'), about: L('කන්දේ බෝලය අතහැරියාම, පෙරළෙන්නේ ළඟ ම දහයට.', 'Let go of the ball on the hill, and it rolls to the nearest ten.'), art: art(30, '34', 40) },
+  { id: ROUND_HUNDREDS, tone: 'violet', title: L('ආසන්න 100ට පෙරළෙමු', 'Roll to the nearest 100'), about: L('කැටේ රු. 682යි. බැංකුවට දාන්නේ කීයද?', 'There is Rs. 682 in the till. How much should be deposited in the bank?'), art: art(600, '682', 700) },
 ]
 
 export default function Rounding({ title, onExit }: { title: string; onExit(): void }) {

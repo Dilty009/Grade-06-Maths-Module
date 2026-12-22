@@ -1,3 +1,4 @@
+import { L } from '../../lang'
 import type { Crop } from './goods'
 
 export interface Sharing {
@@ -16,21 +17,21 @@ export interface Sharing {
 }
 
 const plain = (id: string, page: string, total: number, friends: number): Sharing =>
-  ({ id, page, total, friends, crop: 'tomato', story: `${total} ÷ ${friends} බෙදන්න`, each: 'එක තැටියකට', meaning: (n) => `එක තැටියකට ${n}යි` })
+  ({ id, page, total, friends, crop: 'tomato', story: L(`${total} ÷ ${friends} බෙදන්න`, `Divide ${total} ÷ ${friends}`), each: L('එක තැටියකට', 'each tray'), meaning: (n) => L(`එක තැටියකට ${n}යි`, `${n} on each tray`) })
 export const SHARINGS: Sharing[] = [
   {
-    id: '1', page: '38', total: 27, friends: 3, crop: 'okra', each: 'එක් කෙනෙකුට', meaning: (n) => `එක් කෙනෙකුට ${n}යි`,
-    story: 'බණ්ඩක්කා කරල් 27ක් නදීරා, යස්මින් සහ ගනේෂ්ට සමව බෙදන්න',
+    id: '1', page: '38', total: 27, friends: 3, crop: 'okra', each: L('එක් කෙනෙකුට', 'each person'), meaning: (n) => L(`එක් කෙනෙකුට ${n}යි`, `each person gets ${n}`),
+    story: L('බණ්ඩක්කා කරල් 27ක් නදීරා, යස්මින් සහ ගනේෂ්ට සමව බෙදන්න', 'Divide 27 lady\'s fingers equally among Nadeera, Yasmin and Ganesh'),
   },
   plain('2', '26', 96, 8),
   {
     // Rows of three: everyone takes one from each tray.
-    id: '3', page: '26', total: 64, friends: 3, crop: 'olive', each: 'එක තැටියකට', meaning: (n) => `${n} දෙනෙකුට දෙන්න පුළුවන්`,
-    story: 'වෙරළු ගෙඩි 64ක් එක් අයෙකුට 3 බැගින්. තැටි 3න් එක ගානේ දුන්නොත් කී දෙනෙකුටද?',
+    id: '3', page: '26', total: 64, friends: 3, crop: 'olive', each: L('එක තැටියකට', 'each tray'), meaning: (n) => L(`${n} දෙනෙකුට දෙන්න පුළුවන්`, `${n} friends can get veralu`),
+    story: L('වෙරළු ගෙඩි 64ක් එක් අයෙකුට 3 බැගින්. තැටි 3න් එක ගානේ දුන්නොත් කී දෙනෙකුටද?', '64 veralu fruits are divided within a group of friends. Each one receives 3. If one comes from each of 3 trays, how many friends get veralu?'),
   },
   {
-    id: '4', page: '38', total: 195, friends: 15, crop: 'tomato', each: 'එක තැටියකට', meaning: (n) => `පැකට් ${n}යි`,
-    story: 'තක්කාලි 195ක් 15 බැගින් පැකට් කරමු. තැටි 15න් එක ගානේ ගත්තොත් පැකට් කීයද?',
+    id: '4', page: '38', total: 195, friends: 15, crop: 'tomato', each: L('එක තැටියකට', 'each tray'), meaning: (n) => L(`පැකට් ${n}යි`, `${n} packets`),
+    story: L('තක්කාලි 195ක් 15 බැගින් පැකට් කරමු. තැටි 15න් එක ගානේ ගත්තොත් පැකට් කීයද?', '195 tomatoes are made into packets of 15. If one comes from each of 15 trays, how many packets can be made?'),
   },
   plain('5', '40', 308, 11),
 ]

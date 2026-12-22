@@ -1,14 +1,15 @@
+import { L } from '../../lang'
 /** A place on the table: x to the right, z towards the child. */
 export type Spot = [number, number]
 
 export type Kind = 'acute' | 'right' | 'obtuse' | 'straight' | 'reflex'
 /** Names, and the colours in which the pupils' textbook has each kind painted (p. 87). */
 export const KINDS: Record<Kind, { name: string; colour: string }> = {
-  acute: { name: 'සුළු කෝණය', colour: '#2f73d0' },
-  right: { name: 'ඍජු කෝණය', colour: '#e2332b' },
-  obtuse: { name: 'මහා කෝණය', colour: '#2f9e4f' },
-  straight: { name: 'සරල කෝණය', colour: '#2b3440' },
-  reflex: { name: 'පරාවර්ත කෝණය', colour: '#8a4fb5' },
+  acute: { name: L('සුළු කෝණය', 'acute angle'), colour: '#2f73d0' },
+  right: { name: L('ඍජු කෝණය', 'right angle'), colour: '#e2332b' },
+  obtuse: { name: L('මහා කෝණය', 'obtuse angle'), colour: '#2f9e4f' },
+  straight: { name: L('සරල කෝණය', 'straight angle'), colour: '#2b3440' },
+  reflex: { name: L('පරාවර්ත කෝණය', 'reflex angle'), colour: '#8a4fb5' },
 }
 export const KIND_LIST = Object.keys(KINDS) as Kind[]
 export const kindNamed = (name: string) => KIND_LIST.find((k) => KINDS[k].name === name)!

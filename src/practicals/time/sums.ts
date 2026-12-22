@@ -1,20 +1,21 @@
+import { L } from '../../lang'
 export type Pair = [number, number]
 export interface TimeSum { a: Pair; b: Pair; story?: string }
 export interface SumLevel { id: string; page: string; sign: '+' | '-'; big: string; small: string; per: number; sums: TimeSum[] }
-const hours = { big: 'පැය', small: 'මිනිත්තු', per: 60 }
-const minutes = { big: 'මිනිත්තු', small: 'තත්පර', per: 60 }
-const days = { big: 'දින', small: 'පැය', per: 24 }
+const hours = { big: L('පැය', 'hours'), small: L('මිනිත්තු', 'minutes'), per: 60 }
+const minutes = { big: L('මිනිත්තු', 'minutes'), small: L('තත්පර', 'seconds'), per: 60 }
+const days = { big: L('දින', 'days'), small: L('පැය', 'hours'), per: 24 }
 
 // pp. 124-127, with the two examples that the book works out first.
 export const TIME_SUMS: SumLevel[] = [
-  { id: '1', page: '124-125', sign: '+', ...hours, sums: [{ a: [2, 30], b: [1, 25] }, { a: [3, 50], b: [1, 45] }, { a: [4, 15], b: [1, 25] }, { a: [12, 35], b: [3, 45] }, { a: [1, 15], b: [0, 20], story: 'විනුදිගේ පියා ගෙදර එන්න දුම්රියෙන් පැය 1යි මිනිත්තු 15ක්, පයින් මිනිත්තු 20ක් ආවා. ඔක්කොම කොච්චර වෙලාද?' }] },
+  { id: '1', page: '124-125', sign: '+', ...hours, sums: [{ a: [2, 30], b: [1, 25] }, { a: [3, 50], b: [1, 45] }, { a: [4, 15], b: [1, 25] }, { a: [12, 35], b: [3, 45] }, { a: [1, 15], b: [0, 20], story: L('විනුදිගේ පියා ගෙදර එන්න දුම්රියෙන් පැය 1යි මිනිත්තු 15ක්, පයින් මිනිත්තු 20ක් ආවා. ඔක්කොම කොච්චර වෙලාද?', 'Vinudi\'s father travels 1 hour and 15 minutes by train and another 20 minutes on foot to return home. How much time does it take?') }] },
   { id: '2', page: '125', sign: '+', ...minutes, sums: [{ a: [15, 5], b: [10, 50] }, { a: [28, 12], b: [21, 55] }] },
   { id: '3', page: '125', sign: '+', ...days, sums: [{ a: [5, 5], b: [10, 8] }, { a: [15, 12], b: [11, 18] }] },
 ]
 export const TIME_DIFFERENCES: SumLevel[] = [
-  { id: '1', page: '126-127', sign: '-', ...hours, sums: [{ a: [4, 40], b: [1, 25] }, { a: [6, 25], b: [2, 45] }, { a: [4, 35], b: [1, 25] }, { a: [12, 35], b: [3, 40] }] },
-  { id: '2', page: '127', sign: '-', ...minutes, sums: [{ a: [58, 21], b: [21, 54] }, { a: [38, 55], b: [11, 30] }, { a: [60, 0], b: [8, 45], story: 'පෙ.ව. 7.00 ඉඳන් 8.00 වෙනකල් අධ්‍යාපනික වැඩසටහනක්. හදිසි පුවතකට මිනිත්තු 8යි තත්පර 45ක් ගියා. වැඩසටහන පෙන්නුවේ කොච්චර වෙලාද?' }] },
-  { id: '3', page: '127', sign: '-', ...days, sums: [{ a: [5, 7], b: [1, 2] }, { a: [30, 15], b: [15, 18] }] },
+  { id: '1', page: L('126-127', '126'), sign: '-', ...hours, sums: [{ a: [4, 40], b: [1, 25] }, { a: [6, 25], b: [2, 45] }, { a: [4, 35], b: [1, 25] }, { a: [12, 35], b: [3, 40] }] },
+  { id: '2', page: L('127', '126-127'), sign: '-', ...minutes, sums: [{ a: [58, 21], b: [21, 54] }, { a: [38, 55], b: [11, 30] }, { a: [60, 0], b: [8, 45], story: L('පෙ.ව. 7.00 ඉඳන් 8.00 වෙනකල් අධ්‍යාපනික වැඩසටහනක්. හදිසි පුවතකට මිනිත්තු 8යි තත්පර 45ක් ගියා. වැඩසටහන පෙන්නුවේ කොච්චර වෙලාද?', 'A TV educational programme is telecast from 7.00 a.m. to 8.00 a.m. A breaking news took 8 minutes and 45 seconds of it. How long was the programme telecast?') }] },
+  { id: '3', page: L('127', '126'), sign: '-', ...days, sums: [{ a: [5, 7], b: [1, 2] }, { a: [30, 15], b: [15, 18] }] },
 ]
 
 /** One full big unit moves between the columns. */

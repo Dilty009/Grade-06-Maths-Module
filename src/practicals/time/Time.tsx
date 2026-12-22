@@ -1,3 +1,4 @@
+import { L } from '../../lang'
 import { useState, type ReactNode } from 'react'
 import { ACTIVITIES, TIME_ADD, TIME_CLOCK, TIME_DATE, TIME_DAY, TIME_ELAPSED, TIME_GLASS, TIME_SUBTRACT } from '../catalog'
 import Lesson, { type Section } from '../Lesson'
@@ -10,13 +11,13 @@ import Track from './Track'
 
 const art = (a: ReactNode, b: ReactNode, c: ReactNode) => <span className="fan tiles" aria-hidden="true"><i>{a}</i><i>{b}</i><i>{c}</i></span>
 const SECTIONS: Section[] = [
-  { id: TIME_CLOCK, tone: 'gold', title: 'ටික් ටික් ඔරලෝසුව', about: 'කටු තුනේ වැඩ හොයලා, තත්පරයට ම වේලාව කියවන්න.', art: art('🕙', 60, '⏱️') },
-  { id: TIME_GLASS, tone: 'blue', title: 'පැය වීදුරු', about: 'තත්පර, මිනිත්තු, පැය, දින. වැලි ගොඩ වීදුරුවලට පුරවලා ඒකක මාරු කරන්න.', art: art('⏳', '=', 60) },
-  { id: TIME_DAY, tone: 'rose', title: 'ඉර නැගලා, හඳ පායලා', about: 'ඉර ඇදලා දවසේ වරු දෙක හොයන්න. පස්සේ පැය 24 ඔරලෝසුව.', art: art('🌅', '24', '🌙') },
-  { id: TIME_DATE, tone: 'green', title: 'දිනය ලියමු', about: 'වර්ෂය, මාසය, දිනය. ලෝකේ ම තේරෙන විදියට ලියන්න.', art: art('Y', 'M', 'D') },
-  { id: TIME_ELAPSED, tone: 'teal', title: 'කොච්චර වෙලා ගියාද?', about: 'පාසල් දවස, චෙස් තරගය, සහ විරාම ඔරලෝසුවෙන් මනින මීටර් 100.', art: art('♟️', '⏱️', '🏃') },
-  { id: TIME_ADD, tone: 'violet', title: 'කාලය එකතු කරමු', about: '60ක් එකතු වුණාම මොකද වෙන්නේ? අලුත් පැය වීදුරුවක්!', art: art('⏳', '+', '⏳') },
-  { id: TIME_SUBTRACT, tone: 'gold', title: 'කාලය අඩු කරමු', about: 'මිනිත්තු මදි නම් පැයක් කඩලා 60ක් ගන්න.', art: art('⏳', '−', '⏳') },
+  { id: TIME_CLOCK, tone: 'gold', title: L('ටික් ටික් ඔරලෝසුව', 'Tik Tik Tik, the clock'), about: L('කටු තුනේ වැඩ හොයලා, තත්පරයට ම වේලාව කියවන්න.', 'Find out what the three hands do, and read the time to the second.'), art: art('🕙', 60, '⏱️') },
+  { id: TIME_GLASS, tone: 'blue', title: L('පැය වීදුරු', 'Hourglasses'), about: L('තත්පර, මිනිත්තු, පැය, දින. වැලි ගොඩ වීදුරුවලට පුරවලා ඒකක මාරු කරන්න.', 'Seconds, minutes, hours, days. Fill the sand into hourglasses to change the units.'), art: art('⏳', '=', 60) },
+  { id: TIME_DAY, tone: 'rose', title: L('ඉර නැගලා, හඳ පායලා', 'The sun and the moon'), about: L('ඉර ඇදලා දවසේ වරු දෙක හොයන්න. පස්සේ පැය 24 ඔරලෝසුව.', 'Move the sun to find the two periods of the day. Then the 24 - hour clock.'), art: art('🌅', '24', '🌙') },
+  { id: TIME_DATE, tone: 'green', title: L('දිනය ලියමු', 'Let us write the date'), about: L('වර්ෂය, මාසය, දිනය. ලෝකේ ම තේරෙන විදියට ලියන්න.', 'Year, month, date. Write it in the standard form that the whole world understands.'), art: art('Y', 'M', 'D') },
+  { id: TIME_ELAPSED, tone: 'teal', title: L('කොච්චර වෙලා ගියාද?', 'How much time has elapsed?'), about: L('පාසල් දවස, චෙස් තරගය, සහ විරාම ඔරලෝසුවෙන් මනින මීටර් 100.', 'The school day, the chess tournament, and 100 metres with a stopwatch.'), art: art('♟️', '⏱️', '🏃') },
+  { id: TIME_ADD, tone: 'violet', title: L('කාලය එකතු කරමු', 'Addition of time'), about: L('60ක් එකතු වුණාම මොකද වෙන්නේ? අලුත් පැය වීදුරුවක්!', 'What happens when there are 60? A new hourglass!'), art: art('⏳', '+', '⏳') },
+  { id: TIME_SUBTRACT, tone: 'gold', title: L('කාලය අඩු කරමු', 'Subtraction of time'), about: L('මිනිත්තු මදි නම් පැයක් කඩලා 60ක් ගන්න.', 'If there are not enough minutes, open one hour to get 60.'), art: art('⏳', '−', '⏳') },
 ]
 
 export default function Time({ title, onExit }: { title: string; onExit(): void }) {

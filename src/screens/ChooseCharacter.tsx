@@ -1,3 +1,4 @@
+import { L } from '../lang'
 import { useEffect, useRef, useState } from 'react'
 import type { StudentUser } from '../backend/types'
 import { saveCharacter, type Character } from '../character'
@@ -7,8 +8,8 @@ import Hole from '../three/Hole'
 import { useWorld } from '../three/world'
 
 const CHOICES: { body: Character['body']; label: string }[] = [
-  { body: 'girl', label: 'ගැහැණු ළමයා' },
-  { body: 'boy', label: 'පිරිමි ළමයා' },
+  { body: 'girl', label: L('ගැහැණු ළමයා', 'Girl') },
+  { body: 'boy', label: L('පිරිමි ළමයා', 'Boy') },
 ]
 
 /** Shown once, after the first login on a device. The child picks who they are in the game. */
@@ -35,8 +36,8 @@ export default function ChooseCharacter({ user, onDone }: { user: StudentUser; o
     <main className="login">
       <Hole shot="choose" />
       <div className="sheet">
-        <h1>{user.name}, ඔයා කවුද?</h1>
-        <p className="lead">දූපතේ සෙල්ලම් කරන්න ඔයාගේ චරිතය තෝරගන්න. ඊට පස්සේ ඇඳුම්, කොණ්ඩේ ඔයා ම හදාගන්න.</p>
+        <h1>{L(<>{user.name}, ඔයා කවුද?</>, <>{user.name}, who are you?</>)}</h1>
+        <p className="lead">{L('දූපතේ සෙල්ලම් කරන්න ඔයාගේ චරිතය තෝරගන්න. ඊට පස්සේ ඇඳුම්, කොණ්ඩේ ඔයා ම හදාගන්න.', 'Choose your character to play on the islands. Then you can choose the clothes and the hair yourself.')}</p>
         <div className="choices">
           {CHOICES.map(({ body, label }) => <button key={body} aria-pressed={chosen === body} onClick={() => choose(body)}>{label}</button>)}
         </div>

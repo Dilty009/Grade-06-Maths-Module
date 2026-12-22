@@ -1,8 +1,9 @@
+import { L } from '../../lang'
 export interface Shift { n: number; op: '×' | '÷'; by: 10 | 100 | 1000; story?: string }
 export interface Machine { id: string; /** Page of the pupils' textbook. */ page: string; tasks: Shift[] }
 
 const by = (op: Shift['op'], ...sums: [number, Shift['by'], string?][]): Shift[] => sums.map(([n, times, story]) => ({ n, op, by: times, story }))
-const olives = (price: number, count: string) => `වෙරළු අච්චාරු ගෙඩියක් රු. ${price}යි. ගෙඩි ${count}ක් කීයද?`
+const olives = (price: number, count: string) => L(`වෙරළු අච්චාරු ගෙඩියක් රු. ${price}යි. ගෙඩි ${count}ක් කීයද?`, `One pickled veralu costs Rs. ${price}. What is the price of ${count}?`)
 
 export const MACHINES: Machine[] = [
   { id: '1', page: '35', tasks: by('×', [4, 10, olives(4, '10')], [3, 100, olives(3, '100')], [2, 1000, olives(2, '1 000')], [3, 1000]) },

@@ -1,3 +1,4 @@
+import { L } from '../lang'
 import { useEffect } from 'react'
 import type { StudentUser } from '../backend/types'
 import type { Standing } from '../countries'
@@ -39,22 +40,22 @@ export default function Passport({ user, standing, fresh, onClose }: { user: Stu
   const every = standing.every((s) => s.won)
   return (
     <div className="veil">
-      <section className="passport" role="dialog" aria-modal="true" aria-label="පාස්පෝට් එක">
+      <section className="passport" role="dialog" aria-modal="true" aria-label={L("පාස්පෝට් එක", 'Passport')}>
         <header>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3.500 3 3.500 15 0 18M12 3c-3.500 3-3.500 15 0 18" /></svg>
-          <div><small>ගණිත ලෝකයේ පාස්පෝට් එක</small><h2>{user.name}</h2></div>
+          <div><small>{L('ගණිත ලෝකයේ පාස්පෝට් එක', 'Passport of the World of Maths')}</small><h2>{user.name}</h2></div>
         </header>
         <ul>
           {standing.map(({ country, won, done, of }, i) => (
             <li key={country.id} className={won ? (fresh === i ? 'stamped fresh-stamp' : 'stamped') : ''}>
               <span>{won ? <Stamp index={i} won={won.updatedAt} /> : <i>?</i>}</span>
               <strong>{country.name}</strong>
-              <small>{won ? 'ඉවරයි!' : done === of ? 'අවසන් අභියෝගය ඉතුරුයි' : `මට්ටම් ${done}/${of}`}</small>
+              <small>{won ? L('ඉවරයි!', 'Finished!') : done === of ? L('අවසන් අභියෝගය ඉතුරුයි', 'The final challenge is left') : L(`මට්ටම් ${done}/${of}`, `Levels ${done}/${of}`)}</small>
             </li>
           ))}
         </ul>
-        {every && <p className="notice">රටවල් {standing.length} ම දිනුවා! ඔයා ගණිත ලෝකයේ ගවේෂකයෙක්.</p>}
-        <button className="main" autoFocus onClick={() => { play('tap'); onClose() }}>{fresh !== null && !every ? 'ගමන දිගට ම යමු' : 'හරි'}</button>
+        {every && <p className="notice">{L(<>රටවල් {standing.length} ම දිනුවා! ඔයා ගණිත ලෝකයේ ගවේෂකයෙක්.</>, <>You won all {standing.length} countries! You are an explorer of the World of Maths.</>)}</p>}
+        <button className="main" autoFocus onClick={() => { play('tap'); onClose() }}>{fresh !== null && !every ? L('ගමන දිගට ම යමු', 'Continue the journey') : L('හරි', 'OK')}</button>
       </section>
     </div>
   )

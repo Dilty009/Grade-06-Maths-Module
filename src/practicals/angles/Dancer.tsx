@@ -1,3 +1,4 @@
+import { an, L } from '../../lang'
 import { lazy, useMemo, useState } from 'react'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
@@ -14,7 +15,7 @@ const SPOTS = Object.entries(DANCER)
 
 /** Points are joined in the order of their letters, and the figure's angles are sorted. */
 export default function Dancer({ practical, onExit, onNext }: LevelProps) {
-  const round = useRound(practical, '1', 'A තිත ඔබලා පටන් ගන්න')
+  const round = useRound(practical, '1', L('A තිත ඔබලා පටන් ගන්න', 'Tap point A to start'))
   const [joined, setJoined] = useState(0)
   const [name, setName] = useState('')
   const [at, setAt] = useState(-1)
@@ -24,13 +25,13 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
 
   const tap = (letter: string) => {
     if (whole || ORDER.slice(0, joined).includes(letter)) return
-    if (letter !== ORDER[joined]) return round.slip(`ඒක ${letter}. දැන් ඕන ${ORDER[joined]}`)
+    if (letter !== ORDER[joined]) return round.slip(L(`ඒක ${letter}. දැන් ඕන ${ORDER[joined]}`, `That is ${letter}. Now you need ${ORDER[joined]}`))
     const count = joined + 1
     setJoined(count)
-    if (count === ORDER.length) return round.hit('අනේ, නටන කෙනෙක්! එයාට නමක් දෙන්න')
-    if (count === CHAINS[0].length) return round.hit('අත් දෙක හරි! දැන් H ඉඳන් N දක්වා')
+    if (count === ORDER.length) return round.hit(L('අනේ, නටන කෙනෙක්! එයාට නමක් දෙන්න', 'Look, a dancer! Give it a name'))
+    if (count === CHAINS[0].length) return round.hit(L('අත් දෙක හරි! දැන් H ඉඳන් N දක්වා', 'The arms are ready! Now from H up to N'))
     play('place')
-    round.say(`හරි! දැන් ${ORDER[count]}`)
+    round.say(L(`හරි! දැන් ${ORDER[count]}`, `Correct! Now ${ORDER[count]}`))
   }
   const lines = useMemo(() => CHAINS.flatMap((chain) => [...chain].slice(1).flatMap((letter, i) => (ORDER.indexOf(letter) < joined ? [{ a: DANCER[chain[i]], b: DANCER[letter] }] : []))), [joined])
   const angle = at >= 0 ? DANCER_ANGLES[at] : undefined
@@ -41,11 +42,11 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
     if (last) return round.finish()
     setAt(at + 1)
     setRight(false)
-    round.say(at < 0 ? 'කහ පාට කෝණය බලන්න' : ' ')
+    round.say(at < 0 ? L('කහ පාට කෝණය බලන්න', 'Look at the yellow angle') : ' ')
   }
   return (
     <Practical
-      label="නටන රූපය" page="92-93" onExit={onExit}
+      label={L("නටන රූපය", 'The funny figure')} page="92-93" onExit={onExit}
       scene={(
         <DancerScene
           key="dancer" lines={lines} marks={marks} closed={round.done} dancing={whole && at < 0}
@@ -60,26 +61,26 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
       )}
     >
       {round.done ? (
-        <Result title={name.trim() ? `${name.trim()} හැදුවා!` : 'නටන රූපය හැදුවා!'} practical={practical} part="1" stars={round.stars} nextLabel="ඊළඟ එකට" onNext={onNext} onExit={onExit} />
+        <Result title={name.trim() ? L(`${name.trim()} හැදුවා!`, `You made ${name.trim()}!`) : L('නටන රූපය හැදුවා!', 'You made the dancer!')} practical={practical} part="1" stars={round.stars} nextLabel={L("ඊළඟ එකට", 'Next one')} onNext={onNext} onExit={onExit} />
       ) : !whole ? (
         <div className="quiz farm">
-          <h2>අකුරු පිළිවෙළට තිත් යා කරන්න</h2>
+          <h2>{L('අකුරු පිළිවෙළට තිත් යා කරන්න', 'Join the points in the order of the letters')}</h2>
           <Message round={round} />
           <div className="keys">{SPOTS.map(([letter]) => <button key={letter} onClick={() => tap(letter)}>{letter}</button>)}</div>
         </div>
       ) : !angle ? (
         <div className="quiz farm">
-          <h2>රූපයට නමක් දෙන්න</h2>
+          <h2>{L('රූපයට නමක් දෙන්න', 'Give the figure a name')}</h2>
           <Message round={round} />
-          <input className="naming" value={name} maxLength={20} placeholder="නම" aria-label="රූපයේ නම" onChange={(e) => setName(e.target.value)} />
-          <button className="main" onClick={next}>කෝණ හොයමු</button>
+          <input className="naming" value={name} maxLength={20} placeholder={L("නම", 'Name')} aria-label={L("රූපයේ නම", 'Name of the figure')} onChange={(e) => setName(e.target.value)} />
+          <button className="main" onClick={next}>{L('කෝණ හොයමු', 'Find the angles')}</button>
         </div>
       ) : (
         <div className="quiz farm letters" key={at}>
-          <p className="step">කෝණය {at + 1}/{DANCER_ANGLES.length}</p>
-          <h2>{hat(angle.letters)}{angle.reflex ? ' පරාවර්ත' : ''} අයිති මොන වර්ගයටද?</h2>
+          <p className="step">{L(<>කෝණය {at + 1}/{DANCER_ANGLES.length}</>, <>Angle {at + 1}/{DANCER_ANGLES.length}</>)}</p>
+          <h2>{L(<>{hat(angle.letters)}{angle.reflex ? ' පරාවර්ත' : ''} අයිති මොන වර්ගයටද?</>, <>Which type of angle is {hat(angle.letters)}{angle.reflex ? ' reflex' : ''}?</>)}</h2>
           <Message round={round} />
-          {right ? <Next last={last} onClick={next} /> : <Ask options={NAMES} right={kind!.name} hint={KIND_HINT} praise={`හරි! ${kind!.name}ක්`} round={round} onRight={() => setRight(true)} />}
+          {right ? <Next last={last} onClick={next} /> : <Ask options={NAMES} right={kind!.name} hint={KIND_HINT} praise={L(`හරි! ${kind!.name}ක්`, `Correct! ${an(kind!.name)}`)} round={round} onRight={() => setRight(true)} />}
         </div>
       )}
     </Practical>

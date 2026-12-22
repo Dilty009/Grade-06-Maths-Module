@@ -1,14 +1,15 @@
+import { L } from '../../lang'
 /** Number zones, from the right: each holds three places. */
 export const ZONES = [
-  { name: 'ඒකක කලාපය', scale: '', colour: '#2563c9' },
-  { name: 'දහස් කලාපය', scale: 'දහස්', colour: '#d8343c' },
-  { name: 'මිලියන කලාපය', scale: 'මිලියන', colour: '#1f9350' },
-  { name: 'බිලියන කලාපය', scale: 'බිලියන', colour: '#ee7a12' },
+  { name: L('ඒකක කලාපය', 'units zone'), scale: '', colour: '#2563c9' },
+  { name: L('දහස් කලාපය', 'thousands zone'), scale: L('දහස්', 'thousand'), colour: '#d8343c' },
+  { name: L('මිලියන කලාපය', 'millions zone'), scale: L('මිලියන', 'million'), colour: '#1f9350' },
+  { name: L('බිලියන කලාපය', 'billions zone'), scale: L('බිලියන', 'billion'), colour: '#ee7a12' },
 ]
 /** The twelve places, from the right, as "in the ... place". */
 export const AT_PLACES = [
-  'එකස්ථානයේ', 'දහයස්ථානයේ', 'සියස්ථානයේ', 'දහස්ථානයේ', 'දස දහස්ථානයේ', 'සිය දහස්ථානයේ',
-  'මිලියනස්ථානයේ', 'දස මිලියනස්ථානයේ', 'සිය මිලියනස්ථානයේ', 'බිලියනස්ථානයේ', 'දස බිලියනස්ථානයේ', 'සිය බිලියනස්ථානයේ',
+  L('එකස්ථානයේ', 'ones place'), L('දහයස්ථානයේ', 'tens place'), L('සියස්ථානයේ', 'hundreds place'), L('දහස්ථානයේ', 'thousands place'), L('දස දහස්ථානයේ', 'ten thousands place'), L('සිය දහස්ථානයේ', 'hundred thousands place'),
+  L('මිලියනස්ථානයේ', 'millions place'), L('දස මිලියනස්ථානයේ', 'ten millions place'), L('සිය මිලියනස්ථානයේ', 'hundred millions place'), L('බිලියනස්ථානයේ', 'billions place'), L('දස බිලියනස්ථානයේ', 'ten billions place'), L('සිය බිලියනස්ථානයේ', 'hundred billions place'),
 ]
 
 export interface Cargo {
@@ -28,12 +29,12 @@ export interface Cargo {
 
 // Numbers from the pupils' textbook, from five digits up to twelve.
 export const CARGOES: Cargo[] = [
-  { id: '1', page: 9, number: 43582, about: 'ඉලක්කම් 5ක සංඛ්‍යාවක්', words: ['හතළිස් තුන්', 'පන්සිය අසූ දෙක'], zone: 1, place: 2 },
-  { id: '2', page: 10, number: 3954871, about: 'ඉලක්කම් 7ක සංඛ්‍යාවක්', words: ['තුන්', 'නවසිය පනස් හතර', 'අටසිය හැත්තෑ එක'], zone: 2, place: 5 },
-  { id: '3', page: 14, number: 1305552, about: 'කළුතර දිස්ත්‍රික්කයේ ජනගහනය, 2024', words: ['එක්', 'තුන්සිය පන්', 'පන්සිය පනස් දෙක'], zone: 1, place: 6 },
-  { id: '4', page: 14, number: 2374461, about: 'කොළඹ දිස්ත්‍රික්කයේ ජනගහනය, 2024', words: ['දෙ', 'තුන්සිය හැත්තෑ හතර', 'හාරසිය හැට එක'], zone: 0, place: 4 },
-  { id: '5', page: 11, number: 1444885630, about: 'චීනයේ ජනගහනය, 2021', words: ['එක්', 'හාරසිය හතළිස් හතර', 'අටසිය අසූ පන්', 'හයසිය තිහ'], zone: 3, place: 9 },
-  { id: '6', page: 12, number: 425837525620, about: 'ඉලක්කම් 12ක දැවැන්ත සංඛ්‍යාවක්', words: ['හාරසිය විසිපන්', 'අටසිය තිස්හත්', 'පන්සිය විසිපන්', 'හයසිය විස්ස'], zone: 2, place: 8 },
+  { id: '1', page: 9, number: 43582, about: L('ඉලක්කම් 5ක සංඛ්‍යාවක්', 'A number with 5 digits'), words: [L('හතළිස් තුන්', 'forty three'), L('පන්සිය අසූ දෙක', 'five hundred eighty two')], zone: 1, place: 2 },
+  { id: '2', page: 10, number: 3954871, about: L('ඉලක්කම් 7ක සංඛ්‍යාවක්', 'A number with 7 digits'), words: [L('තුන්', 'three'), L('නවසිය පනස් හතර', 'nine hundred fifty four'), L('අටසිය හැත්තෑ එක', 'eight hundred and seventy one')], zone: 2, place: 5 },
+  { id: '3', page: 14, number: 1305552, about: L('කළුතර දිස්ත්‍රික්කයේ ජනගහනය, 2024', 'Population of the Kalutara district, 2024'), words: [L('එක්', 'one'), L('තුන්සිය පන්', 'three hundred five'), L('පන්සිය පනස් දෙක', 'five hundred fifty two')], zone: 1, place: 6 },
+  { id: '4', page: 14, number: 2374461, about: L('කොළඹ දිස්ත්‍රික්කයේ ජනගහනය, 2024', 'Population of the Colombo district, 2024'), words: [L('දෙ', 'two'), L('තුන්සිය හැත්තෑ හතර', 'three hundred seventy four'), L('හාරසිය හැට එක', 'four hundred sixty one')], zone: 0, place: 4 },
+  { id: '5', page: 11, number: 1444885630, about: L('චීනයේ ජනගහනය, 2021', 'Population of China, 2021'), words: [L('එක්', 'one'), L('හාරසිය හතළිස් හතර', 'four hundred forty four'), L('අටසිය අසූ පන්', 'eight hundred eighty five'), L('හයසිය තිහ', 'six hundred thirty')], zone: 3, place: 9 },
+  { id: '6', page: 12, number: 425837525620, about: L('ඉලක්කම් 12ක දැවැන්ත සංඛ්‍යාවක්', 'A giant number with 12 digits'), words: [L('හාරසිය විසිපන්', 'four hundred twenty five'), L('අටසිය තිස්හත්', 'eight hundred thirty seven'), L('පන්සිය විසිපන්', 'five hundred twenty five'), L('හයසිය විස්ස', 'six hundred and twenty')], zone: 2, place: 8 },
 ]
 
 export const digitsOfCargo = (cargo: Cargo) => [...String(cargo.number)].map(Number)

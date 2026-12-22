@@ -1,6 +1,6 @@
 # 6 ශ්‍රේණිය ගණිතය
 
-Grade 6 maths practicals (Sri Lanka, Sinhala medium) as 3D activities in the browser. Works on phones and computers, and offline after the first load.
+Grade 6 maths practicals (Sri Lanka, Sinhala and English medium) as 3D activities in the browser. Works on phones and computers, and offline after the first load.
 
 ## Run
 
@@ -36,6 +36,20 @@ Before merging the countries to `main`, apply `supabase/migrations/2026122400000
 ## Countries
 
 Each module of the textbook is a country (`src/countries.ts`), its lessons are islands. A country opens when the final challenge of the one before is won, or when the teacher opens it for a child or the class. The final challenge opens when every level of the country is done, with any number of stars. Inside a country the islands open one after the other, each when every level of the one before is finished; a country opened by the teacher has all its lesson islands open. Each finished island gives a treasure chest with one thing for the child's character (`lesson` in `src/wardrobe.ts`); the right to it comes from the saved results, not from the device. The final's questions are in `src/practicals/final/pool.ts`: 8 are asked, and 6 right at the first try open the gate. A country where a child has already played never closes.
+
+## Mediums
+
+A child chooses Sinhala or English medium when logging in, and can change it later with the button on the map. The choice stays on the device (`g6.medium`); lessons, levels and results are the same in both, so no stars are lost. The teacher's page is always in Sinhala.
+
+Both versions are written where they are used: `L('සිංහල', 'English')` from `src/lang.ts`. It works for texts, page numbers and examples alike. The medium is fixed while the app is open, and changing it loads the app again. Every new text needs both; `src/english.test.ts` fails if Sinhala is left in the English lessons.
+
+The English side follows the English medium textbook, not a translation: its terms ("ones place", "digital index", "round off"), names and page numbers. Where the books differ:
+
+- Module 3 up to p. 186: the English book is one page earlier (`pageBefore`).
+- p. 7: Ajith also has a Rs. 50 note. The digits the English book asks for Nipun and Ajith are not in their amounts, so the app asks the digits of the Sinhala book.
+- p. 103 repeats 300 seconds where the Sinhala book has 3600. p. 118 has March 8 for March 18.
+- p. 166 says the bulbs light "2 times per second"; its table shows every 2 seconds, which the app uses.
+- p. 176 leaves out 405. p. 184 asks for the multiples of 32, the Sinhala book for its factors.
 
 ## Layout
 

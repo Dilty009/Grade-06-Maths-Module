@@ -1,3 +1,4 @@
+import { L } from '../../lang'
 import { lazy, type ReactNode } from 'react'
 import { KIND_ODD, KIND_PRIME, KIND_SHAPE, PATTERN } from '../catalog'
 import Trays from '../factors/Trays'
@@ -14,10 +15,10 @@ const WordScene = lazy(() => import('./WordScene'))
 
 const art = (a: ReactNode, b: ReactNode, c: ReactNode) => <span className="fan tiles" aria-hidden="true"><i>{a}</i><i>{b}</i><i>{c}</i></span>
 const SECTIONS: Section[] = [
-  { id: KIND_ODD, tone: 'blue', title: 'ඔත්තේ ද, ඉරට්ට ද?', about: 'තිත් යුගල කරලා, පාරේ පුවරු කියවලා, මැකුණු ඉලක්කම හොයන්න.', art: art(1, '🚗', 2) },
-  { id: KIND_PRIME, tone: 'gold', title: 'ප්‍රථමක සහ සංයුත', about: 'බිත්තර ඇසුරුම් හදලා, කොටුවකට හදන්න බැරි සංඛ්‍යා දඩයම් කරන්න.', art: art('🥚', 7, '🔍') },
-  { id: KIND_SHAPE, tone: 'rose', title: 'හැඩ හදන සංඛ්‍යා', about: 'උද්‍යානේ ගල් අතුරලා, සමචතුරස්‍ර සහ ත්‍රිකෝණ සංඛ්‍යා හොයාගන්න.', art: art('◼', 9, '▲') },
-  { id: PATTERN, tone: 'violet', title: 'සංඛ්‍යා රටා', about: 'සලිතාගේ කැටය, සාරියේ පබළු, PVC බට, රහස් වචන තුනක්.', art: art('📿', '…', '🔤') },
+  { id: KIND_ODD, tone: 'blue', title: L('ඔත්තේ ද, ඉරට්ට ද?', 'Odd or even?'), about: L('තිත් යුගල කරලා, පාරේ පුවරු කියවලා, මැකුණු ඉලක්කම හොයන්න.', 'Pair the dots, read the road signs and find the deleted digit.'), art: art(1, '🚗', 2) },
+  { id: KIND_PRIME, tone: 'gold', title: L('ප්‍රථමක සහ සංයුත', 'Prime and composite'), about: L('බිත්තර ඇසුරුම් හදලා, කොටුවකට හදන්න බැරි සංඛ්‍යා දඩයම් කරන්න.', 'Pack eggs, and hunt for the numbers that cannot be packed in a rectangle.'), art: art('🥚', 7, '🔍') },
+  { id: KIND_SHAPE, tone: 'rose', title: L('හැඩ හදන සංඛ්‍යා', 'Numbers that make shapes'), about: L('උද්‍යානේ ගල් අතුරලා, සමචතුරස්‍ර සහ ත්‍රිකෝණ සංඛ්‍යා හොයාගන්න.', 'Lay paving blocks in the garden and discover square and triangular numbers.'), art: art('◼', 9, '▲') },
+  { id: PATTERN, tone: 'violet', title: L('සංඛ්‍යා රටා', 'Number patterns'), about: L('සලිතාගේ කැටය, සාරියේ පබළු, PVC බට, රහස් වචන තුනක්.', 'Salitha\'s till, beads on a saree, PVC pipes and three secret words.'), art: art('📿', '…', '🔤') },
 ]
 
 function draw(show: Show, turn: string, closed: boolean) {

@@ -1,3 +1,4 @@
+import { L } from '../../lang'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Country } from '../../countries'
 import { cheer, oops } from '../../fx/bus'
@@ -24,7 +25,7 @@ function Challenge({ country, turn, onExit, onAgain }: { country: Country; turn:
   const [lamps, setLamps] = useState<Lamp[]>([])
   const [slipped, setSlipped] = useState(false)
   const [solved, setSolved] = useState(false)
-  const [message, setMessage] = useState(`ලාම්පු ${NEEDED}ක් පත්තු කරලා දොර අරිමු`)
+  const [message, setMessage] = useState(L(`ලාම්පු ${NEEDED}ක් පත්තු කරලා දොර අරිමු`, `Light ${NEEDED} lamps to open the gate`))
   const [stage, setStage] = useState<'asking' | 'opening' | 'won' | 'lost'>('asking')
   const timer = useRef(0)
   useEffect(() => {
@@ -45,7 +46,7 @@ function Challenge({ country, turn, onExit, onAgain }: { country: Country; turn:
     hit(text, size = 2, from) {
       play(size === 2 ? 'right' : 'found')
       cheer(slipped ? 1 : 2, from)
-      setMessage(slipped ? `${text} මේ ලාම්පුව නම් පත්තු වුණේ නැහැ` : text)
+      setMessage(slipped ? L(`${text} මේ ලාම්පුව නම් පත්තු වුණේ නැහැ`, `${text.replace(/[^!.]$/, '$&.')} But this lamp did not light up`) : text)
       setSolved(true)
       setLamps([...lamps, slipped ? 'out' : 'lit'])
     },
@@ -71,21 +72,21 @@ function Challenge({ country, turn, onExit, onAgain }: { country: Country; turn:
   const { step, page, board, angle } = trials[at]
   return (
     <Practical
-      label="අවසන් අභියෝගය" page={stage === 'asking' ? page : undefined} onExit={onExit}
+      label={L("අවසන් අභියෝගය", 'Final challenge')} page={stage === 'asking' ? page : undefined} onExit={onExit}
       scene={<GateScene key={`final-${country.number}-${turn}`} lamps={lamps} board={stage === 'asking' ? board : undefined} angle={stage === 'asking' ? angle : undefined} open={stage === 'opening'} closed={stage === 'won'} />}
     >
-      {stage === 'won' ? <Result title={`${country.name} රට දිනුවා!`} practical={country.final} part="1" stars={stars} nextLabel="" onExit={onExit} exitLabel="සිතියමට යමු" />
-        : stage === 'opening' ? <div className="quiz farm"><h2>ලාම්පු {lit}ක් පත්තු වුණා. දොර ඇරෙනවා!</h2></div>
+      {stage === 'won' ? <Result title={L(`${country.name} රට දිනුවා!`, `You won ${country.name}!`)} practical={country.final} part="1" stars={stars} nextLabel="" onExit={onExit} exitLabel={L("සිතියමට යමු", 'Go to the map')} />
+        : stage === 'opening' ? <div className="quiz farm"><h2>{L(<>ලාම්පු {lit}ක් පත්තු වුණා. දොර ඇරෙනවා!</>, <>{lit} lamps are lit. The gate is opening!</>)}</h2></div>
         : stage === 'lost' ? (
           <div className="quiz farm">
-            <h2>තව පොඩ්ඩයි!</h2>
-            <p className="message">ලාම්පු {lit}ක් පත්තු වුණා. දොර අරින්න {NEEDED}ක් ඕන. අලුත් ප්‍රශ්න ටිකකින් දැන් ම ආයේ බලමු.</p>
-            <button className="main" onClick={() => { play('tap'); onAgain() }}>ආයේ උත්සාහ කරමු</button>
-            <button className="quiet" onClick={onExit}>පාඩම් ටිකක් බලලා එන්නම්</button>
+            <h2>{L('තව පොඩ්ඩයි!', 'Almost there!')}</h2>
+            <p className="message">{L(<>ලාම්පු {lit}ක් පත්තු වුණා. දොර අරින්න {NEEDED}ක් ඕන. අලුත් ප්‍රශ්න ටිකකින් දැන් ම ආයේ බලමු.</>, <>{lit} {lit === 1 ? 'lamp is' : 'lamps are'} lit. You need {NEEDED} to open the gate. Try again now with some new questions.</>)}</p>
+            <button className="main" onClick={() => { play('tap'); onAgain() }}>{L('ආයේ උත්සාහ කරමු', 'Try again')}</button>
+            <button className="quiet" onClick={onExit}>{L('පාඩම් ටිකක් බලලා එන්නම්', 'I will look at the lessons first')}</button>
           </div>
         ) : (
           <div className="quiz farm" key={at}>
-            <p className="step">ප්‍රශ්න {at + 1}/{ASKED} · ලාම්පු {lit}/{NEEDED}</p>
+            <p className="step">{L(<>ප්‍රශ්න {at + 1}/{ASKED} · ලාම්පු {lit}/{NEEDED}</>, <>Question {at + 1}/{ASKED} · Lamps {lit}/{NEEDED}</>)}</p>
             <h2>{step.ask}</h2>
             <Message round={round} />
             {solved ? <Next last={at + 1 === ASKED} onClick={next} />

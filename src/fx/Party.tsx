@@ -1,3 +1,4 @@
+import { L } from '../lang'
 import { useEffect, useRef, useState } from 'react'
 import { still } from '../lib/motion'
 import { play } from '../lib/sound'
@@ -5,7 +6,7 @@ import { view } from '../three/world'
 import { onMoment } from './bus'
 
 const COLOURS = ['#ff4d6d', '#ffc93c', '#2fbf71', '#2f8bff', '#ff8a3c', '#c86bff', '#19c9c9']
-const PRAISE = ['නියමයි!', 'සුපිරි!', 'හරියට ම හරි!', 'ඔයා දක්ෂයි!', 'මරු!']
+const PRAISE = [L('නියමයි!', 'Excellent!'), L('සුපිරි!', 'Superb!'), L('හරියට ම හරි!', 'Exactly right!'), L('ඔයා දක්ෂයි!', 'You are clever!'), L('මරු!', 'Wow!')]
 const pick = <T,>(from: T[]) => from[Math.floor(Math.random() * from.length)]
 const around = (spread: number) => (Math.random() - 0.5) * 2 * spread
 

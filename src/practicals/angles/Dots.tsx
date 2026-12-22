@@ -1,3 +1,4 @@
+import { an, L } from '../../lang'
 import { lazy, useMemo, useState } from 'react'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
@@ -9,14 +10,14 @@ import { Message, Next, useRound, type LevelProps } from '../round'
 
 const Board = lazy(() => import('./Board'))
 const WANTED = 3
-const START = 'තිත් 3ක් පිළිවෙළට ඔබන්න: බාහුවක කෙළවර, ශීර්ෂය, අනිත් බාහුවේ කෙළවර'
+const START = L('තිත් 3ක් පිළිවෙළට ඔබන්න: බාහුවක කෙළවර, ශීර්ෂය, අනිත් බාහුවේ කෙළවර', 'Tap 3 dots in order: the end of one arm, the vertex, the end of the other arm')
 const sameDots = (a: number[], b: number[]) => a[1] === b[1] && a.includes(b[0]) && a.includes(b[2])
 
 /** Nine dots are joined to draw three different angles of one kind. */
 export default function Dots({ game, practical, onExit, onNext }: { game: { id: string; kind: Kind } } & LevelProps) {
   const { kind } = game
   const { name, colour } = KINDS[kind]
-  const many = name.replace('කෝණය', 'කෝණ')
+  const many = name.replace(L('කෝණය', 'angle'), L('කෝණ', 'angles'))
   const round = useRound(practical, game.id, START)
   const [path, setPath] = useState<number[]>([])
   const [found, setFound] = useState<number[][]>([])
@@ -34,19 +35,19 @@ export default function Dots({ game, practical, onExit, onNext }: { game: { id: 
     play('tap')
     const next = [...path, i]
     setPath(next)
-    if (next.length < 3) return round.say(next.length === 1 ? 'දැන් ශීර්ෂය ඔබන්න' : 'දැන් අනිත් බාහුවේ කෙළවර ඔබන්න')
+    if (next.length < 3) return round.say(next.length === 1 ? L('දැන් ශීර්ෂය ඔබන්න', 'Now tap the vertex') : L('දැන් අනිත් බාහුවේ කෙළවර ඔබන්න', 'Now tap the end of the other arm'))
     const small = inner(DOTS[next[1]], DOTS[next[0]], DOTS[next[2]])
     const made = kindOf(kind === 'reflex' ? outer(small).sweep : small.sweep)
     if (made !== kind) {
       setPath([])
-      return round.slip(`ඒ ${KINDS[made].name}ක්. අපිට ඕන ${name}ක්`)
+      return round.slip(L(`ඒ ${KINDS[made].name}ක්. අපිට ඕන ${name}ක්`, `That is ${an(KINDS[made].name)}. We need ${an(name)}`))
     }
     if (found.some((f) => sameDots(f, next))) {
       setPath([])
-      return round.say('ඒක කලින් ඇන්දා. වෙනස් එකක් හොයන්න')
+      return round.say(L('ඒක කලින් ඇන්දා. වෙනස් එකක් හොයන්න', 'You already drew that one. Find a different one'))
     }
     setFound([...found, next])
-    round.hit(found.length + 1 === WANTED ? `නියමයි! ${many} 3 ම ඇන්දා` : `හරි! තව ${WANTED - found.length - 1}ක් අඳින්න. ඊළඟ එකේ මුල් තිත ඔබන්න`)
+    round.hit(found.length + 1 === WANTED ? L(`නියමයි! ${many} 3 ම ඇන්දා`, `Excellent! You drew all 3 ${many}`) : L(`හරි! තව ${WANTED - found.length - 1}ක් අඳින්න. ඊළඟ එකේ මුල් තිත ඔබන්න`, `Correct! Draw ${WANTED - found.length - 1} more. Tap the first dot of the next one`))
   }
   const { lines, marks } = useMemo(() => {
     const lines: Line[] = path.slice(1).map((p, i) => ({ a: DOTS[path[i]], b: DOTS[p], colour }))
@@ -56,7 +57,7 @@ export default function Dots({ game, practical, onExit, onNext }: { game: { id: 
   }, [path, colour, kind])
   return (
     <Practical
-      label="තිත් කොටුව" page={86} onExit={onExit}
+      label={L("තිත් කොටුව", 'Nine dots')} page={86} onExit={onExit}
       scene={(
         <Board
           key={game.id} pads={[{ at: [0, 1], size: [6.6, 6.6], colour: '#fffaf0' }]} lines={lines} marks={marks} closed={round.done}
@@ -70,10 +71,10 @@ export default function Dots({ game, practical, onExit, onNext }: { game: { id: 
       )}
     >
       {round.done ? (
-        <Result title={`${many} ඇන්දා!`} practical={practical} part={game.id} stars={round.stars} nextLabel="ඊළඟ වර්ගයට" onNext={onNext} onExit={onExit} />
+        <Result title={L(`${many} ඇන්දා!`, `You drew the ${many}!`)} practical={practical} part={game.id} stars={round.stars} nextLabel={L("ඊළඟ වර්ගයට", 'To the next type')} onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm">
-          <h2>වෙනස් {many} 3ක් අඳින්න</h2>
+          <h2>{L(<>වෙනස් {many} 3ක් අඳින්න</>, <>Draw 3 different {many}</>)}</h2>
           <div className="drawn" aria-label={`${found.length}/${WANTED}`}>
             {Array.from({ length: WANTED }, (_, i) => (
               <svg key={i} viewBox="-3 -2 6 6" className={found[i] ? 'on' : ''} aria-hidden="true">
@@ -84,7 +85,7 @@ export default function Dots({ game, practical, onExit, onNext }: { game: { id: 
           </div>
           <Message round={round} />
           {full && <Next last onClick={round.finish} />}
-          <div className="keys">{DOTS.map((_, i) => <button key={i} onClick={() => tap(i)}>තිත {i + 1}</button>)}</div>
+          <div className="keys">{DOTS.map((_, i) => <button key={i} onClick={() => tap(i)}>{L(<>තිත {i + 1}</>, <>Dot {i + 1}</>)}</button>)}</div>
         </div>
       )}
     </Practical>

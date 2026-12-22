@@ -1,3 +1,4 @@
+import { EN, L } from '../../lang'
 import { shuffle } from './logic'
 import { AT_PLACES } from './zones'
 
@@ -14,9 +15,9 @@ export interface Race {
 
 // The race of the pupils' textbook, pp. 18-20, and two smaller ones for more practice.
 export const RACES: Race[] = [
-  { id: '1', name: 'පොතේ කොටුව', size: 12, book: true, lengths: [9, 10, 11, 12], extremes: ['largest', 'smallest'] },
-  { id: '2', name: 'පුහුණුව 8 × 8', size: 8, lengths: [6, 8], extremes: ['largest'] },
-  { id: '3', name: 'පුහුණුව 10 × 10', size: 10, lengths: [8, 9, 10], extremes: ['smallest'] },
+  { id: '1', name: L('පොතේ කොටුව', 'The grid in the book'), size: 12, book: true, lengths: [9, 10, 11, 12], extremes: ['largest', 'smallest'] },
+  { id: '2', name: L('පුහුණුව 8 × 8', 'Practice 8 × 8'), size: 8, lengths: [6, 8], extremes: ['largest'] },
+  { id: '3', name: L('පුහුණුව 10 × 10', 'Practice 10 × 10'), size: 10, lengths: [8, 9, 10], extremes: ['smallest'] },
 ]
 const BOOK_ROWS = [
   '54012■■130■5', '65■727218■57', '397■55055775', '589650005■62', '0■566■673149', '355666748993',
@@ -37,10 +38,17 @@ const ONES_ALONE = ['', 'එක', 'දෙක', 'තුන', 'හතර', 'පහ
 const ONES = ['', 'එක්', 'දෙ', 'තුන්', 'හතර', 'පන්', 'හය', 'හත්', 'අට', 'නව']
 const HUNDREDS = ['', 'එකසිය', 'දෙසිය', 'තුන්සිය', 'හාරසිය', 'පන්සිය', 'හයසිය', 'හත්සිය', 'අටසිය', 'නවසිය']
 
+const TENS_EN = ['', 'ten', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']
+const ONES_EN = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+/** As the English textbook writes them, without hyphens: "ninety two thousand forty seven". */
+const inEnglish = ([a, b, c, d, e]: number[]) =>
+  [TENS_EN[a], ONES_EN[b], 'thousand', c && `${ONES_EN[c]} hundred`, TENS_EN[d], ONES_EN[e]].filter(Boolean).join(' ')
+
 /** A five-digit number in words, such as "අනූ දෙදහස් හතළිස් හත". Null for the few with irregular names. */
 export function inWords(n: number): string | null {
   const [a, b, c, d, e] = [...String(n)].map(Number)
   if (n < 20000 || n > 99999 || b === 0 || d === 1 || (d === 0 && e === 0)) return null
+  if (EN) return inEnglish([a, b, c, d, e])
   const thousands = `${TENS[a]} ${b === 2 ? 'දෙදහස්' : `${ONES[b]} දහස්`}`
   const rest = d === 0 ? ONES_ALONE[e] : e === 0 ? TENS_ALONE[d] : `${TENS[d]} ${ONES_ALONE[e]}`
   return [thousands, HUNDREDS[c], rest].filter(Boolean).join(' ')
@@ -48,7 +56,7 @@ export function inWords(n: number): string | null {
 
 export const lengthOf = (run: Run) => run.cells.length
 export const digitAt = (n: number, place: number) => Math.floor(n / 10 ** place) % 10
-const placeName = (place: number) => AT_PLACES[place].slice(0, -1)
+const placeName = (place: number) => L(AT_PLACES[place].slice(0, -1), AT_PLACES[place])
 
 export function findRuns(cells: (number | null)[], size: number): Run[] {
   const runs: Run[] = []
@@ -73,34 +81,34 @@ const ofLength = (runs: Run[], length: number) => runs.filter((r) => lengthOf(r)
 
 function byWords(run: Run, words: string): Task {
   const length = lengthOf(run)
-  const first = ['ඒකක', 'දහස්', 'මිලියන', 'බිලියන'][Math.ceil(length / 3) - 1]
+  const first = [L('ඒකක', 'units'), L('දහස්', 'thousands'), L('මිලියන', 'millions'), L('බිලියන', 'billions')][Math.ceil(length / 3) - 1]
   return {
-    ask: `"${words}" හොයන්න`, answers: [run],
-    hint: (r) => lengthOf(r) === length ? 'කලාප වෙන වෙන ම කියවලා බලන්න' : `මේකට ඉලක්කම් ${length}ක් තියෙනවා. ${first} කලාපයෙන් පටන් ගන්න`,
+    ask: L(`"${words}" හොයන්න`, `Find "${words}"`), answers: [run],
+    hint: (r) => lengthOf(r) === length ? L('කලාප වෙන වෙන ම කියවලා බලන්න', 'Try reading the zones one by one') : L(`මේකට ඉලක්කම් ${length}ක් තියෙනවා. ${first} කලාපයෙන් පටන් ගන්න`, `This number has ${length} digits. Start from the ${first} zone`),
   }
 }
 const byDigit = (runs: Run[], place: number, digit: number): Task => ({
-  ask: `${AT_PLACES[place]} ${digit} ඉලක්කම තියෙන සංඛ්‍යාවක් හොයන්න`,
+  ask: L(`${AT_PLACES[place]} ${digit} ඉලක්කම තියෙන සංඛ්‍යාවක් හොයන්න`, `Find a number that has ${digit} in the ${AT_PLACES[place]}`),
   answers: runs.filter((r) => lengthOf(r) > place && digitAt(r.number, place) === digit),
   hint: (run) => lengthOf(run) > place
-    ? `ඔයාගේ සංඛ්‍යාවේ ${AT_PLACES[place]} තියෙන්නේ ${digitAt(run.number, place)}`
-    : `ඔයාගේ සංඛ්‍යාව ${placeName(place)} වෙනකල් යන්නේ නැහැ`,
+    ? L(`ඔයාගේ සංඛ්‍යාවේ ${AT_PLACES[place]} තියෙන්නේ ${digitAt(run.number, place)}`, `Your number has ${digitAt(run.number, place)} in the ${AT_PLACES[place]}`)
+    : L(`ඔයාගේ සංඛ්‍යාව ${placeName(place)} වෙනකල් යන්නේ නැහැ`, `Your number does not reach the ${placeName(place)}`),
 })
 const byLength = (runs: Run[], length: number): Task => ({
-  ask: `${placeName(length - 1)} තෙක් ඉලක්කම් තියෙන සංඛ්‍යාවක් හොයන්න`, answers: ofLength(runs, length),
+  ask: L(`${placeName(length - 1)} තෙක් ඉලක්කම් තියෙන සංඛ්‍යාවක් හොයන්න`, `Find a number that has digits only up to the ${placeName(length - 1)}`), answers: ofLength(runs, length),
   hint: (run) => lengthOf(run) < length
-    ? `ඔයාගේ සංඛ්‍යාව යන්නේ ${placeName(lengthOf(run) - 1)} තෙක් විතරයි`
-    : `ඔයාගේ සංඛ්‍යාව ${placeName(lengthOf(run) - 1)} තෙක් යනවා, ඒක වැඩියි`,
+    ? L(`ඔයාගේ සංඛ්‍යාව යන්නේ ${placeName(lengthOf(run) - 1)} තෙක් විතරයි`, `Your number goes only up to the ${placeName(lengthOf(run) - 1)}`)
+    : L(`ඔයාගේ සංඛ්‍යාව ${placeName(lengthOf(run) - 1)} තෙක් යනවා, ඒක වැඩියි`, `Your number goes up to the ${placeName(lengthOf(run) - 1)}, and that is too far`),
 })
 function byRank(runs: Run[], length: number, want: 'largest' | 'smallest'): Task {
   const numbers = ofLength(runs, length).map((r) => r.number)
   const best = want === 'largest' ? Math.max(...numbers) : Math.min(...numbers)
   return {
-    ask: `${placeName(length - 1)} තෙක් ඉලක්කම් තියෙන ${want === 'largest' ? 'විශාල ම' : 'කුඩා ම'} සංඛ්‍යාව හොයන්න`,
+    ask: L(`${placeName(length - 1)} තෙක් ඉලක්කම් තියෙන ${want === 'largest' ? 'විශාල ම' : 'කුඩා ම'} සංඛ්‍යාව හොයන්න`, `Find the ${want} number that has digits only up to the ${placeName(length - 1)}`),
     answers: runs.filter((r) => r.number === best && lengthOf(r) === length),
     hint: (run) => lengthOf(run) === length
-      ? `මීටත් වඩා ${want === 'largest' ? 'විශාල' : 'කුඩා'} එකක් තියෙනවා`
-      : `ඉලක්කම් ${length}ක් තියෙන සංඛ්‍යා විතරක් බලන්න`,
+      ? L(`මීටත් වඩා ${want === 'largest' ? 'විශාල' : 'කුඩා'} එකක් තියෙනවා`, `There is one that is even ${want === 'largest' ? 'larger' : 'smaller'}`)
+      : L(`ඉලක්කම් ${length}ක් තියෙන සංඛ්‍යා විතරක් බලන්න`, `Look only at numbers with ${length} digits`),
   }
 }
 
@@ -114,9 +122,9 @@ export function bookGrid(): Grid {
   return {
     size, cells, runs,
     tasks: [
-      named(57649059, 'පනස් හත් මිලියන හයසිය හතළිස් නව දහස් පනස් නවය'),
-      named(589650005, 'පන්සිය අසූ නව මිලියන හයසිය පනස් දහස් පහ'),
-      named(92047, 'අනූ දෙදහස් හතළිස් හත'),
+      named(57649059, L('පනස් හත් මිලියන හයසිය හතළිස් නව දහස් පනස් නවය', 'Fifty seven million six hundred forty nine thousand fifty nine')),
+      named(589650005, L('පන්සිය අසූ නව මිලියන හයසිය පනස් දහස් පහ', 'Five hundred eighty nine million six hundred fifty thousand five')),
+      named(92047, L('අනූ දෙදහස් හතළිස් හත', 'Ninety two thousand forty seven')),
       ...[9, 10, 11, 12].map((length) => byLength(runs, length)),
       byDigit(runs, 6, 6), byRank(runs, 5, 'largest'), byRank(runs, 5, 'smallest'), byRank(runs, 8, 'largest'),
     ],

@@ -1,3 +1,4 @@
+import { L } from '../lang'
 import { useState, type ReactNode } from 'react'
 import Result from '../screens/Result'
 import Pad from './operations/Pad'
@@ -47,7 +48,7 @@ export default function Quiz({ part, label, page, start, title, nextLabel, quest
         <Result title={title} practical={practical} part={part} stars={round.stars} nextLabel={nextLabel} onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm" key={at}>
-          {questions.length > 1 && <p className="step">ප්‍රශ්න {at + 1}/{questions.length}</p>}
+          {questions.length > 1 && <p className="step">{L(<>ප්‍රශ්න {at + 1}/{questions.length}</>, <>Question {at + 1}/{questions.length}</>)}</p>}
           <h2>{(!solved && now.ask) || text}</h2>
           <Message round={round} />
           {solved ? <Next last={last} onClick={() => { if (last) return round.finish(); setAt(at + 1); setStep(0); setChosen([]); round.say(' ') }} />

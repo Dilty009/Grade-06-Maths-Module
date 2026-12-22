@@ -1,3 +1,4 @@
+import { L } from '../lang'
 import { useState } from 'react'
 import { cheer, oops } from '../fx/bus'
 import { play } from '../lib/sound'
@@ -68,18 +69,18 @@ export function Choose({ items, right, hint, praise, round, onChange, onRight }:
   }
   const check = (button: Element) => {
     const extra = chosen.find((c) => !right.includes(c))
-    if (extra) return round.slip(`${extra} ගැළපෙන්නේ නැහැ. ${hint}`)
-    if (chosen.length < right.length) return round.slip(`තව ${right.length - chosen.length}ක් හොයන්න තියෙනවා. ${hint}`)
+    if (extra) return round.slip(L(`${extra} ගැළපෙන්නේ නැහැ. ${hint}`, `${extra} does not fit. ${hint}`))
+    if (chosen.length < right.length) return round.slip(L(`තව ${right.length - chosen.length}ක් හොයන්න තියෙනවා. ${hint}`, `There are ${right.length - chosen.length} more to find. ${hint}`))
     round.hit(praise, 2, button)
     onRight()
   }
   return (
     <>
       <div className={items.length > 20 ? 'picks many' : 'picks'}>{items.map((i) => <button key={i} aria-pressed={chosen.includes(i)} onClick={() => toggle(i)}>{i}</button>)}</div>
-      <button className="main" disabled={!chosen.length} onClick={(e) => check(e.currentTarget)}>හරිද බලමු</button>
+      <button className="main" disabled={!chosen.length} onClick={(e) => check(e.currentTarget)}>{L('හරිද බලමු', 'Check my answer')}</button>
     </>
   )
 }
 export const Next = ({ last, onClick }: { last: boolean; onClick(): void }) => (
-  <button className="main" onClick={() => { play('tap'); onClick() }}>{last ? 'ප්‍රතිඵලය බලමු' : 'ඊළඟ එක'}</button>
+  <button className="main" onClick={() => { play('tap'); onClick() }}>{last ? L('ප්‍රතිඵලය බලමු', 'See the result') : L('ඊළඟ එක', 'Next one')}</button>
 )
