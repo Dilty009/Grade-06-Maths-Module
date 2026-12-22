@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { backend } from '../backend'
 import type { ClassRoom, NewLogin, Progress, Student } from '../backend/types'
-import { PLACE_VALUE_CARDS } from '../practicals/catalog'
-import { CARD_SETS } from '../practicals/place-value/logic'
+import { ACTIVITIES } from '../practicals/catalog'
 import { useApp } from '../store'
 import { messageFor } from './Login'
 import { Face, FACES, Stars } from './ui'
@@ -62,6 +61,7 @@ function ClassView({ room }: { room: ClassRoom }) {
   const [students, setStudents] = useState<Student[]>([])
   const [progress, setProgress] = useState<Record<string, Progress[]>>({})
   const [logins, setLogins] = useState<NewLogin[]>([])
+  const [activity, setActivity] = useState(ACTIVITIES[0])
   const [removing, setRemoving] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -109,20 +109,23 @@ function ClassView({ room }: { room: ClassRoom }) {
           <button className="quiet" onClick={() => setLogins([])}>ලියාගත්තා</button>
         </div>
       )}
-      <h2>ස්ථානීය අගය: කාඩ්පත් කට්ටල</h2>
+      <h2>ස්ථානීය අගය</h2>
+      <div className="tabs wide">
+        {ACTIVITIES.map((a) => <button key={a.id} aria-pressed={a === activity} onClick={() => setActivity(a)}>{a.title}</button>)}
+      </div>
       <div className="scroll">
         <table>
-          <thead><tr><th>ළමයා</th>{CARD_SETS.map((s) => <th key={s.id}>{s.id}</th>)}<th>දැනුණු විදිය</th><th /></tr></thead>
+          <thead><tr><th>ළමයා</th>{activity.parts.map((p) => <th key={p.id}>{p.label}</th>)}<th>දැනුණු විදිය</th><th /></tr></thead>
           <tbody>
             {students.map((s) => {
-              const rows = (progress[s.id] ?? []).filter((p) => p.practical === PLACE_VALUE_CARDS)
+              const rows = (progress[s.id] ?? []).filter((p) => p.practical === activity.id)
               const latest = rows.filter((p) => p.feeling).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
               return (
                 <tr key={s.id}>
                   <th scope="row">{s.number}. {s.name}</th>
-                  {CARD_SETS.map((set) => {
-                    const row = rows.find((p) => p.part === set.id)
-                    return <td key={set.id}>{row ? <Stars count={row.stars} /> : '–'}</td>
+                  {activity.parts.map((part) => {
+                    const row = rows.find((p) => p.part === part.id)
+                    return <td key={part.id}>{row ? <Stars count={row.stars} /> : '–'}</td>
                   })}
                   <td>{latest ? <span className="felt"><Face level={latest.feeling} />{FACES[latest.feeling - 1]}</span> : '–'}</td>
                   <td className="actions">

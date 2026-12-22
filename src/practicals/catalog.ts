@@ -1,3 +1,6 @@
+import { CARD_SETS } from './place-value/logic'
+import { PURSES } from './place-value/money'
+
 // Lessons in the order of the student book, first term.
 export const LESSONS = [
   { id: 'place-value', title: 'ස්ථානීය අගය', module: 'සංඛ්‍යා I', open: true },
@@ -11,3 +14,10 @@ export const LESSONS = [
 ]
 
 export const PLACE_VALUE_CARDS = 'place-value-cards'
+export const PLACE_VALUE_MONEY = 'place-value-money'
+
+/** Finished activities and the parts that earn stars. */
+export const ACTIVITIES = [
+  { id: PLACE_VALUE_CARDS, title: 'කාඩ්පත්', parts: CARD_SETS.map((s) => ({ id: s.id, label: s.id })) },
+  { id: PLACE_VALUE_MONEY, title: 'මුදල්', parts: PURSES.map((p) => ({ id: p.id, label: p.owner })) },
+]

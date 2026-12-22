@@ -1,12 +1,15 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react'
 import { play } from '../../lib/sound'
-import { Face, FACES, Stars } from '../../screens/ui'
+import Result from '../../screens/Result'
+import { Stars } from '../../screens/ui'
 import { useApp } from '../../store'
-import { PLACE_VALUE_CARDS } from '../catalog'
+import { PLACE_VALUE_CARDS, PLACE_VALUE_MONEY } from '../catalog'
 import {
   allNumbers, CARD_SETS, digitsOf, EMPTY_SLOTS, makeQuestions, numberFrom, PLACES, PLACE_VALUE, shuffle, starsFor,
   type CardSet, type Place, type Question, type Slots,
 } from './logic'
+import Money from './Money'
+import { PURSES } from './money'
 import type { Card } from './Scene'
 import { AT_PLACE, PLACE_COLOUR, PLACE_NAME, WRONG_PLACE } from './text'
 
@@ -14,32 +17,50 @@ const ALL_FOUND = 'නියමයි! සංඛ්‍යා 12 ම හොයා
 
 const Scene = lazy(() => import('./Scene'))
 
+type Open = { activity: 'cards' | 'money'; index: number } | null
+
 export default function PlaceValue({ onExit }: { onExit(): void }) {
-  const [index, setIndex] = useState<number | null>(null)
-  if (index === null) return <GroupPicker onPick={setIndex} onExit={onExit} />
-  return (
-    <Group
-      key={index} set={CARD_SETS[index]} onExit={() => setIndex(null)}
-      onNext={index + 1 < CARD_SETS.length ? () => setIndex(index + 1) : undefined}
-    />
-  )
+  const [open, setOpen] = useState<Open>(null)
+  if (!open) return <Picker onPick={setOpen} onExit={onExit} />
+  const { activity, index } = open
+  const count = activity === 'cards' ? CARD_SETS.length : PURSES.length
+  const shared = {
+    onExit: () => setOpen(null),
+    onNext: index + 1 < count ? () => setOpen({ activity, index: index + 1 }) : undefined,
+  }
+  return activity === 'cards'
+    ? <Group key={index} set={CARD_SETS[index]} {...shared} />
+    : <Money key={index} purse={PURSES[index]} {...shared} />
 }
 
-function GroupPicker({ onPick, onExit }: { onPick(i: number): void; onExit(): void }) {
+function Picker({ onPick, onExit }: { onPick(open: Open): void; onExit(): void }) {
   const progress = useApp((s) => s.progress)
+  const stars = (practical: string, part: string) =>
+    progress.find((p) => p.practical === practical && p.part === part)?.stars ?? 0
   return (
     <main className="page">
       <button className="back" onClick={onExit}>ආපහු</button>
-      <h1>කාඩ්පත් තුනකින් සංඛ්‍යාවක්</h1>
-      <p className="lead">කාඩ්පත් කට්ටලයක් තෝරන්න. හැම කට්ටලයකින් ම සංඛ්‍යා 12ක් හදන්න පුළුවන්. ඔක්කොම හොයාගන්න!</p>
+      <h1>ස්ථානීය අගය</h1>
+      <h2>1. කාඩ්පත් තුනකින් සංඛ්‍යාවක්</h2>
+      <p className="lead">හැම කට්ටලයකින් ම සංඛ්‍යා 12ක් හදන්න පුළුවන්. ඔක්කොම හොයාගන්න!</p>
       <div className="groups">
-        {CARD_SETS.map((set, i) => (
-          <button key={set.id} className="group" onClick={() => onPick(i)}>
+        {CARD_SETS.map((set, index) => (
+          <button key={set.id} className="group" onClick={() => onPick({ activity: 'cards', index })}>
             <span className="fan" aria-hidden="true">
               {PLACES.map((p) => <i key={p} style={{ background: PLACE_COLOUR[p] }}>{set.digits[p][0]}</i>)}
             </span>
             <strong>{set.id} කට්ටලය</strong>
-            <Stars count={progress.find((p) => p.practical === PLACE_VALUE_CARDS && p.part === set.id)?.stars ?? 0} />
+            <Stars count={stars(PLACE_VALUE_CARDS, set.id)} />
+          </button>
+        ))}
+      </div>
+      <h2 className="section">2. සල්ලි කීයද?</h2>
+      <p className="lead">නෝට්ටු සහ කාසි හරි තැටියට දාලා, මුදල හොයාගන්න.</p>
+      <div className="groups purses">
+        {PURSES.map((purse, index) => (
+          <button key={purse.id} className="group" onClick={() => onPick({ activity: 'money', index })}>
+            <strong>{purse.owner}</strong>
+            <Stars count={stars(PLACE_VALUE_MONEY, purse.id)} />
           </button>
         ))}
       </div>
@@ -149,32 +170,15 @@ function Quiz({ set, questions, onExit, onNext }: {
   const [at, setAt] = useState(0)
   const [wrong, setWrong] = useState<number[]>([])
   const [right, setRight] = useState(false)
-  const [feeling, setFeeling] = useState(0)
   const firstTry = useRef(0)
   const question = questions[at]
 
   if (!question) {
-    const stars = starsFor(firstTry.current, questions.length)
     return (
-      <div className="result">
-        <h2>{set.id} කට්ටලය ඉවරයි!</h2>
-        <Stars count={stars} big />
-        <p>මේක කරද්දී ඔයාට දැනුණේ කොහොමද?</p>
-        <div className="faces">
-          {FACES.map((label, i) => (
-            <button
-              key={label} aria-label={label} aria-pressed={feeling === i + 1}
-              onClick={() => {
-                setFeeling(i + 1)
-                void record({ practical: PLACE_VALUE_CARDS, part: set.id, stars, feeling: i + 1 })
-              }}
-            ><Face level={i + 1} /></button>
-          ))}
-        </div>
-        <p className="message">{feeling ? FACES[feeling - 1] : ' '}</p>
-        {onNext && <button className="main" onClick={onNext}>ඊළඟ කට්ටලයට</button>}
-        <button className="quiet" onClick={onExit}>කට්ටල ලැයිස්තුවට</button>
-      </div>
+      <Result
+        title={`${set.id} කට්ටලය ඉවරයි!`} practical={PLACE_VALUE_CARDS} part={set.id}
+        stars={starsFor(firstTry.current, questions.length)} nextLabel="ඊළඟ කට්ටලයට" onNext={onNext} onExit={onExit}
+      />
     )
   }
 

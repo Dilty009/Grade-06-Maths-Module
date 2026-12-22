@@ -78,7 +78,7 @@ input, textarea { width: 100%; font: inherit; color: inherit; background: #fff; 
 .stage { position: relative; }
 .stage > div { position: absolute !important; inset: 0; }
 .over { position: absolute; top: 10px; left: 10px; }
-.panel { position: relative; background: var(--paper); padding: 10px 14px 14px; overflow-y: auto; max-height: 52dvh; }
+.panel { position: relative; background: var(--paper); padding: 10px 14px 14px; overflow-y: auto; max-height: 62dvh; }
 .panel h2 { font: 600 16px/1.5 'Noto Sans Sinhala', sans-serif; margin: 6px 0; }
 .quiz h2, .result h2 { font-size: 20px; }
 .readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -125,6 +125,18 @@ thead th { font-size: 14px; }
 .actions button { padding: 4px 8px; font-size: 14px; }
 .danger { background: #a3221a; color: #fff; }
 .page form { background: var(--paper); border-radius: 16px; padding: 4px 16px 16px; margin-top: 16px; }
+
+.section { margin-top: 36px; }
+.page > h2 { font-size: 26px; }
+.purses { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.options.words { grid-template-columns: repeat(2, 1fr); }
+.options.words button { font-family: 'Noto Sans Sinhala', sans-serif; font-size: 16px; min-height: 52px; }
+.options:has(:nth-child(4)):not(.words) { grid-template-columns: repeat(4, 1fr); }
+.options:has(:nth-child(4)):not(.words) button { font-size: 24px; padding: 4px; }
+.dials { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.dials button { width: 100%; background: #e2f1f1; font-size: 24px; line-height: 1; }
+.dials b { display: block; margin: 6px 0; border-radius: 12px; color: #fff; font: 700 38px/54px 'Gemunu Libre', sans-serif; }
+.dials span { font-size: 12px; }
 
 @media (min-width: 800px), (orientation: landscape) and (min-width: 640px) {
   .practical { grid-template: 100dvh / minmax(0, 1fr) clamp(300px, 32vw, 400px); }

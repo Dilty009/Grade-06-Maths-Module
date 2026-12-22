@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import type { StudentUser } from '../backend/types'
 import { isMuted, setMuted } from '../lib/sound'
-import { LESSONS, PLACE_VALUE_CARDS } from '../practicals/catalog'
-import { CARD_SETS } from '../practicals/place-value/logic'
+import { ACTIVITIES, LESSONS } from '../practicals/catalog'
 import { useApp } from '../store'
 
 export default function StudentHome({ user, onOpen }: { user: StudentUser; onOpen(): void }) {
   const { progress, waiting, leave } = useApp()
   const [quiet, setQuiet] = useState(isMuted())
-  const stars = progress.filter((p) => p.practical === PLACE_VALUE_CARDS).reduce((sum, p) => sum + p.stars, 0)
+  const stars = progress.reduce((sum, p) => sum + p.stars, 0)
+  const possible = ACTIVITIES.reduce((sum, a) => sum + a.parts.length * 3, 0)
   return (
     <main className="page">
       <header className="top">
@@ -25,7 +25,7 @@ export default function StudentHome({ user, onOpen }: { user: StudentUser; onOpe
             <button disabled={!lesson.open} onClick={onOpen}>
               <small>{lesson.module}</small>
               <strong>{lesson.title}</strong>
-              <span>{lesson.open ? `තරු ${stars}/${CARD_SETS.length * 3}` : 'ළඟදී ම'}</span>
+              <span>{lesson.open ? `තරු ${stars}/${possible}` : 'ළඟදී ම'}</span>
             </button>
           </li>
         ))}
