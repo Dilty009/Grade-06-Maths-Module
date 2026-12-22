@@ -1,4 +1,4 @@
-import '@fontsource/gemunu-libre/sinhala-700.css'
+import './fonts/gemunu.css'
 import '@fontsource/gemunu-libre/latin-700.css'
 import '@fontsource/noto-sans-sinhala/sinhala-400.css'
 import '@fontsource/noto-sans-sinhala/sinhala-600.css'

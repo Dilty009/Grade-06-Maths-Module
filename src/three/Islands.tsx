@@ -28,8 +28,8 @@ export interface Place extends Shore {
 type Spots = [number, number][]
 /** Where the countries lie, and the islands in each. The gate of the final challenge comes last, at the back. */
 const TALL: { countries: Spots; two: Spots; three: Spots } = {
-  countries: [[-3.2, 0], [3.4, -11], [-3.2, -21.5]],
-  two: [[-2.2, 2.2], [2.4, -0.3], [-1.7, -3.6]], three: [[-2.2, 3.2], [2.6, 1.2], [-2.4, -1.9], [2.2, -4.2]],
+  countries: [[-3.2, 0], [3.4, -12.5], [-3.2, -23.5]],
+  two: [[-2.2, 2.2], [2.4, -0.3], [-1.7, -3.6]], three: [[-2.2, 4], [2.6, 2], [-2.4, -2], [2.2, -5]],
 }
 const WIDE: typeof TALL = {
   countries: [[-10.5, 3], [1, -10.5], [12.5, 3]],
