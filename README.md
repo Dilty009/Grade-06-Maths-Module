@@ -39,7 +39,7 @@ Each module of the textbook is a country (`src/countries.ts`), its lessons are i
 
 ## Mediums
 
-A child chooses Sinhala or English medium when logging in, and can change it later with the button on the map. The choice stays on the device (`g6.medium`); lessons, levels and results are the same in both, so no stars are lost. The teacher's page is always in Sinhala.
+A child or a teacher chooses Sinhala or English medium when logging in, and can change it later with the button on the map or the teacher's page. The choice stays on the device (`g6.medium`); lessons, levels and results are the same in both, so no stars are lost.
 
 Both versions are written where they are used: `L('සිංහල', 'English')` from `src/lang.ts`. It works for texts, page numbers and examples alike. The medium is fixed while the app is open, and changing it loads the app again. Every new text needs both; `src/english.test.ts` fails if Sinhala is left in the English lessons.
 

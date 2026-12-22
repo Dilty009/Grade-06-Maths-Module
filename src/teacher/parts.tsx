@@ -1,3 +1,4 @@
+import { L } from '../lang'
 import type { Trouble } from './summary'
 
 export const Icon = ({ name }: { name: keyof typeof ICONS }) => <svg viewBox="0 0 24 24" className="ico" aria-hidden="true"><path d={ICONS[name]} /></svg>
@@ -29,7 +30,7 @@ export const Avatar = ({ name, number }: { name: string; number: number }) => (
 )
 
 export const lastPlayed = (away: number | null) =>
-  away === null ? 'තාම පටන් ගත්තේ නැහැ' : away === 0 ? 'අද ආවා' : away === 1 ? 'ඊයේ ආවා' : `දවස් ${away}කට කලින් ආවා`
+  away === null ? L('තාම පටන් ගත්තේ නැහැ', 'Has not started yet') : away === 0 ? L('අද ආවා', 'Came today') : away === 1 ? L('ඊයේ ආවා', 'Came yesterday') : L(`දවස් ${away}කට කලින් ආවා`, `Came ${away} days ago`)
 
 export const reason = (trouble: Trouble) =>
-  trouble.kind === 'stuck' ? `හිරවෙලා: ${trouble.at.title} · ${trouble.at.level}` : trouble.kind === 'away' ? `දවස් ${trouble.days}ක් ආවේ නැහැ` : 'තාම පටන් ගත්තේ නැහැ'
+  trouble.kind === 'stuck' ? L(`හිරවෙලා: ${trouble.at.title} · ${trouble.at.level}`, `Stuck: ${trouble.at.title} · ${trouble.at.level}`) : trouble.kind === 'away' ? L(`දවස් ${trouble.days}ක් ආවේ නැහැ`, `Has not come for ${trouble.days} days`) : L('තාම පටන් ගත්තේ නැහැ', 'Has not started yet')

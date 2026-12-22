@@ -1,7 +1,6 @@
-import { L } from '../lang'
 import { readJson, removeKey, writeJson } from '../lib/storage'
 import { mergeAll } from './progress'
-import { SAMPLE_NAMES, sampleProgress, VISITOR } from './sample'
+import { SAMPLE_NAMES, sampleName, sampleProgress } from './sample'
 import { BackendError, type Backend, type ClassRoom, type Opening, type Progress, type Student, type User } from './types'
 
 // Trial mode: one sample class kept on this device. Not for real children's data.
@@ -55,7 +54,7 @@ export const localBackend: Backend = {
   trial: true,
   async restore() {
     const user = readJson<User | null>(SESSION_KEY, null)
-    return user?.role === 'student' && user.name === SAMPLE_NAMES[0] ? { ...user, name: L(user.name, VISITOR) } : user
+    return user?.role === 'student' ? { ...user, name: sampleName(user.name) } : user
   },
   async loginStudent(classCode, number, pin) {
     const db = load()
@@ -118,7 +117,7 @@ export const localBackend: Backend = {
     return room
   },
   async students(classId) {
-    return load().students.filter((s) => s.classId === classId).sort((a, b) => a.number - b.number).map(({ id, number, name }) => ({ id, number, name }))
+    return load().students.filter((s) => s.classId === classId).sort((a, b) => a.number - b.number).map(({ id, number, name }) => ({ id, number, name: sampleName(name) }))
   },
   async addStudents(classId, names) {
     const db = load()

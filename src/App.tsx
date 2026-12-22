@@ -1,4 +1,4 @@
-import { L, suitTeacher } from './lang'
+import { L } from './lang'
 import { useEffect, useState } from 'react'
 import { backend } from './backend'
 import { useCharacter } from './character'
@@ -54,10 +54,9 @@ function Screen() {
     useWorld.setState(ATLAS)
   }, [user])
   useEffect(() => {
-    if (ready && (!user || teacher) && suitTeacher(!!teacher)) return
     // The teacher's tables cover the island, so stop drawing it.
     if (teacher) useWorld.setState({ shot: null })
-  }, [ready, user, teacher])
+  }, [teacher])
 
   if (!ready) return <p className="loading">{L('ලෑස්ති වෙනවා', 'Getting ready')}</p>
   if (!user) return <Login />

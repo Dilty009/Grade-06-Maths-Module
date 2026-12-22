@@ -1,3 +1,4 @@
+import { changeMedium, EN, L } from '../lang'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { backend } from '../backend'
 import type { ClassRoom, NewLogin, Opening, Student } from '../backend/types'
@@ -11,7 +12,7 @@ import { about, type Results } from './summary'
 import { Icon } from './parts'
 
 type Tab = 'home' | 'lessons' | 'children'
-const TABS = [['home', 'home', 'මුල් පිටුව'], ['lessons', 'book', 'පාඩම්'], ['children', 'people', 'ළමයි']] as const
+const TABS = [['home', 'home', L('මුල් පිටුව', 'Home')], ['lessons', 'book', L('පාඩම්', 'Lessons')], ['children', 'people', L('ළමයි', 'Students')]] as const
 
 export default function TeacherHome() {
   const leave = useApp((s) => s.leave)
@@ -19,6 +20,8 @@ export default function TeacherHome() {
   const [open, setOpen] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState('')
+  /** New PINs are on the screen. They are shown only once, so nothing may load the page again. */
+  const [pins, setPins] = useState(false)
 
   useEffect(() => {
     backend.classes().then((list) => {
@@ -46,28 +49,29 @@ export default function TeacherHome() {
   return (
     <main className="page teacher">
       <header className="classbar">
-        <div className="classes" role="group" aria-label="පන්ති">
+        <div className="classes" role="group" aria-label={L("පන්ති", 'Classes')}>
           {classes?.map((c) => <button key={c.id} aria-pressed={c.id === open} onClick={() => setOpen(c.id)}>{c.name}</button>)}
-          {classes && <button className="add" aria-expanded={adding} onClick={() => setAdding(!adding)}>+ පන්තියක්</button>}
+          {classes && <button className="add" aria-expanded={adding} onClick={() => setAdding(!adding)}>{L('+ පන්තියක්', '+ Class')}</button>}
         </div>
-        <button className="exit" onClick={() => void leave()}>ඉවත් වෙන්න</button>
+        {!pins && <button className="exit" lang={L('en', 'si')} aria-label={L('Change to English medium', 'සිංහල medium එකට මාරු වෙන්න')} onClick={() => changeMedium(EN ? 'si' : 'en')}>{L('EN', 'සිං')}</button>}
+        <button className="exit" onClick={() => void leave()}>{L('ඉවත් වෙන්න', 'Log out')}</button>
       </header>
-      {backend.trial && <p className="sample">අත්හදා බලන පිටපතක්. මේ ළමයි සහ ලකුණු ඇත්ත ඒවා නෙවෙයි.</p>}
+      {backend.trial && <p className="sample">{L('අත්හදා බලන පිටපතක්. මේ ළමයි සහ ලකුණු ඇත්ත ඒවා නෙවෙයි.', 'This is a trial copy. These students and results are not real.')}</p>}
       <p className="error" role="alert">{error}</p>
       {(adding || classes?.length === 0) && (
         <form className="card" onSubmit={create}>
-          <label htmlFor="class-name">අලුත් පන්තියේ නම</label>
+          <label htmlFor="class-name">{L('අලුත් පන්තියේ නම', 'Name of the new class')}</label>
           <input id="class-name" name="class-name" maxLength={60} placeholder="6 B" required autoFocus />
-          <button className="main">පන්තිය හදන්න</button>
+          <button className="main">{L('පන්තිය හදන්න', 'Make the class')}</button>
         </form>
       )}
-      {!classes && !error && <p className="waiting">පන්ති ගේනවා</p>}
-      {room && <ClassView key={room.id} room={room} />}
+      {!classes && !error && <p className="waiting">{L('පන්ති ගේනවා', 'Getting the classes')}</p>}
+      {room && <ClassView key={room.id} room={room} onPins={setPins} />}
     </main>
   )
 }
 
-function ClassView({ room }: { room: ClassRoom }) {
+function ClassView({ room, onPins }: { room: ClassRoom; onPins(shown: boolean): void }) {
   const [data, setData] = useState<{ students: Student[]; results: Results; openings: Opening[]; at: Date } | null>(null)
   const [logins, setLogins] = useState<NewLogin[]>([])
   const [tab, setTab] = useState<Tab>('home')
@@ -90,6 +94,10 @@ function ClassView({ room }: { room: ClassRoom }) {
     return () => document.removeEventListener('visibilitychange', look)
   }, [refresh])
   useEffect(() => { scrollTo(0, 0) }, [tab, lesson, child])
+  useEffect(() => {
+    onPins(logins.length > 0)
+    return () => onPins(false)
+  }, [logins, onPins])
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true)
@@ -113,19 +121,19 @@ function ClassView({ room }: { room: ClassRoom }) {
   }
   return (
     <>
-      <nav className="places" aria-label="පිටු">
+      <nav className="places" aria-label={L("පිටු", 'Pages')}>
         {TABS.map(([id, icon, name]) => <button key={id} aria-current={id === tab ? 'page' : undefined} onClick={() => show(id)}><Icon name={icon} />{name}</button>)}
       </nav>
       <p className="error" role="alert">{error}</p>
       {logins.length > 0 && (
-        <section className="card pins" aria-label="අලුත් PIN">
-          <h2>අලුත් PIN</h2>
-          <p>මේවා දැන් ලියාගන්න. වැහුවාම ආයේ පෙන්නන්නේ නැහැ.</p>
+        <section className="card pins" aria-label={L("අලුත් PIN", 'New PINs')}>
+          <h2>{L('අලුත් PIN', 'New PINs')}</h2>
+          <p>{L('මේවා දැන් ලියාගන්න. වැහුවාම ආයේ පෙන්නන්නේ නැහැ.', 'Write these down now. They are not shown again after you close this.')}</p>
           <ul>{logins.map((l) => <li key={l.number}><span>{l.number}. {l.name}</span><b>{l.pin}</b></li>)}</ul>
-          <button className="main" onClick={() => setLogins([])}>ලියාගත්තා</button>
+          <button className="main" onClick={() => setLogins([])}>{L('ලියාගත්තා', 'I have written them down')}</button>
         </section>
       )}
-      {!data ? !error && <p className="waiting">ලකුණු ගේනවා</p>
+      {!data ? !error && <p className="waiting">{L('ලකුණු ගේනවා', 'Getting the results')}</p>
         : chosen ? (
           <Child
             child={chosen} progress={data.results[chosen.student.id] ?? []} openings={data.openings} onOpening={onOpening} busy={busy} onBack={() => setChild(null)}

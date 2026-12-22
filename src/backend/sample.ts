@@ -1,10 +1,12 @@
+import { L } from '../lang'
 import { ACTIVITIES } from '../practicals/catalog'
 import type { Progress } from './types'
 
 /** Made-up children for trial mode, so that the teacher's page has something to show. */
 export const SAMPLE_NAMES = ['සඳුනි', 'කවිඳු', 'ෆාතිමා', 'අර්ජුන්', 'නෙත්මි', 'දිනුක', 'රිෂාඩ්', 'තරුෂි', 'ප්‍රවීන්', 'හසිනි', 'යොහාන්', 'කාවින්දි']
-/** The visitor's own name, for the English medium. */
-export const VISITOR = 'Sanduni'
+const IN_ENGLISH = ['Sanduni', 'Kavindu', 'Fathima', 'Arjun', 'Nethmi', 'Dinuka', 'Rishad', 'Tharushi', 'Praveen', 'Hasini', 'Yohan', 'Kavindi']
+/** A made-up child's name as the chosen medium writes it. Other names stay as they are. */
+export const sampleName = (name: string) => L(name, IN_ENGLISH[SAMPLE_NAMES.indexOf(name)] ?? name)
 
 /** Levels done, days since the last one, and how easily it goes (0 to 1). The first child is the visitor, who starts afresh. */
 const SAMPLES = [null, [74, 0, 0.8], [118, 0, 0.95], [41, 2, 0.6], [96, 0, 0.85], [23, 1, 0.12], [60, 3, 0.75], [131, 0, 0.9], [17, 11, 0.7], [52, 1, 0.8], [35, 8, 0.65], null] as const

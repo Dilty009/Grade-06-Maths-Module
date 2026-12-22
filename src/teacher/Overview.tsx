@@ -1,3 +1,4 @@
+import { L } from '../lang'
 import { useState } from 'react'
 import type { ClassRoom } from '../backend/types'
 import { COUNTRIES } from '../countries'
@@ -15,15 +16,15 @@ export default function Overview({ only, room, children, results, onLesson, onCh
   const view = classOverview(children)
   const help = needingHelp(children)
   const lessons = (
-    <section aria-label="පාඩම්">
-      <h2>පාඩම් {view.lessons.length}</h2>
+    <section aria-label={L("පාඩම්", 'Lessons')}>
+      <h2>{L(<>පාඩම් {view.lessons.length}</>, <>Lessons {view.lessons.length}</>)}</h2>
       {COUNTRIES.map((country, index) => <div key={country.id}>
       <CountryHead {...opening} index={index} children={children.length} reached={children.filter((c) => countriesOf(c.student.id, results[c.student.id] ?? [], opening.openings)[index].open).length} />
       <div className="lessoncards">
         {view.lessons.map((l, i) => country.lessons.includes(l.id) && (
           <button key={l.id} className="card" onClick={() => onLesson(l.id)}>
             <Ring value={l.average} />
-            <span><strong>{i + 1}. {l.title}</strong><small>{l.started ? `ඉවර කළා ${l.finished}, පටන් ගත්තා ${l.started}` : 'තාම කවුරුත් පටන් ගත්තේ නැහැ'}</small></span>
+            <span><strong>{i + 1}. {l.title}</strong><small>{l.started ? L(`ඉවර කළා ${l.finished}, පටන් ගත්තා ${l.started}`, `Finished ${l.finished}, started ${l.started}`) : L('තාම කවුරුත් පටන් ගත්තේ නැහැ', 'Nobody has started yet')}</small></span>
             <Icon name="next" />
           </button>
         ))}
@@ -34,24 +35,24 @@ export default function Overview({ only, room, children, results, onLesson, onCh
   if (only) return lessons
   return (
     <>
-      <p className="code">පන්ති කේතය <b>{room.code}</b></p>
+      <p className="code">{L(<>පන්ති කේතය <b>{room.code}</b></>, <>Class code <b>{room.code}</b></>)}</p>
       {!children.length ? (
         <section className="card empty">
-          <h2>පන්තියේ තාම ළමයි නැහැ</h2>
-          <p>නම් ටික දැම්මාම හැම ළමයෙකුට ම PIN එකක් හැදෙනවා.</p>
-          <button className="main" onClick={onAdd}>ළමයින් එකතු කරන්න</button>
+          <h2>{L('පන්තියේ තාම ළමයි නැහැ', 'There are no students in the class yet')}</h2>
+          <p>{L('නම් ටික දැම්මාම හැම ළමයෙකුට ම PIN එකක් හැදෙනවා.', 'When you enter the names, a PIN is made for every student.')}</p>
+          <button className="main" onClick={onAdd}>{L('ළමයින් එකතු කරන්න', 'Add students')}</button>
         </section>
       ) : (
         <div className="figures">
-          <p className="card"><b>{children.length}</b>ළමයි</p>
-          <p className="card"><b>{view.today}</b>අද ආවා</p>
-          <p className="card"><b>{view.average}%</b>පන්තියේ සාමාන්‍ය ප්‍රගතිය<Bar value={view.average} label="සාමාන්‍ය ප්‍රගතිය" /></p>
+          <p className="card">{L(<><b>{children.length}</b>ළමයි</>, <><b>{children.length}</b>{children.length === 1 ? 'student' : 'students'}</>)}</p>
+          <p className="card">{L(<><b>{view.today}</b>අද ආවා</>, <><b>{view.today}</b>here today</>)}</p>
+          <p className="card">{L(<><b>{view.average}%</b>පන්තියේ සාමාන්‍ය ප්‍රගතිය<Bar value={view.average} label="සාමාන්‍ය ප්‍රගතිය" /></>, <><b>{view.average}%</b>average progress of the class<Bar value={view.average} label="Average progress" /></>)}</p>
         </div>
       )}
       {children.length > 0 && (
-        <section className="card help" aria-label="උදව් ඕන ළමයි">
-          <h2>උදව් ඕන ළමයි {help.length > 0 && <i>{help.length}</i>}</h2>
-          {help.length === 0 && <p>හැමෝම හොඳට යනවා.</p>}
+        <section className="card help" aria-label={L("උදව් ඕන ළමයි", 'Students who need help')}>
+          <h2>{L(<>උදව් ඕන ළමයි {help.length > 0 && <i>{help.length}</i>}</>, <>Students who need help {help.length > 0 && <i>{help.length}</i>}</>)}</h2>
+          {help.length === 0 && <p>{L('හැමෝම හොඳට යනවා.', 'Everyone is doing well.')}</p>}
           <ul className="people">
             {(all ? help : help.slice(0, FEW)).map(({ child, trouble }) => (
               <li key={child.student.id}>
@@ -63,8 +64,8 @@ export default function Overview({ only, room, children, results, onLesson, onCh
               </li>
             ))}
           </ul>
-          {help.length > FEW && <button className="quiet" onClick={() => setAll(!all)}>{all ? 'අඩුවෙන් පෙන්නන්න' : `${help.length} දෙනා ම පෙන්නන්න`}</button>}
-          {help.length > 0 && <p className="note">අන්තිම මට්ටම් 5න් 3ක් අමාරු වුණු අය, දවස් 7ක් හරි ඊට වැඩියෙන් හරි නොආපු අය, සහ තාම පටන් නොගත්ත අය.</p>}
+          {help.length > FEW && <button className="quiet" onClick={() => setAll(!all)}>{all ? L('අඩුවෙන් පෙන්නන්න', 'Show fewer') : L(`${help.length} දෙනා ම පෙන්නන්න`, `Show all ${help.length}`)}</button>}
+          {help.length > 0 && <p className="note">{L('අන්තිම මට්ටම් 5න් 3ක් අමාරු වුණු අය, දවස් 7ක් හරි ඊට වැඩියෙන් හරි නොආපු අය, සහ තාම පටන් නොගත්ත අය.', 'Those who found 3 of their last 5 levels hard, those who have not come for 7 days or more, and those who have not started yet.')}</p>}
         </section>
       )}
       {lessons}

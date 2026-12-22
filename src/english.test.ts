@@ -35,3 +35,15 @@ test('the English medium has no Sinhala left, and its questions can be answered'
     }
   }
 })
+
+test("the teacher's page speaks English about a child", async () => {
+  vi.stubGlobal('localStorage', { getItem: (key: string) => (key === 'g6.medium' ? '"en"' : null), setItem() {}, removeItem() {} })
+  const { lastPlayed, reason } = await import('./teacher/parts')
+  const { about, troubleOf } = await import('./teacher/summary')
+  const { ACTIVITIES } = await import('./practicals/catalog')
+  const now = new Date(2027, 0, 20)
+  const [{ id, parts }] = ACTIVITIES
+  const rows = parts.slice(0, 3).map((part) => ({ practical: id, part: part.id, stars: 1, feeling: 0, updatedAt: now.toISOString() }))
+  const stuck = troubleOf(about({ id: 'a', number: 1, name: 'A' }, { a: rows }, now))!
+  for (const text of [...[null, 0, 1, 5].map(lastPlayed), reason(stuck), reason({ kind: 'away', days: 9 }), reason({ kind: 'new' })]) expect(text).not.toMatch(SINHALA)
+})

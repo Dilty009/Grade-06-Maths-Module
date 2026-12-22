@@ -22,9 +22,16 @@ export const messageFor = (error: unknown) => MESSAGES[error instanceof BackendE
 export default function Login() {
   const enter = useApp((s) => s.enter)
   const expired = backend.arrival === 'expired'
-  const [who, setWho] = useState<'student' | 'teacher'>(expired ? 'teacher' : 'student')
+  const [who, setWho] = useState<'student' | 'teacher'>(expired || history.state?.who === 'teacher' ? 'teacher' : 'student')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
+  // Changing the medium loads the page again, and should not lose the choice between child and teacher.
+  const choose = (to: typeof who) => {
+    history.replaceState({ who: to }, '')
+    setWho(to)
+    setError('')
+  }
 
   const run = async (login: () => Promise<User>) => {
     setBusy(true)
@@ -50,16 +57,14 @@ export default function Login() {
       <div className="sheet">
         <h1>{L('6 ශ්‍රේණිය ගණිතය', 'Grade 6 Mathematics')}</h1>
         <p className="lead">{L('අතින් අල්ලලා, හදලා, හොයාගෙන ඉගෙන ගමු', 'Touch, build, discover and learn')}</p>
-        <div className="tabs">
-          <button aria-pressed={who === 'student'} onClick={() => { setWho('student'); setError('') }}>{L('මම ළමයෙක්', 'I am a student')}</button>
-          <button aria-pressed={who === 'teacher'} onClick={() => { setWho('teacher'); setError('') }}>{L('මම ගුරුවරයෙක්', 'I am a teacher')}</button>
+        <div className="mediums" role="group" aria-label={L('Medium එක', 'Medium')}>
+          <button lang="si" aria-pressed={medium === 'si'} onClick={() => changeMedium('si')}><b>සිංහල</b> medium</button>
+          <button lang="en" aria-pressed={medium === 'en'} onClick={() => changeMedium('en')}><b>English</b> medium</button>
         </div>
-        {who === 'student' && (
-          <div className="mediums" role="group" aria-label={L('ඉගෙන ගන්න medium එක', 'Your medium')}>
-            <button lang="si" aria-pressed={medium === 'si'} onClick={() => changeMedium('si')}><b>සිංහල</b> medium</button>
-            <button lang="en" aria-pressed={medium === 'en'} onClick={() => changeMedium('en')}><b>English</b> medium</button>
-          </div>
-        )}
+        <div className="tabs">
+          <button aria-pressed={who === 'student'} onClick={() => choose('student')}>{L('මම ළමයෙක්', 'I am a student')}</button>
+          <button aria-pressed={who === 'teacher'} onClick={() => choose('teacher')}>{L('මම ගුරුවරයෙක්', 'I am a teacher')}</button>
+        </div>
         {backend.trial ? (
           <div className="trial">
             <p>{L('මේක අත්හදා බලන පිටපතක්. හැම දෙයක් ම save වෙන්නේ මේ device එකේ විතරයි. ළමයින්ගේ ඇත්ත නම් දාන්න එපා.', 'This is a trial copy. Everything is saved only on this device. Do not enter the real names of children.')}</p>

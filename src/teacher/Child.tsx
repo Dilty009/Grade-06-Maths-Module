@@ -1,3 +1,4 @@
+import { count, L } from '../lang'
 import { useState } from 'react'
 import type { Progress } from '../backend/types'
 import { Face, FACES, Stars } from '../screens/ui'
@@ -12,56 +13,56 @@ export default function Child({ child, progress, busy, onBack, onPin, onRemove, 
   const { student, medals, hard } = child
   return (
     <>
-      <button className="goback" onClick={onBack}><Icon name="back" />ආපහු</button>
+      <button className="goback" onClick={onBack}>{L(<><Icon name="back" />ආපහු</>, <><Icon name="back" />Back</>)}</button>
       <header className="who">
         <Avatar {...student} />
-        <div><h1>{student.name}</h1><p>අංක {student.number}. {lastPlayed(child.away)}</p></div>
+        <div><h1>{student.name}</h1><p>{L(<>අංක {student.number}. {lastPlayed(child.away)}</>, <>Number {student.number}. {lastPlayed(child.away)}</>)}</p></div>
       </header>
       <div className="figures">
-        <p className="card"><b>★ {child.stars}</b>තරු {levelCount() * 3}න්</p>
-        <p className="card"><b>{child.done}</b>ඉවර කළ මට්ටම් {levelCount()}න්</p>
-        <p className="card medals" aria-label={`රන් ${medals[0]}, රිදී ${medals[1]}, ලෝකඩ ${medals[2]}`}>
+        <p className="card">{L(<><b>★ {child.stars}</b>තරු {levelCount() * 3}න්</>, <><b>★ {child.stars}</b>of {levelCount() * 3} stars</>)}</p>
+        <p className="card">{L(<><b>{child.done}</b>ඉවර කළ මට්ටම් {levelCount()}න්</>, <><b>{child.done}</b>of {levelCount()} levels finished</>)}</p>
+        <p className="card medals" aria-label={L(`රන් ${medals[0]}, රිදී ${medals[1]}, ලෝකඩ ${medals[2]}`, `Gold ${medals[0]}, silver ${medals[1]}, bronze ${medals[2]}`)}>
           {['🥇', '🥈', '🥉'].map((m, i) => <span key={m} aria-hidden="true"><i>{m}</i><b>{medals[i]}</b></span>)}
         </p>
       </div>
       <section className="card">
-        <h2>අමාරු තැන්</h2>
-        {hard.length === 0 && <p>{child.done ? 'දැනට අමාරු තැන් නැහැ.' : 'තාම සෙල්ලම් කරලා නැහැ.'}</p>}
+        <h2>{L('අමාරු තැන්', 'Hard levels')}</h2>
+        {hard.length === 0 && <p>{child.done ? L('දැනට අමාරු තැන් නැහැ.', 'No hard levels at the moment.') : L('තාම සෙල්ලම් කරලා නැහැ.', 'Has not played yet.')}</p>}
         <ul className="spots">
           {hard.slice(0, FEW).map(({ title, lesson, level, row }) => (
             <li key={`${row.practical}/${row.part}`}>
               <span><strong>{title} · {level}</strong><small>{lesson}</small></span>
               <span className="how">
                 <Stars count={row.stars} />
-                {row.mistakes !== undefined && <small>වැරදි {row.mistakes}</small>}
+                {row.mistakes !== undefined && <small>{L(<>වැරදි {row.mistakes}</>, <>{count(row.mistakes, 'mistakes')}</>)}</small>}
               </span>
               {row.feeling > 0 && <span role="img" aria-label={FACES[row.feeling - 1]} title={FACES[row.feeling - 1]}><Face level={row.feeling} /></span>}
             </li>
           ))}
         </ul>
-        {hard.length > FEW && <p className="note">තව මට්ටම් {hard.length - FEW}ක් අමාරු වුණා.</p>}
+        {hard.length > FEW && <p className="note">{L(<>තව මට්ටම් {hard.length - FEW}ක් අමාරු වුණා.</>, <>{count(hard.length - FEW, 'more levels')} {hard.length - FEW === 1 ? 'was' : 'were'} hard.</>)}</p>}
       </section>
       <ChildCountries {...opening} studentId={student.id} name={student.name} progress={progress} busy={busy} />
       <section className="card">
-        <h2>පාඩම්</h2>
+        <h2>{L('පාඩම්', 'Lessons')}</h2>
         <ul className="progresslist">
           {child.lessons.map((l) => (
-            <li key={l.id}><strong>{l.title}</strong><small>{l.done === l.of ? 'ඉවරයි' : `${l.done}/${l.of}`} <b>★ {l.stars}</b></small><Bar value={Math.round((l.done / l.of) * 100)} label={l.title} /></li>
+            <li key={l.id}><strong>{l.title}</strong><small>{l.done === l.of ? L('ඉවරයි', 'Finished') : `${l.done}/${l.of}`} <b>★ {l.stars}</b></small><Bar value={Math.round((l.done / l.of) * 100)} label={l.title} /></li>
           ))}
         </ul>
       </section>
       <section className="card manage">
-        <h2>ගිණුම</h2>
+        <h2>{L('ගිණුම', 'Account')}</h2>
         {removing ? (
           <>
-            <p>{student.name} අයින් කළාම තරු සහ ලකුණු ඔක්කොම මැකෙනවා. ආයේ ගන්න බැහැ.</p>
-            <button className="danger" disabled={busy} onClick={onRemove}>ඔව්, මකන්න</button>
-            <button className="quiet" onClick={() => setRemoving(false)}>එපා</button>
+            <p>{L(<>{student.name} අයින් කළාම තරු සහ ලකුණු ඔක්කොම මැකෙනවා. ආයේ ගන්න බැහැ.</>, <>If you remove {student.name}, all their stars and results are deleted. You cannot get them back.</>)}</p>
+            <button className="danger" disabled={busy} onClick={onRemove}>{L('ඔව්, මකන්න', 'Yes, delete')}</button>
+            <button className="quiet" onClick={() => setRemoving(false)}>{L('එපා', 'Cancel')}</button>
           </>
         ) : (
           <>
-            <button className="quiet" disabled={busy} onClick={onPin}>PIN එක අමතකද? අලුත් එකක් දෙන්න</button>
-            <button className="remove" onClick={() => setRemoving(true)}>පන්තියෙන් අයින් කරන්න</button>
+            <button className="quiet" disabled={busy} onClick={onPin}>{L('PIN එක අමතකද? අලුත් එකක් දෙන්න', 'Forgot the PIN? Give a new one')}</button>
+            <button className="remove" onClick={() => setRemoving(true)}>{L('පන්තියෙන් අයින් කරන්න', 'Remove from the class')}</button>
           </>
         )}
       </section>
