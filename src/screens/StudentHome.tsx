@@ -16,6 +16,7 @@ import Hole from '../three/Hole'
 import { HOPPING } from '../three/Hop'
 import { SAILING } from '../three/Voyage'
 import { labels, useWorld } from '../three/world'
+import { shellOf, starsOf, TITLE } from '../turtle/shell'
 import { opened, treasureIn, wear } from '../wardrobe'
 import Passport from './Passport'
 import Rehearsal from './Rehearsal'
@@ -31,7 +32,7 @@ const pin = (id: string) => (element: HTMLElement | null) => {
 }
 
 /** The map: the countries of the world, or the islands of one of them. They are 3D; their names are buttons that float in front. */
-export default function StudentHome({ user, onOpen, onCharacter }: { user: StudentUser; onOpen(id: string): void; onCharacter(): void }) {
+export default function StudentHome({ user, onOpen, onTurtle, onCharacter }: { user: StudentUser; onOpen(id: string): void; onTurtle(): void; onCharacter(): void }) {
   const { progress, openings, waiting, leave } = useApp()
   const country = useWorld((s) => s.country)
   const voyage = useWorld((s) => s.voyage)
@@ -43,11 +44,15 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
   const [passport, setPassport] = useState<{ fresh: number | null } | null>(null)
   /** The country that has just opened, while it is being announced. */
   const [arrived, setArrived] = useState<number | null>(null)
+  /** The turtle has just come, and introduces itself. */
+  const [visitor, setVisitor] = useState(false)
   const timers = useRef<number[]>([])
   const standing = standings(progress, openings)
-  const stars = progress.reduce((sum, p) => sum + p.stars, 0)
+  const shell = shellOf(progress, openings)
+  const stars = starsOf(progress)
   const fresh = opened(readTold(user.id).seen, stars).length > 0
   const state = standing.map((s) => `${+s.open}${+s.ready}${+!!s.won}${s.isles.map((i) => +i.open)}`).join()
+  const swims = shell.open
   const here = country === null ? null : standing[country]
 
   const sail = useCallback((to: number) => {
@@ -118,7 +123,15 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
     if (stamp >= 0) return setPassport({ fresh: stamp })
     const news = standing.findLastIndex((s) => s.open && !told.opened.includes(s.country.number))
     if (news < 0) {
-      if (country === null || arrived !== null) return
+      const greet = () => {
+        if (!swims || told.turtle) return
+        useWorld.setState({ country: null })
+        setVisitor(true)
+        play('horn')
+        cheer(1)
+      }
+      if (arrived !== null) return
+      if (country === null) return greet()
       const { isles } = standing[country]
       const prize = isles.find((i) => i.done === i.of && treasureIn(i.id) && !told.chests.includes(i.id))
       if (prize) {
@@ -127,13 +140,14 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
       }
       const next = isles.findIndex((i) => i.open && !told.isles.includes(i.id))
       if (next > 0) walk(isles[next].id, isles[next - 1].id)
+      else greet()
       return
     }
     // With two new countries at once, the child sails to the last one.
     saveJourney(user.id, { opened: standing.filter((s, i) => s.open && i !== news).map((s) => s.country.number) })
     sail(news)
     // `state` stands for everything in `standing` that matters here.
-  }, [state, passport, user.id, sail, walk, country, arrived, hop, chest]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state, swims, passport, user.id, sail, walk, country, arrived, hop, chest]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     // At the start the child stands where there is still something to do.
     if (useWorld.getState().country === null && !useWorld.getState().voyage) {
@@ -171,6 +185,17 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
     saveJourney(user.id, { chests: [...readJourney(user.id).chests, chest!.isle] })
     useWorld.setState({ chest: null })
   }
+  const met = (go: boolean) => {
+    play(go ? 'whoosh' : 'tap')
+    saveJourney(user.id, { turtle: true })
+    setVisitor(false)
+    if (go) onTurtle()
+  }
+  const swim = () => {
+    if (swims) return met(true)
+    play('wrong')
+    setNote(L(`"${titleOf(LESSONS[0].id)}" දූපත ඉවර කළාම කැස්බෑවා ඔයාට කතා කරනවා`, `The turtle will talk to you when you finish the island “${titleOf(LESSONS[0].id)}”`))
+  }
   const visit = (index: number) => {
     const { isles } = here!
     if (isles[index].open) return onOpen(isles[index].id)
@@ -193,7 +218,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
   }
   const heard = shakes ? L('Sound සහ vibration', 'the sound and vibration') : L('Sound', 'the sound')
   return (
-    <main className="home">
+    <main className={visitor ? 'home visited' : 'home'}>
       <header className="top">
         <span className="badge"><b>★ {stars}</b><i>{user.classCode}</i></span>
         <button className="dress" aria-label={fresh ? L('මගේ චරිතය. අලුත් දේවල් තියෙනවා', 'My character. There are new things') : L('මගේ චරිතය', 'My character')} onClick={onCharacter}>
@@ -211,7 +236,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H6v16h7M10.5 12H20m-3.5-3.5L20.5 12 17 15.5" /></svg>
         </button>
       </header>
-      <div className="greeting" key={`greeting-${country}`}>
+      <div className="greeting" style={{ visibility: visitor ? 'hidden' : undefined }} key={`greeting-${country}`}>
         {here ? (
           <>
             <button className="toworld" disabled={!!hop || !!chest} onClick={() => { play('whoosh'); setNote(''); setArrived(null); useWorld.setState({ country: null }) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>World map</button>
@@ -227,7 +252,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
         )}
         {waiting > 0 && <p className="note">{L(<>Internet ආවාම results {waiting}ක් ගුරුවරයාට යනවා. ඒවා මේ device එකේ safe.</>, <>{count(waiting, 'results')} will go to your teacher when there is internet. They are safe on this device.</>)}</p>}
       </div>
-      <Hole shot={country === null ? 'world' : 'map'} />
+      <Hole shot={visitor ? 'shell' : country === null ? 'world' : 'map'} />
       {treasure ? (
         <section className="treasure" role="status" key={`${chest.isle}${chest.open}`}>
           {chest.open ? (
@@ -238,8 +263,8 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
             </>
           ) : <><h2>{L('නිධන් පෙට්ටියක්!', 'A treasure chest!')}</h2><div><button className="main" onClick={openChest}>{L('අරින්න', 'Open it')}</button></div></>}
         </section>
-      ) : backend.trial && <Rehearsal user={user} standing={standing} country={country} hidden={!!voyage || !!hop || arrived !== null} />}
-      {!voyage && !here && (
+      ) : backend.trial && <Rehearsal user={user} standing={standing} country={country} hidden={!!voyage || !!hop || arrived !== null || visitor} />}
+      {!voyage && !here && !visitor && (
         <ol className="lessons lands" key="world">
           {standing.map((s, i) => (
             <li key={s.country.id} ref={pin(s.country.id)}>
@@ -250,6 +275,12 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
               </button>
             </li>
           ))}
+          <li ref={pin('turtle')} className="swimmer">
+            <button className={swims ? '' : 'locked'} onClick={swim}>
+              <strong>{!swims && <Lock />}{TITLE}</strong>
+              {swims && <span>🐢 {shell.lit.length}/9</span>}
+            </button>
+          </li>
         </ol>
       )}
       {!voyage && !hop && !chest && here && arrived === null && (
@@ -275,6 +306,14 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
           <h2>{L('අලුත් රටක් ඇරුණා!', 'A new country is open!')}</h2>
           <p><b>{standing[arrived].country.name}</b>{!standing[arrived - 1]?.won && openings.includes(arrived + 1) && <>{L(<><br />ගුරුවරයා ඔයාට මේ රට ඇරලා දුන්නා</>, <><br />Your teacher opened this country for you</>)}</>}</p>
           {!voyage && <button className="main" onClick={() => { play('tap'); setArrived(null) }}>{L('ගවේෂණය පටන් ගමු', 'Start exploring')}</button>}
+        </section>
+      )}
+      {visitor && !here && (
+        <section className="arrival" role="status">
+          <h2>{L('කැස්බෑවෙක් ඇවිත්!', 'A turtle is here!')}</h2>
+          <p>{L('පිටේ puzzle 9ක් තියෙනවා. කැමති වෙලාවක ඇවිත් සෙල්ලම් කරන්න.', 'There are 9 puzzles on its shell. Come and play whenever you like.')}</p>
+          <button className="main" onClick={() => met(true)}>{L('යමු!', 'Let us go!')}</button>
+          <button className="quiet" onClick={() => met(false)}>{L('පස්සේ', 'Later')}</button>
         </section>
       )}
       {passport && (

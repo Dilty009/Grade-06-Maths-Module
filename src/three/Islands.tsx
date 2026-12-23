@@ -46,6 +46,9 @@ export function layOut(tall: boolean): Place[] {
   })
 }
 
+/** Where the turtle swims: in the sea between the countries. */
+export const turtleSpot = (tall: boolean): Place => ({ id: 'turtle', country: -1, gate: false, radius: 1.75, x: tall ? 4.7 : 1, z: tall ? 1 : 3.2 })
+
 function Island({ place, index }: { place: Place; index: number }) {
   const group = useRef<THREE.Group>(null)
   const toy = useRef<THREE.Mesh>(null)
@@ -53,7 +56,7 @@ function Island({ place, index }: { place: Place; index: number }) {
   const size = useThree((s) => s.size)
   const open = useWorld((s) => s.open[place.country] && s.isles.includes(place.id))
   // The login and the choice of a character are always at the first island. At sea the child is on the boat.
-  const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' ? s.island === place.id && s.voyage?.step !== 'sail' && s.hop?.step !== 'walk' : index === 0))
+  const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' || s.shot === 'shell' ? s.island === place.id && s.voyage?.step !== 'sail' && s.hop?.step !== 'walk' : index === 0))
   const spot = useMemo(() => new THREE.Vector3(), [])
   const [land, thing] = useMemo(() => {
     // Islands that are not open yet look pale, as if seen through mist.
@@ -126,7 +129,7 @@ function Children() {
   const trying = useWorld((s) => s.trying)
   const character = useCharacter((s) => s.character)
   if (shot === 'dress' && character) return <Fitting character={trying ?? character} />
-  if ((shot === 'map' || shot === 'world') && character) return <Child key={character.body} character={character} waving position={STANDING} scale={0.74} />
+  if ((shot === 'map' || shot === 'world' || shot === 'shell') && character) return <Child key={character.body} character={character} waving position={STANDING} scale={0.74} />
   return (
     <>
       <Child character={GIRL} waving glad={chosen === 'girl'} position={[-0.42, 0, 1.05]} scale={0.74} rotation={[0, 0.12, 0]} />
@@ -196,7 +199,7 @@ export default function Islands({ places }: { places: Place[] }) {
       {COUNTRIES.map((c, i) => <CountryMark key={c.id} index={i} places={places} />)}
       <mesh geometry={floats} material={smooth} />
       {shot === 'login' && <Crest position={[first.x, 2.5, first.z - 1.5]} scale={1} />}
-      {shot === 'world' && !travelling && <Balloon position={tall ? [5, 1.8, 3.4] : [-9.5, 3, -9.5]} scale={tall ? 2.2 : 1.9} />}
+      {shot === 'world' && !travelling && <Balloon position={tall ? [5, 2.4, -21.5] : [-9.5, 3, -9.5]} scale={tall ? 2.2 : 1.9} />}
       <Boat centre={[0, depth - 4.2]} />
       {places.map((place) => <IsleLock key={place.id} place={place} />)}
       {chest && <Chest key={chest} places={places} />}

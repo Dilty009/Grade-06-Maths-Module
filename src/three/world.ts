@@ -4,8 +4,8 @@ import { create } from 'zustand'
 import type { Character } from '../character'
 import { LESSONS } from '../practicals/catalog'
 
-/** Where the camera looks: all countries, one country, one island, or the table. */
-export type Shot = 'login' | 'choose' | 'dress' | 'world' | 'map' | 'lesson' | 'play'
+/** Where the camera looks: all countries, one country, one island, the shell of the turtle, or the table. */
+export type Shot = 'login' | 'choose' | 'dress' | 'world' | 'map' | 'shell' | 'lesson' | 'play'
 
 interface WorldState {
   shot: Shot | null
@@ -35,10 +35,12 @@ interface WorldState {
   hop: { from: string; to: string; step: 'lock' | 'break' | 'walk' } | null
   /** A new country is being opened: its lock shakes, it breaks, then the child sails there. */
   voyage: { from: number; to: number; step: 'lock' | 'break' | 'sail' } | null
+  /** The turtle: its lit and open cells by number, the one that is chosen, and whether its gift swims beside it. */
+  shell: { lit: number[]; open: number[]; chosen: number | null; gift: boolean }
 }
 
 /** The map before a child has logged in. */
-export const ATLAS = { island: LESSONS[0].id, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null }
+export const ATLAS = { island: LESSONS[0].id, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null, shell: { lit: [] as number[], open: [] as number[], chosen: null, gift: false } }
 
 export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, trying: null, diving: false, ...ATLAS }))
 

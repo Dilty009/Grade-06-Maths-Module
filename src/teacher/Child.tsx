@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { Progress } from '../backend/types'
 import { Face, FACES, Stars } from '../screens/ui'
 import { ChildCountries, type OpeningsProps } from './Countries'
+import { ChildTurtle } from './Turtle'
 import { levelCount, type About } from './summary'
 import { Avatar, Bar, Icon, lastPlayed } from './parts'
 
@@ -43,6 +44,7 @@ export default function Child({ child, progress, busy, onBack, onPin, onRemove, 
         {hard.length > FEW && <p className="note">{L(<>තව levels {hard.length - FEW}ක් අමාරු වුණා.</>, <>{count(hard.length - FEW, 'more levels')} {hard.length - FEW === 1 ? 'was' : 'were'} hard.</>)}</p>}
       </section>
       <ChildCountries {...opening} studentId={student.id} name={student.name} progress={progress} busy={busy} />
+      <ChildTurtle {...opening} child={child} progress={progress} busy={busy} />
       <section className="card">
         <h2>{L('පාඩම්', 'Lessons')}</h2>
         <ul className="progresslist">

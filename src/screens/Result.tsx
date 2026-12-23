@@ -4,6 +4,7 @@ import { readTold, saveTold } from '../character'
 import { cheer } from '../fx/bus'
 import { play } from '../lib/sound'
 import { useApp } from '../store'
+import { starsOf } from '../turtle/shell'
 import { useWorld } from '../three/world'
 import { opened } from '../wardrobe'
 import { Face, FACES, Stars } from './ui'
@@ -25,7 +26,7 @@ export default function Result({ title, practical, part, stars, nextLabel, onNex
   const [feeling, setFeeling] = useState(0)
   const user = useApp((s) => s.user)
   // The stars of this round are already counted.
-  const total = useApp((s) => s.progress.reduce((sum, p) => sum + p.stars, 0))
+  const total = useApp((s) => starsOf(s.progress))
   const [gifts] = useState(() => (user ? opened(readTold(user.id).told, total) : []))
   useEffect(() => {
     if (user) saveTold(user.id, { told: total })

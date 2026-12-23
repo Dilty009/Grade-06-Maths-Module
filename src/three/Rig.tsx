@@ -15,7 +15,11 @@ const TABLE: Record<'lesson' | 'play' | 'finale', Framing> = {
   finale: { focus: v(0.15, 3.25, -4), from: v(0, -0.01, 1), keep: [v(-1.7, 0.2, -3.7), v(2.3, 0.2, -3.7), v(0, 6.7, -4), v(0, -0.2, -3)], fill: 0.98 },
 }
 
-function onMap(all: Place[], shot: Shot, country: number | null, chest?: string): Framing {
+function onMap(all: Place[], turtle: Place, shot: Shot, country: number | null, chest?: string): Framing {
+  if (shot === 'shell') {
+    const { x, z } = turtle
+    return { focus: v(x, -0.3, z + 0.4), from: v(0, 1.75, 1), keep: [v(x - 2.35, -0.5, z), v(x + 2.35, -0.5, z), v(x, 0, z - 2.5), v(x, -0.6, z + 3.5)], fill: 0.97 }
+  }
   const treasure = all.find((p) => p.id === chest)
   if (treasure) {
     const { x, z } = treasure
@@ -72,7 +76,7 @@ function standAt({ focus, from, keep, fill }: Framing, aspect: number) {
 }
 
 /** Flies the camera between shots and keeps each shot inside the uncovered part of the window. */
-export default function Rig({ places }: { places: Place[] }) {
+export default function Rig({ places, turtle }: { places: Place[]; turtle: Place }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const now = useRef({ at: v(0, 9, 14), look: v(0, 0, 0), x: 0, y: 0, width: 0, height: 0, table: false, kick: 0, dive: 0, key: '', goal: v(0, 9, 14), focus: v(0, 0, 0) })
   const aim = useMemo(() => v(0, 0, 0), [])
@@ -89,7 +93,7 @@ export default function Rig({ places }: { places: Place[] }) {
     const aspect = view.width / view.height
     const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}${chest?.isle}`
     if (key !== n.key) {
-      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, shot, country, chest?.isle)
+      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, turtle, shot, country, chest?.isle)
       n.key = key
       n.focus.copy(framing.focus)
       n.goal.copy(framing.focus).addScaledVector(framing.from.clone().normalize(), standAt(framing, aspect))
@@ -103,7 +107,7 @@ export default function Rig({ places }: { places: Place[] }) {
       n.dive = 0
     }
     const step = Math.min(delta, 0.05)
-    const ease = jump && still ? 1 : 1 - Math.exp(-(finale !== null ? 2.2 : shot === 'world' || shot === 'map' ? 2.6 : 3.6) * step)
+    const ease = jump && still ? 1 : 1 - Math.exp(-(finale !== null ? 2.2 : shot === 'world' || shot === 'map' || shot === 'shell' ? 2.6 : 3.6) * step)
     n.at.lerp(n.goal, ease)
     n.look.lerp(n.focus, ease)
     const slide = jump ? 1 : 1 - Math.exp(-6 * step)

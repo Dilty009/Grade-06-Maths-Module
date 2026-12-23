@@ -1,5 +1,6 @@
 import type { Progress, Student } from '../backend/types'
 import { ACTIVITIES, LESSONS } from '../practicals/catalog'
+import { PUZZLES, shellOf } from '../turtle/shell'
 
 export type Results = Record<string, Progress[]>
 export type Activity = (typeof ACTIVITIES)[number]
@@ -25,16 +26,19 @@ const spot = (row: Progress): Spot => {
 /** Everything the page says about one child. Results of levels that no longer exist are left out. */
 export function about(student: Student, results: Results, now: Date) {
   const rows = (results[student.id] ?? []).filter((p) => LEVEL.has(`${p.practical}/${p.part}`)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  // The puzzles of the turtle are extra: they show that a child was here, but they never count as progress or as hard.
+  const puzzles = (results[student.id] ?? []).filter((p) => PUZZLES.some((q) => q.id === p.practical))
+  const latest = [...rows, ...puzzles].reduce((time, p) => (p.updatedAt > time ? p.updatedAt : time), '')
   const lessons = LESSONS.map((lesson) => {
     const mine = rows.filter((p) => LEVEL.get(`${p.practical}/${p.part}`)!.activity.lesson === lesson.id)
     return { ...lesson, done: mine.length, of: levelCount(lesson.id), stars: mine.reduce((sum, p) => sum + p.stars, 0) }
   })
   return {
-    student, rows, lessons,
+    student, rows, lessons, shell: shellOf(puzzles),
     stars: rows.reduce((sum, p) => sum + p.stars, 0),
     done: rows.length,
     medals: [3, 2, 1].map((stars) => rows.filter((p) => p.stars === stars).length),
-    away: rows[0] ? daysSince(rows[0].updatedAt, now) : null,
+    away: latest ? daysSince(latest, now) : null,
     hard: rows.filter(isHard).sort((a, b) => a.stars - b.stars || (b.mistakes ?? 0) - (a.mistakes ?? 0)).map(spot),
   }
 }
@@ -48,7 +52,7 @@ export function troubleOf(child: About): Trouble | null {
   const hard = child.rows.slice(0, LATEST).filter(isHard)
   if (hard.length >= STUCK) return { kind: 'stuck', at: spot(hard[0]) }
   if (child.away !== null && child.away >= AWAY) return { kind: 'away', days: child.away }
-  return child.done ? null : { kind: 'new' }
+  return child.away !== null ? null : { kind: 'new' }
 }
 
 const ORDER = { stuck: 0, away: 1, new: 2 }
@@ -58,6 +62,12 @@ export const needingHelp = (children: About[]) =>
     const trouble = troubleOf(child)
     return trouble ? [{ child, trouble }] : []
   }).sort((a, b) => ORDER[a.trouble.kind] - ORDER[b.trouble.kind] || (b.child.away ?? 0) - (a.child.away ?? 0))
+
+/** How the class likes the turtle. */
+export function turtleOverview(children: About[]) {
+  const liked = PUZZLES.map((puzzle, i) => ({ puzzle, players: children.filter((c) => c.shell.cells[i].done.length > 0).length })).sort((a, b) => b.players - a.players)[0]
+  return { visitors: children.filter((c) => c.shell.cells.some((cell) => cell.done.length > 0)).length, liked: liked.players ? liked : null }
+}
 
 export function classOverview(children: About[]) {
   const share = (done: number, of: number) => (children.length ? Math.round((done / (of * children.length)) * 100) : 0)

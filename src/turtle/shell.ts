@@ -1,0 +1,78 @@
+import type { Progress } from '../backend/types'
+import { finishedLessons, levelsIn } from '../countries'
+import { L } from '../lang'
+
+/**
+ * The further learning module of the textbook, "Let us play with numbers". It is not a country: a turtle that swims in
+ * the sea carries nine puzzles on its shell. Nothing on the way through the countries waits for it.
+ */
+export const TITLE = L('සංඛ්‍යා සමඟ සෙල්ලම් කරමු', 'Let us play with numbers')
+/** The teacher's openings are saved by country number. The turtle takes the last one that the database allows. */
+export const TURTLE = 9
+
+export interface Part { id: string; label: string }
+export interface Puzzle {
+  /** From 1 to 9. It is also the number on the shell. */
+  number: number
+  /** The practical under which its parts are saved. */
+  id: string
+  title: string
+  about: string
+  page: string
+  /** The lesson after which it opens. */
+  needs: string
+  /** Empty while the puzzle is not made yet. */
+  parts: Part[]
+  /** So many finished parts light up the cell. */
+  light: number
+}
+const later = (number: number, title: string, page: string, needs = 'operations'): Puzzle => ({ number, id: `turtle-${number}`, title, about: '', page, needs, parts: [], light: 1 })
+
+export const PUZZLES: Puzzle[] = [
+  {
+    number: 1, id: 'turtle-1', title: L('කැස්බෑවාගේ 15', "The turtle's 15"), page: '2-4', needs: 'place-value', light: 2,
+    about: L('හැම පැත්තට ම එකතුව එක ම වෙන්න ගල් තියන්න.', 'Lay the stones so that every line has the same sum.'),
+    parts: [{ id: '1', label: '15' }, { id: '2', label: '42' }],
+  },
+  {
+    number: 2, id: 'turtle-2', title: L('34 මැජික් කොටුව', 'The magic square of 34'), page: '4-6', needs: 'place-value', light: 3,
+    about: L('34 හැංගිලා තියෙන තැන් හොයන්න. ඊට පස්සේ හිස් කොටු පුරවන්න.', 'Find where 34 is hiding. Then fill in the empty squares.'),
+    parts: [{ id: '1', label: L('හොයමු', 'Find') }, ...['1', '2', '3', '4', '5', '6'].map((n) => ({ id: String(Number(n) + 1), label: n })), { id: '8', label: '65' }],
+  },
+  {
+    number: 3, id: 'turtle-3', title: L('පැලින්ඩ්‍රොමික් යන්ත්‍රය', 'The palindrome machine'), page: '8-12', needs: 'place-value', light: 3,
+    about: L('දෙපැත්තෙන් ම එක වගේ කියවෙන සංඛ්‍යා හදන යන්ත්‍රයක්.', 'A machine that makes numbers which read the same from both ends.'),
+    parts: [{ id: '1', label: L('වචන', 'Words') }, { id: '2', label: L('මගේ 5', 'My five') }, { id: '3', label: L('යන්ත්‍රය', 'Machine') }, { id: '4', label: '168' }, { id: '5', label: '880' }],
+  },
+  later(4, L('ත්‍රිකෝණ ප්‍රහේලිකාව', 'The triangle puzzle'), '14'),
+  later(5, L('බිංදුවට යන කොටු', 'Squares down to zero'), '15-16'),
+  later(6, L('අඩු කිරීමේ වංකගිරිය', 'The subtraction maze'), '17'),
+  later(7, L('ජපන් කෝටු', 'Japanese sticks'), '19-23'),
+  later(8, L('චීන කොටු', 'Chinese boxes'), '24-26'),
+  later(9, L('7, 8, 11, 13 රහස්', 'Secrets of 7, 8, 11, 13'), '28-39', 'factors'),
+]
+/** How the puzzles lie on the shell: every row, column and diagonal has the sum 15. The children may find that out. */
+export const LAYOUT = [4, 9, 2, 3, 5, 7, 8, 1, 6]
+
+const isPuzzle = (practical: string) => practical.startsWith('turtle-')
+/** Stars open clothes, and they come from the countries only: what is extra should not feel like a duty. */
+export const starsOf = (progress: Progress[]) => progress.reduce((sum, p) => sum + (isPuzzle(p.practical) ? 0 : p.stars), 0)
+
+export interface Cell { puzzle: Puzzle; open: boolean; /** Finished parts. */ done: string[]; lit: boolean }
+export function shellOf(progress: Progress[], openings: number[] = []) {
+  const cells = PUZZLES.map((puzzle): Cell => {
+    const done = puzzle.parts.filter((part) => progress.some((p) => p.practical === puzzle.id && p.part === part.id && p.stars > 0)).map((p) => p.id)
+    const lesson = levelsIn([puzzle.needs], progress)
+    const open = puzzle.parts.length > 0 && (done.length > 0 || openings.includes(TURTLE) || lesson.done === lesson.of)
+    return { puzzle, open, done, lit: puzzle.parts.length > 0 && done.length >= puzzle.light }
+  })
+  return { cells, open: cells.some((c) => c.open), lit: cells.filter((c) => c.lit).map((c) => c.puzzle.number) }
+}
+export type Shell = ReturnType<typeof shellOf>
+
+/** Gifts of the turtle, by the number of lit cells. Each is an item in the wardrobe with `lesson: 'shell-3'` and so on. */
+export const GIFTS = [3]
+export const giftId = (lit: number) => `shell-${lit}`
+export const giftsWon = (lit: number) => GIFTS.filter((n) => lit >= n).map(giftId)
+/** Everything whose treasure the child has a right to: finished islands, and gifts of the turtle. */
+export const treasuresWon = (progress: Progress[]) => [...finishedLessons(progress), ...giftsWon(shellOf(progress).lit.length)]

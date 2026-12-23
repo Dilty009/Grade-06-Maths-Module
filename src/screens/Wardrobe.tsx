@@ -2,11 +2,11 @@ import { count, L } from '../lang'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { StudentUser } from '../backend/types'
 import { readTold, saveCharacter, saveTold, useCharacter } from '../character'
-import { finishedLessons } from '../countries'
 import { LESSONS } from '../practicals/catalog'
 import { cheer } from '../fx/bus'
 import { play } from '../lib/sound'
 import { useApp } from '../store'
+import { starsOf, treasuresWon } from '../turtle/shell'
 import Hole from '../three/Hole'
 import { fitting, useWorld } from '../three/world'
 import { isOpen, lookOf, nextPrize, SLOTS, wear, type Character, type Item, type Slot } from '../wardrobe'
@@ -16,8 +16,8 @@ const BEHIND = 2.7
 /** The child dresses their figure. Everything can be tried on; what has been opened with stars is also kept. */
 export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit(): void }) {
   const progress = useApp((s) => s.progress)
-  const stars = progress.reduce((sum, p) => sum + p.stars, 0)
-  const finished = finishedLessons(progress)
+  const stars = starsOf(progress)
+  const finished = treasuresWon(progress)
   const mine = useCharacter((s) => s.character)!
   const [slot, setSlot] = useState<Slot>('outfit')
   const [trying, setTrying] = useState<{ character: Character; item: Item } | null>(null)
@@ -93,7 +93,8 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
           })}
         </div>
         <p className="message" role="status">
-          {trying?.item.lesson ? <span key={trying.item.id}>{L(<>මේක තියෙන්නේ "{LESSONS.find((l) => l.id === trying.item.lesson)!.title}" දූපතේ නිධන් පෙට්ටියේ. දූපත ඉවර කරලා දිනාගන්න!</>, <>This is in the treasure chest of the island “{LESSONS.find((l) => l.id === trying.item.lesson)!.title}”. Finish the island to win it!</>)}</span>
+          {trying?.item.lesson?.startsWith('shell-') ? <span key={trying.item.id}>{L(`මේක කැස්බෑවාගේ තෑග්ගක්. පිටේ කොටු ${trying.item.lesson.slice(6)}ක් එළිය කරලා දිනාගන්න!`, `This is a gift of the turtle. Light up ${trying.item.lesson.slice(6)} cells on its shell to win it!`)}</span>
+            : trying?.item.lesson ? <span key={trying.item.id}>{L(<>මේක තියෙන්නේ "{LESSONS.find((l) => l.id === trying.item.lesson)!.title}" දූපතේ නිධන් පෙට්ටියේ. දූපත ඉවර කරලා දිනාගන්න!</>, <>This is in the treasure chest of the island “{LESSONS.find((l) => l.id === trying.item.lesson)!.title}”. Finish the island to win it!</>)}</span>
             : trying ? <span key={trying.item.id}>{L(<>ලස්සනයි නේද? තව තරු {trying.item.stars! - stars}ක් දිනුවාම {trying.item.name} ඔයාගේ!</>, <>Beautiful, isn't it? Win {count(trying.item.stars! - stars, 'stars')} more and it is yours: {trying.item.name}</>)}</span>
             : next ? <span>{L(<>ඊළඟ තෑග්ග: {next.name}. තව තරු {next.stars! - stars}යි</>, <>Next gift: {next.name}. {count(next.stars! - stars, 'stars')} to go</>)}</span> : <span>{L('නියමයි! හැම තෑග්ගක් ම දිනලා ඉවරයි!', 'Excellent! You have won all the gifts!')}</span>}
         </p>

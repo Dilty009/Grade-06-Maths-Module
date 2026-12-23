@@ -44,6 +44,12 @@ Before merging the countries to `main`, apply `supabase/migrations/2026122400000
 
 Each module of the textbook is a country (`src/countries.ts`), its lessons are islands. A country opens when the final challenge of the one before is won, or when the teacher opens it for a child or the class. The final challenge opens when every level of the country is done, with any number of stars. Inside a country the islands open one after the other, each when every level of the one before is finished; a country opened by the teacher has all its lesson islands open. Each finished island gives a treasure chest with one thing for the child's character (`lesson` in `src/wardrobe.ts`); the right to it comes from the saved results, not from the device. The final's questions are in `src/practicals/final/pool.ts`: 8 are asked, and 6 right at the first try open the gate. A country where a child has already played never closes.
 
+## The turtle
+
+The further learning module of the textbook ("Let us play with numbers") is not a country. A turtle swims between them with nine puzzles on its shell (`src/turtle/shell.ts`). It comes after the first island, or when the teacher opens it (saved as country 9), and nothing waits for it. Puzzles 4 to 9 are listed but have no `parts` yet, so they show "coming soon".
+
+Its results are saved like any other, under `turtle-1` and so on, always with one star. They are left out of every star total (`starsOf`), of the averages and of the hard levels. Its own gifts are wardrobe items with `lesson: 'shell-3'`, the number being the lit cells they take. End a puzzle with `turtle/Won.tsx`, not `Result.tsx`, and use `usePuzzle`, which does not count mistakes. Half-finished squares wait on the device.
+
 ## Mediums
 
 A child or a teacher chooses Sinhala or English medium when logging in, and can change it later with the button on the map or the teacher's page. The choice stays on the device (`g6.medium`); lessons, levels and results are the same in both, so no stars are lost.
@@ -83,6 +89,7 @@ The English side follows the English medium textbook, not a translation: its ter
 - `src/lib/haptics.ts`: vibration on Android phones, in one place so that a store app can use the phone's own haptics. `play()` in
   `src/lib/sound.ts` adds it to the sounds that have a feeling of the same name; `feel()` is for the rest (medal, trophy, chest, locks).
   The sound button on the map turns both off. iPhones do not let a web page vibrate.
+- `src/turtle/`: the shell (`TurtleHome.tsx`), magic squares (`magic.ts`, `MagicPuzzle.tsx`, `FindPuzzle.tsx`, `MagicScene.tsx`) and the palindrome machine (`palindrome.ts`, `PalindromePuzzle.tsx`, `PalindromeScene.tsx`); tested in `turtle.test.ts`. The turtle itself is in `src/three/turtle.ts` and `Turtle.tsx`.
 - `src/practicals/Practical.tsx`: the layout to use for each new practical. End it with `screens/Result.tsx` to get the night-time finale
   with the medal and the trophy.
 - `src/three/people/`: the girl, the boy and the teacher, who is drawn after the owner of The Maths Class (`bodies.ts`), how they move (`Figure.tsx`) and the prize-giving (`Ceremony.tsx`).

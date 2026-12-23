@@ -25,6 +25,7 @@ import Hole from './three/Hole'
 import Universe from './three/Universe'
 import { COUNTRIES } from './countries'
 import Final from './practicals/final/Final'
+import TurtleHome from './turtle/TurtleHome'
 import { ATLAS, useWorld } from './three/world'
 
 const PAGES: Record<string, typeof PlaceValue> = { 'place-value': PlaceValue, operations: Operations, 'number-line': NumberLine, angles: Angles, time: Time, estimation: Rounding, factors: Factors, 'number-types': NumberTypes }
@@ -78,11 +79,13 @@ function Screen() {
   if (user.role === 'teacher') return renewing ? <NewPassword onDone={() => setRenewing(false)} /> : <TeacherHome />
   if (!character) return <ChooseCharacter key={user.id} user={user} onDone={() => setDressing(true)} />
   if (dressing) return <Wardrobe user={user} onExit={() => setDressing(false)} />
+  // The camera flies from the map to the shell of the turtle without clouds.
+  if (playing === 'turtle') return <TurtleHome user={user} onExit={() => setPlaying(null)} />
   if (playing) {
     const last = COUNTRIES.find((c) => c.final === playing)
     if (last) return <Final country={last} onExit={() => travel(() => setPlaying(null))} />
     const Page = PAGES[playing]
     return <Page title={LESSONS.find((l) => l.id === playing)!.title} onExit={() => travel(() => setPlaying(null))} />
   }
-  return <StudentHome user={user} onOpen={(lesson) => { useWorld.setState({ island: lesson }); travel(() => setPlaying(lesson), true) }} onCharacter={() => setDressing(true)} />
+  return <StudentHome user={user} onOpen={(lesson) => { useWorld.setState({ island: lesson }); travel(() => setPlaying(lesson), true) }} onTurtle={() => setPlaying('turtle')} onCharacter={() => setDressing(true)} />
 }

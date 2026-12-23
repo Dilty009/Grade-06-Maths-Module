@@ -2,10 +2,11 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useMemo, useRef, useState } from 'react'
 import { readJson, writeJson } from '../lib/storage'
 import { Sea, Sky } from './Air'
-import Islands, { layOut } from './Islands'
+import Islands, { layOut, turtleSpot } from './Islands'
 import Rig from './Rig'
 import Sparkles from './Sparkles'
 import Table from './Table'
+import Turtle from './Turtle'
 import { useWorld } from './world'
 
 const LEVELS = [2, 1.5, 1.15, 0.85]
@@ -36,22 +37,24 @@ function Everything() {
   const content = useWorld((s) => s.content)
   const tall = useThree((s) => s.size.width < s.size.height * 1.05)
   const places = useMemo(() => layOut(tall), [tall])
+  const turtle = useMemo(() => turtleSpot(tall), [tall])
   const country = useWorld((s) => s.country)
   const table = shot === 'lesson' || shot === 'play'
-  const shores = useMemo(() => (table ? [{ x: 0, z: 0, radius: 8.55 }] : places.map((p) => ({ ...p, radius: p.radius + 0.55 }))), [table, places])
+  const shores = useMemo(() => (table ? [{ x: 0, z: 0, radius: 8.55 }] : [...places, turtle].map((p) => ({ ...p, radius: p.radius + 0.55 }))), [table, places, turtle])
   const light = useMemo(() => {
     if (table) return { centre: [0, 0] as [number, number], reach: 7.5 }
+    if (shot === 'shell') return { centre: [turtle.x, turtle.z] as [number, number], reach: 6 }
     const lit = shot === 'world' ? places : places.filter((p) => p.country === (shot === 'map' ? country ?? 0 : 0))
     const middle = (axis: 'x' | 'z') => (Math.min(...lit.map((p) => p[axis])) + Math.max(...lit.map((p) => p[axis]))) / 2
     const centre: [number, number] = [middle('x'), middle('z')]
     return { centre, reach: Math.max(...lit.map((p) => Math.hypot(p.x - centre[0], p.z - centre[1]))) + 4 }
-  }, [table, shot, places, country])
+  }, [table, shot, places, turtle, country])
   return (
     <>
-      <Rig places={places} />
+      <Rig places={places} turtle={turtle} />
       <Sky wide={!table} {...light} />
       <Sea shores={shores} />
-      {table ? <Table /> : <Islands places={places} />}
+      {table ? <Table /> : <><Islands places={places} />{shot !== 'login' && <Turtle spot={turtle} />}</>}
       {table && <Suspense fallback={null}>{content}</Suspense>}
       <Sparkles />
     </>

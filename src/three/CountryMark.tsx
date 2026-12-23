@@ -82,7 +82,8 @@ export default function CountryMark({ index, places }: { index: number; places: 
     const b = broken.current
     const t = still ? 0 : clock.elapsedTime
     if (mist.current) {
-      mist.current.visible = b < 1
+      // Close to the turtle they would drift through the picture.
+      mist.current.visible = b < 1 && useWorld.getState().shot !== 'shell'
       mist.current.children.forEach((c, i) => {
         const [px, py, pz, s] = puffs[i]
         const away = b * 7

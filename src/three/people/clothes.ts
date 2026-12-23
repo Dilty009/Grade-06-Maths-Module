@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { Look } from '../../wardrobe'
 import { frogParts } from '../scenery'
+import { babyParts } from '../turtle'
 import { ball, box, cone, orb, rod, type Part } from '../sculpt'
 
 type Triple = [number, number, number]
@@ -312,6 +313,7 @@ const WRISTS: Record<string, () => Part[]> = {
 export const wristOf = (look: Look) => WRISTS[look.wrist]?.() ?? []
 const FRIENDS: Record<string, () => Part[]> = {
   frog: () => frogParts,
+  turtle: babyParts,
   chick: () => [
     { shape: orb, colour: '#ffd93b', at: [0, 0.27, 0], size: [0.26, 0.24, 0.25] }, { shape: orb, colour: '#ffe466', at: [0, 0.55, 0.06], size: 0.19 }, { shape: cone, colour: '#ff8a1f', at: [0, 0.53, 0.29], turn: [Math.PI / 2, 0, 0], size: [0.06, 0.13, 0.05] },
     ...mirrored((s) => [

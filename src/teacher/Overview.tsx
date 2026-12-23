@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { ClassRoom } from '../backend/types'
 import { COUNTRIES } from '../countries'
 import { countriesOf, CountryHead, type OpeningsProps } from './Countries'
+import { TurtleHead } from './Turtle'
 import { classOverview, needingHelp, type About, type Results } from './summary'
 import { Avatar, Bar, Icon, reason, Ring } from './parts'
 
@@ -30,6 +31,7 @@ export default function Overview({ only, room, children, results, onLesson, onCh
         ))}
       </div>
       </div>)}
+      <TurtleHead {...opening} children={children} results={results} />
     </section>
   )
   if (only) return lessons
