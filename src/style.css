@@ -202,6 +202,8 @@ body:has(.page) .universe { display: none; }
 .gauge .options button { font-size: 23px; padding: 4px; }
 .nudge { display: grid; grid-template-columns: 58px 1fr 58px; gap: 10px; }
 .nudge button:not(.main) { background: #d5eef2; color: var(--ink); border-radius: 16px; font-size: 22px; padding: 0; box-shadow: 0 4px 0 #9ccbd4; }
+/* Held down with a finger, it must not scroll, zoom or select its sign. */
+.hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .poster { border-radius: 18px; padding: 10px 16px; border: 5px dashed #fff; box-shadow: 0 6px 18px #0b4f6b40; transform: rotate(-1.2deg); transition: background .3s; }
 .poster h3 { margin: 0; font: 700 32px/1.2 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; color: #a3221a; }
 .poster ul { list-style: none; margin: 6px 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

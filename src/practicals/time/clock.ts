@@ -82,12 +82,22 @@ export const to12 = (time: number): Question => {
   }
 }
 
-/** pp. 111-114 and 116: morning and afternoon. */
+/** Seconds the sun moves at a time: a finger brings it to a ten, and the buttons go minute by minute. */
+const TEN = 600
+const DAY = at(24)
+export const dragged = (time: number) => Math.max(0, Math.min(DAY, Math.round(time / TEN) * TEN))
+/** One minute on or back, or to the next full ten while a button is held. */
+export function nudged(time: number, by: 1 | -1, big: boolean) {
+  const to = !big ? time + by * 60 : by > 0 ? (Math.floor(time / TEN) + 1) * TEN : (Math.ceil(time / TEN) - 1) * TEN
+  return Math.max(0, Math.min(DAY, to))
+}
+
+/** pp. 111-114 and 116: morning and afternoon. A time that the question names has to be `exact`; the others are found by looking at the sky. */
 export const SUNS = [
-  { text: L('හිරු උදාව පෙ.ව. 6.38ට ගන්න', 'Move to the sunrise at 6.38 a.m.'), time: at(6, 38), said: L('හිරු උදාව, පෙරවරු 6.38', 'The sun rises at 6.38 ante meridiem') },
-  { text: L('ඉර මුදුන් වෙන වේලාවට ගන්න', 'Move to the time when the sun is at the top'), time: at(12), said: L('මධ්‍යාහ්න 12. මෙතනින් පස්වරුව පටන් ගන්නවා', '12 noon. Post meridiem starts here') },
-  { text: L('හිරු බැසීම ප.ව. 6.38ට ගන්න', 'Move to the sunset at 6.38 p.m.'), time: at(18, 38), said: L('හිරු බැසීම, පස්වරු 6.38', 'The sunset is at 6.38 post meridiem') },
-  { text: L('දවස අවසන් වෙන වේලාවට ගන්න', 'Move to the time when the day ends'), time: at(24), said: L('මධ්‍යම රාත්‍රි 12. දවස ඉවරයි, අලුත් දවසක් පටන් ගන්නවා', '12 midnight. The day is over, and a new day starts') },
+  { text: L('හිරු උදාව පෙ.ව. 6.38ට ගන්න', 'Move to the sunrise at 6.38 a.m.'), time: at(6, 38), exact: true, said: L('හිරු උදාව, පෙරවරු 6.38', 'The sun rises at 6.38 ante meridiem') },
+  { text: L('ඉර මුදුන් වෙන වේලාවට ගන්න', 'Move to the time when the sun is at the top'), time: at(12), exact: false, said: L('මධ්‍යාහ්න 12. මෙතනින් පස්වරුව පටන් ගන්නවා', '12 noon. Post meridiem starts here') },
+  { text: L('හිරු බැසීම ප.ව. 6.38ට ගන්න', 'Move to the sunset at 6.38 p.m.'), time: at(18, 38), exact: true, said: L('හිරු බැසීම, පස්වරු 6.38', 'The sunset is at 6.38 post meridiem') },
+  { text: L('දවස අවසන් වෙන වේලාවට ගන්න', 'Move to the time when the day ends'), time: at(24), exact: false, said: L('මධ්‍යම රාත්‍රි 12. දවස ඉවරයි, අලුත් දවසක් පටන් ගන්නවා', '12 midnight. The day is over, and a new day starts') },
 ]
 const half = (text: string, evening: boolean): Question => ({ text, steps: [{ options: HALVES, right: [HALVES[evening ? 1 : 0]], hint: L('දවල් 12ට කලින්ද, පස්සෙද?', 'Is it before or after 12 noon?'), praise: evening ? L('හරි! දවල් 12 ඉඳන් රෑ 12 වෙනකල් පස්වරු', 'Correct! From 12 noon to 12 midnight is post meridiem (p.m.)') : L('හරි! රෑ 12 ඉඳන් දවල් 12 වෙනකල් පෙරවරු', 'Correct! From 12 midnight to 12 noon is ante meridiem (a.m.)') }] })
 export const HALF_DAYS: Question[] = [

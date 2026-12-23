@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { digital, FACES, HANDS, HALF_DAYS, readingOf, shownTiles, spoken, stampsOf, TO_12, to12, TO_24, to24 } from './clock'
+import { digital, dragged, FACES, HANDS, HALF_DAYS, nudged, readingOf, shownTiles, spoken, stampsOf, SUNS, TO_12, to12, TO_24, to24 } from './clock'
 import { amountsOf, CONVERSIONS, questionsOf } from './convert'
 import { isRight } from '../question'
 import { resultOf, tableAt, TIME_DIFFERENCES, TIME_SUMS } from './sums'
@@ -32,4 +32,19 @@ test('sums of times', () => {
   expect(TIME_SUMS.map((l) => l.sums.map((s) => resultOf(l, s)))).toEqual([[[3, 55], [5, 35], [5, 40], [16, 20], [1, 35]], [[25, 55], [50, 7]], [[15, 13], [27, 6]]])
   expect(TIME_DIFFERENCES.map((l) => l.sums.map((s) => resultOf(l, s)))).toEqual([[[3, 15], [3, 40], [3, 10], [8, 55]], [[36, 27], [27, 25], [51, 15]], [[4, 5], [14, 21]]])
   for (const l of [...TIME_SUMS, ...TIME_DIFFERENCES]) for (const s of l.sums) expect(tableAt(l, s, 'done')).toEqual(resultOf(l, s))
+})
+
+test('the sun can be brought to every time that is asked, to the minute', () => {
+  for (const { time } of SUNS) {
+    let now = dragged(time + 400)
+    let presses = 0
+    while (now !== time && presses < 20) { now = nudged(now, now < time ? 1 : -1, false); presses++ }
+    expect(now).toBe(time)
+    expect(presses).toBeLessThanOrEqual(12)
+  }
+  const [sunrise] = SUNS
+  expect(nudged(sunrise.time, 1, true)).toBe(6 * 3600 + 40 * 60)
+  expect(nudged(sunrise.time, -1, true)).toBe(6 * 3600 + 30 * 60)
+  expect(nudged(0, -1, false)).toBe(0)
+  expect(nudged(86400, 1, true)).toBe(86400)
 })

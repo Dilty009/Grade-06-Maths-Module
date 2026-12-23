@@ -14,6 +14,10 @@ describe('the number line', () => {
   it('writes negative numbers with a minus sign', () => expect([num(-5), num(0), num(5)]).toEqual(['−5', '0', '5']))
 })
 
+it('every level that a child has to set can be reached on its gauge', () => {
+  for (const gauge of GAUGES) for (const task of gauge.tasks) if (task.kind === 'set') expect(levelsOf(gauge)).toContain(task.to)
+})
+
 describe('integers between two integers', () => {
   it('leaves out the ends', () => {
     expect(between({ a: 0, b: 5 })).toEqual([1, 2, 3, 4])
