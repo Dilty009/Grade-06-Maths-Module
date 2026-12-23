@@ -51,7 +51,7 @@ A child never has to guess the next step. `nextStop` in `src/way.ts` works it ou
 
 - The level that finishes an island, whichever it is, ends with "Island finished!" and one button to the treasure (`Result.tsx`, `treasureWaits`).
 - The list of a finished island keeps a button at its lower edge: to the treasure while the chest is closed, and later to the next stop (`Lesson.tsx`).
-- The map of a country has the same button below the islands (`GoOn.tsx`). The chest, the opening of the next island and the visit of the turtle come first, and then the child is back in the same country.
+- The map of a country has no such button, at the wish of the owner of the class: the names of the islands and the red one of the final challenge are the way on. After the visit of the turtle the child is back in the same country.
 - On the turtle a lit cell leads to the next open puzzle.
 
 In trial mode, "Leave one level" in the "Test:" bar finishes an island but for one short level.

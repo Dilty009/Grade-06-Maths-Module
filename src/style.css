@@ -679,7 +679,6 @@ body:has(.page) .universe { display: none; }
 .result .goon { position: sticky; bottom: 0; z-index: 1; margin-top: 4px; box-shadow: 0 6px 0 #b97a00, 0 24px 0 var(--paper); }
 .isledone ~ .stars.big { zoom: .8; }
 .isledone ~ .message { min-height: 0; }
-.ahead { justify-self: center; width: min(400px, 100%); margin: 6px 0 max(12px, env(safe-area-inset-bottom)); }
 .shell .goon { margin-top: 12px; }
 /* On a phone the test buttons take one line, so that the map is as large as for the children. */
 @media (max-width: 620px) { .home .rehearsal { width: 100%; flex-wrap: nowrap; overflow-x: auto; } .home .rehearsal > * { flex: none; } }
