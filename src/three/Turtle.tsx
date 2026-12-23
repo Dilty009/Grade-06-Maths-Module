@@ -5,14 +5,15 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { onMoment } from '../fx/bus'
 import { still } from '../lib/motion'
 import { play } from '../lib/sound'
+import { TURNS, clearance } from './turtlePath'
 import { LAYOUT } from '../turtle/shell'
-import type { Place } from './Islands'
+import type { Place } from './places'
 import { stick } from './Islands'
 import { paint, write } from './paint'
 import { sculpt, smooth } from './sculpt'
 import { sparkle } from './Sparkles'
 import { babyParts, cellAt, giantParts } from './turtle'
-import { labels, useWorld } from './world'
+import { labels, swimmer, useWorld } from './world'
 
 const tile = new RoundedBoxGeometry(0.9, 0.24, 0.9, 3, 0.1)
 const face = new THREE.PlaneGeometry(0.74, 0.74)
@@ -65,12 +66,21 @@ function Cell({ index }: { index: number }) {
   )
 }
 
-/** The turtle of the further learning module, swimming between the countries. */
-export default function Turtle({ spot }: { spot: Place }) {
+const ROAMING = 1.35, FAST = 9.5
+/** On its way round it is a little smaller than when it comes close. */
+const SMALL = 0.82
+
+/** The turtle of the further learning module. It swims round among the islands, dives where the way is narrow, and comes to its button when it is called. */
+export default function Turtle({ home, places, tall }: { home: Place; places: Place[]; tall: boolean }) {
   const camera = useThree((s) => s.camera)
   const size = useThree((s) => s.size)
   const near = useWorld((s) => s.shot === 'shell')
   const gift = useWorld((s) => s.shell.gift)
+  const path = useMemo(() => TURNS(tall, home), [tall, home])
+  const length = useMemo(() => path.getLength(), [path])
+  const place = useRef<THREE.Group>(null)
+  /** `way` is how far round it is, from 0 to 1. `trip` is the straight way home after a call. */
+  const swim = useRef({ way: 0, x: home.x, z: home.z, turn: 0, depth: 0, scale: 1, trip: null as null | { from: THREE.Vector3; bend: THREE.Vector3; time: number; takes: number } })
   const body = useRef<THREE.Group>(null)
   const head = useRef<THREE.Group>(null)
   const fins = useRef<THREE.Group>(null)
@@ -79,29 +89,80 @@ export default function Turtle({ spot }: { spot: Place }) {
   const shapes = useMemo(() => ({ shell: sculpt(giantParts.shell()), head: sculpt(giantParts.head()), front: sculpt(giantParts.front()), back: sculpt(giantParts.back()) }), [])
   useEffect(() => () => Object.values(shapes).forEach((s) => s.dispose()), [shapes])
   useEffect(() => onMoment((m) => { if (m.kind === 'cheer') joy.current = m.size * 0.8 }), [])
+  useEffect(() => () => { swimmer.radius = 0 }, [])
   useFrame(({ clock }, delta) => {
     joy.current = Math.max(0, joy.current - Math.min(delta, 0.05))
     const t = still ? 0 : clock.elapsedTime
+    const s = swim.current
+    const step = Math.min(delta, 0.05)
+    const { call, shot, voyage } = useWorld.getState()
+    const called = shot === 'shell' || call !== null
+    const [oldX, oldZ] = [s.x, s.z]
+    const away = Math.hypot(home.x - s.x, home.z - s.z)
+    if (still) Object.assign(s, { x: home.x, z: home.z, trip: null })
+    else if (called) {
+      if (!s.trip && away > 0.05) {
+        // The last part leads towards the viewer, so that it arrives with its face to the front.
+        s.trip = { from: new THREE.Vector3(s.x, 0, s.z), bend: new THREE.Vector3(home.x, 0, home.z - Math.min(5, away * 0.6)), time: 0, takes: THREE.MathUtils.clamp(away / FAST, 0.9, 2.4) }
+      }
+      if (s.trip) {
+        s.trip.time += step
+        const k = THREE.MathUtils.smoothstep(s.trip.time / s.trip.takes, 0, 1)
+        const { from, bend } = s.trip
+        s.x = (1 - k) ** 2 * from.x + 2 * k * (1 - k) * bend.x + k * k * home.x
+        s.z = (1 - k) ** 2 * from.z + 2 * k * (1 - k) * bend.z + k * k * home.z
+        if (k >= 1) s.trip = null
+      }
+    } else {
+      s.trip = null
+      path.getPointAt(s.way, at)
+      const gap = Math.hypot(at.x - s.x, at.z - s.z)
+      // After a call that came to nothing it first swims back to where it was.
+      const part = gap > 0.4 ? Math.min(1, (3 * step) / gap) : 1
+      if (part === 1) s.way = (s.way + (step * ROAMING) / length) % 1
+      s.x += (at.x - s.x) * part
+      s.z += (at.z - s.z) * part
+    }
+    // From its button it starts a new round.
+    if (called && Math.hypot(home.x - s.x, home.z - s.z) < 0.05) s.way = 0
+    const moving = Math.hypot(s.x - oldX, s.z - oldZ) > step * 0.3
+    if (call === 'coming' && !s.trip && Math.hypot(home.x - s.x, home.z - s.z) < 0.05) {
+      useWorld.setState({ call: 'here' })
+      joy.current = 1.4
+    }
+    // It turns the shorter way round.
+    const goal = moving ? Math.atan2(s.x - oldX, s.z - oldZ) : called ? 0 : s.turn
+    s.turn += Math.atan2(Math.sin(goal - s.turn), Math.cos(goal - s.turn)) * (still ? 1 : 1 - Math.exp(-(called ? 6 : 2.2) * step))
+    s.scale += ((called || still ? 1 : SMALL) - s.scale) * (1 - Math.exp(-3 * step))
+    const under = !still && !near && (voyage !== null || clearance(s, places) < 1.75 * s.scale) ? 1 : 0
+    const before = s.depth
+    s.depth += (under - s.depth) * (1 - Math.exp(-(called ? 9 : 3.5) * step))
+    if (place.current && (before - 0.45) * (s.depth - 0.45) < 0) sparkle(at.set(s.x, -0.9, s.z), '#ffffff', 18, 2.4)
+    place.current?.position.set(s.x, -s.depth * 2.4, s.z)
+    place.current?.scale.setScalar(s.scale)
+    if (place.current) place.current.rotation.y = s.turn
+    Object.assign(swimmer, { x: s.x, z: s.z, radius: s.depth > 0.6 ? 0 : 2.3 * s.scale * (1 - s.depth) })
+    const rush = s.trip !== null
     const glad = near && !still && joy.current > 0
     if (body.current) {
       body.current.position.y = -1.02 + Math.sin(t * 1.1) * 0.06 + (glad ? Math.abs(Math.sin(t * 6)) * 0.22 : 0)
-      body.current.rotation.set(Math.sin(t * 0.9) * 0.025, near ? Math.sin(t * 0.4) * 0.03 : Math.sin(t * 0.35) * 0.16, Math.sin(t * 0.7) * 0.03)
+      body.current.rotation.set(Math.sin(t * 0.9) * 0.025, near ? Math.sin(t * 0.4) * 0.03 : Math.sin(t * 0.35) * 0.1, Math.sin(t * 0.7) * 0.03)
     }
     head.current?.rotation.set(-0.4 + Math.sin(t * 1.3) * 0.06, Math.sin(t * 0.6) * 0.25, glad ? Math.sin(t * 9) * 0.18 : 0)
     fins.current?.children.forEach((fin, i) => {
       const side = i % 2 ? 1 : -1
-      const stroke = Math.sin(t * (glad ? 7 : 1.7) + (i > 1 ? 1.4 : 0))
+      const stroke = Math.sin(t * (glad || rush ? 8 : 2) + (i > 1 ? 1.4 : 0))
       fin.rotation.set(0, (side > 0 ? 0 : Math.PI) + side * ((i > 1 ? 0.75 : -0.35) + stroke * 0.28), stroke * 0.22 + 0.05)
     })
-    const label = labels.get(spot.id)
-    if (label) stick(label, at.set(spot.x + (spot.x > 2 ? 1.1 : 0), -0.6, spot.z + 3.1), camera, size)
+    const label = labels.get(home.id)
+    if (label) stick(label, at.set(home.x + (tall ? 1.1 : 0), -0.6, home.z + 3.1), camera, size)
   })
-  const press = () => { if (!near) labels.get(spot.id)?.querySelector('button')?.click() }
+  const press = () => { if (!near) labels.get(home.id)?.querySelector('button')?.click() }
   return (
-    <group position={[spot.x, 0, spot.z]}>
+    <group ref={place} position={[home.x, 0, home.z]}>
       <group
         ref={body} onClick={press}
-        onPointerOver={() => { if (near || labels.get(spot.id)) document.body.style.cursor = 'pointer' }} onPointerOut={() => { document.body.style.cursor = '' }}
+        onPointerOver={() => { if (near || labels.get(home.id)) document.body.style.cursor = 'pointer' }} onPointerOut={() => { document.body.style.cursor = '' }}
       >
         <mesh geometry={shapes.shell} material={smooth} castShadow receiveShadow />
         <group ref={head} position={[0, 0.42, 2.75]}><mesh geometry={shapes.head} material={smooth} castShadow /></group>

@@ -35,12 +35,14 @@ interface WorldState {
   hop: { from: string; to: string; step: 'lock' | 'break' | 'walk' } | null
   /** A new country is being opened: its lock shakes, it breaks, then the child sails there. */
   voyage: { from: number; to: number; step: 'lock' | 'break' | 'sail' } | null
-  /** The turtle: its lit and open cells by number, the one that is chosen, and whether its gift swims beside it. */
+  /** The shell of the turtle: its lit and open cells by number, the one that is chosen, and whether its gift swims beside it. */
+  /** The child has called the turtle: it is on its way to its button, or has arrived there. */
+  call: 'coming' | 'here' | null
   shell: { lit: number[]; open: number[]; chosen: number | null; gift: boolean }
 }
 
 /** The map before a child has logged in. */
-export const ATLAS = { island: LESSONS[0].id, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null, shell: { lit: [] as number[], open: [] as number[], chosen: null, gift: false } }
+export const ATLAS = { island: LESSONS[0].id, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null, call: null, shell: { lit: [] as number[], open: [] as number[], chosen: null, gift: false } }
 
 export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, trying: null, diving: false, ...ATLAS }))
 
@@ -52,6 +54,9 @@ export const fitting = { turn: 0, changes: 0 }
 
 /** Shared by the sky, the sea and the lights. `night` goes from 0 to 1, `clear` is how far one can see. */
 export const sky = { night: 0, clear: 1, flash: new THREE.Color(0, 0, 0) }
+
+/** Where the turtle is now, for the light water around it. Moved every frame. With radius 0 it is under water. */
+export const swimmer = { x: 0, z: 0, radius: 0 }
 
 /** The name buttons on the map, moved with their islands every frame. */
 export const labels = new Map<string, HTMLElement>()

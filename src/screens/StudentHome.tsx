@@ -46,6 +46,7 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter }: { u
   const [arrived, setArrived] = useState<number | null>(null)
   /** The turtle has just come, and introduces itself. */
   const [visitor, setVisitor] = useState(false)
+  const call = useWorld((s) => s.call)
   const timers = useRef<number[]>([])
   const standing = standings(progress, openings)
   const shell = shellOf(progress, openings)
@@ -155,11 +156,12 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter }: { u
     }
     return () => {
       timers.current.forEach(clearTimeout)
-      useWorld.setState({ voyage: null, hop: null, chest: null })
+      useWorld.setState({ voyage: null, hop: null, chest: null, call: null })
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const enter = (i: number) => {
+    useWorld.setState({ call: null })
     const { open } = standing[i]
     if (!open) {
       play('wrong')
@@ -189,9 +191,22 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter }: { u
     play(go ? 'whoosh' : 'tap')
     saveJourney(user.id, { turtle: true })
     setVisitor(false)
-    if (go) onTurtle()
+    if (!go) return
+    // It is already here when it has just introduced itself.
+    if (visitor || still) return onTurtle()
+    setNote('')
+    useWorld.setState({ call: 'coming' })
+    // In case nothing is being drawn.
+    timers.current.push(window.setTimeout(() => { if (useWorld.getState().call === 'coming') useWorld.setState({ call: 'here' }) }, 6000))
   }
+  useEffect(() => {
+    if (call !== 'here') return
+    // A moment to see it arrive.
+    const timer = setTimeout(onTurtle, 450)
+    return () => clearTimeout(timer)
+  }, [call]) // eslint-disable-line react-hooks/exhaustive-deps
   const swim = () => {
+    if (call) return
     if (swims) return met(true)
     play('wrong')
     setNote(L(`"${titleOf(LESSONS[0].id)}" දූපත ඉවර කළාම කැස්බෑවා ඔයාට කතා කරනවා`, `The turtle will talk to you when you finish the island “${titleOf(LESSONS[0].id)}”`))

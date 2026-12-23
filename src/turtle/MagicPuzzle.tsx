@@ -13,7 +13,7 @@ const nameOf = ({ kind, index }: Line) => {
   switch (kind) {
     case 'row': return L(`${n} වෙනි පේළිය`, `row ${n}`)
     case 'column': return L(`${n} වෙනි තීරුව`, `column ${n}`)
-    case 'block': return L(`${n} වෙනි පාට කොටුව`, `coloured quarter ${n}`)
+    case 'block': return L(`${['කහ', 'නිල්', 'රෝස', 'දම්'][index]} පාට කොටු 4`, `the 4 ${['yellow', 'blue', 'pink', 'purple'][index]} squares`)
     default: return L('විකර්ණය', 'the diagonal')
   }
 }
@@ -67,7 +67,7 @@ export default function MagicPuzzle({ puzzle, part, onExit, onNext }: PuzzleProp
       play('found')
       setThought(hint.cell)
       setGlow(hint.line.cells)
-      return round.say(L(`${nameOf(hint.line)} බලන්න. ${hint.have} තියෙනවා. ${target} වෙන්න තව කීයක් ඕනද?`, `Look at ${nameOf(hint.line)}. It has ${hint.have}. How many more to make ${target}?`))
+      return round.say(L(`${nameOf(hint.line)} බලන්න. ${hint.have} තියෙනවා. ${target} වෙන්න තව කීයක් ඕනද?`, `Look at ${nameOf(hint.line)}. The sum so far is ${hint.have}. How many more to make ${target}?`))
     }
     setThought(null)
     place(hint.stone, hint.cell, true)
@@ -95,7 +95,7 @@ export default function MagicPuzzle({ puzzle, part, onExit, onNext }: PuzzleProp
       ) : (
         <div className="quiz magic">
           <h2>{title}</h2>
-          <p>{size === 4 ? L(`පේළි, තීරු, විකර්ණ සහ පාට කොටු හතර එකතු කළාම ${target}යි`, `Rows, columns, diagonals and the four coloured quarters add up to ${target}`) : L(`පේළි, තීරු සහ විකර්ණ එකතු කළාම ${target}යි`, `Rows, columns and diagonals add up to ${target}`)}</p>
+          <p>{size === 4 ? L(`හැම පේළියක, තීරුවක, විකර්ණයක සහ එක පාට කොටු 4ක එකතුව ${target}යි`, `Every row, column and diagonal, and the 4 squares of each colour, add up to ${target}`) : L(`හැම පේළියක, තීරුවක සහ විකර්ණයක එකතුව ${target}යි`, `Rows, columns and diagonals add up to ${target}`)}</p>
           <Message round={round} />
           {solved ? <button className="main" onClick={round.finish}>{L('කැස්බෑවාට පෙන්නමු', 'Show the turtle')}</button> : (
             <div className="helpers"><button className="ask" onClick={ask}><i aria-hidden="true">🐢</i> {ASK}</button><button className="quiet" onClick={again}>{L('මුල ඉඳන්', 'Start again')}</button></div>

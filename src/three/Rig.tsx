@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { onMoment } from '../fx/bus'
 import { still } from '../lib/motion'
-import type { Place } from './Islands'
+import type { Place } from './places'
 import { useWorld, view, type Shot } from './world'
 
 interface Framing { focus: THREE.Vector3; from: THREE.Vector3; keep: THREE.Vector3[]; fill: number }

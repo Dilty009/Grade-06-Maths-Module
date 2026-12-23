@@ -5,49 +5,17 @@ import { still } from '../lib/motion'
 import { useCharacter } from '../character'
 import { BOY, GIRL, type Character } from '../wardrobe'
 import { COUNTRIES } from '../countries'
-import { LESSONS } from '../practicals/catalog'
-import type { Shore } from './Air'
 import { cloud } from './Air'
 import Chest from './Chest'
 import Crest, { Balloon, marks } from './Crest'
 import CountryMark, { IsleLock } from './CountryMark'
 import Child from './people/Child'
 import Hop from './Hop'
+import type { Place } from './places'
 import Voyage from './Voyage'
 import { bush, islandParts, LANDS, rock, TOYS, TREES } from './scenery'
 import { ball, faceted, sculpt, smooth } from './sculpt'
 import { fitting, labels, sky, useWorld, view } from './world'
-
-export interface Place extends Shore {
-  /** A lesson, or the final challenge of a country. */
-  id: string
-  /** Counted from 0. */
-  country: number
-  gate: boolean
-}
-
-type Spots = [number, number][]
-/** Where the countries lie, and the islands in each. The gate of the final challenge comes last, at the back. */
-const TALL: { countries: Spots; two: Spots; three: Spots } = {
-  countries: [[-3.2, 0], [3.4, -12.5], [-3.2, -23.5]],
-  two: [[-2.2, 2.2], [2.4, -0.3], [-1.7, -3.6]], three: [[-2.2, 4], [2.6, 2], [-2.4, -2], [2.2, -5]],
-}
-const WIDE: typeof TALL = {
-  countries: [[-10.5, 3], [1, -10.5], [12.5, 3]],
-  two: [[-4.6, 1.2], [0, -1.2], [4.6, 0.9]], three: [[-6.4, 1.2], [-2, -1.6], [2.2, 1.5], [6.2, -1.3]],
-}
-
-export function layOut(tall: boolean): Place[] {
-  const plan = tall ? TALL : WIDE
-  return COUNTRIES.flatMap(({ lessons, final }, country) => {
-    const [x, z] = plan.countries[country]
-    const spots = lessons.length === 2 ? plan.two : plan.three
-    return [...lessons, final].map((id, i): Place => ({ id, country, gate: id === final, radius: id === LESSONS[0].id ? 2.05 : 1.6, x: x + spots[i][0], z: z + spots[i][1] }))
-  })
-}
-
-/** Where the turtle swims: in the sea between the countries. */
-export const turtleSpot = (tall: boolean): Place => ({ id: 'turtle', country: -1, gate: false, radius: 1.75, x: tall ? 4.7 : 1, z: tall ? 1 : 3.2 })
 
 function Island({ place, index }: { place: Place; index: number }) {
   const group = useRef<THREE.Group>(null)
@@ -200,7 +168,7 @@ export default function Islands({ places }: { places: Place[] }) {
       <mesh geometry={floats} material={smooth} />
       {shot === 'login' && <Crest position={[first.x, 2.5, first.z - 1.5]} scale={1} />}
       {shot === 'world' && !travelling && <Balloon position={tall ? [5, 2.4, -21.5] : [-9.5, 3, -9.5]} scale={tall ? 2.2 : 1.9} />}
-      <Boat centre={[0, depth - 4.2]} />
+      <Boat centre={[0, depth - 7]} />
       {places.map((place) => <IsleLock key={place.id} place={place} />)}
       {chest && <Chest key={chest} places={places} />}
       {walking && <Hop places={places} />}

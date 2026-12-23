@@ -2,12 +2,13 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useMemo, useRef, useState } from 'react'
 import { readJson, writeJson } from '../lib/storage'
 import { Sea, Sky } from './Air'
-import Islands, { layOut, turtleSpot } from './Islands'
+import Islands from './Islands'
+import { layOut, turtleSpot } from './places'
 import Rig from './Rig'
 import Sparkles from './Sparkles'
 import Table from './Table'
 import Turtle from './Turtle'
-import { useWorld } from './world'
+import { swimmer, useWorld } from './world'
 
 const LEVELS = [2, 1.5, 1.15, 0.85]
 // `?quality=high` keeps full sharpness, for judging the picture on a slow machine.
@@ -40,7 +41,7 @@ function Everything() {
   const turtle = useMemo(() => turtleSpot(tall), [tall])
   const country = useWorld((s) => s.country)
   const table = shot === 'lesson' || shot === 'play'
-  const shores = useMemo(() => (table ? [{ x: 0, z: 0, radius: 8.55 }] : [...places, turtle].map((p) => ({ ...p, radius: p.radius + 0.55 }))), [table, places, turtle])
+  const shores = useMemo(() => (table ? [{ x: 0, z: 0, radius: 8.55 }] : [...places.map((p) => ({ ...p, radius: p.radius + 0.55 })), swimmer]), [table, places])
   const light = useMemo(() => {
     if (table) return { centre: [0, 0] as [number, number], reach: 7.5 }
     if (shot === 'shell') return { centre: [turtle.x, turtle.z] as [number, number], reach: 6 }
@@ -54,7 +55,7 @@ function Everything() {
       <Rig places={places} turtle={turtle} />
       <Sky wide={!table} {...light} />
       <Sea shores={shores} />
-      {table ? <Table /> : <><Islands places={places} />{shot !== 'login' && <Turtle spot={turtle} />}</>}
+      {table ? <Table /> : <><Islands places={places} />{shot !== 'login' && <Turtle home={turtle} places={places} tall={tall} />}</>}
       {table && <Suspense fallback={null}>{content}</Suspense>}
       <Sparkles />
     </>
