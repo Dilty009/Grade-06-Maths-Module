@@ -90,7 +90,7 @@ export function stick(label: HTMLElement, at: THREE.Vector3, camera: THREE.Camer
   const x = THREE.MathUtils.clamp(((at.x + 1) / 2) * size.width + aside, half, Math.max(half, size.width - half))
   const y = Math.min(((1 - at.y) / 2) * size.height - (aside ? high / 2 : 0), view.y + view.height - high - 8)
   label.style.transform = `translate(-50%, 0) translate(${x}px, ${y}px)`
-  const arrow = label.querySelector('.lead path')
+  const arrow = label.querySelector('.pointer path')
   if (!sign || !arrow) return
   const target = goal.set(sign.to[0], -0.4, sign.to[1]).project(camera)
   // From the middle of the button, whose corner is where the drawing starts.

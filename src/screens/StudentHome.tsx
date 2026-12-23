@@ -37,7 +37,7 @@ const pin = (id: string) => (element: HTMLElement | null) => {
 }
 
 /** The arrow from a name to its place on the map. It is drawn by `stick`. */
-const Lead = () => <svg className="lead" aria-hidden="true"><path /></svg>
+const Lead = () => <svg className="pointer" aria-hidden="true"><path /></svg>
 
 /** The map: the countries of the world, or the islands of one of them. They are 3D; their names are buttons that float in front. */
 export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCelebrate }: { user: StudentUser; onOpen(id: string): void; onCelebrate(): void; onTurtle(): void; onCharacter(): void }) {
