@@ -36,7 +36,7 @@ Before merging the countries to `main`, apply `supabase/migrations/2026122400000
 ## The brand
 
 - `src/brand/paths.ts` holds the logo as lines, traced from its owner's picture files (1000 and 3000 pixels wide). Do not change its shapes; use it in black or white. `Logo.tsx` draws it on a page, `src/three/Crest.tsx` as the great coin on the first screen and on the balloon over the map.
-- The welcome is written in `index.html`, so that it also covers the time in which the app loads. `src/brand/welcome.ts` ends it: the child presses the button, a voice (`welcome-si.mp3`, `welcome-en.mp3`) speaks the line, and the clouds open. Another touch skips the voice. This happens once each time the app is opened. The Sinhala recording was made by the owner of the class with an AI voice, and has music added; its last 1.3 seconds ring on while the clouds close. The English one is Microsoft's `en-US-AndrewNeural`.
+- The welcome is written in `index.html`, so that it also covers the time in which the app loads. `src/brand/welcome.ts` ends it: the child presses the button, a voice (`welcome-si.mp3`, `welcome-en.mp3`) speaks the line, and the clouds open. Another touch skips the voice. This happens once each time the app is opened. The Sinhala recording was made by the owner of the class with an AI voice, and has sound effects added; its last 1.3 seconds ring on while the clouds close. The English one is Microsoft's `en-US-AndrewNeural`.
 - The pictures in `public/` for the home screen show the same mark. Phones keep the old picture until the app is added to the home screen again.
 - The brand stays out of the practicals.
 
