@@ -187,7 +187,7 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
       fin.rotation.set(0, (side > 0 ? 0 : Math.PI) + side * ((i > 1 ? 0.75 : -0.35) + stroke * 0.28), stroke * 0.22 + 0.05)
     })
     const label = labels.get(home.id)
-    if (label) stick(label, at.set(home.x + (tall ? 1.1 : 0), -0.6, home.z + 3.8), camera, size)
+    if (label) stick(label, at.set(home.x + (tall ? 3 : 0), -0.6, home.z + 3.8), camera, size)
   })
   const press = () => { if (!near) labels.get(home.id)?.querySelector('button')?.click() }
   return (

@@ -56,8 +56,8 @@ export interface Sign {
 }
 const SIGNS: Record<'tall' | 'wide', { countries: Sign[]; palace: Sign }> = {
   tall: {
-    countries: [{ at: [3.4, -0.2], side: 'right', to: [0.2, 1] }, { at: [6.4, -10.2], side: 'below', to: [6.6, -11.7] }, { at: [3.2, -33.4], side: 'right', to: [0.4, -31.4] }],
-    palace: { at: [-4.6, -7.8], side: 'left', to: [-5.8, -13.5] },
+    countries: [{ at: [-6.4, -9], side: 'left', to: [-7.4, -4.4] }, { at: [9.4, -10.4], side: 'below', to: [7.2, -11.9] }, { at: [3.2, -33.4], side: 'right', to: [0.4, -31.4] }],
+    palace: { at: [-7.6, -22.6], side: 'left', to: [-7.4, -17.6] },
   },
   wide: {
     countries: [{ at: [-16.9, 8.6], side: 'below', to: [-16.9, 6.6] }, { at: [9.8, -11], side: 'right', to: [7.5, -9.9] }, { at: [14.7, 8.6], side: 'below', to: [14.7, 6.4] }],

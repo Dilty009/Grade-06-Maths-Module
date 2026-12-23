@@ -75,32 +75,3 @@ export function seaway(places: Place[], from: number, tall: boolean) {
   const gate = places.find((p) => p.country === from && p.gate)!
   return new THREE.CatmullRomCurve3([berth(gate), ...(tall ? TALL : WIDE)[from], [first.x + 0.4, first.z + first.radius + 1.1] as [number, number]].map(([x, z]) => new THREE.Vector3(x, -1.02, z)), false, 'centripetal')
 }
-
-/** A line of dashes on the water round all islands of a country, like a border on a map. */
-export function border(places: Place[], room = 1.25, dash = 0.62, gap = 0.42) {
-  const points = places.flatMap((p) => Array.from({ length: 48 }, (_, i) => {
-    const a = (i / 48) * Math.PI * 2, r = p.radius + room
-    return [p.x + Math.cos(a) * r, p.z + Math.sin(a) * r] as [number, number]
-  })).sort((p, q) => p[0] - q[0] || p[1] - q[1])
-  // The outer ones of these points, all the way round.
-  const half = (all: [number, number][]) => {
-    const line: [number, number][] = []
-    for (const p of all) {
-      while (line.length > 1) {
-        const [a, b] = [line[line.length - 2], line[line.length - 1]]
-        if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break
-        line.pop()
-      }
-      line.push(p)
-    }
-    return line.slice(0, -1)
-  }
-  const ring = [...half(points), ...half([...points].reverse())]
-  const way = new THREE.CurvePath<THREE.Vector3>()
-  ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; way.add(new THREE.LineCurve3(new THREE.Vector3(p[0], 0, p[1]), new THREE.Vector3(q[0], 0, q[1]))) })
-  const count = Math.round(way.getLength() / (dash + gap))
-  return Array.from({ length: count }, (_, i) => {
-    const at = way.getPointAt(i / count), next = way.getPointAt(((i + 0.3) / count) % 1)
-    return { at, turn: Math.atan2(at.z - next.z, next.x - at.x), long: (way.getLength() / count) * (dash / (dash + gap)) }
-  })
-}

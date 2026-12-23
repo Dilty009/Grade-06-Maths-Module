@@ -11,7 +11,6 @@ import Crest, { Balloon, marks } from './Crest'
 import CountryMark, { IsleLock } from './CountryMark'
 import Child from './people/Child'
 import Crossing, { Bridge } from './Crossing'
-import Border from './Border'
 import { DOORWAY, standing } from './footpath'
 import GateLight from './GateLight'
 import { ACTS, gala } from './parade'
@@ -228,7 +227,6 @@ export default function Islands({ places }: { places: Place[] }) {
     <>
       {places.map((place, i) => <Island key={place.id} place={place} index={i} />)}
       {COUNTRIES.map((c, i) => <CountryMark key={c.id} index={i} places={places} />)}
-      {shot !== 'login' && COUNTRIES.map((c, i) => <Border key={c.id} index={i} places={places} />)}
       {places.map((to, i) => places[i - 1]?.country === to.country && <Link key={to.id} from={places[i - 1]} to={to} />)}
       {shot === 'login' && <Crest position={[first.x, 2.5, first.z - 1.5]} scale={1} />}
       {shot === 'world' && !travelling && <Balloon position={tall ? [7.2, 2.4, -41.5] : [-15, 3, -8.5]} scale={1.9} />}
