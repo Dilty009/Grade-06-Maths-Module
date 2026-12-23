@@ -1,6 +1,6 @@
 import { L } from '../lang'
 import { useEffect } from 'react'
-import { Logo, Mark, TAG } from '../brand/Logo'
+import { Logo, TAG } from '../brand/Logo'
 import type { StudentUser } from '../backend/types'
 import type { Standing } from '../countries'
 import { cheer } from '../fx/bus'
@@ -28,6 +28,25 @@ function Stamp({ index, won }: { index: number; won: string }) {
   )
 }
 
+/** A closed passport: a globe in gold on the cover, and the pages showing at the edge. */
+function Booklet() {
+  return (
+    <svg className="booklet" viewBox="0 0 76 100" aria-hidden="true">
+      <rect x="8" y="5" width="66" height="93" rx="8" fill="#5e1622" />
+      <rect x="6" y="4" width="66" height="91" rx="7" fill="#fff6dc" />
+      <path d="M8 93.5h60M8 91h62" stroke="#d8c79a" fill="none" />
+      <path d="M8 2h54a8 8 0 0 1 8 8v71a8 8 0 0 1-8 8H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill="#b02f3f" />
+      <path d="M8 2h3v87H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z" fill="#8a2231" />
+      <g fill="none" stroke="#ffd65a" strokeWidth="2.6" strokeLinecap="round">
+        <circle cx="40.5" cy="36" r="20" />
+        <ellipse cx="40.5" cy="36" rx="8.5" ry="20" />
+        <path d="M20.5 36h40M23.5 26h34M23.5 46h34" />
+      </g>
+      <text x="40.5" y="76" textLength="46" lengthAdjust="spacingAndGlyphs">PASSPORT</text>
+    </svg>
+  )
+}
+
 /** The child's passport. `fresh` is a stamp that falls on the page now. */
 export default function Passport({ user, standing, fresh, onClose }: { user: StudentUser; standing: Standing[]; fresh: number | null; onClose(): void }) {
   useEffect(() => {
@@ -43,7 +62,7 @@ export default function Passport({ user, standing, fresh, onClose }: { user: Stu
     <div className="veil">
       <section className="passport" role="dialog" aria-modal="true" aria-label="Passport">
         <header>
-          <Mark />
+          <Booklet />
           <div><small>{L('ගණිත ලෝකයේ passport එක', 'Passport of the World of Maths')}</small><h2>{user.name}</h2></div>
         </header>
         <ul>

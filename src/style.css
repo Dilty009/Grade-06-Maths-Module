@@ -119,7 +119,8 @@ body:has(.page) .universe { display: none; }
 .passport header { display: flex; align-items: center; gap: 14px; background: #0d5c63; color: #ffe08a; padding: 14px 20px; }
 .passport header small { display: block; font-size: 19px; line-height: 1.2; }
 .passport li small { font-size: 16px; opacity: .75; }
-.passport .mark { height: 58px; flex: none; color: #fff; }
+.passport .booklet { height: 84px; flex: none; margin: -4px 2px -4px 0; rotate: -7deg; filter: drop-shadow(0 4px 6px #0006); }
+.passport .booklet text { fill: #ffd65a; font: 700 13px 'Gemunu Libre', sans-serif; text-anchor: middle; }
 .passport h2 { margin: 0; font-size: 32px; line-height: 1.1; color: #fff; overflow-wrap: anywhere; }
 .passport ul { list-style: none; margin: 0; padding: 18px 12px 4px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .passport li { display: grid; justify-items: center; align-content: start; text-align: center; line-height: 1.25; }
@@ -127,10 +128,10 @@ body:has(.page) .universe { display: none; }
 .passport li i { width: 78%; aspect-ratio: 1; border: 3px dashed #0d5c6344; border-radius: 50%; display: grid; place-items: center; font: 700 40px 'Gemunu Libre', sans-serif; color: #0d5c6355; }
 .passport li svg { width: 100%; rotate: -9deg; mix-blend-mode: multiply; }
 .passport li:nth-child(2) svg { rotate: 6deg; }
-.passport svg .line { fill: none; stroke: currentColor; stroke-width: 2; }
-.passport svg .thick { stroke-width: 4; }
-.passport svg path { fill: currentColor; }
-.passport svg text { fill: currentColor; font: 700 12px 'Noto Sans Sinhala', sans-serif; text-anchor: middle; }
+.passport li svg .line { fill: none; stroke: currentColor; stroke-width: 2; }
+.passport li svg .thick { stroke-width: 4; }
+.passport li svg path { fill: currentColor; }
+.passport li svg text { fill: currentColor; font: 700 12px 'Noto Sans Sinhala', sans-serif; text-anchor: middle; }
 .passport .fresh-stamp svg { animation: slam .45s .6s cubic-bezier(.3,1.4,.5,1) both; }
 .passport .notice { margin: 8px 20px 0; text-align: center; font-weight: 600; }
 .passport .main { width: calc(100% - 40px); margin: 14px 20px 20px; }
@@ -511,7 +512,7 @@ body:has(.page) .universe { display: none; }
 .poster .veg { width: 38px; height: 38px; }
 
 /* The logo of the class, in the colour of the text around it. */
-.logo, .mark { display: block; fill: currentColor; }
+.logo { display: block; fill: currentColor; }
 .logo { aspect-ratio: 2046 / 454; }
 .brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand span { font: 700 18px/1 'Gemunu Libre', sans-serif; }
