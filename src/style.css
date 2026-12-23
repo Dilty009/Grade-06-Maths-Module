@@ -550,7 +550,7 @@ body:has(.page) .universe { display: none; }
 .paints button { min-height: 48px; padding: 6px 4px; border-radius: 14px; border: 3px solid transparent; background: var(--paint); color: #fff; font: inherit; font-size: 0.9rem; font-weight: 700; line-height: 1.2; }
 .paints button[aria-pressed='true'] { border-color: #ffd65a; box-shadow: 0 0 0 3px #12343b; }
 .quiz.letters :is(h2, .options button) { font-family: 'Noto Sans Sinhala', Arial, sans-serif; line-height: 1.5; }
-.naming { width: 100%; min-height: 48px; box-sizing: border-box; padding: 8px 14px; border: 2px solid #cfd8dc; border-radius: 14px; font: inherit; font-size: 1.1rem; }
+.naming { width: 100%; margin-bottom: 12px; min-height: 48px; box-sizing: border-box; padding: 8px 14px; border: 2px solid #cfd8dc; border-radius: 14px; font: inherit; font-size: 1.1rem; }
 
 /* Time */
 .timesum { display: grid; grid-template-columns: auto auto auto; width: fit-content; margin: 0 auto; column-gap: 16px; text-align: right; font: 700 27px/1.15 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; }

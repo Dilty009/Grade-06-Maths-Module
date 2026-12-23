@@ -1,5 +1,5 @@
 import { an, L } from '../../lang'
-import { lazy, useMemo, useState } from 'react'
+import { lazy, useMemo, useState, type FormEvent } from 'react'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import Practical from '../Practical'
@@ -17,6 +17,8 @@ const SPOTS = Object.entries(DANCER)
 export default function Dancer({ practical, onExit, onNext }: LevelProps) {
   const round = useRound(practical, '1', L('A තිත ඔබලා පටන් ගන්න', 'Tap point A to start'))
   const [joined, setJoined] = useState(0)
+  const [typed, setTyped] = useState('')
+  /** The name on the tag beside the dancer. It stays in this level and is saved nowhere. */
   const [name, setName] = useState('')
   const [at, setAt] = useState(-1)
   const [right, setRight] = useState(false)
@@ -38,6 +40,16 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
   const opening = angle && (angle.reflex ? outer(dancerAngle(angle)) : dancerAngle(angle))
   const kind = opening && KINDS[kindOf(opening.sweep)]
   const marks = useMemo(() => (angle && opening ? [{ at: DANCER[angle.letters[1]], ...opening, colour: right ? KINDS[kindOf(opening.sweep)].colour : '#ffb01f', r: 0.55 }] : []), [angle, right]) // eslint-disable-line react-hooks/exhaustive-deps
+  const give = async (e: FormEvent) => {
+    e.preventDefault()
+    const given = typed.trim().replace(/\s+/g, ' ')
+    if (!given) return round.say(L('මුලින්ම නමක් type කරන්න', 'Type a name first'))
+    // The tag is painted once, so its letters have to be there.
+    await Promise.race([document.fonts.load('700 100px "Gemunu Libre"', given), new Promise((go) => setTimeout(go, 600))]).catch(() => {})
+    setTyped(given)
+    setName(given)
+    round.hit(L(`ආයුබෝවන්, ${given}!`, `Hello, ${given}!`))
+  }
   const next = () => {
     if (last) return round.finish()
     setAt(at + 1)
@@ -49,7 +61,7 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
       label={L("නටන රූපය", 'The funny figure')} page="92-93" onExit={onExit}
       scene={(
         <DancerScene
-          key="dancer" lines={lines} marks={marks} closed={round.done} dancing={whole && at < 0}
+          key="dancer" name={name} lines={lines} marks={marks} closed={round.done} dancing={whole && at < 0}
           dots={SPOTS.map(([letter, spot]) => ({ at: spot, size: 0.11, colour: ORDER.indexOf(letter) < joined ? '#ff8a1f' : '#2f73d0', beat: letter === ORDER[joined] }))}
           letters={SPOTS.map(([letter, [x, z]]) => ({ at: [x + (letter === 'D' || letter === 'K' ? -0.32 : 0.3), z + (letter === 'D' || letter === 'K' ? 0.22 : -0.22)] as Spot, text: letter, size: 0.36 }))}
           onTouch={whole ? undefined : (phase, spot) => {
@@ -61,19 +73,26 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
       )}
     >
       {round.done ? (
-        <Result title={name.trim() ? L(`${name.trim()} හැදුවා!`, `You made ${name.trim()}!`) : L('නටන රූපය හැදුවා!', 'You made the dancer!')} practical={practical} part="1" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
+        <Result title={name ? L(`${name} හැදුවා!`, `You made ${name}!`) : L('නටන රූපය හැදුවා!', 'You made the dancer!')} practical={practical} part="1" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : !whole ? (
         <div className="quiz farm">
           <h2>{L('අකුරු පිළිවෙළට තිත් යා කරන්න', 'Join the points in the order of the letters')}</h2>
           <Message round={round} />
           <div className="keys">{SPOTS.map(([letter]) => <button key={letter} onClick={() => tap(letter)}>{letter}</button>)}</div>
         </div>
-      ) : !angle ? (
-        <div className="quiz farm">
+      ) : !angle && !name ? (
+        <form className="quiz farm" key="naming" onSubmit={give}>
           <h2>{L('රූපයට නමක් දෙන්න', 'Give the figure a name')}</h2>
           <Message round={round} />
-          <input className="naming" value={name} maxLength={20} placeholder={L("නම", 'Name')} aria-label={L("රූපයේ නම", 'Name of the figure')} onChange={(e) => setName(e.target.value)} />
-          <button className="main" onClick={next}>{L('කෝණ හොයමු', 'Find the angles')}</button>
+          <input className="naming" value={typed} maxLength={20} enterKeyHint="done" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder={L("නම", 'Name')} aria-label={L("රූපයේ නම", 'Name of the figure')} onChange={(e) => setTyped(e.target.value)} />
+          <button className="main">Enter</button>
+        </form>
+      ) : !angle ? (
+        <div className="quiz farm" key="named">
+          <h2>{L(`මේ ඉන්නේ ${name}`, `This is ${name}`)}</h2>
+          <Message round={round} />
+          <Next label={L('කෝණ හොයමු', 'Find the angles')} onClick={next} />
+          <button className="quiet" onClick={() => { setName(''); round.say(L('අලුත් නමක් type කරන්න', 'Type a new name')) }}>{L('නම වෙනස් කරන්න', 'Change the name')}</button>
         </div>
       ) : (
         <div className="quiz farm letters" key={at}>

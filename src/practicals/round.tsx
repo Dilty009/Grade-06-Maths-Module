@@ -141,11 +141,11 @@ export function Choose({ items, right, hint, praise, round, onChange, onRight }:
   )
 }
 /** Leads on to the next question. Whoever answered on the keyboard presses Enter once more. */
-export function Next({ last, onClick }: { last: boolean; onClick(): void }) {
+export function Next({ last, label, onClick }: { last?: boolean; label?: string; onClick(): void }) {
   const go = () => {
     play('tap')
     onClick()
   }
   useNumberKeys({ onEnter: go })
-  return <button className="main" onClick={go}>{last ? L('Result එක බලමු', 'See the result') : 'Next'}</button>
+  return <button className="main" onClick={go}>{label ?? (last ? L('Result එක බලමු', 'See the result') : 'Next')}</button>
 }

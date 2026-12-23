@@ -87,7 +87,7 @@ The English side follows the English medium textbook, not a translation: its ter
   - `Pad.tsx` takes answers of several digits
 - `src/three/Swarm.tsx` flies many small things about in one draw; `DigitTile.tsx` and `Plate.tsx` show digits on the table
 - `src/practicals/number-line/`: the frog pond and the numbers between two flags (`line.ts`, `PondScene.tsx`), the thermometer and the sea (`heat.ts`, `GaugeScene.tsx`) and the crocodile that compares (`croc.ts`, `CrocScene.tsx`); tested in `line.test.ts`
-- `src/practicals/angles/`: lesson 4, angles. `figures.ts` holds the drawings measured from the textbook, `Board.tsx` draws sticks, coloured angles and letters.
+- `src/practicals/angles/`: lesson 4, angles. `figures.ts` holds the drawings measured from the textbook, `Board.tsx` draws sticks, coloured angles and letters. The name a child gives the dancer (`Dancer.tsx`) stays in that level and is not saved.
 - `src/practicals/time/`: lesson 5, time. `clock.ts` and `convert.ts` hold the questions; `sums.ts` holds the sums in columns of 60 and 24.
 - `src/practicals/rounding/`: lesson 6, estimation and rounding. A ball rolls off a hill to the nearest ten or hundred.
 - `src/practicals/factors/`: lesson 7, factors and multiples. `levels.ts` holds every question with what the table shows for it; `Trays.tsx` is the one level that is played differently.

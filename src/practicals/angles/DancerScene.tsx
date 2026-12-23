@@ -1,7 +1,9 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../../lib/motion'
+import NameTag from '../../three/NameTag'
+import { sparkle } from '../../three/Sparkles'
 import { box, orb, sculpt, smooth, type Part } from '../../three/sculpt'
 import Board, { type BoardProps } from './Board'
 import { DANCER, onPaper, PAPER_SIZE } from './figures'
@@ -22,19 +24,61 @@ const head = sculpt([
 ])
 const BODY = [{ a: DANCER.D, b: DANCER.K }, { a: DANCER.D, b: onPaper([10.8, 4.9]) }]
 
-/** The figure on squared paper. It dances once all its points are joined. */
-export default function DancerScene({ dancing, lines = [], ...board }: BoardProps & { dancing: boolean }) {
+/** The empty squares beside the body, clear of every point and marked angle. */
+const TAG = onPaper([15.2, 10])
+const TAG_WIDTH = 2.7
+const tail = new THREE.CircleGeometry(0.2, 3, Math.PI)
+
+/** A long name of several words goes on two lines, split where they come out most even. */
+function rowsOf(name: string) {
+  const words = name.split(' ')
+  if (name.length < 11 || words.length < 2) return [name]
+  const splits = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
+  return splits.reduce((a, b) => (Math.max(...b.map((r) => r.length)) < Math.max(...a.map((r) => r.length)) ? b : a))
+}
+
+/** The dancer's name on a tag that springs out of its body. */
+function Called({ name }: { name: string }) {
+  const tag = useRef<THREE.Group>(null)
+  const age = useRef(0)
+  const lines = useMemo(() => rowsOf(name), [name])
+  useEffect(() => sparkle(new THREE.Vector3(TAG[0], 0.7, TAG[1]), '#ffc02e', 26, 2.6), [])
+  useFrame((_, delta) => {
+    const g = tag.current
+    if (!g) return
+    age.current += Math.min(delta, 0.05)
+    const t = still ? 1 : Math.min(1, age.current / 0.9)
+    // Overshoots, swings and comes to rest.
+    const swing = 2 ** (-9 * t) * Math.cos(t * 14)
+    g.scale.setScalar(t === 1 ? 1 : Math.max(0.001, 1 - swing))
+    g.rotation.z = t === 1 ? 0 : swing * 0.5
+  })
+  return (
+    <group position={[TAG[0] - TAG_WIDTH / 2, 0.5, TAG[1]]} rotation-x={-1}>
+      <group ref={tag} scale={0.001}>
+        <mesh geometry={tail} position={[-0.06, 0, -0.01]} raycast={() => null}><meshBasicMaterial color="#12343b" /></mesh>
+        <NameTag lines={lines} width={TAG_WIDTH} height={lines.length > 1 ? 1.15 : 0.85} colour="#ffe08a" position={[TAG_WIDTH / 2, 0, 0]} />
+      </group>
+    </group>
+  )
+}
+
+/** The figure on squared paper. It dances once all its points are joined, and leaps when it gets its name. */
+export default function DancerScene({ dancing, name, lines = [], ...board }: BoardProps & { dancing: boolean; name: string }) {
   const figure = useRef<THREE.Group>(null)
   const face = useRef<THREE.Mesh>(null)
   const power = useRef(0)
+  const joy = useRef(0)
+  useEffect(() => { joy.current = name && !still ? 1 : 0 }, [name])
   const all = useMemo(() => [...BODY, ...lines].map((l) => ({ ...l, colour: '#2f73d0', thick: 0.07 })), [lines])
   useFrame(({ clock }, delta) => {
     power.current = THREE.MathUtils.lerp(power.current, dancing && !still ? 1 : 0, 1 - Math.exp(-5 * Math.min(delta, 0.05)))
+    joy.current = Math.max(0, joy.current - Math.min(delta, 0.05) / 1.6)
     const t = clock.elapsedTime * 5
     const g = figure.current
     if (g) {
       g.rotation.y = Math.sin(t) * 0.13 * power.current
-      g.position.y = Math.abs(Math.sin(t)) * 0.5 * power.current
+      g.position.y = Math.abs(Math.sin(t)) * (0.5 + joy.current * 0.8) * power.current
     }
     if (face.current) face.current.rotation.y = Math.sin(t * 1.3) * 0.25 * power.current
   })
@@ -45,6 +89,7 @@ export default function DancerScene({ dancing, lines = [], ...board }: BoardProp
       <group ref={figure}>
         <mesh ref={face} geometry={head} material={smooth} position={[HEAD[0], 0.3, HEAD[1]]} castShadow raycast={() => null} />
         <Board {...board} lines={all} />
+        {name && <Called key={name} name={name} />}
       </group>
     </>
   )
