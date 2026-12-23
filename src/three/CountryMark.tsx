@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { COUNTRIES } from '../countries'
 import { still } from '../lib/motion'
 import { cloud } from './Air'
+import { atGate } from './footpath'
 import { stick } from './Islands'
 import { signs, type Place } from './places'
 import { ball, box, rod, sculpt, smooth } from './sculpt'
@@ -56,7 +57,7 @@ export function IsleLock({ place }: { place: Place }) {
   const open = useWorld((s) => s.isles.includes(place.id))
   const seen = useWorld((s) => s.shot === 'map' && !s.chest && s.country === place.country && s.open[place.country])
   const shaking = useWorld((s) => s.hop?.to === place.id && s.hop.step === 'lock')
-  return <Padlock at={[place.x, place.gate ? 2.2 : 1.7, place.z + 0.5]} scale={0.7} open={open} shaking={shaking} seen={seen} onClick={() => labels.get(place.id)?.querySelector('button')?.click()} />
+  return <Padlock at={place.gate ? [atGate(place, 0.1).x, 1.05, atGate(place, 0.1).z] : [place.x, 1.7, place.z + 0.5]} scale={0.7} open={open} shaking={shaking} seen={seen} onClick={() => labels.get(place.id)?.querySelector('button')?.click()} />
 }
 
 /** What hangs over a country: clouds and a padlock while it is locked. It also carries the name button on the map of the world. */

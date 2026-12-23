@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { onMoment } from '../fx/bus'
 import { still } from '../lib/motion'
+import { atGate, DOORWAY } from './footpath'
 import type { Place } from './places'
 import { gala } from './parade'
 import { useWorld, view, type Shot } from './world'
@@ -16,7 +17,7 @@ const TABLE: Record<'lesson' | 'play' | 'finale', Framing> = {
   finale: { focus: v(0.15, 3.25, -4), from: v(0, -0.01, 1), keep: [v(-1.7, 0.2, -3.7), v(2.3, 0.2, -3.7), v(0, 6.7, -4), v(0, -0.2, -3)], fill: 0.98 },
 }
 
-function onMap(all: Place[], turtle: Place, palace: Place, shot: Shot, country: number | null, chest?: string, hop?: { from: string; to: string; step: string } | null, leaving?: number): Framing {
+function onMap(all: Place[], turtle: Place, palace: Place, shot: Shot, country: number | null, chest?: string, hop?: { from: string; to: string; step: string } | null, leaving?: { from: number; step: string }): Framing {
   if (shot === 'shell') {
     const { x, z } = turtle
     return { focus: v(x, -0.3, z + 0.4), from: v(0, 1.75, 1), keep: [v(x - 2.35, -0.5, z), v(x + 2.35, -0.5, z), v(x, 0, z - 2.5), v(x, -0.6, z + 3.5)], fill: 0.97 }
@@ -34,11 +35,20 @@ function onMap(all: Place[], turtle: Place, palace: Place, shot: Shot, country: 
     const { x, z } = treasure
     return { focus: v(x, 0.95, z + 0.9), from: v(0.12, 0.34, 1), keep: [v(x - 1.5, 0, z + 1), v(x + 1.3, 0, z + 1), v(x, 2.35, z + 1), v(x, -0.4, z + 1.6)], fill: 0.95 }
   }
-  const gate = leaving === undefined ? undefined : all.find((p) => p.gate && p.country === leaving)
+  const gate = leaving && all.find((p) => p.gate && p.country === leaving.from)
   if (gate) {
-    // From the side, so that the child can be seen in front of the gate and behind it, and the boat too.
-    const { x, z } = gate
-    return { focus: v(x + 1.2, 0.7, z), from: v(0.7, 0.62, 1), keep: [v(x - 1.7, 0, z + 0.4), v(x + 4.7, -0.8, z - 0.4), v(x, 2.9, z - 0.3), v(x + 0.8, -0.8, z + 1.7)], fill: 0.95 }
+    const at = (forward: number, side: number, y: number) => atGate(gate, forward, side).setY(y)
+    if (leaving!.step === 'shore') {
+      // From the side: out of the gate and straight on into the boat.
+      const eye = at(0, 1, 0).sub(at(0, 0, 0)).setY(0.42)
+      return { focus: at(1.7, 0, 0.5), from: eye, keep: [at(-0.2, 0, 0), at(gate.radius + 2.9, 0, -0.8), at(DOORWAY, 0, 2.95), at(1.5, 1.6, -0.9)], fill: 0.92 }
+    }
+    // From the front, half turned to the door, and closer when the light comes.
+    const turn = -gate.through * 0.45, near = leaving!.step === 'light'
+    return {
+      focus: at(near ? 0.3 : 0.1, near ? 0 : 0.2, near ? 0.95 : 1.1), from: v(Math.sin(turn), near ? 0.3 : 0.42, Math.cos(turn)),
+      keep: near ? [at(DOORWAY, -1.05, 0.1), at(DOORWAY, 1.05, 0.1), at(DOORWAY, 0, 2.15), at(-0.7, 0.6, -0.05)] : [at(DOORWAY, -1.5, 0), at(DOORWAY, 1.5, 0), at(DOORWAY, 0, 3), at(-0.8, 0.9, -0.6)], fill: 0.95,
+    }
   }
   const [from, to] = [hop?.from, hop?.to].map((id) => all.find((p) => p.id === id))
   if (hop && from && to) {
@@ -103,7 +113,7 @@ function standAt({ focus, from, keep, fill }: Framing, aspect: number) {
 /** Flies the camera between shots and keeps each shot inside the uncovered part of the window. */
 export default function Rig({ places, turtle, palace }: { places: Place[]; turtle: Place; palace: Place }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
-  const now = useRef({ at: v(0, 9, 14), look: v(0, 0, 0), x: 0, y: 0, width: 0, height: 0, table: false, kick: 0, dive: 0, key: '', goal: v(0, 9, 14), focus: v(0, 0, 0) })
+  const now = useRef({ at: v(0, 9, 14), look: v(0, 0, 0), x: 0, y: 0, width: 0, height: 0, table: false, beyond: false, kick: 0, dive: 0, key: '', goal: v(0, 9, 14), focus: v(0, 0, 0) })
   const aim = useMemo(() => v(0, 0, 0), [])
   useEffect(() => onMoment((m) => {
     if (m.kind === 'cheer' && m.size === 2) now.current.kick = 1
@@ -114,11 +124,12 @@ export default function Rig({ places, turtle, palace }: { places: Place[]; turtl
     const { shot, finale, diving, country, island, chest, hop, voyage } = useWorld.getState()
     if (!shot) return
     const n = now.current
+    const leaving = voyage && (voyage.step === 'gate' || voyage.step === 'light' || voyage.step === 'shore') ? voyage : undefined
     const table = shot === 'lesson' || shot === 'play'
     const aspect = view.width / view.height
-    const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}${chest?.isle}${hop?.to}${hop?.step === 'build' || hop?.step === 'walk'}${voyage?.step === 'gate'}`
+    const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}${chest?.isle}${hop?.to}${hop?.step === 'build' || hop?.step === 'walk'}${leaving?.step}`
     if (key !== n.key) {
-      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, turtle, palace, shot, country, chest?.isle, hop, voyage?.step === 'gate' ? voyage.from : undefined)
+      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, turtle, palace, shot, country, chest?.isle, hop, leaving)
       n.key = key
       n.focus.copy(framing.focus)
       n.goal.copy(framing.focus).addScaledVector(framing.from.clone().normalize(), standAt(framing, aspect))
@@ -128,11 +139,14 @@ export default function Rig({ places, turtle, palace }: { places: Place[]; turtl
       n.goal.copy(gala.eye)
       n.focus.copy(gala.look)
     }
-    const jump = still || n.width === 0 || n.table !== table
+    // While all is white the camera goes to the other side of the gate.
+    const cut = leaving?.step === 'shore' && !n.beyond
+    n.beyond = leaving?.step === 'shore'
+    const jump = still || cut || n.width === 0 || n.table !== table
     if (jump) {
       n.look.copy(n.focus)
       // Come out of the clouds a little too far away, then settle.
-      n.at.copy(n.goal).sub(n.focus).multiplyScalar(still ? 1 : 1.7).add(n.focus)
+      n.at.copy(n.goal).sub(n.focus).multiplyScalar(still ? 1 : cut ? 1.08 : 1.7).add(n.focus)
       n.table = table
       n.dive = 0
     }

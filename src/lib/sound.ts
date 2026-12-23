@@ -139,6 +139,60 @@ export function knock(step: number) {
   } catch { /* As in `play`. */ }
 }
 
+/** Golden planks fly to the middle of the world, and there an island comes up out of the sea. */
+export function emerge() {
+  if (muted) return
+  try {
+    begin()
+    // A run of bells for the planks, and under it the water that begins to move.
+    ;[60, 64, 67, 72, 74, 76, 79, 84, 86, 88, 91, 96].forEach((key, i) => bell(pitchOf(key), i * 0.15, 0.06 + i * 0.003))
+    tone(pitchOf(36), { type: 'sine', to: pitchOf(43), volume: 0.22, length: 2.8, swell: 1.6 })
+    hiss(180, 1500, 0.2, 1.5, 1.5)
+    for (let i = 0; i < 9; i++) tone(420 + (i % 4) * 130, { type: 'sine', to: 900 + (i % 3) * 200, volume: 0.03, length: 0.12, at: 1.6 + i * 0.12 })
+    // It is there: the waves fall back.
+    const end = 2.8
+    tone(98, { type: 'sine', to: 40, volume: 0.32, length: 0.6, at: end })
+    hiss(5000, 400, 0.17, 1.6, end)
+    for (const key of [48, 60, 64, 67, 72]) for (const off of [0.998, 1.003]) tone(pitchOf(key) * off, { volume: 0.03, length: 2.2, at: end, swell: 0.06 })
+    ;[84, 88, 91, 96].forEach((key, i) => bell(pitchOf(key), end + i * 0.08, 0.08))
+  } catch { /* As in `play`. */ }
+}
+
+/** The palace of the grand challenge rises: the ground shakes, a drum rolls, voices climb, and trumpets greet it. */
+export function ascend() {
+  if (muted) return
+  try {
+    begin()
+    const end = 3.2
+    hiss(110, 620, 0.3, end)
+    tone(44, { type: 'sine', to: 88, volume: 0.28, length: end, swell: 0.5 })
+    // Four chords, each higher and louder than the one before, like a choir.
+    ;[[48, 55, 60, 64], [50, 57, 62, 65], [53, 60, 65, 69], [55, 62, 67, 71]].forEach((chord, i) => {
+      for (const key of chord) for (const off of [0.997, 1.004]) tone(pitchOf(key) * off, { volume: 0.02 + i * 0.006, length: 1.05, at: i * 0.8, swell: 0.4 })
+      chord.forEach((key, k) => tone(pitchOf(key + 24), { type: 'sine', volume: 0.03 + i * 0.006, length: 0.5, at: i * 0.8 + k * 0.2 }))
+    })
+    for (let i = 0; i < 40; i++) tone(92, { type: 'sine', to: 58, volume: 0.03 + (i / 40) ** 2 * 0.15, length: 0.1, at: 1.2 + i * 0.05 })
+    // It stands.
+    tone(110, { type: 'sine', to: 36, volume: 0.4, length: 0.7, at: end })
+    hiss(11000, 4000, 0.12, 2, end)
+    ;[[67, 0, 0.16], [67, 0.18, 0.16], [72, 0.36, 0.3], [76, 0.68, 0.3], [79, 1, 1.6]].forEach(([key, at, length]) => { brass(key, end + at, length, 0.07); brass(key - 12, end + at, length, 0.035) })
+    for (const key of [36, 48, 55, 60, 64, 67]) for (const off of [0.998, 1.003]) tone(pitchOf(key) * off, { volume: 0.026, length: 2.8, at: end, swell: 0.08 })
+    ;[84, 88, 91, 96, 100].forEach((key, i) => bell(pitchOf(key), end + 1 + i * 0.08, 0.07))
+  } catch { /* As in `play`. */ }
+}
+
+/** Doors swing open on a great light: a soft chord that swells for `seconds`, until all is white, and bells that sparkle in it. */
+export function radiance(seconds: number) {
+  if (muted) return
+  try {
+    begin()
+    hiss(140, 500, 0.16, 1)
+    for (const key of [48, 55, 60, 64, 67, 71, 74]) for (const off of [0.997, 1.004]) tone(pitchOf(key) * off, { volume: 0.036, length: seconds + 1.2, swell: seconds })
+    hiss(900, 9000, 0.05, seconds)
+    ;[72, 76, 79, 83, 86, 88, 91, 95, 98, 100].forEach((key, i, all) => bell(pitchOf(key), 0.3 + (i / all.length) * (seconds - 0.3), 0.05))
+  } catch { /* As in `play`. */ }
+}
+
 /** The parts of the music while the stars write a name, half a second each. After them comes the last chord. */
 export const GATHERING = 6
 const CHORDS = [[48, 55, 64, 67], [53, 60, 65, 69], [55, 62, 67, 71]]

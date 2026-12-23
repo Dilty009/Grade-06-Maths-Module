@@ -11,7 +11,9 @@ import Crest, { Balloon, marks } from './Crest'
 import CountryMark, { IsleLock } from './CountryMark'
 import Child from './people/Child'
 import Crossing, { Bridge } from './Crossing'
-import { STANDING } from './footpath'
+import Border from './Border'
+import { DOORWAY, standing } from './footpath'
+import GateLight from './GateLight'
 import { ACTS, gala } from './parade'
 import { depths, type Place, type Sign } from './places'
 import Voyage from './Voyage'
@@ -36,10 +38,12 @@ function Island({ place, index }: { place: Place; index: number }) {
     const mist = open ? 0 : 0.5
     const r = place.radius
     const tree = TREES[place.country]
+    // Beside a gate only a tree, on the side where nobody walks.
+    const left = place.gate && place.through < 0 ? -1 : 1
     return [
       sculpt([
-        ...islandParts(r, index * 91 + 7, LANDS[place.country]), ...tree(-r * 0.62, -r * 0.45, 0.62 + (index % 3) * 0.08),
-        ...(place.gate ? [] : bush(r * 0.66, -r * 0.5, 0.75)), ...rock(r * 0.6, r * 0.5, 0.7), ...(place.gate ? [] : index % 2 ? tree(r * 0.5, -r * 0.68, 0.5) : bush(-r * 0.7, r * 0.3, 0.6)),
+        ...islandParts(r, index * 91 + 7, LANDS[place.country]), ...(place.gate ? tree(-r * 0.74 * left, -r * 0.3, 0.6) : tree(-r * 0.62, -r * 0.45, 0.62 + (index % 3) * 0.08)),
+        ...(place.gate ? [] : [...bush(r * 0.66, -r * 0.5, 0.75), ...rock(r * 0.6, r * 0.5, 0.7)]), ...(place.gate ? [] : index % 2 ? tree(r * 0.5, -r * 0.68, 0.5) : bush(-r * 0.7, r * 0.3, 0.6)),
       ], '#dff1f2', mist),
       sculpt(TOYS[place.gate ? 'gate' : place.id], '#dff1f2', mist * 0.8),
     ]
@@ -55,7 +59,7 @@ function Island({ place, index }: { place: Place; index: number }) {
     depths.set(place.id, -6 * sunk.current)
     if (whole.current) whole.current.position.y = -6 * sunk.current
     if (group.current) group.current.position.y = Math.sin(t * 0.8 + index * 1.7) * 0.05
-    if (toy.current && !place.gate) {
+    if (toy.current) {
       toy.current.position.y = 0.02 + Math.abs(Math.sin(t * 1.3 + index)) * (open ? 0.12 : 0.04)
       toy.current.rotation.y = Math.sin(t * 0.6 + index) * 0.12
     }
@@ -73,9 +77,14 @@ function Island({ place, index }: { place: Place; index: number }) {
     >
       <group ref={group}>
         <mesh geometry={land} material={chunky} castShadow receiveShadow />
-        <mesh ref={toy} geometry={thing} material={round} castShadow position-z={index === 0 || place.gate ? -0.35 : 0.1} />
-        {place.gate && <Doors place={place} />}
-        {here && <Children />}
+        {place.gate ? (
+          <group position={[Math.sin(place.through) * DOORWAY, 0, -Math.cos(place.through) * DOORWAY]} rotation-y={-place.through}>
+            <mesh geometry={thing} material={round} castShadow />
+            <Doors place={place} />
+            <GateLight place={place} />
+          </group>
+        ) : <mesh ref={toy} geometry={thing} material={round} castShadow position-z={index === 0 ? -0.35 : 0.1} />}
+        {here && <Children at={standing(place)} />}
       </group>
       <Halo level={level} radius={place.radius} />
     </group>
@@ -95,7 +104,7 @@ function Doors({ place }: { place: Place }) {
     leaves.current.forEach((g, i) => { if (g) g.rotation.y = i ? angle : -angle })
   })
   // The second door is the first one in a mirror.
-  return <>{[-0.61, 0.61].map((x, i) => <group key={x} ref={(g) => { leaves.current[i] = g }} position={[x, 0, -0.35]}><mesh geometry={i ? mirrored : leaf} material={smooth} castShadow /></group>)}</>
+  return <>{[-0.61, 0.61].map((x, i) => <group key={x} ref={(g) => { leaves.current[i] = g }} position={[x, 0, 0]}><mesh geometry={i ? mirrored : leaf} material={smooth} castShadow /></group>)}</>
 }
 const mirrored = sculpt(DOOR.map((p) => ({ ...p, at: [-p.at![0], p.at![1], p.at![2]] as [number, number, number] })))
 
@@ -140,13 +149,13 @@ function Fitting({ character }: { character: Character }) {
 }
 
 /** The child's own character, or both of them before one is chosen. */
-function Children() {
+function Children({ at }: { at: [number, number, number] }) {
   const shot = useWorld((s) => s.shot)
   const chosen = useWorld((s) => s.chosen)
   const trying = useWorld((s) => s.trying)
   const character = useCharacter((s) => s.character)
   if (shot === 'dress' && character) return <Fitting character={trying ?? character} />
-  if ((shot === 'map' || shot === 'world' || shot === 'shell' || shot === 'palace') && character) return <Child key={character.body} character={character} waving position={STANDING} scale={0.74} />
+  if ((shot === 'map' || shot === 'world' || shot === 'shell' || shot === 'palace') && character) return <Child key={character.body} character={character} waving position={at} scale={0.74} />
   return (
     <>
       <Child character={GIRL} waving glad={chosen === 'girl'} position={[-0.42, 0, 1.05]} scale={0.74} rotation={[0, 0.12, 0]} />
@@ -219,9 +228,10 @@ export default function Islands({ places }: { places: Place[] }) {
     <>
       {places.map((place, i) => <Island key={place.id} place={place} index={i} />)}
       {COUNTRIES.map((c, i) => <CountryMark key={c.id} index={i} places={places} />)}
+      {shot !== 'login' && COUNTRIES.map((c, i) => <Border key={c.id} index={i} places={places} />)}
       {places.map((to, i) => places[i - 1]?.country === to.country && <Link key={to.id} from={places[i - 1]} to={to} />)}
       {shot === 'login' && <Crest position={[first.x, 2.5, first.z - 1.5]} scale={1} />}
-      {shot === 'world' && !travelling && <Balloon position={tall ? [6.4, 2.4, -32] : [-15, 3, -8.5]} scale={1.9} />}
+      {shot === 'world' && !travelling && <Balloon position={tall ? [7.2, 2.4, -41.5] : [-15, 3, -8.5]} scale={1.9} />}
       <Boat centre={[0, depth - 7]} />
       {places.map((place) => <IsleLock key={place.id} place={place} />)}
       {chest && <Chest key={chest} places={places} />}

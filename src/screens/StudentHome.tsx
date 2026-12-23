@@ -10,7 +10,7 @@ import { GRAND, GRAND_LABEL, grandOf, ISLANDS } from '../grand'
 import { readJourney, saveJourney } from '../journey'
 import { still } from '../lib/motion'
 import { canVibrate } from '../lib/haptics'
-import { chestMusic, chime, feel, isMuted, play, setMuted } from '../lib/sound'
+import { chestMusic, chime, feel, isMuted, play, radiance, setMuted } from '../lib/sound'
 import { ACTIVITIES, LESSONS } from '../practicals/catalog'
 import { useApp } from '../store'
 import Hole from '../three/Hole'
@@ -57,8 +57,10 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
   const [visitor, setVisitor] = useState(false)
   /** The country that the turtle interrupted. */
   const [left, setLeft] = useState<number | null>(null)
-  /** The world is being lit up and joined by bridges, that is done, the palace is rising, or it stands. */
-  const [show, setShow] = useState<'lights' | 'lit' | 'rising' | 'risen' | null>(null)
+  /** The world is being lit up and joined by bridges, that is done, the palace is rising, it stands, or the child visits it. */
+  const [show, setShow] = useState<'lights' | 'lit' | 'rising' | 'risen' | 'visit' | null>(null)
+  /** The child is in the light behind a gate, and nothing else can be seen. */
+  const [white, setWhite] = useState(false)
   const [paper, setPaper] = useState(false)
   const palace = useWorld((s) => s.palace === 'yes')
   const call = useWorld((s) => s.call)
@@ -93,15 +95,19 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
       cheer(3)
     }
     setNote('')
-    const lead = through ? DEPART.end : 0
+    const lead = through ? DEPART.shore + DEPART.end : 0
     if (through) {
       useWorld.setState({ country: from, island: COUNTRIES[from].final, voyage: { from, to, through, step: 'gate' } })
       play('horn')
       after(DEPART.open, () => {
-        useWorld.setState((s) => ({ gates: [...s.gates, from] }))
-        play('rumble')
+        useWorld.setState((s) => ({ gates: [...s.gates, from], voyage: { from, to, through, step: 'light' } }))
+        radiance(DEPART.shore - DEPART.open)
         feel('unlock')
       })
+      after(DEPART.white, () => setWhite(true))
+      after(DEPART.shore, () => useWorld.setState({ voyage: { from, to, through, step: 'shore' } }))
+      // The time of its animation.
+      after(DEPART.white + 1.6, () => setWhite(false))
     }
     after(lead, () => useWorld.setState({ country: null, voyage: { from, to, through, step: 'lock' } }))
     after(lead + 2.4, () => {
@@ -152,10 +158,7 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
       chime(i)
     }))
     const all = first + done.length * each + 0.6
-    after(all, () => {
-      useWorld.setState({ bridge: 'coming' })
-      play('whoosh')
-    })
+    after(all, () => useWorld.setState({ bridge: 'coming' }))
     after(all + LAYING + 0.4, () => {
       saveJourney(user.id, { lights: true })
       play('done')
@@ -170,14 +173,10 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
     setNote('')
     setShow('rising')
     useWorld.setState((s) => ({ country: null, dusk: 0.9, lit: standing.flatMap((c) => c.isles.map((i) => i.id)), bridge: 'yes', call: null, palace: s.palace }))
-    after(1.6, () => {
-      useWorld.setState({ palace: 'coming' })
-      play('rumble')
-    })
+    after(1.6, () => useWorld.setState({ palace: 'coming' }))
     after(1.8 + RISING, () => {
       saveJourney(user.id, { palace: true })
-      useWorld.setState({ palace: 'yes' })
-      play('done')
+      useWorld.setState({ palace: 'yes', visiting: true })
       feel('unlock')
       cheer(2, null, GREETING)
       setShow('risen')
@@ -185,7 +184,14 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
   }
   const endShow = () => {
     setShow(null)
-    useWorld.setState({ dusk: null })
+    useWorld.setState({ dusk: null, visiting: false })
+  }
+  /** To the palace, with the child. The grand challenge itself begins there. */
+  const visitPalace = () => {
+    play('whoosh')
+    setNote('')
+    setShow('visit')
+    useWorld.setState({ visiting: true, call: null })
   }
 
   // Keeps the 3D map in step with the results, and celebrates what is new: first the stamp, then the next country, then the treasure of an island
@@ -248,7 +254,7 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
     }
     return () => {
       timers.current.forEach(clearTimeout)
-      useWorld.setState({ voyage: null, hop: null, chest: null, call: null, dusk: null })
+      useWorld.setState({ voyage: null, hop: null, chest: null, call: null, dusk: null, visiting: false })
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -359,7 +365,7 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
         )}
         {waiting > 0 && <p className="note">{L(<>Internet ආවාම results {waiting}ක් ගුරුවරයාට යනවා. ඒවා මේ device එකේ safe.</>, <>{count(waiting, 'results')} will go to your teacher when there is internet. They are safe on this device.</>)}</p>}
       </div>
-      <Hole shot={visitor ? 'shell' : show === 'rising' || show === 'risen' ? 'palace' : country === null ? 'world' : 'map'} />
+      <Hole shot={visitor ? 'shell' : show === 'rising' || show === 'risen' || show === 'visit' ? 'palace' : country === null ? 'world' : 'map'} />
       {treasure ? (
         <section className="treasure" role="status" key={`${chest.isle}${chest.open}`}>
           {chest.open ? (
@@ -386,9 +392,9 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
           {palace && (
             <li ref={pin('palace')} className="crowning">
               <Lead />
-              <button onClick={() => { play('whoosh'); onOpen(GRAND) }}>
+              <button onClick={visitPalace}>
                 <strong>{GRAND_LABEL}</strong>
-                <span>{grand.won ? `✓ ★ ${grand.won.stars}` : L('දැන් යමු!', 'Let us go!')}</span>
+                {grand.won && <span>✓ ★ {grand.won.stars}</span>}
               </button>
             </li>
           )}
@@ -446,12 +452,13 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
           }}>{grand.open ? 'Next' : L('දොර ළඟට යමු', 'To the gate')}</button>
         </section>
       )}
-      {show === 'risen' && (
+      {white && <div className="dazzle" />}
+      {(show === 'risen' || show === 'visit') && (
         <section className="arrival" role="status">
-          <h2>{L(`${GRAND_LABEL} ඇරුණා!`, `The ${GRAND_LABEL.toLowerCase()} is open!`)}</h2>
-          <p>{L('රටවල් තුනෙන් ම ප්‍රශ්න. දිනුවොත් රන් ඔටුන්න ඔයාට!', 'Questions from all three countries. Win, and the golden crown is yours!')}</p>
-          <button className="main" onClick={() => { play('whoosh'); onOpen(GRAND) }}>{L('යමු!', 'Let us go!')}</button>
-          <button className="quiet" onClick={() => { play('tap'); endShow() }}>{L('පස්සේ', 'Later')}</button>
+          <h2>{show === 'visit' ? GRAND_LABEL : L(`${GRAND_LABEL} ඇරුණා!`, `The ${GRAND_LABEL.toLowerCase()} is open!`)}</h2>
+          <p>{grand.won ? L('ඔයා මේක දිනුවා! තරු වැඩි කරගන්න ආයෙත් කරන්න පුළුවන්.', 'You have won this! You can play it again for more stars.') : L('රටවල් තුනෙන් ම ප්‍රශ්න. දිනුවොත් රන් ඔටුන්න ඔයාට!', 'Questions from all three countries. Win, and the golden crown is yours!')}</p>
+          <button className="main" onClick={() => { play('whoosh'); onOpen(GRAND) }}>{L('අභියෝගය පටන් ගමු', 'Start the challenge')}</button>
+          <button className="quiet" onClick={() => { play('tap'); endShow() }}>{show === 'visit' ? L('Map එකට', 'To the map') : L('පස්සේ', 'Later')}</button>
         </section>
       )}
       {paper && grand.won && <Certificate user={user} won={grand.won.updatedAt} onClose={() => setPaper(false)} onAgain={onCelebrate} />}

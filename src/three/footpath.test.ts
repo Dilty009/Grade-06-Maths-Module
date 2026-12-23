@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { footpath, seaway, spanOf } from './footpath'
+import { approach, ashore, border, footpath, seaway, spanOf } from './footpath'
 import { layOut, palaceSpot } from './places'
 import { clearance } from './turtlePath'
 
@@ -26,5 +26,15 @@ for (const tall of [true, false]) {
       const onBridge = Array.from({ length: 41 }, (_, i) => span.at(i / 40)).some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 0.3)
       expect(clearance(p, [from, to]) < -0.1 || onBridge).toBe(true)
     }
+  })
+  test(`the way to the boat is on the grass of the gate (${name})`, () => {
+    for (const gate of places.filter((p) => p.gate)) for (const way of [approach(gate), ashore(gate)]) for (const p of way.getSpacedPoints(40)) expect(clearance(p, [gate])).toBeLessThan(-0.1)
+  })
+  test(`the borders of the countries lie in open water, apart from each other (${name})`, () => {
+    const lines = [0, 1, 2].map((c) => border(places.filter((p) => p.country === c)).map((d) => d.at))
+    lines.forEach((line, c) => {
+      for (const p of line) expect(clearance(p, [...places, palaceSpot(tall)])).toBeGreaterThan(0.6)
+      for (const other of lines.slice(c + 1)) expect(Math.min(...line.flatMap((p) => other.map((q) => p.distanceTo(q))))).toBeGreaterThan(1.5)
+    })
   })
 }

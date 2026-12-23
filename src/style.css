@@ -687,3 +687,6 @@ body:has(.page) .universe { display: none; }
 .again button { display: flex; align-items: center; gap: 10px; padding: 8px 10px; min-height: 58px; text-align: left; border-radius: 16px; background: #dff3e8; color: var(--ink); font: 700 18px/1.2 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; box-shadow: 0 4px 0 #a9d8bf; }
 .again button:active { transform: translateY(3px); box-shadow: 0 1px 0 #a9d8bf; }
 .again i { flex: none; width: 34px; font: 700 23px/34px 'Gemunu Libre', sans-serif; text-align: center; border-radius: 10px; background: #ffc422; color: #7a3b00; }
+/* The light behind the gate of a country, when it is all around the child. It comes and goes softly. */
+.dazzle { position: fixed; inset: 0; z-index: 5; background: #fffbe9; pointer-events: none; animation: dazzle 1.6s both; }
+@keyframes dazzle { 0%, 100% { opacity: 0; } 32%, 46% { opacity: 1; } }

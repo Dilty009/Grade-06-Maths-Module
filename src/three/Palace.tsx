@@ -1,9 +1,9 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { useCharacter } from '../character'
+import { useCharacter, type Character } from '../character'
 import { still } from '../lib/motion'
-import { play } from '../lib/sound'
+import { ascend, emerge } from '../lib/sound'
 import { marks } from './Crest'
 import { stick } from './Islands'
 import { Halo, useLamps } from './lamps'
@@ -20,8 +20,8 @@ export const LAYING = 2.8, RISING = 3.2
 
 /** The keep stands at the back, so that there is room for a stage in front. */
 export const KEEP = -0.75
-/** Where the champion stands: on the red carpet. */
-const CARPET: [number, number, number] = [0, 0.03, 1]
+/** Where the child stands: on the red carpet. */
+const CARPET = 1
 const roof = new THREE.ConeGeometry(1, 1, 20), pipe = new THREE.CylinderGeometry(1, 1, 1, 24), dome = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2)
 const tower = (x: number, z: number, r: number, high: number, colour: string): Part[] => [
   { shape: pipe, colour: WHITE, at: [x, high / 2, z], size: [r, high, r] }, { shape: pipe, colour: GOLD, at: [x, high, z], size: [r * 1.16, 0.09, r * 1.16] },
@@ -50,8 +50,11 @@ function layPlanks(places: Place[], spot: Place) {
   const far = (p: Place) => Math.hypot(p.x - spot.x, p.z - spot.z) - p.radius
   return [0, 1, 2].flatMap((country) => {
     const from = places.filter((p) => p.country === country).reduce((best, p) => (far(p) < far(best) ? p : best))
-    const [dx, dz] = [spot.x - from.x, spot.z - from.z]
-    const whole = Math.hypot(dx, dz), start = from.radius - 0.15, length = whole - start - spot.radius + 0.15
+    // It never lands right before the palace, where it would hide the stage: then it comes to the side.
+    const [nx, nz] = [from.x - spot.x, from.z - spot.z].map((d) => d / Math.hypot(from.x - spot.x, from.z - spot.z))
+    const [ex, ez] = nz > 0.72 ? [Math.sign(nx) * 0.76, 0.65] : [nx, nz]
+    const [dx, dz] = [spot.x + ex * (spot.radius - 0.15) - from.x, spot.z + ez * (spot.radius - 0.15) - from.z]
+    const whole = Math.hypot(dx, dz), start = from.radius - 0.15, length = whole - start
     const count = Math.round(length / 0.42), high = Math.min(1.5, length * 0.2)
     return Array.from({ length: count }, (_, i) => {
       const t = (i + 0.5) / count, d = (start + t * length) / whole
@@ -64,6 +67,24 @@ const plank = sculpt([
   ...[-0.5, 0.5].flatMap((x): Part[] => [{ shape: rod, colour: '#e79f0c', at: [x, 0.17, 0], size: [0.035, 0.34, 0.035] }, { shape: ball, colour: '#fff6cf', at: [x, 0.38, 0], size: 0.075 }]),
 ])
 const spare = new THREE.Object3D()
+
+/** The child on the red carpet. Who has just come walks up to its place, looks at the palace, and turns round to wave. */
+function Guest({ character }: { character: Character }) {
+  const visiting = useWorld((s) => s.visiting)
+  const group = useRef<THREE.Group>(null)
+  const walking = useRef(false)
+  const time = useRef(visiting && !still ? 0 : 99)
+  useEffect(() => { if (visiting && !still) time.current = 0 }, [visiting])
+  useFrame((_, delta) => {
+    if (!group.current) return
+    const t = time.current += Math.min(delta, 0.05)
+    const way = THREE.MathUtils.clamp((t - 0.3) / 1.5, 0, 1)
+    walking.current = way > 0 && way < 1
+    group.current.position.set(0, 0.03, THREE.MathUtils.lerp(2, CARPET, way))
+    group.current.rotation.y = Math.PI * (1 - THREE.MathUtils.smoothstep(t, 2.1, 2.6))
+  })
+  return <group ref={group}><Child key={character.body} character={character} waving walking={walking} scale={0.85} /></group>
+}
 
 /** What joins the three countries: bridges of gold, and where they meet first a round square with a star, then the palace of the grand challenge. */
 export default function Palace({ places, spot }: { places: Place[]; spot: Place }) {
@@ -99,13 +120,15 @@ export default function Palace({ places, spot }: { places: Place[]; spot: Place 
       all.current.instanceMatrix.needsUpdate = true
       all.current.userData.laid = true
     }
+    if (bridge === 'coming' && before === 0 && now.bridge > 0 && !still) emerge()
     const up = THREE.MathUtils.smoothstep(now.bridge, LAYING - 1.1, LAYING)
     if (floor.current) floor.current.position.y = -1.9 * (1 - up)
     if (before < LAYING && now.bridge >= LAYING && now.bridge < 99) {
-      play('boom')
       for (const [c, speed] of [['#ffd447', 6], ['#ffffff', 4]] as const) sparkle(at.set(spot.x, 0.5, spot.z), c, 40, speed)
     }
+    const risen = now.palace
     now.palace = grown === 'yes' || (still && grown !== 'no') ? 99 : grown === 'coming' ? now.palace + step : 0
+    if (grown === 'coming' && risen === 0 && now.palace > 0 && !still) ascend()
     const rise = THREE.MathUtils.smoothstep(now.palace, 0, RISING)
     if (house.current) {
       house.current.visible = grown !== 'no'
@@ -134,7 +157,7 @@ export default function Palace({ places, spot }: { places: Place[]; spot: Place 
     <>
       <instancedMesh key={planks.length} ref={all} args={[plank, round, planks.length]} frustumCulled={false} raycast={() => null} castShadow />
       <group position={[spot.x, 0, spot.z]} onClick={press}>
-        <group ref={floor}><mesh geometry={ground} material={chunky} receiveShadow castShadow />{champion && character && <Child key={character.body} character={character} waving position={CARPET} scale={0.85} />}</group>
+        <group ref={floor}><mesh geometry={ground} material={chunky} receiveShadow castShadow />{champion && character && <Guest character={character} />}</group>
         <group ref={house}><mesh geometry={palace} material={round} castShadow receiveShadow /></group>
         <group ref={star}><mesh geometry={starShape} material={smooth} /></group>
         <Halo level={level} radius={spot.radius} />

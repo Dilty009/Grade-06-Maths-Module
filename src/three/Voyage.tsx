@@ -5,7 +5,7 @@ import { useCharacter } from '../character'
 import { still } from '../lib/motion'
 import { play } from '../lib/sound'
 import { follow } from './Crossing'
-import { DEPART, seaway, STANDING, THROUGH } from './footpath'
+import { approach, ashore, DEPART, seaway, STANDING } from './footpath'
 import { hull, sail } from './Islands'
 import type { Place } from './places'
 import Child from './people/Child'
@@ -20,7 +20,7 @@ const NEAR = 1.75, FAR = 2.3
 const SEAT = new THREE.Vector3(0.34, 0.12, 0.06), INSIDE = 0.42, OUTSIDE = 0.74
 const ramp = THREE.MathUtils.smoothstep
 
-/** The child goes through the open gate, steps into the boat of the class and sails to the country that has just opened. */
+/** The child goes through the open gate into the light, comes out at the boat of the class and sails to the country that has just opened. */
 export default function Voyage({ places }: { places: Place[] }) {
   const character = useCharacter((s) => s.character)
   const voyage = useWorld((s) => s.voyage)!
@@ -46,11 +46,17 @@ export default function Voyage({ places }: { places: Place[] }) {
       ? new THREE.CubicBezierCurve3(at(ax + 5.4, az + 2), at(ax + 7, az - 7), at(end.x + 4, end.z + 1.6), end)
       : new THREE.CubicBezierCurve3(at(ax + 1, az + 4.6), at(ax + 6, az + 6), at(end.x - 3, end.z + 5), end)
   }, [places, from, to, tall, first])
-  const way = useMemo(() => {
+  const [way, beach] = useMemo(() => {
     const gate = places.find((p) => p.country === from && p.gate)!
-    return new THREE.CatmullRomCurve3(THROUGH.points.map((p) => p.clone().add(new THREE.Vector3(gate.x, 0, gate.z))), false, 'centripetal')
+    return [approach(gate), ashore(gate)]
   }, [places, from])
-  useEffect(() => { if (step === 'sail') state.sail = 0 }, [step, state])
+  /** Before the map of the world comes. */
+  const leaving = step === 'gate' || step === 'light' || step === 'shore'
+  useEffect(() => {
+    if (step === 'sail') state.sail = 0
+    // On the other side of the gate the clock starts again.
+    if (step === 'shore') state.time = 0
+  }, [step, state])
 
   useFrame(({ clock }, delta) => {
     const g = boat.current, w = walker.current
@@ -62,37 +68,35 @@ export default function Voyage({ places }: { places: Place[] }) {
     const eased = t * t * (3 - 2 * t)
     path.getPointAt(eased, s.at)
     path.getTangentAt(Math.min(eased, 0.995), s.ahead)
-    s.size += ((step === 'gate' ? NEAR : FAR) - s.size) * (still ? 1 : 1 - Math.exp(-3 * d))
+    s.size += ((leaving ? NEAR : FAR) - s.size) * (still ? 1 : 1 - Math.exp(-3 * d))
     const heading = Math.atan2(-s.ahead.z, s.ahead.x)
-    // Comes from the right to fetch the child, at first the wrong way round for speed.
-    const come = step === 'gate' && through && !still ? 1 - ramp(s.time, 0, DEPART.walk + 0.6) : 0
     const dip = ramp(s.time, DEPART.aboard, DEPART.aboard + 0.15) * Math.exp(-4 * Math.max(0, s.time - DEPART.aboard)) * 0.22
     g.position.copy(s.at)
-    g.position.x += come * 6
-    g.position.z += come * 1.2
-    g.position.y += Math.sin(wave * 5) * 0.05 - (through && step === 'gate' ? dip : 0)
+    g.position.y += Math.sin(wave * 5) * 0.05 - (step === 'shore' ? dip : 0)
     g.rotation.set(Math.sin(wave * 3) * 0.05, heading, Math.sin(wave * 4) * 0.04)
     g.scale.setScalar(s.size)
     s.wake += delta
-    if (s.wake > 0.14 && ((step === 'sail' && t < 1) || come > 0.03)) {
+    if (s.wake > 0.14 && step === 'sail' && t < 1) {
       s.wake = 0
       sparkle(s.spot.copy(g.position).setY(-0.9), '#ffffff', 5, 1.4)
     }
     // Where the child sits in the boat, seen from outside.
     s.seat.copy(SEAT).multiplyScalar(s.size).applyEuler(g.rotation).add(g.position)
 
-    const boarding = through && step === 'gate' && s.time < DEPART.aboard && !still
+    const boarding = leaving && !still && (step !== 'shore' || s.time < DEPART.aboard)
     const landing = step === 'sail' && (still || s.sail > SAILING)
     w.visible = boarding || landing
-    rider.current.visible = !w.visible
+    rider.current.visible = !w.visible && (!leaving || step === 'shore' || still)
     walking.current = false
     if (boarding) {
-      const gone = ramp(s.time, DEPART.walk, DEPART.jump) * 0.5 + 0.5 * THREE.MathUtils.clamp((s.time - DEPART.walk) / (DEPART.jump - DEPART.walk), 0, 1)
-      const leap = THREE.MathUtils.clamp((s.time - DEPART.jump) / (DEPART.aboard - DEPART.jump), 0, 1)
+      const beyond = step === 'shore'
+      const part = beyond ? (s.time - 0.3) / (DEPART.jump - 0.35) : (s.time - DEPART.walk) / (DEPART.shore - DEPART.walk)
+      const gone = THREE.MathUtils.clamp(part, 0, 1)
+      const leap = beyond ? THREE.MathUtils.clamp((s.time - DEPART.jump) / (DEPART.aboard - DEPART.jump), 0, 1) : 0
       walking.current = gone > 0 && gone < 1
-      follow(w, way, Math.min(gone, 0.999), gone > 0 ? delta : 0)
+      follow(w, beyond ? beach : way, Math.min(gone, 0.999), beyond || gone > 0 ? delta : 0)
       if (leap > 0) {
-        w.position.lerp(s.seat, leap).y += Math.sin(leap * Math.PI) * 0.7
+        w.position.lerp(s.seat, leap).y += Math.sin(leap * Math.PI) * 0.8
         if (!s.jumped) {
           s.jumped = true
           play('leap')
