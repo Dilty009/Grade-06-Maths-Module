@@ -47,7 +47,8 @@ function Butterfly({ colour, offset }: { colour: string; offset: number }) {
   useFrame(({ clock }) => {
     const g = group.current
     if (!g) return
-    const t = (still ? 0 : clock.elapsedTime) * 0.35 + offset
+    // At rest they keep away from the middle, where the numbers are.
+    const t = (still ? 4 : clock.elapsedTime) * 0.35 + offset
     g.position.set(Math.sin(t) * 5.6, 1.1 + Math.sin(t * 3.1) * 0.4, -2.4 + Math.cos(t * 0.8) * 3)
     g.rotation.y = t + Math.PI / 2
     const flap = Math.sin(clock.elapsedTime * 17 + offset) * 0.9

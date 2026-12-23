@@ -6,7 +6,8 @@ import { feel } from '../lib/sound'
 import { sparkle } from './Sparkles'
 import { handTip } from './world'
 
-const DRAG_HEIGHT = 0.75
+/** How high an object is while it is dragged. */
+export const DRAG_HEIGHT = 0.75
 const raycaster = new THREE.Raycaster()
 const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -DRAG_HEIGHT)
 
