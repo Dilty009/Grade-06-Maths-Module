@@ -19,7 +19,7 @@ import { LAYING, RISING } from '../three/Palace'
 import { ASHORE, SAILING } from '../three/Voyage'
 import { labels, useWorld } from '../three/world'
 import { isGolden, sealOf, shellOf, TITLE } from '../turtle/shell'
-import { treasureIn, wear } from '../wardrobe'
+import { GIRL, treasureIn, wear } from '../wardrobe'
 import { WORLDS } from '../worlds'
 import Certificate from './Certificate'
 import Header from './Header'
@@ -434,7 +434,7 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
           <button className="quiet" onClick={() => { play('tap'); endShow() }}>{show === 'visit' ? L('Map එකට', 'To the map') : L('පස්සේ', 'Later')}</button>
         </section>
       )}
-      {paper && grand.won && <Certificate user={user} won={grand.won.updatedAt} onClose={() => setPaper(false)} onAgain={onCelebrate} />}
+      {paper && grand.won && <Certificate name={user.name} character={useCharacter.getState().character ?? GIRL} won={grand.won.updatedAt} onClose={() => setPaper(false)} onAgain={onCelebrate} />}
       {passport && (
         <Passport
           user={user} standing={standing} seal={sealOf(progress, openings)} fresh={passport.fresh} champion={!!grand.won} onCertificate={() => { setPassport(null); setPaper(true) }}

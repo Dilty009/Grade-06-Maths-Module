@@ -52,41 +52,55 @@ function model(slot: Slot, id: string, wearer: Character) {
 
 const keyOf = (slot: Slot, id: string, { body, skin, tint }: Character) => [slot, id, slot === 'outfit' || slot === 'hair' ? body : '', slot === 'hair' ? tint : '', slot === 'hair' || slot === 'body' ? skin : ''].join()
 
+/** Draws the things one after the other on one board, and hands over each when it is drawn. Does nothing where a second 3D picture cannot be made. */
+function draw(things: { slot: Slot; id: string }[], wearer: Character, side: number, done: (thing: { slot: Slot; id: string }, board: HTMLCanvasElement) => void) {
+  let gl: THREE.WebGLRenderer
+  try {
+    gl = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
+  } catch {
+    return
+  }
+  gl.setSize(side, side, false)
+  const scene = new THREE.Scene()
+  const sun = new THREE.DirectionalLight('#fff1d6', 1.9)
+  sun.position.set(-2, 3, 4)
+  scene.add(new THREE.HemisphereLight('#ffffff', '#d9c7a8', 2.3), sun)
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 40)
+  const box = new THREE.Box3(), size = new THREE.Vector3(), middle = new THREE.Vector3()
+  for (const thing of things) {
+    const { group, own } = model(thing.slot, thing.id, wearer)
+    scene.add(group)
+    box.setFromObject(group, true)
+    box.getSize(size)
+    box.getCenter(middle)
+    const half = Math.max(size.x, size.y) * 0.54
+    Object.assign(camera, { left: -half, right: half, top: half, bottom: -half })
+    camera.updateProjectionMatrix()
+    camera.position.set(middle.x, middle.y, middle.z + 10)
+    gl.render(scene, camera)
+    done(thing, gl.domElement)
+    scene.remove(group)
+    own.forEach((shape) => shape.dispose())
+  }
+  // Phones allow only a few drawing boards at a time.
+  gl.dispose()
+  gl.forceContextLoss()
+}
+
+/** One thing, large. Null where a second 3D picture cannot be made. */
+export function pictureOf(slot: Slot, id: string, wearer: Character, side: number): HTMLCanvasElement | null {
+  let picture: HTMLCanvasElement | null = null
+  draw([{ slot, id }], wearer, side, (_, board) => {
+    picture = document.createElement('canvas')
+    picture.width = picture.height = side
+    picture.getContext('2d')!.drawImage(board, 0, 0)
+  })
+  return picture
+}
+
 /** Small pictures of things to wear, drawn from the very shapes that the figure wears. An empty text where a second 3D picture cannot be made. */
 export function picturesOf(wanted: { slot: Slot; id: string }[], wearer: Character): Record<string, string> {
   const missing = wanted.filter(({ slot, id }) => !made.has(keyOf(slot, id, wearer)))
-  if (missing.length) {
-    let gl: THREE.WebGLRenderer | null = null
-    try {
-      gl = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
-    } catch { /* The signs of the things are shown instead. */ }
-    if (gl) {
-      gl.setSize(SIZE, SIZE, false)
-      const scene = new THREE.Scene()
-      const sun = new THREE.DirectionalLight('#fff1d6', 1.9)
-      sun.position.set(-2, 3, 4)
-      scene.add(new THREE.HemisphereLight('#ffffff', '#d9c7a8', 2.3), sun)
-      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 40)
-      const box = new THREE.Box3(), size = new THREE.Vector3(), middle = new THREE.Vector3()
-      for (const { slot, id } of missing) {
-        const { group, own } = model(slot, id, wearer)
-        scene.add(group)
-        box.setFromObject(group, true)
-        box.getSize(size)
-        box.getCenter(middle)
-        const half = Math.max(size.x, size.y) * 0.54
-        Object.assign(camera, { left: -half, right: half, top: half, bottom: -half })
-        camera.updateProjectionMatrix()
-        camera.position.set(middle.x, middle.y, middle.z + 10)
-        gl.render(scene, camera)
-        made.set(keyOf(slot, id, wearer), gl.domElement.toDataURL())
-        scene.remove(group)
-        own.forEach((shape) => shape.dispose())
-      }
-      // Phones allow only a few drawing boards at a time.
-      gl.dispose()
-      gl.forceContextLoss()
-    }
-  }
+  if (missing.length) draw(missing, wearer, SIZE, ({ slot, id }, board) => made.set(keyOf(slot, id, wearer), board.toDataURL()))
   return Object.fromEntries(wanted.map(({ slot, id }) => [`${slot} ${id}`, made.get(keyOf(slot, id, wearer)) ?? '']))
 }

@@ -2,6 +2,8 @@ import { count, L } from '../lang'
 import { useState } from 'react'
 import type { Opening, Progress } from '../backend/types'
 import { COUNTRIES, standings } from '../countries'
+import { Stars } from '../screens/ui'
+import { WORLDS } from '../worlds'
 import { GRAND_LABEL, grandOf } from '../grand'
 
 export interface OpeningsProps {
@@ -20,7 +22,7 @@ export function ChildCountries({ studentId, name, progress, openings, busy, onOp
   const crown = grandOf(countriesOf(studentId, progress, openings), progress)
   return (
     <section className="card">
-      <h2>{L('රටවල්', 'Countries')}</h2>
+      <h2>{WORLDS[0].name}{L(': රටවල්', ': countries')}</h2>
       <ul className="landlist">
         {countriesOf(studentId, progress, openings).map(({ country, open, won, done, of }) => {
           const forClass = has(openings, null, country.number)
@@ -31,12 +33,14 @@ export function ChildCountries({ studentId, name, progress, openings, busy, onOp
                 <strong>{country.number}. {country.name}</strong>
                 <small>{won ? L('ඉවරයි, stamp එක ලැබුණා', 'Finished, stamp received') : !open ? L('තාම lock', 'Still locked') : `Open. Levels ${done}/${of}`}{!won && (forClass ? L('. පන්තියට ම ඔයා unlock කළා', '. You opened it for the class') : forChild ? L('. ඔයා unlock කළා', '. You opened it') : '')}</small>
               </span>
+              {won && <Stars count={won.stars} />}
               {forChild ? <button className="quiet" disabled={busy} onClick={() => onOpening({ studentId, country: country.number }, false)}>{L('ආයේ lock කරන්න', 'Lock again')}</button>
                 : !open && <button className="quiet" disabled={busy} onClick={() => onOpening({ studentId, country: country.number }, true)} aria-label={L(`${country.name}, ${name}ට unlock කරන්න`, `Open ${country.name} for ${name}`)}>{L('Unlock', 'Open')}</button>}
             </li>
           )
         })}
-        {crown.open && <li><span><strong>{GRAND_LABEL}</strong><small>{crown.won ? L('දිනුවා, ඔටුන්නයි සහතිකයයි ලැබුණා', 'Won, crown and certificate received') : L('රටවල් තුන ම දිනුවා. මේක තාම ඉතුරුයි', 'All three countries are won. This one is left')}</small></span></li>}
+        {crown.open && <li><span><strong>{GRAND_LABEL}</strong><small>{crown.won ? L('දිනුවා, ඔටුන්නයි සහතිකයයි ලැබුණා', 'Won, crown and certificate received') : L('රටවල් තුන ම දිනුවා. මේක තාම ඉතුරුයි', 'All three countries are won. This one is left')}</small></span>{crown.won && <Stars count={crown.won.stars} />}</li>}
+        {WORLDS.map((w) => !w.last && <li key={w.name} className="later"><span><strong>{w.name}</strong><small>{L('පොත ආවාම එනවා', 'Comes with the new textbook')}</small></span></li>)}
       </ul>
       <p className="note">{L('ඔයා unlock කළාම ඒ රටේ පාඩම් දූපත් ඔක්කොම එකපාර open වෙනවා. Lock කළත් ළමයා දැනටමත් පටන් ගත්ත රටක් lock වෙන්නේ නැහැ.', 'When you open a country, all its lesson islands open at once. Locking it again does not close a country where the student has already started.')}</p>
     </section>

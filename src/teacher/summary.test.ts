@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest'
 import type { Progress } from '../backend/types'
 import { ACTIVITIES, LESSONS } from '../practicals/catalog'
-import { about, classOverview, daysSince, levelCount, needingHelp, troubleOf } from './summary'
+import { COUNTRIES, standings } from '../countries'
+import { GRAND } from '../grand'
+import { about, classOverview, daysSince, journeyOf, levelCount, needingHelp, troubleOf } from './summary'
 
 const NOW = new Date(2027, 0, 20, 8)
 const daysAgo = (n: number, hour = 7) => new Date(2027, 0, 20 - n, hour).toISOString()
@@ -41,4 +43,21 @@ it('averages the class, and copes with an empty one', () => {
   expect(view.today).toBe(1)
   expect(view.average).toBe(Math.round((all.length / (2 * levelCount())) * 100))
   expect(classOverview([])).toMatchObject({ today: 0, average: 0 })
+})
+
+it('knows where a child is on the way through the term', () => {
+  const all = (country: number, when: string): Progress[] => ACTIVITIES.filter((a) => COUNTRIES[country].lessons.includes(a.lesson)).flatMap((a) => a.parts.map((p) => ({ practical: a.id, part: p.id, stars: 2, feeling: 0, updatedAt: when })))
+  const win = (practical: string): Progress => ({ practical, part: '1', stars: 2, feeling: 0, updatedAt: daysAgo(0) })
+  const at = (rows: Progress[], openings: number[] = []) => journeyOf(standings(rows, openings), rows)
+  expect(at([])).toBeNull()
+  expect(at([row(0, 3, daysAgo(1))])).toBe('country-1')
+  // The teacher opened the second country, and the child plays there now.
+  expect(at([row(0, 3, daysAgo(3)), all(1, daysAgo(1))[0]], [2])).toBe('country-2')
+  const first = [...all(0, daysAgo(5)), win(COUNTRIES[0].final)]
+  expect(at(first)).toBe('country-2')
+  const every = [0, 1, 2].flatMap((c) => [...all(c, daysAgo(5)), win(COUNTRIES[c].final)])
+  expect(at(every)).toBe('grand')
+  expect(at([...every, win(GRAND)])).toBe('won')
+  // Winning a final counts as having been here.
+  expect(child(1, every).away).toBe(0)
 })

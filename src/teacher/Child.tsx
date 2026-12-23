@@ -2,7 +2,9 @@ import { count, L } from '../lang'
 import { useState } from 'react'
 import type { Progress } from '../backend/types'
 import { Face, FACES, Stars } from '../screens/ui'
-import { ChildCountries, type OpeningsProps } from './Countries'
+import { ChildCountries, countriesOf, type OpeningsProps } from './Countries'
+import { grandOf } from '../grand'
+import { Champion } from './Journey'
 import { ChildTurtle } from './Turtle'
 import { levelCount, type About } from './summary'
 import { Avatar, Bar, Icon, lastPlayed } from './parts'
@@ -12,6 +14,7 @@ const FEW = 5
 export default function Child({ child, progress, busy, onBack, onPin, onRemove, ...opening }: OpeningsProps & { child: About; progress: Progress[]; onBack(): void; onPin(): void; onRemove(): void }) {
   const [removing, setRemoving] = useState(false)
   const { student, medals, hard } = child
+  const { won } = grandOf(countriesOf(student.id, progress, opening.openings), progress)
   return (
     <>
       <button className="goback" onClick={onBack}><Icon name="back" />Back</button>
@@ -19,6 +22,7 @@ export default function Child({ child, progress, busy, onBack, onPin, onRemove, 
         <Avatar {...student} />
         <div><h1>{student.name}</h1><p>Number {student.number}. {lastPlayed(child.away)}</p></div>
       </header>
+      {won && <Champion name={student.name} won={won} />}
       <div className="figures">
         <p className="card">{L(<><b>★ {child.stars}</b>තරු {levelCount() * 3}න්</>, <><b>★ {child.stars}</b>of {levelCount() * 3} stars</>)}</p>
         <p className="card">{L(<><b>{child.done}</b>ඉවර කළ levels {levelCount()}න්</>, <><b>{child.done}</b>of {levelCount()} levels finished</>)}</p>

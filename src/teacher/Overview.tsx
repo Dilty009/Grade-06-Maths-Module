@@ -1,15 +1,17 @@
 import { L } from '../lang'
+import { WORLDS } from '../worlds'
 import { useState } from 'react'
 import type { ClassRoom } from '../backend/types'
 import { COUNTRIES } from '../countries'
 import { countriesOf, CountryHead, type OpeningsProps } from './Countries'
+import { ClassJourney, GrandHead, TermHead } from './Journey'
 import { TurtleHead } from './Turtle'
 import { classOverview, needingHelp, type About, type Results } from './summary'
 import { Avatar, Bar, Icon, reason, Ring } from './parts'
 
 const FEW = 4
 
-/** The first page: how the class is doing, who needs help, and the lessons. */
+/** The first page: how the class is doing, where everyone is, and who needs help. With `only` it is the page of the lessons. */
 export default function Overview({ only, room, children, results, onLesson, onChild, onAdd, ...opening }: OpeningsProps & {
   only?: 'lessons'; room: ClassRoom; children: About[]; results: Results; onLesson(id: string): void; onChild(id: string): void; onAdd(): void
 }) {
@@ -19,6 +21,7 @@ export default function Overview({ only, room, children, results, onLesson, onCh
   const lessons = (
     <section aria-label={L("පාඩම්", 'Lessons')}>
       <h2>{L(<>පාඩම් {view.lessons.length}</>, <>Lessons {view.lessons.length}</>)}</h2>
+      <TermHead index={0} />
       {COUNTRIES.map((country, index) => <div key={country.id}>
       <CountryHead {...opening} index={index} children={children.length} reached={children.filter((c) => countriesOf(c.student.id, results[c.student.id] ?? [], opening.openings)[index].open).length} />
       <div className="lessoncards">
@@ -31,7 +34,9 @@ export default function Overview({ only, room, children, results, onLesson, onCh
         ))}
       </div>
       </div>)}
+      <GrandHead openings={opening.openings} children={children} results={results} />
       <TurtleHead {...opening} children={children} results={results} />
+      {WORLDS.map((w, i) => i > 0 && <TermHead key={w.name} index={i} />)}
     </section>
   )
   if (only) return lessons
@@ -51,6 +56,7 @@ export default function Overview({ only, room, children, results, onLesson, onCh
           <p className="card">{L(<><b>{view.average}%</b>පන්තියේ average progress එක<Bar value={view.average} label="Average progress" /></>, <><b>{view.average}%</b>average progress of the class<Bar value={view.average} label="Average progress" /></>)}</p>
         </div>
       )}
+      {children.length > 0 && <ClassJourney openings={opening.openings} children={children} results={results} onChild={onChild} />}
       {children.length > 0 && (
         <section className="card help" aria-label={L("උදව් ඕන ළමයි", 'Students who need help')}>
           <h2>{L(<>උදව් ඕන ළමයි {help.length > 0 && <i>{help.length}</i>}</>, <>Students who need help {help.length > 0 && <i>{help.length}</i>}</>)}</h2>
@@ -70,7 +76,6 @@ export default function Overview({ only, room, children, results, onLesson, onCh
           {help.length > 0 && <p className="note">{L('අන්තිම levels 5න් 3ක් අමාරු වුණු අය, දවස් 7ක් හරි ඊට වැඩියෙන් හරි නොආපු අය, සහ තාම පටන් නොගත්ත අය.', 'Those who found 3 of their last 5 levels hard, those who have not come for 7 days or more, and those who have not started yet.')}</p>}
         </section>
       )}
-      {lessons}
     </>
   )
 }

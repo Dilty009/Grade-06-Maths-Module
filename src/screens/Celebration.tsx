@@ -14,7 +14,7 @@ import { layOut } from '../three/places'
 import { clearance } from '../three/turtlePath'
 import { useWorld } from '../three/world'
 import { isGolden, shellOf } from '../turtle/shell'
-import { wear } from '../wardrobe'
+import { GIRL, wear } from '../wardrobe'
 import Certificate from './Certificate'
 
 /** Seen once: the child rides past all countries, reads their name in the stars, and is crowned by the teacher. */
@@ -76,7 +76,7 @@ export default function Celebration({ user, onExit }: { user: StudentUser; /** T
           <button className="quiet" onClick={() => onExit(on)}>{on ? L('ඊළඟ ග්‍රහලෝකයට යමු', 'On to the next planet') : L('Map එකට යමු', 'Go to the map')}</button>
         </section>
       )}
-      {paper && <Certificate user={user} won={won ?? new Date().toISOString()} onClose={() => setPaper(false)} />}
+      {paper && <Certificate name={user.name} character={useCharacter.getState().character ?? GIRL} won={won ?? new Date().toISOString()} onClose={() => setPaper(false)} />}
     </main>
   )
 }

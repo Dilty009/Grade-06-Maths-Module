@@ -1,5 +1,7 @@
 import type { Progress, Student } from '../backend/types'
 import { ACTIVITIES, LESSONS } from '../practicals/catalog'
+import { COUNTRIES, type Standing } from '../countries'
+import { GRAND, grandOf } from '../grand'
 import { PUZZLES, shellOf } from '../turtle/shell'
 
 export type Results = Record<string, Progress[]>
@@ -28,7 +30,8 @@ export function about(student: Student, results: Results, now: Date) {
   const rows = (results[student.id] ?? []).filter((p) => LEVEL.has(`${p.practical}/${p.part}`)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   // The puzzles of the turtle are extra: they show that a child was here, but they never count as progress or as hard.
   const puzzles = (results[student.id] ?? []).filter((p) => PUZZLES.some((q) => q.id === p.practical))
-  const latest = [...rows, ...puzzles].reduce((time, p) => (p.updatedAt > time ? p.updatedAt : time), '')
+  const finals = (results[student.id] ?? []).filter((p) => p.practical === GRAND || COUNTRIES.some((c) => c.final === p.practical))
+  const latest = [...rows, ...puzzles, ...finals].reduce((time, p) => (p.updatedAt > time ? p.updatedAt : time), '')
   const lessons = LESSONS.map((lesson) => {
     const mine = rows.filter((p) => LEVEL.get(`${p.practical}/${p.part}`)!.activity.lesson === lesson.id)
     return { ...lesson, done: mine.length, of: levelCount(lesson.id), stars: mine.reduce((sum, p) => sum + p.stars, 0) }
@@ -62,6 +65,21 @@ export const needingHelp = (children: About[]) =>
     const trouble = troubleOf(child)
     return trouble ? [{ child, trouble }] : []
   }).sort((a, b) => ORDER[a.trouble.kind] - ORDER[b.trouble.kind] || (b.child.away ?? 0) - (a.child.away ?? 0))
+
+/**
+ * Where a child is on the way through the term: the id of a country, `grand` when only the grand challenge is left, `won`
+ * after it, or null before the first level. With several countries open it is the one that was played last.
+ */
+export function journeyOf(standing: Standing[], progress: Progress[]): string | null {
+  const { open, won } = grandOf(standing, progress)
+  if (won) return 'won'
+  if (open) return 'grand'
+  const left = standing.filter((s) => s.open && !s.won)
+  const latest = (s: Standing) => progress.filter((p) => s.country.lessons.includes(LEVEL.get(`${p.practical}/${p.part}`)?.activity.lesson ?? '')).reduce((time, p) => (p.updatedAt > time ? p.updatedAt : time), '')
+  const last = left.map((s) => ({ id: s.country.id, at: latest(s) })).filter((s) => s.at).sort((a, b) => b.at.localeCompare(a.at))[0]
+  // A country that has just been opened is the place to be, although nothing is played there yet.
+  return last?.id ?? (standing.some((s) => s.won) ? left[0]?.country.id ?? null : null)
+}
 
 /** How the class likes the turtle. */
 export function turtleOverview(children: About[]) {

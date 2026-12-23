@@ -397,7 +397,33 @@ body:has(.page) .universe { display: none; }
 .asking .main { width: auto; margin: 0; padding: 8px 18px; font-size: 16px; }
 .landlist li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #12343b1a; }
 .landlist li:first-child { border-top: 0; }
-.landlist li > span { flex: 1; }
+.landlist li > span:first-child { flex: 1; }
+.landlist .stars { flex: none; }
+.globe { flex: none; width: 48px; height: 48px; }
+.termhead { display: flex; align-items: center; gap: 12px; margin: 18px 2px 4px; }
+.teacher .termhead h2 { margin: 0; }
+.termhead.later { margin-top: 14px; padding: 12px 14px; border-radius: 18px; background: #ffffff70; }
+.later .globe { opacity: .55; }
+.landlist .later { color: #48666c; }
+.way header { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.way header h2 { margin: 0; line-height: 1.2; }
+.step-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 5px 0; border-top: 1px solid var(--line); list-style: none; }
+summary.step-row { cursor: pointer; }
+summary.step-row::-webkit-details-marker { display: none; }
+.step-row strong { flex: 1; }
+.step-row > b { min-width: 24px; text-align: right; font: 700 24px/1 'Gemunu Libre', sans-serif; }
+.step-row .ico { width: 20px; color: #48666c; transition: transform .2s; }
+details[open] > .step-row .ico { transform: rotate(90deg); }
+.step-row.none { padding-right: 32px; }
+.step-row.none strong, .step-row.none > b { color: #6b868b; font-weight: 400; }
+.stop { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 99px; background: #d6eeee; color: var(--deep); font: 700 19px/1 'Gemunu Libre', sans-serif; }
+.faces-here { display: flex; }
+.faces-here .avatar { width: 30px; height: 30px; font-size: 12px; box-shadow: 0 0 0 2px var(--paper); }
+.faces-here .avatar + .avatar { margin-left: -9px; }
+.way .people { padding-left: 14px !important; margin-bottom: 8px !important; }
+.crowned { display: flex; gap: 14px; background: #fff3c9; box-shadow: inset 0 0 0 3px var(--sun); }
+.crowned > i { font: normal 44px/1.2 sans-serif; }
+.crowned p { margin: 0; }
 .danger { background: #a3221a; color: #fff; }
 .pins { background: #ffe9ac; }
 .pins li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid #0002; }

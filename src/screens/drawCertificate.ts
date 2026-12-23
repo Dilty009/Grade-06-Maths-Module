@@ -4,14 +4,15 @@ import type { Character } from '../character'
 import { COUNTRIES } from '../countries'
 import { L } from '../lang'
 import { portrait } from '../three/people/portrait'
-import { wear } from '../wardrobe'
+import { pictureOf } from '../three/people/pictures'
+import { GIRL, wear } from '../wardrobe'
 
 const WIDE = 2000, HIGH = 1414
 const TEAL = '#0d5c63', GOLD = '#e0a21b', INK = '#12343b'
 const INKS = ['#d3263d', '#2468d8', '#138a4a']
 
 /** Everything is drawn on this device, and nothing is sent anywhere. */
-export async function drawCertificate(name: string, when: string, character: Character): Promise<HTMLCanvasElement> {
+export async function drawCertificate(name: string, when: string, character: Character | null): Promise<HTMLCanvasElement> {
   await Promise.all(['700 80px "Gemunu Libre"', '600 40px "Noto Sans Sinhala"'].map((font) => document.fonts.load(font, 'Aසහ'))).catch(() => {})
   const canvas = document.createElement('canvas')
   canvas.width = WIDE
@@ -93,6 +94,11 @@ export async function drawCertificate(name: string, when: string, character: Cha
   const d = new Date(when)
   text(`${[d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')}   ·   ${TAG}`, x, 1270, 38, '#48666c', most, plain)
 
+  if (!character) {
+    const crown = pictureOf('hat', 'champion', GIRL, 580)
+    if (crown) g.drawImage(crown, 1275, 420)
+    return canvas
+  }
   const child = portrait(wear(character, 'hat', 'champion'), 860, 1240)
   if (child) {
     g.fillStyle = '#0d5c6326'

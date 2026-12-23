@@ -11,8 +11,8 @@ interface Db {
   students: (Student & { classId: string; pin: string })[]
   progress: Record<string, Progress[]>
   openings?: (Opening & { classId: string })[]
-  /** The sample children are in. */
-  sampled?: boolean
+  /** The sample children are in: the number of the set they come from. */
+  sampled?: true | number
 }
 const DB_KEY = 'g6.trial'
 const SESSION_KEY = 'g6.trial.session'
@@ -23,16 +23,19 @@ const seed: Db = {
   students: [],
   progress: {},
 }
+/** Counted up when the made-up results change, so that devices that tried the app before get the new ones. */
+const SET = 2
 function load(): Db {
   const db = readJson<Db>(DB_KEY, seed)
-  if (db.sampled) return db
-  // Fills the sample class once, also where an earlier version left it with fewer children.
+  if (db.sampled === SET) return db
+  // Fills the sample class once, also where an earlier version left it with fewer children or older results.
   SAMPLE_NAMES.forEach((name, i) => {
     const id = `s${i + 1}`
     if (!db.students.some((s) => s.id === id)) db.students.push({ id, classId: 'c1', number: i + 1, name, pin: TRIAL_LOGIN.pin })
-    if (!db.progress[id]?.length) db.progress[id] = sampleProgress(i, new Date())
+    // The first child is the visitor, whose own results stay.
+    if (i > 0 || !db.progress[id]?.length) db.progress[id] = sampleProgress(i, new Date())
   })
-  db.sampled = true
+  db.sampled = SET
   save(db)
   return db
 }
