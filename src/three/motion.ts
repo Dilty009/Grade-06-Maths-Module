@@ -2,6 +2,7 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { still } from '../lib/motion'
+import { feel } from '../lib/sound'
 import { sparkle } from './Sparkles'
 import { handTip } from './world'
 
@@ -120,6 +121,7 @@ export function useDrag(group: RefObject<THREE.Group | null>, options: DragOptio
     const move = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return
       if (!s.moved && Math.hypot(event.clientX - clientX, event.clientY - clientY) < 7) return
+      if (!s.moved) feel('lift')
       s.moved = true
       const point = pointOn(event)
       if (point) target.set(point.x + offset.x, DRAG_HEIGHT, point.z + offset.z)

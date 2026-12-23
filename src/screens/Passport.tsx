@@ -4,7 +4,7 @@ import { Logo, TAG } from '../brand/Logo'
 import type { StudentUser } from '../backend/types'
 import type { Standing } from '../countries'
 import { cheer } from '../fx/bus'
-import { play } from '../lib/sound'
+import { feel, play } from '../lib/sound'
 
 const INKS = ['#1f8a4c', '#b8590c', '#6a3fb5']
 const day = (time: string) => {
@@ -53,6 +53,7 @@ export default function Passport({ user, standing, fresh, onClose }: { user: Stu
     if (fresh === null) return
     const timer = setTimeout(() => {
       play('boom')
+      feel('stamp')
       cheer(2)
     }, 900)
     return () => clearTimeout(timer)

@@ -1,3 +1,4 @@
+import { isFeeling, stopVibrating, vibrate, type Feeling } from './haptics'
 import { readJson, writeJson } from './storage'
 
 let context: AudioContext | null = null
@@ -5,10 +6,12 @@ let output: AudioNode | null = null
 let noise: AudioBuffer | null = null
 let muted = readJson('g6.muted', false)
 
+/** One switch for the sound and the vibration. */
 export const isMuted = () => muted
 export function setMuted(value: boolean) {
   muted = value
   writeJson('g6.muted', value)
+  if (value) stopVibrating()
 }
 
 function begin() {
@@ -97,8 +100,15 @@ const SOUNDS = {
   clap: () => [0, 1, 2].forEach(() => hiss(3800, 1200, 0.07, 0.05, Math.random() * 0.12)),
 }
 
+/** For a moment that is felt more than, or without, its sound. Call it after `play`, whose feeling it replaces. */
+export function feel(feeling: Feeling) {
+  if (!muted) vibrate(feeling)
+}
+
+/** Plays a sound. Where there is a feeling of the same name, an Android phone vibrates with it. */
 export function play(name: keyof typeof SOUNDS) {
   if (muted) return
+  if (isFeeling(name)) vibrate(name)
   try {
     begin()
     SOUNDS[name]()

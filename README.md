@@ -80,6 +80,9 @@ The English side follows the English medium textbook, not a translation: its ter
   sky and sea, and the camera (`Rig.tsx`). A screen leaves a `Hole` where the world should show and names the shot it wants.
   Fewer pixels are drawn on slow devices; add `?quality=high` to the address to keep full sharpness.
 - `src/fx/`: celebrations. Call `cheer(1 | 2 | 3)` or `oops()` and the confetti, fireworks, the child's character and the blocks all react.
+- `src/lib/haptics.ts`: vibration on Android phones, in one place so that a store app can use the phone's own haptics. `play()` in
+  `src/lib/sound.ts` adds it to the sounds that have a feeling of the same name; `feel()` is for the rest (medal, trophy, chest, locks).
+  The sound button on the map turns both off. iPhones do not let a web page vibrate.
 - `src/practicals/Practical.tsx`: the layout to use for each new practical. End it with `screens/Result.tsx` to get the night-time finale
   with the medal and the trophy.
 - `src/three/people/`: the girl, the boy and the teacher, who is drawn after the owner of The Maths Class (`bodies.ts`), how they move (`Figure.tsx`) and the prize-giving (`Ceremony.tsx`).

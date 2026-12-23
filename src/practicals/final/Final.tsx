@@ -2,7 +2,7 @@ import { L } from '../../lang'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Country } from '../../countries'
 import { cheer, oops } from '../../fx/bus'
-import { play } from '../../lib/sound'
+import { feel, play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { forgetSlips, useApp } from '../../store'
 import Pad from '../operations/Pad'
@@ -66,6 +66,7 @@ function Challenge({ country, turn, onExit, onAgain }: { country: Country; turn:
     void record({ practical: country.final, part: '1', stars, feeling: 0 })
     setStage('opening')
     play('horn')
+    feel('unlock')
     cheer(2)
     timer.current = window.setTimeout(() => setStage('won'), 2600)
   }

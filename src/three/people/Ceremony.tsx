@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { useCharacter } from '../../character'
 import { cheer } from '../../fx/bus'
 import { still } from '../../lib/motion'
-import { play } from '../../lib/sound'
+import { feel, play } from '../../lib/sound'
 import { sparkle } from '../Sparkles'
 import { box, rod, sculpt, smooth } from '../sculpt'
 import { handTip, useWorld } from '../world'
@@ -111,6 +111,7 @@ export default function Ceremony() {
     if (way >= 1 && !done.current.medal) {
       done.current.medal = true
       play('star')
+      feel('medal')
       sparkle(c.localToWorld(spot.copy(CHEST)), '#ffd447', 26, 2.4)
     }
 
@@ -123,6 +124,7 @@ export default function Ceremony() {
     if (up >= 1 && !done.current.trophy) {
       done.current.trophy = true
       play('right')
+      feel('trophy')
       cheer(3)
       sparkle(c.localToWorld(spot.set(0, 2.8, 0.2)), '#ffd447', 40, 3.4)
     }

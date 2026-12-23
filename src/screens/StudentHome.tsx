@@ -8,7 +8,8 @@ import { countryOf, standings, type Standing } from '../countries'
 import { cheer } from '../fx/bus'
 import { readJourney, saveJourney } from '../journey'
 import { still } from '../lib/motion'
-import { isMuted, play, setMuted } from '../lib/sound'
+import { canVibrate } from '../lib/haptics'
+import { feel, isMuted, play, setMuted } from '../lib/sound'
 import { ACTIVITIES, LESSONS } from '../practicals/catalog'
 import { useApp } from '../store'
 import Hole from '../three/Hole'
@@ -65,6 +66,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
       useWorld.setState((s) => ({ open: s.open.map((o, i) => o || i === to), voyage: { from, to, step: 'break' } }))
       setArrived(to)
       play('boom')
+      feel('unlock')
       cheer(2)
     })
     after(4.2, () => {
@@ -84,6 +86,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
     after(2.2, () => {
       useWorld.setState((s) => ({ isles: [...s.isles, to], hop: { from, to, step: 'break' } }))
       play('boom')
+      feel('unlock')
       cheer(1)
     })
     after(3.5, () => {
@@ -158,6 +161,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
   const openChest = () => {
     useWorld.setState({ chest: { ...chest!, open: true } })
     play('boom')
+    feel('chest')
     cheer(3)
   }
   const keep = (now: boolean) => {
@@ -178,6 +182,15 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
     return progress.filter((p) => activities.some((a) => a.id === p.practical)).reduce((sum, p) => sum + p.stars, 0)
   }
   const every = standing.every((s) => s.won)
+  const shakes = canVibrate()
+  const hush = () => {
+    setMuted(!quiet)
+    setQuiet(!quiet)
+    play('place')
+    // On a computer the picture on the button says it all.
+    if (shakes) setNote(quiet ? L('Sound සහ vibration on', 'Sound and vibration are on') : L('Sound සහ vibration off', 'Sound and vibration are off'))
+  }
+  const heard = shakes ? L('Sound සහ vibration', 'the sound and vibration') : L('Sound', 'the sound')
   return (
     <main className="home">
       <header className="top">
@@ -190,7 +203,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.500" /><circle cx="12" cy="10.500" r="3.500" /><path d="M9 17.500h6M8.500 10.500h7" /></svg>
         </button>
         <button className="tongue" lang={L('en', 'si')} aria-label={L('Change to English medium', 'සිංහල medium එකට මාරු වෙන්න')} onClick={() => changeMedium(EN ? 'si' : 'en')}>{L('EN', 'සිං')}</button>
-        <button aria-label={quiet ? L('Sound on කරන්න', 'Turn the sound on') : L('Sound off කරන්න', 'Turn the sound off')} onClick={() => { setMuted(!quiet); setQuiet(!quiet) }}>
+        <button aria-label={quiet ? L(`${heard} on කරන්න`, `Turn ${heard} on`) : L(`${heard} off කරන්න`, `Turn ${heard} off`)} onClick={hush}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="currentColor" /><path d={quiet ? 'M15.5 9.5l5 5m0-5l-5 5' : 'M15.5 9q2.5 3 0 6m2.8-8.5q4.6 5.5 0 11'} /></svg>
         </button>
         <button aria-label={L('Logout', 'Log out')} onClick={() => void leave()}>
