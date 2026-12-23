@@ -595,6 +595,7 @@ body:has(.page) .universe { display: none; }
 .palindrome .typed { font-size: 25px; }
 .wordy .picks { grid-template-columns: 1fr 1fr; }
 .wordy .picks button { font-size: 17px; }
+.chain { font: 700 21px/1.3 'Gemunu Libre', sans-serif; }
 /* The keys take much room, and the squares need it too. */
 .zero .message { min-height: 1.5em; }
 /* Room for the card, so that the turtle can be seen above it. */

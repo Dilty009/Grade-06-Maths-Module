@@ -142,15 +142,17 @@ export function FindScene({ chosen, found, onCell }: { chosen: number[]; found: 
     </>
   )
 }
-function Tile({ n, at: [x, z], size, colour, up, onClick }: { n: number; at: [number, number]; size: number; colour: string; up: boolean; onClick(): void }) {
+/** A number to tap. It rises when it is chosen, and turns gold unless it is `plain`. */
+export function Tile({ n, at: [x, z], size, colour, up, plain, onClick }: { n: number; at: [number, number]; size: number; colour: string; up: boolean; plain?: boolean; onClick(): void }) {
   const group = useRef<THREE.Group>(null)
-  const shade = up ? '#ffc422' : colour
+  const gold = up && !plain
+  const shade = gold ? '#ffc422' : colour
   const texture = useMemo(() => paint(160, 160, (g) => {
     g.fillStyle = shade
     g.fillRect(0, 0, 160, 160)
-    g.fillStyle = up ? '#7a3b00' : '#fff'
-    write(g, String(n), 80, 80, n > 9 ? 124 : 146)
-  }), [n, shade, up])
+    g.fillStyle = gold ? '#7a3b00' : '#fff'
+    write(g, String(n), 80, 80, n > 99 ? 88 : n > 9 ? 124 : 146)
+  }), [n, shade, gold])
   useEffect(() => () => texture.dispose(), [texture])
   useFrame((_, delta) => {
     if (group.current) group.current.position.y += ((up ? 0.5 : 0.2) - group.current.position.y) * (still ? 1 : 1 - Math.exp(-14 * Math.min(delta, 0.05)))

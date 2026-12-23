@@ -1,6 +1,7 @@
 import type { Progress } from '../backend/types'
 import { finishedLessons, levelsIn } from '../countries'
 import { L } from '../lang'
+import { MAZES } from './maze'
 import { FIGURES } from './tarsia'
 import { OWN, STARTS } from './zero'
 
@@ -56,7 +57,11 @@ export const PUZZLES: Puzzle[] = [
     about: L('වෙනස හොය හොයා කොටුවක් වටේ කොටුවක් හදන්න, හතර ම 0 වෙනකල්.', 'Find the differences, and build square around square until all four are 0.'),
     parts: [...STARTS.map(({ id, numbers }) => ({ id, label: String(numbers[0]) })), { id: OWN, label: L('මගේ 4', 'My four') }],
   },
-  later(6, L('අඩු කිරීමේ වංකගිරිය', 'The subtraction maze'), '17'),
+  {
+    number: 6, id: 'turtle-6', title: L('අඩු කිරීමේ වංකගිරිය', 'The subtraction maze'), page: '17', needs: 'operations', light: 3,
+    about: L('ගලෙන් ගලට පනින්න. පනින ගානේ සංඛ්‍යාව අඩු වෙනවා. හරි ගාණට එළියට එන්න.', 'Hop from stone to stone. Each one takes its number away. Come out with the right number.'),
+    parts: MAZES.map(({ id, stones, start }) => ({ id, label: String(stones[start]) })),
+  },
   later(7, L('ජපන් කෝටු', 'Japanese sticks'), '19-23'),
   later(8, L('චීන කොටු', 'Chinese boxes'), '24-26'),
   later(9, L('7, 8, 11, 13 රහස්', 'Secrets of 7, 8, 11, 13'), '28-39', 'factors'),

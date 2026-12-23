@@ -16,6 +16,7 @@ import { useWorld } from '../three/world'
 import { treasureIn, wear } from '../wardrobe'
 import FindPuzzle from './FindPuzzle'
 import MagicPuzzle from './MagicPuzzle'
+import MazePuzzle from './MazePuzzle'
 import PalindromePuzzle from './PalindromePuzzle'
 import TarsiaPuzzle from './TarsiaPuzzle'
 import ZeroPuzzle from './ZeroPuzzle'
@@ -26,6 +27,7 @@ interface Playing { puzzle: number; part: string }
 function Page({ playing, onExit, onNext }: { playing: Playing; onExit(): void; onNext?: () => void }) {
   const { puzzle, part } = playing
   const props = { part, onExit, onNext }
+  if (puzzle === 6) return <MazePuzzle key={part} {...props} />
   if (puzzle === 5) return <ZeroPuzzle key={part} {...props} />
   if (puzzle === 4) return <TarsiaPuzzle key={part} {...props} />
   if (puzzle === 3) return <PalindromePuzzle key={part} {...props} />
