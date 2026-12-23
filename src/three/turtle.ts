@@ -32,9 +32,10 @@ export function cellAt(index: number) {
 }
 /** The turtle of the map, in pieces that move. Its shell has room for nine cells. */
 export const giantParts = {
-  shell: (): Part[] => [
-    { shape: orb, colour: RIM, at: [0, 0, 0], size: [2.28, 0.26, 2.38] }, { shape: orb, colour: '#f3d9a0', at: [0, -0.16, 0], size: [2.02, 0.3, 2.1] }, { shape: dome, colour: SHELL, size: [ACROSS, HIGH, LONG] },
-    ...Array.from({ length: 20 }, (_, i): Part => { const a = (i / 20) * Math.PI * 2; return { shape: ball, colour: i % 2 ? '#f0c878' : '#cf9a3d', at: [Math.sin(a) * 2.14, 0.13, Math.cos(a) * 2.24], size: [0.2, 0.11, 0.2] } }),
+  /** Gold once the child has found the last secret. */
+  shell: (golden = false): Part[] => [
+    { shape: orb, colour: golden ? '#fff0b8' : RIM, at: [0, 0, 0], size: [2.28, 0.26, 2.38] }, { shape: orb, colour: '#f3d9a0', at: [0, -0.16, 0], size: [2.02, 0.3, 2.1] }, { shape: dome, colour: golden ? '#f2a900' : SHELL, size: [ACROSS, HIGH, LONG] },
+    ...Array.from({ length: 20 }, (_, i): Part => { const a = (i / 20) * Math.PI * 2; return { shape: ball, colour: golden ? (i % 2 ? '#fff6d0' : '#ffd447') : i % 2 ? '#f0c878' : '#cf9a3d', at: [Math.sin(a) * 2.14, 0.13, Math.cos(a) * 2.24], size: [0.2, 0.11, 0.2] } }),
     { shape: orb, colour: SKIN, at: [0, -0.02, -2.4], size: [0.16, 0.1, 0.36] }, { shape: orb, colour: SKIN, at: [0, 0.02, 2.2], size: [0.42, 0.32, 0.6] },
   ],
   head: headParts, front: () => flipper(1.9), back: () => flipper(1.05),

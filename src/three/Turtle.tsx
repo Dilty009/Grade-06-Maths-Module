@@ -6,7 +6,8 @@ import { onMoment } from '../fx/bus'
 import { still } from '../lib/motion'
 import { play } from '../lib/sound'
 import { TURNS, clearance } from './turtlePath'
-import { LAYOUT } from '../turtle/shell'
+import { useApp } from '../store'
+import { isGolden, LAYOUT } from '../turtle/shell'
 import type { Place } from './places'
 import { stick } from './Islands'
 import { paint, write } from './paint'
@@ -76,6 +77,7 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
   const size = useThree((s) => s.size)
   const near = useWorld((s) => s.shot === 'shell')
   const gift = useWorld((s) => s.shell.gift)
+  const golden = useApp((s) => isGolden(s.progress))
   const path = useMemo(() => TURNS(tall, home), [tall, home])
   const length = useMemo(() => path.getLength(), [path])
   const place = useRef<THREE.Group>(null)
@@ -86,7 +88,7 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
   const fins = useRef<THREE.Group>(null)
   const joy = useRef(0)
   const at = useMemo(() => new THREE.Vector3(), [])
-  const shapes = useMemo(() => ({ shell: sculpt(giantParts.shell()), head: sculpt(giantParts.head()), front: sculpt(giantParts.front()), back: sculpt(giantParts.back()) }), [])
+  const shapes = useMemo(() => ({ shell: sculpt(giantParts.shell(golden)), head: sculpt(giantParts.head()), front: sculpt(giantParts.front()), back: sculpt(giantParts.back()) }), [golden])
   useEffect(() => () => Object.values(shapes).forEach((s) => s.dispose()), [shapes])
   useEffect(() => onMoment((m) => { if (m.kind === 'cheer') joy.current = m.size * 0.8 }), [])
   useEffect(() => () => { swimmer.radius = 0 }, [])

@@ -167,19 +167,20 @@ const BACKS: Record<string, () => Part[]> = {
   ],
 }
 /** The turtle's shell with its nine cells, worn like a bag. */
-const shellBag = (): Part[] => {
+const shellBag = (shell = '#2c9c63', cell = '#7fd8a4', rim = '#e0a94a'): Part[] => {
   const cells = [-0.17, 0, 0.17].flatMap((x) => [-0.2, 0, 0.2].map((y): Part => {
     const out = Math.sqrt(1 - (x / 0.33) ** 2 - (y / 0.4) ** 2)
-    return { shape: ball, colour: x === 0 && y === 0 ? GOLD : '#7fd8a4', at: [x, 0.82 + y, -0.21 - 0.24 * out], size: [0.07, 0.08, 0.03] }
+    return { shape: ball, colour: x === 0 && y === 0 ? GOLD : cell, at: [x, 0.82 + y, -0.21 - 0.24 * out], size: [0.07, 0.08, 0.03] }
   }))
   return [
-    { shape: ball, colour: '#e0a94a', at: [0, 0.82, -0.21], size: [0.37, 0.44, 0.07] }, { shape: ball, colour: '#2c9c63', at: [0, 0.82, -0.21], size: [0.33, 0.4, 0.24] },
-    ...cells, ...bag('#e0a94a', '#e0a94a').slice(2),
+    { shape: ball, colour: rim, at: [0, 0.82, -0.21], size: [0.37, 0.44, 0.07] }, { shape: ball, colour: shell, at: [0, 0.82, -0.21], size: [0.33, 0.4, 0.24] },
+    ...cells, ...bag(rim, rim).slice(2),
   ]
 }
 // The ones, tens and hundreds of the first lesson, stacked in an open bag.
 Object.assign(BACKS, {
-  shell: shellBag,
+  shell: () => shellBag(),
+  'gold-shell': () => shellBag('#f5b301', '#fff0a8', '#fff3c4'),
   blocks: () => [
     ...bag('#2f73d0', '#7fb2ff'),
     ...[0, 1, 2].map((i): Part => ({ shape: box, colour: i % 2 ? '#38cc7c' : '#22a45d', at: [-0.09, 1.12 + i * 0.085, -0.33], size: [0.3, 0.078, 0.26] })),

@@ -1,6 +1,7 @@
 import type { Progress } from '../backend/types'
 import { finishedLessons, levelsIn } from '../countries'
 import { L } from '../lang'
+import { PARTS } from './divide'
 import { MAZES } from './maze'
 import { LANES, STICKS } from './multiply'
 import { FIGURES } from './tarsia'
@@ -30,7 +31,6 @@ export interface Puzzle {
   /** So many finished parts light up the cell. */
   light: number
 }
-const later = (number: number, title: string, page: string, needs = 'operations'): Puzzle => ({ number, id: `turtle-${number}`, title, about: '', page, needs, parts: [], light: 1 })
 
 export const PUZZLES: Puzzle[] = [
   {
@@ -73,7 +73,11 @@ export const PUZZLES: Puzzle[] = [
     about: L('කොටු පුරවලා, ඇළවල් දිගේ එකතු කරලා ගුණ කරන්න.', 'Multiply by filling cells and adding along the slanted lanes.'),
     parts: LANES.map(({ id, a, b }) => ({ id, label: `${a}×${b}` })),
   },
-  later(9, L('7, 8, 11, 13 රහස්', 'Secrets of 7, 8, 11, 13'), '28-39', 'factors'),
+  {
+    number: 9, id: 'turtle-9', title: L('7, 8, 11, 13 රහස්', 'Secrets of 7, 8, 11, 13'), page: '28-39', needs: 'factors', light: 4,
+    about: L('ලොකු සංඛ්‍යාවක් බෙදෙනවා ද කියලා, බෙදන්නේ නැතුව හොයාගන්න.', 'Find out whether a large number can be divided, without dividing it.'),
+    parts: PARTS,
+  },
 ]
 /** How the puzzles lie on the shell: every row, column and diagonal has the sum 15. The children may find that out. */
 export const LAYOUT = [4, 9, 2, 3, 5, 7, 8, 1, 6]
@@ -95,8 +99,12 @@ export function shellOf(progress: Progress[], openings: number[] = []) {
 export type Shell = ReturnType<typeof shellOf>
 
 /** Gifts of the turtle, by the number of lit cells. Each is an item in the wardrobe with `lesson: 'shell-3'` and so on. */
-export const GIFTS = [3, 6]
+export const GIFTS = [3, 6, 9]
 export const giftId = (lit: number) => `shell-${lit}`
-export const giftsWon = (lit: number) => GIFTS.filter((n) => lit >= n).map(giftId)
+/** The last secret opens when all nine cells are lit. It is saved under its own name, and its answer turns the shell to gold. */
+export const LAST = 'turtle-secret'
+export const isGolden = (progress: Progress[]) => progress.some((p) => p.practical === LAST && p.stars > 0)
+/** Nine cells alone are not enough for the last gift: it waits behind the secret. */
+export const giftsWon = (lit: number, golden: boolean) => GIFTS.filter((n) => lit >= n && (n < 9 || golden)).map(giftId)
 /** Everything whose treasure the child has a right to: finished islands, and gifts of the turtle. */
-export const treasuresWon = (progress: Progress[]) => [...finishedLessons(progress), ...giftsWon(shellOf(progress).lit.length)]
+export const treasuresWon = (progress: Progress[]) => [...finishedLessons(progress), ...giftsWon(shellOf(progress).lit.length, isGolden(progress))]

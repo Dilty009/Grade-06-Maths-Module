@@ -9,26 +9,35 @@ import { L } from '../lang'
 import { still } from '../lib/motion'
 import { feel, play } from '../lib/sound'
 import { LESSONS } from '../practicals/catalog'
-import { become, played } from '../screens/rehearse'
+import { become, finishLessons, played } from '../screens/rehearse'
 import { useApp } from '../store'
 import Hole from '../three/Hole'
 import { useWorld } from '../three/world'
 import { treasureIn, wear } from '../wardrobe'
 import FindPuzzle from './FindPuzzle'
+import { GIFTS_PART, PRIMES_PART } from './divide'
+import GiftsPuzzle from './GiftsPuzzle'
+import HuntPuzzle from './HuntPuzzle'
 import LanesPuzzle from './LanesPuzzle'
 import MagicPuzzle from './MagicPuzzle'
 import MazePuzzle from './MazePuzzle'
 import PalindromePuzzle from './PalindromePuzzle'
+import PrimesPuzzle from './PrimesPuzzle'
+import SecretPuzzle from './SecretPuzzle'
 import SticksPuzzle from './SticksPuzzle'
 import TarsiaPuzzle from './TarsiaPuzzle'
 import ZeroPuzzle from './ZeroPuzzle'
-import { giftId, giftsWon, LAYOUT, PUZZLES, shellOf, TITLE } from './shell'
+import { giftId, giftsWon, isGolden, LAYOUT, PUZZLES, shellOf, TITLE } from './shell'
 
+/** Stands for the number of the last secret, which has no cell. */
+const SECRET = 10
 interface Playing { puzzle: number; part: string }
 
 function Page({ playing, onExit, onNext }: { playing: Playing; onExit(): void; onNext?: () => void }) {
   const { puzzle, part } = playing
   const props = { part, onExit, onNext }
+  if (puzzle === SECRET) return <SecretPuzzle {...props} />
+  if (puzzle === 9) return part === GIFTS_PART ? <GiftsPuzzle {...props} /> : part === PRIMES_PART ? <PrimesPuzzle {...props} /> : <HuntPuzzle key={part} {...props} />
   if (puzzle === 8) return <LanesPuzzle key={part} {...props} />
   if (puzzle === 7) return <SticksPuzzle key={part} {...props} />
   if (puzzle === 6) return <MazePuzzle key={part} {...props} />
@@ -49,6 +58,7 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
   const [seen, setSeen] = useState(0)
   const [gift, setGift] = useState<string | null>(null)
   const shell = shellOf(progress, openings)
+  const golden = isGolden(progress), full = shell.lit.length === PUZZLES.length
   const cell = shell.cells.find((c) => c.puzzle.number === chosen) ?? shell.cells.find((c) => c.open && !c.lit) ?? shell.cells[0]
   const lit = shell.lit.join()
   const open = shell.cells.filter((c) => c.open).map((c) => c.puzzle.number).join()
@@ -75,18 +85,18 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
       const after = setTimeout(() => setSeen((n) => n + 1), still ? 0 : 3400)
       return () => { clearTimeout(timer); clearTimeout(after) }
     }
-    const prize = giftsWon(now.length).find((id) => !told.chests.includes(id))
+    const prize = giftsWon(now.length, golden).find((id) => !told.chests.includes(id))
     if (prize) {
       play('done')
       cheer(2)
       setGift(prize)
       useWorld.setState((s) => ({ shell: { ...s.shell, gift: prize === giftId(3) } }))
     }
-  }, [lit, open, playing, seen, user.id])
+  }, [lit, open, golden, playing, seen, user.id])
   useEffect(() => () => useWorld.setState((s) => ({ dusk: null, shell: { ...s.shell, chosen: null, gift: false } })), [])
 
   if (playing) {
-    const { parts } = PUZZLES[playing.puzzle - 1]
+    const parts = PUZZLES[playing.puzzle - 1]?.parts ?? []
     const next = parts[parts.findIndex((p) => p.id === playing.part) + 1]
     return <Page playing={playing} onExit={() => travel(() => setPlaying(null))} onNext={next && (() => setPlaying({ ...playing, part: next.id }))} />
   }
@@ -115,7 +125,7 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
         {treasure ? (
           <div className="result" role="status">
             <h2>{treasure.item.name}!</h2>
-            <p>{gift === giftId(3) ? L('පිටේ කොටු 3ක් එළිය කළ නිසා මේ පොඩි කැස්බෑවා දැන් ඔයාගේ යාළුවා.', 'You lit up 3 cells, so this baby turtle is your friend now.') : L('පිටේ කොටු 6ක් එළිය කළ නිසා මේ බෑග් එක දැන් ඔයාගේ.', 'You lit up 6 cells, so this bag is yours now.')}</p>
+            <p>{gift === giftId(3) ? L('පිටේ කොටු 3ක් එළිය කළ නිසා මේ පොඩි කැස්බෑවා දැන් ඔයාගේ යාළුවා.', 'You lit up 3 cells, so this baby turtle is your friend now.')  : gift === giftId(6) ? L('පිටේ කොටු 6ක් එළිය කළ නිසා මේ බෑග් එක දැන් ඔයාගේ.', 'You lit up 6 cells, so this bag is yours now.') : L('රහස් සංඛ්‍යාව හොයාගත්ත නිසා කැස්බෑවාගේ කටුව රන් වුණා. ඔයාටත් එකක්!', 'You found the secret number, so the shell of the turtle turned to gold. Here is one for you too!')}</p>
             <button className="main" onClick={() => keep(true)}>{L('දැන් ම එක්ක යමු', 'Take it along now')}</button>
             <button className="quiet" onClick={() => keep(false)}>{L('පස්සේ', 'Later')}</button>
           </div>
@@ -132,12 +142,16 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
                 </div>
                 <p className="note">{cell.lit ? L('කොටුව එළියයි! ඉතුරු ඒවාත් කැමති නම් කරන්න.', 'The cell is lit! Do the others too, if you like.') : L(`${puzzle.light}ක් කළාම කොටුව එළිය වෙනවා`, `Do ${puzzle.light} to light up the cell`)}</p>
               </>
-            ) : <p className="message">{!puzzle.parts.length ? L('මේ puzzle එක ළඟදී ම එනවා', 'This puzzle is coming soon') : L(`"${LESSONS.find((l) => l.id === puzzle.needs)!.title}" දූපත ඉවර කළාම මේක open වෙනවා`, `This opens when you finish the island “${LESSONS.find((l) => l.id === puzzle.needs)!.title}”`)}</p>}
+            ) : <p className="message">{L(`"${LESSONS.find((l) => l.id === puzzle.needs)!.title}" දූපත ඉවර කළාම මේක open වෙනවා`, `This opens when you finish the island “${LESSONS.find((l) => l.id === puzzle.needs)!.title}”`)}</p>}
           </div>
         )}
+        {full && !treasure && <button className="main secret" onClick={() => { play('boom'); travel(() => setPlaying({ puzzle: SECRET, part: '1' })) }}>{golden ? L('රහස් සංඛ්‍යාව ආයෙත්', 'The secret number again') : L('රහස් සංඛ්‍යාව ඇරුණා!', 'The secret number is open!')}</button>}
         <div className="keys">
           {LAYOUT.map((n) => <button key={n} aria-pressed={n === puzzle.number} onClick={() => useWorld.setState((s) => ({ shell: { ...s.shell, chosen: n } }))}>{n}. {PUZZLES[n - 1].title}</button>)}
         </div>
+        {backend.trial && !treasure && !cell.open && (
+          <div className="rehearsal"><b>Test:</b><button onClick={() => finishLessons(user.id, [puzzle.needs])}>{L('මේක open කරන්න', 'Open this one')}</button></div>
+        )}
         {backend.trial && !treasure && cell.open && !cell.lit && (
           <div className="rehearsal"><b>Test:</b><button onClick={() => become(user.id, [...progress, ...puzzle.parts.filter((p) => !done.includes(p.id)).slice(0, puzzle.light - done.length).map((p) => played(puzzle.id, p.id, 1))])}>{L('කොටුව එළිය කරන්න', 'Light up the cell')}</button></div>
         )}

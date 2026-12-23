@@ -5,7 +5,7 @@ import { about, troubleOf, turtleOverview } from '../teacher/summary'
 import { treasureIn } from '../wardrobe'
 import { HIDING, hintFor, isSolved, judge, LARGE, lines, put, SMALL, solutions, sumOf, type Filled } from './magic'
 import { addMirror, chain, FAMILIES, isPalindrome, mirrorOf, WORDS } from './palindrome'
-import { GIFTS, giftId, LAYOUT, PUZZLES, shellOf, starsOf, TURTLE } from './shell'
+import { GIFTS, giftId, LAYOUT, PUZZLES, giftsWon, shellOf, starsOf, TURTLE } from './shell'
 
 const row = (practical: string, part: string, stars = 1): Progress => ({ practical, part, stars, feeling: 0, updatedAt: '2026-12-23T00:00:00Z' })
 const lesson = (id: string) => ACTIVITIES.filter((a) => a.lesson === id).flatMap((a) => a.parts.map((p) => row(a.id, p.id)))
@@ -28,6 +28,8 @@ test('the turtle comes after the first island, or when the teacher sends it', ()
 test('puzzles give no stars, but gifts of their own', () => {
   expect(starsOf([row('turtle-1', '1'), row('place-value-cards', '1', 3)])).toBe(3)
   for (const n of GIFTS) expect(treasureIn(giftId(n))).toBeTruthy()
+  expect(giftsWon(9, false)).toEqual(['shell-3', 'shell-6'])
+  expect(giftsWon(9, true)).toHaveLength(3)
 })
 
 test('every square can be finished, by hints alone too', () => {
