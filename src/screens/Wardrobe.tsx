@@ -10,7 +10,7 @@ import { useApp } from '../store'
 import { starsOf, treasuresWon } from '../turtle/shell'
 import Hole from '../three/Hole'
 import { fitting, useWorld } from '../three/world'
-import { isOpen, lookOf, nextPrize, SLOTS, wear, type Character, type Item, type Slot } from '../wardrobe'
+import { isOpen, itemsFor, lookOf, nextPrize, SLOTS, wear, type Character, type Item, type Slot } from '../wardrobe'
 
 const BEHIND = 2.7
 
@@ -24,9 +24,9 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
   const [trying, setTrying] = useState<{ character: Character; item: Item } | null>(null)
   const seen = useMemo(() => readTold(user.id).seen, [user.id])
   const grip = useRef<{ x: number; turn: number } | null>(null)
-  const { items } = SLOTS.find((s) => s.slot === slot)!
   const look = lookOf(trying?.character ?? mine)
-  const next = nextPrize(stars)
+  const items = itemsFor(slot, look.body)
+  const next = nextPrize(stars, look.body)
   const isNew = (item: Item) => !!item.stars && item.stars > seen && isOpen(item, stars)
 
   useEffect(() => saveTold(user.id, { seen: stars, told: stars }), [user.id, stars])
@@ -76,7 +76,7 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
         <div className="slots">
           {SLOTS.map((s) => (
             <button key={s.slot} aria-pressed={s.slot === slot} onClick={() => open(s.slot)}>
-              <i aria-hidden="true">{s.icon}</i>{s.name}{s.items.some(isNew) && <b className="fresh" aria-label="New" />}
+              <i aria-hidden="true">{s.slot === 'hair' && look.body === 'boy' ? '💇🏽‍♂️' : s.icon}</i>{s.name}{itemsFor(s.slot, look.body).some(isNew) && <b className="fresh" aria-label="New" />}
             </button>
           ))}
         </div>

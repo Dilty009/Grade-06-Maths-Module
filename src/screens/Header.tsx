@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { StudentUser } from '../backend/types'
-import { readTold } from '../character'
+import { readTold, useCharacter } from '../character'
 import { travel } from '../fx/travel'
 import { changeMedium, EN, L } from '../lang'
 import { canVibrate } from '../lib/haptics'
@@ -14,7 +14,7 @@ export default function Header({ user, onNote, onCharacter, onPassport }: { user
   const { progress, leave } = useApp()
   const [quiet, setQuiet] = useState(isMuted())
   const stars = starsOf(progress)
-  const fresh = opened(readTold(user.id).seen, stars).length > 0
+  const fresh = opened(readTold(user.id).seen, stars, useCharacter((s) => s.character?.body) ?? 'girl').length > 0
   const shakes = canVibrate()
   const hush = () => {
     setMuted(!quiet)

@@ -157,6 +157,17 @@ const BACKS: Record<string, () => Part[]> = {
     { shape: orb, colour: '#8a5cf0', at: [s * 0.47, 0.6, -0.3], turn: [0, s * 0.3, s * -2.1], size: [0.19, 0.33, 0.035] }, { shape: orb, colour: '#7fe3f0', at: [s * 0.5, 0.58, -0.29], turn: [0, s * 0.3, s * -2.1], size: [0.1, 0.18, 0.04] },
     { shape: orb, colour: '#5a3a8a', at: [0, 0.85, -0.27], size: [0.045, 0.3, 0.05] },
   ]),
+  eagle: () => mirrored((s) => [
+    ...Array.from({ length: 8 }, (_, i): Part => {
+      const a = 0.45 + i * 0.27, long = 0.47 - i * 0.028
+      return { shape: orb, colour: i % 2 ? '#8a5a33' : '#6b4123', at: [s * (0.2 + Math.sin(a) * long), 0.98 + Math.cos(a) * long, -0.3 + i * 0.006], turn: [0, 0, -s * a], size: [0.085, long, 0.03] }
+    }),
+    ...Array.from({ length: 6 }, (_, i): Part => {
+      const a = 0.5 + i * 0.32
+      return { shape: orb, colour: i % 2 ? '#d9a75c' : '#f2d9a6', at: [s * (0.17 + Math.sin(a) * 0.23), 0.98 + Math.cos(a) * 0.23, -0.275 + i * 0.006], turn: [0, 0, -s * a], size: [0.075, 0.23, 0.035] }
+    }),
+    { shape: box, colour: '#6b4123', at: [s * 0.17, 0.92, 0.19], turn: [-0.28, 0, 0], size: [0.055, 0.28, 0.03] }, { shape: box, colour: '#6b4123', at: [s * 0.17, 1.07, 0.02], turn: [1.35, 0, 0], size: [0.055, 0.3, 0.03] },
+  ]),
   jet: () => [
     ...mirrored((s) => [
       { shape: rod, colour: '#cfd8e0', at: [s * 0.17, 0.82, -0.36], size: [0.14, 0.52, 0.14] }, { shape: cone, colour: RED, at: [s * 0.17, 1.2, -0.36], size: [0.14, 0.24, 0.14] }, { shape: rod, colour: '#59636f', at: [s * 0.17, 0.53, -0.36], size: [0.1, 0.08, 0.1] },
@@ -203,6 +214,15 @@ const HATS: Record<string, () => Part[]> = {
     const petal = ['#ff6cc6', '#fffdf7', '#ffa53c'][i % 3]
     return [{ shape: ball, colour: '#4f9d3a', at: [x, y - 0.03, z], size: [0.09, 0.05, 0.09] }, ...[0, 1, 2, 3, 4].map((p): Part => ({ shape: ball, colour: petal, at: [x + Math.cos(a) * Math.cos(p * 1.257) * 0.062, y + 0.03 + Math.sin(p * 1.257) * 0.062, z - Math.sin(a) * Math.cos(p * 1.257) * 0.062], size: 0.05 })), { shape: ball, colour: GOLD, at: [x * 1.09, y + 0.03, z * 1.09], size: 0.038 }]
   }).flat(),
+  // Leather with ear flaps, and goggles on the forehead.
+  pilot: () => [
+    { shape: dome, colour: '#7d4a28', at: [0, 0.17, -0.06], turn: [-0.12, 0, 0], size: [0.54, 0.47, 0.525] }, { shape: new THREE.TorusGeometry(0.515, 0.035, 8, 40), colour: '#f0dcb4', at: [0, 0.18, -0.06], turn: [Math.PI / 2 - 0.12, 0, 0], size: [1, 0.96, 1] },
+    ...mirrored((s): Part[] => [
+      { shape: ball, colour: '#7d4a28', at: [s * 0.485, -0.06, -0.03], size: [0.07, 0.25, 0.17] }, { shape: ball, colour: GOLD, at: [s * 0.55, -0.2, -0.02], size: 0.03 },
+      { shape: orb, colour: '#8fe3ff', at: [s * 0.15, 0.37, 0.365], turn: [-0.62, s * 0.3, 0], size: [0.12, 0.1, 0.05] }, { shape: new THREE.TorusGeometry(0.12, 0.028, 8, 28), colour: GOLD, at: [s * 0.15, 0.37, 0.375], turn: [-0.62, s * 0.3, 0], size: [1, 0.86, 1] },
+    ]),
+    { shape: box, colour: '#3b2415', at: [0, 0.375, 0.4], turn: [-0.62, 0, 0], size: [0.07, 0.04, 0.03] },
+  ],
   party: () => [
     { shape: new THREE.ConeGeometry(0.25, 0.56, 28), colour: '#e0479a', at: [0, 0.73, -0.06], turn: [-0.08, 0, 0] }, { shape: orb, colour: '#ffe27a', at: [0, 1.03, -0.085], size: 0.08 },
     ...Array.from({ length: 12 }, (_, i): Part => { const h = 0.1 + (i % 3) * 0.13; const r = 0.25 * (1 - h / 0.56); const a = i * 1.3; return { shape: ball, colour: ['#35d0ff', '#fffdf7', GOLD][i % 3], at: [Math.sin(a) * r, 0.45 + h, Math.cos(a) * r - 0.05], size: 0.033 } }),
@@ -258,10 +278,13 @@ export const hatOf = (look: Look) => (HATS[look.hat] ?? HATS.none)().map((p) => 
 
 const frame = (r: number, thick: number) => new THREE.TorusGeometry(r, thick, 8, 28)
 const temples = (colour: string): Part[] => mirrored((s) => [{ shape: box, colour, at: [s * 0.4, 0.03, 0.24], turn: [0, s * -0.42, 0], size: [0.02, 0.025, 0.36] }])
+/** A strip round the front of the head, from ear to ear. */
+const band = (from: number, to: number, less = 0) => new THREE.SphereGeometry(1, 36, 6, (0.12 + less) * Math.PI, (0.76 - less * 2) * Math.PI, from * Math.PI, (to - from) * Math.PI)
 const GLASSES: Record<string, () => Part[]> = {
   none: () => [],
   round: () => [...mirrored((s) => [{ shape: frame(0.125, 0.016), colour: '#23303a', at: [s * 0.17, 0, 0.445], turn: [0, s * 0.3, 0] }]), { shape: box, colour: '#23303a', at: [0, 0.01, 0.475], size: [0.09, 0.02, 0.02] }, ...temples('#23303a')],
   sun: () => [...mirrored((s) => [{ shape: orb, colour: '#1d2733', at: [s * 0.17, 0, 0.44], turn: [0, s * 0.3, 0], size: [0.145, 0.115, 0.03] }, { shape: box, colour: '#8fb4d8', at: [s * 0.17 - 0.05, 0.045, 0.473], turn: [0, s * 0.3, 0.7], size: [0.05, 0.014, 0.006] }]), { shape: box, colour: '#1d2733', at: [0, 0.04, 0.465], size: [0.12, 0.03, 0.025] }, ...temples('#1d2733')],
+  visor: () => [{ shape: band(0.4, 0.58), colour: '#e8edf2', size: [0.487, 0.5, 0.468] }, { shape: band(0.425, 0.555, 0.03), colour: '#19c8ee', size: [0.497, 0.5, 0.48] }, { shape: band(0.44, 0.46, 0.08), colour: '#c9f7ff', size: [0.502, 0.5, 0.485] }, ...temples('#e8edf2')],
   star: () => [...mirrored((s) => [{ shape: starFrame, colour: '#ff5fa8', at: [s * 0.18, 0.0, 0.435], turn: [0, s * 0.3, 0], size: [0.235, 0.235, 0.12] }]), { shape: box, colour: '#ff5fa8', at: [0, 0.01, 0.47], size: [0.1, 0.025, 0.02] }, ...temples('#ff5fa8')],
 }
 export const glassesOf = (look: Look) => (GLASSES[look.glasses] ?? GLASSES.none)()
@@ -276,6 +299,19 @@ const HAIR: Record<string, (c: string) => Part[]> = {
     ...[-0.27, -0.13, 0.02, 0.16, 0.29].map((x, i): Part => ({ shape: orb, colour: c, at: [x, 0.325 - Math.abs(x) * 0.25, 0.315 - Math.abs(x) * 0.3], turn: [0.75, x, -0.55 - i * 0.06], size: [0.085, 0.16, 0.085] })),
     { shape: orb, colour: c, at: [0.05, 0.53, 0.02], turn: [0.3, 0, -0.6], size: [0.06, 0.13, 0.06] },
   ],
+  side: (c) => [
+    { shape: orb, colour: c, at: [0, 0.095, -0.065], size: [0.49, 0.455, 0.445] },
+    // Combed over from the parting.
+    ...[[0.2, 0.36, 0.25, 0.16], [0.06, 0.39, 0.29, 0.2], [-0.1, 0.38, 0.28, 0.2], [-0.25, 0.32, 0.22, 0.17]].map(([x, y, z, r]): Part => ({ shape: orb, colour: c, at: [x, y, z], turn: [0.45, 0, 0.4], size: [r, 0.095, 0.15] })),
+  ],
+  spiky: (c) => [
+    { shape: orb, colour: c, at: [0, 0.085, -0.065], size: [0.488, 0.45, 0.442] },
+    ...[[0.27, 5, 0.2], [0.06, 6, 0.24], [-0.17, 5, 0.22], [-0.36, 4, 0.17]].flatMap(([z, count, high]) => Array.from({ length: count }, (_, i): Part => {
+      const x = (i / (count - 1) - 0.5) * 0.62
+      return { shape: orb, colour: c, at: [x, 0.5 - x * x * 0.85 - (z + 0.06) ** 2 * 0.95, z], turn: [z * 1.3 + 0.1, 0, -x * 1.5], size: [0.07, high, 0.07] }
+    })),
+  ],
+  crop: (c) => [{ shape: orb, colour: c, at: [0, 0.085, -0.07], size: [0.482, 0.445, 0.44] }],
   bob: (c) => [crownOf(c), ...fringe(c), ...mirrored((s) => [{ shape: orb, colour: c, at: [s * 0.42, -0.14, -0.02], turn: [0, 0, s * 0.12], size: [0.13, 0.34, 0.24] }]), { shape: orb, colour: c, at: [0, -0.16, -0.27], size: [0.42, 0.33, 0.24] }],
   tail: (c) => [
     crownOf(c), ...fringe(c), { shape: ball, colour: '#ffc93c', at: [0.12, 0.45, -0.36], size: 0.085 },
@@ -300,7 +336,7 @@ const HAIR: Record<string, (c: string) => Part[]> = {
 }
 export const hairOf = (look: Look) => {
   const hair = (HAIR[look.hair] ?? HAIR.plaits)(look.tint)
-  if (!['cap', 'graduate', 'farmer'].includes(look.hat)) return hair
+  if (!['cap', 'pilot', 'graduate', 'farmer'].includes(look.hat)) return hair
   // Locks that would come through a closed hat are tucked away.
   return hair.filter(({ at: [, y, z] = [0, 0, 0] }) => y < 0.13 || (y < 0.5 && z < -0.33) || look.hair === 'scarf')
 }

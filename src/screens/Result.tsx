@@ -1,6 +1,6 @@
 import { L } from '../lang'
 import { useContext, useEffect, useState } from 'react'
-import { readTold, saveTold } from '../character'
+import { readTold, saveTold, useCharacter } from '../character'
 import { cheer } from '../fx/bus'
 import { countryOf } from '../countries'
 import { readJourney } from '../journey'
@@ -42,7 +42,7 @@ export default function Result({ title, practical, part, stars, nextLabel, onNex
     const timer = setTimeout(() => cheer(3), 2300)
     return () => clearTimeout(timer)
   }, [finished])
-  const [gifts] = useState(() => (user ? opened(readTold(user.id).told, total) : []))
+  const [gifts] = useState(() => (user ? opened(readTold(user.id).told, total, useCharacter.getState().character?.body ?? 'girl') : []))
   useEffect(() => {
     if (user) saveTold(user.id, { told: total })
   }, [user, total])

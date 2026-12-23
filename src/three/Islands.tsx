@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../lib/motion'
 import { useCharacter } from '../character'
-import type { Character } from '../wardrobe'
 import { COUNTRIES } from '../countries'
 import { cloud } from './Air'
 import Chest from './Chest'
@@ -20,7 +19,7 @@ import { bush, DOOR, islandParts, LANDS, rock, TOYS, TREES } from './scenery'
 import { Halo, useLamps } from './lamps'
 import { ball, sculpt, smooth } from './sculpt'
 import { sparkle } from './Sparkles'
-import { fitting, labels, onCarpet, sky, useWorld, view } from './world'
+import { labels, onCarpet, sky, useWorld, view } from './world'
 
 function Island({ place, index }: { place: Place; index: number }) {
   const group = useRef<THREE.Group>(null)
@@ -28,7 +27,7 @@ function Island({ place, index }: { place: Place; index: number }) {
   const camera = useThree((s) => s.camera)
   const size = useThree((s) => s.size)
   const open = useWorld((s) => s.open[place.country] && s.isles.includes(place.id))
-  // The child is dressed at the first island. At sea the child is on the boat.
+  // At sea the child is on the boat.
   const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' || s.shot === 'shell' || s.shot === 'palace' ? s.island === place.id && !onCarpet(s) && !s.voyage?.through && s.voyage?.step !== 'sail' && s.hop?.step !== 'walk' : s.shot !== 'gala' && index === 0))
   const { level, chunky, round } = useLamps(useWorld((s) => s.lit && s.lit.includes(place.id)))
   const spot = useMemo(() => new THREE.Vector3(), [])
@@ -137,22 +136,9 @@ export function stick(label: HTMLElement, at: THREE.Vector3, camera: THREE.Camer
   arrow.setAttribute('d', `M${from.join(' ')} Q${bend.join(' ')} ${to.join(' ')} M${tip(0.55)} L${to.join(' ')} L${tip(-0.55)}`)
 }
 
-/** The child's character while clothes are tried on. It can be turned round. */
-function Fitting({ character }: { character: Character }) {
-  const group = useRef<THREE.Group>(null)
-  useFrame((_, delta) => {
-    if (group.current) group.current.rotation.y += (fitting.turn - group.current.rotation.y) * (still ? 1 : 1 - Math.exp(-7 * Math.min(delta, 0.05)))
-  })
-  // The place where the figure stands is made of the same character every time, so it jumps only for new clothes.
-  return <group ref={group} position={[0.1, 0, 1.05]}><Child character={character} glad={fitting.changes && character} scale={0.74} /></group>
-}
-
 /** The child's own character. */
 function Children({ at }: { at: [number, number, number] }) {
-  const shot = useWorld((s) => s.shot)
-  const trying = useWorld((s) => s.trying)
   const character = useCharacter((s) => s.character)
-  if (shot === 'dress' && character) return <Fitting character={trying ?? character} />
   return character && <Child key={character.body} character={character} waving position={at} scale={0.74} />
 }
 

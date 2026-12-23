@@ -4,6 +4,7 @@ import { readJson, writeJson } from '../lib/storage'
 import { Sea, Sky } from './Air'
 import Islands from './Islands'
 import Award from './Award'
+import FittingRoom from './FittingRoom'
 import Gala from './Gala'
 import Palace from './Palace'
 import { layOut, palaceSpot, turtleSpot } from './places'
@@ -58,6 +59,7 @@ function Everything() {
     return { centre, reach: Math.max(...lit.map((p) => Math.hypot(p.x - centre[0], p.z - centre[1]))) + 4 }
   }, [table, shot, places, turtle, palace, country])
   if (shot === 'space' || shot === 'login' || shot === 'choose') return <><Rig places={places} turtle={turtle} palace={palace} /><Space /><Sparkles /></>
+  if (shot === 'dress') return <><Rig places={places} turtle={turtle} palace={palace} /><FittingRoom /><Sparkles /></>
   return (
     <>
       {shot === 'gala' && <Gala places={places} palace={palace} tall={tall} />}

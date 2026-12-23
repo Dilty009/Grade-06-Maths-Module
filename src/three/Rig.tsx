@@ -18,6 +18,9 @@ const TABLE: Record<'lesson' | 'play' | 'finale', Framing> = {
   finale: { focus: v(0.15, 3.25, -4), from: v(0, -0.01, 1), keep: [v(-1.7, 0.2, -3.7), v(2.3, 0.2, -3.7), v(0, 6.7, -4), v(0, -0.2, -3)], fill: 0.98 },
 }
 
+/** The fitting room: the child on the stage, with the mirror at one side and the clothes at the other. */
+const ROOM: Framing = { focus: v(0, 1.05, 0), from: v(0, 0.16, 1), keep: [v(-1.15, 0.2, 0), v(1.35, 0.2, 0), v(0, 2.12, 0), v(0, -0.02, 0.85)], fill: 0.96 }
+
 function onMap(all: Place[], turtle: Place, palace: Place, shot: Shot, country: number | null, chest?: string, hop?: { from: string; to: string; step: string } | null, leaving?: { from: number; step: string }): Framing {
   if (shot === 'shell') {
     const { x, z } = turtle
@@ -60,10 +63,6 @@ function onMap(all: Place[], turtle: Place, palace: Place, shot: Shot, country: 
     return { focus: middle, from: v(0.1, 0.72, 1), keep: ends, fill: 0.9 }
   }
   const places = shot === 'map' && country !== null ? all.filter((p) => p.country === country) : all
-  if (shot === 'dress') {
-    const { x, z } = all[0]
-    return { focus: v(x + 0.1, 0.78, z + 1), from: v(0, 0.13, 1), keep: [v(x - 0.65, 0, z + 1), v(x + 0.85, 0, z + 1), v(x + 0.1, 1.98, z + 1), v(x + 0.1, -0.08, z + 1.2)], fill: 0.95 }
-  }
   // Space below for the name buttons, which look bigger from far away.
   const room = shot === 'world' ? 6 : 2.6
   // And at the sides of the world for the turtle, which swims round every country.
@@ -122,12 +121,12 @@ export default function Rig({ places, turtle, palace }: { places: Place[]; turtl
     const leaving = voyage && (voyage.step === 'gate' || voyage.step === 'light' || voyage.step === 'shore') ? voyage : undefined
     const table = shot === 'lesson' || shot === 'play'
     const away = shot === 'space' || shot === 'login' || shot === 'choose' ? shot : null
-    const scene = away ? 'space' : table ? 'table' : 'map'
+    const scene = away ? 'space' : table ? 'table' : shot === 'dress' ? 'room' : 'map'
     const tall = size.width < size.height * 1.05
     const aspect = view.width / view.height
     const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}${chest?.isle}${hop?.to}${hop?.step === 'build' || hop?.step === 'walk'}${leaving?.step}${landing}${flight?.step}${tall}`
     if (key !== n.key) {
-      const framing = away ? spaceShot(away, tall, landing, flight) : table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, turtle, palace, shot, country, chest?.isle, hop, leaving)
+      const framing = away ? spaceShot(away, tall, landing, flight) : table ? TABLE[finale !== null ? 'finale' : shot] : shot === 'dress' ? ROOM : onMap(places, turtle, palace, shot, country, chest?.isle, hop, leaving)
       n.key = key
       n.focus.copy(framing.focus)
       n.goal.copy(framing.focus).addScaledVector(framing.from.clone().normalize(), standAt(framing, aspect))
@@ -147,7 +146,7 @@ export default function Rig({ places, turtle, palace }: { places: Place[]; turtl
       n.settle = fall ? 1 : 0
       n.look.copy(n.focus)
       // Come out of the clouds a little too far away, then settle.
-      n.at.copy(n.goal).sub(n.focus).multiplyScalar(still ? 1 : cut ? 1.08 : fall ? 2.7 : scene === 'space' ? 1.35 : 1.7).add(n.focus)
+      n.at.copy(n.goal).sub(n.focus).multiplyScalar(still ? 1 : cut ? 1.08 : fall ? 2.7 : scene === 'space' ? 1.35 : scene === 'room' ? 1.12 : 1.7).add(n.focus)
       n.scene = scene
       n.dive = 0
     }
@@ -170,7 +169,7 @@ export default function Rig({ places, turtle, palace }: { places: Place[]; turtl
       camera.position.x += Math.sin(clock.elapsedTime * 0.3) * 0.22
       camera.position.y += Math.sin(clock.elapsedTime * 0.23) * 0.1
     }
-    if (n.dive > 0.01 && !table) {
+    if (n.dive > 0.01 && scene === 'map') {
       const home = places.find((p) => p.id === island) ?? places[0]
       camera.position.lerp(v(home.x, 3.2, home.z + 5), n.dive * 0.9)
       aim.lerp(v(home.x, 0.4, home.z), n.dive)

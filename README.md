@@ -142,7 +142,7 @@ The English side follows the English medium textbook, not a translation: its ter
   with the medal and the trophy.
 - `src/three/people/`: the girl, the boy and the teacher, who is drawn after the owner of The Maths Class (`bodies.ts`), how they move (`Figure.tsx`) and the prize-giving (`Ceremony.tsx`).
   A child's character and clothes (`src/character.ts`) stay on the device.
-- `src/wardrobe.ts`: what a character can wear and how many stars open each thing (stars are counted, never spent). The 3D clothes are in `src/three/people/clothes.ts`; to add one, add it to both.
+- `src/wardrobe.ts`: what a character can wear and how many stars open each thing (stars are counted, never spent). The 3D clothes are in `src/three/people/clothes.ts`; to add one, add it to both. `only` marks what is shown to a girl or to a boy alone; keep the prizes of both equal in number and stars (a test checks it). The child is dressed in the fitting room of the spaceship (`src/three/FittingRoom.tsx`), with a real mirror and a rail with clothes that fit the child.
 - `src/teacher/`: the teacher's page. `summary.ts` holds the rules (who needs help, class averages); the rest only draws.
 - `src/backend/`: one interface with two versions, trial (`local.ts`) and real (`supabase.ts`)
 - `src/store.ts`: saves results on the device first, then sends them when there is a connection
