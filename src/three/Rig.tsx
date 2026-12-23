@@ -38,7 +38,9 @@ function onMap(all: Place[], turtle: Place, shot: Shot, country: number | null, 
   }
   // Space below for the name buttons, which look bigger from far away.
   const room = shot === 'world' ? 5 : 2.6
-  const xs = places.flatMap((p) => [p.x - p.radius - 0.2, p.x + p.radius + 0.2])
+  // And at the sides of the world for the turtle, which swims round every country.
+  const side = shot === 'world' ? 2.6 : 0.2
+  const xs = places.flatMap((p) => [p.x - p.radius - side, p.x + p.radius + side])
   const near = Math.max(...places.map((p) => p.z + p.radius)) + room
   const far = Math.min(...places.map((p) => p.z - p.radius))
   const [left, right] = [Math.min(...xs), Math.max(...xs)]

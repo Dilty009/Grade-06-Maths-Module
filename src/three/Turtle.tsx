@@ -66,7 +66,7 @@ function Cell({ index }: { index: number }) {
   )
 }
 
-const ROAMING = 1.35, FAST = 9.5
+const ROAMING = 1.9, FAST = 9.5
 /** On its way round it is a little smaller than when it comes close. */
 const SMALL = 0.82
 
@@ -103,7 +103,7 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
     else if (called) {
       if (!s.trip && away > 0.05) {
         // The last part leads towards the viewer, so that it arrives with its face to the front.
-        s.trip = { from: new THREE.Vector3(s.x, 0, s.z), bend: new THREE.Vector3(home.x, 0, home.z - Math.min(5, away * 0.6)), time: 0, takes: THREE.MathUtils.clamp(away / FAST, 0.9, 2.4) }
+        s.trip = { from: new THREE.Vector3(s.x, 0, s.z), bend: new THREE.Vector3(home.x, 0, home.z - Math.min(5, away * 0.6)), time: 0, takes: THREE.MathUtils.clamp(away / FAST, 0.9, 2.6) }
       }
       if (s.trip) {
         s.trip.time += step
