@@ -12,13 +12,20 @@ export const globes = (tall: boolean) => (tall ? TALL : WIDE)
 export const LEAN = 0.34
 /** The highest point of a planet, where the child stands. */
 export const top = ({ x, y, z, r }: Globe, height = 0) => new THREE.Vector3(x, y + Math.cos(LEAN) * (r + height), z + Math.sin(LEAN) * (r + height))
-/** The spaceship of the login brings both children from class 5 to class 6: from a small planet, round behind a golden ring, and through it. */
+/**
+ * The spaceship of the login brings both children from class 5 to class 6. At first there is only the small planet of class 5. While it
+ * is lost in the distance the ship flies far out, the three planets come up one after the other, and it returns to the front through a golden ring.
+ */
 export const RING = { x: 0, y: 0.75, z: 10.6, r: 1.95 }
-export const FIVE = { x: 3.4, y: -2.3, z: 3.5, r: 1.05 }
+export const FIVE = { x: 0, y: -0.5, z: 10.2, r: 1.15 }
 export const HOVER = new THREE.Vector3(0, 0.28, 12.4)
-export const ARRIVAL_WAY = new THREE.CatmullRomCurve3([[3.4, -0.7, 3.5], [4.1, 1.2, 1], [1.8, 2.3, -1.5], [-0.6, 1.6, 1.5], [0, 0.5, 7], [0, 0.45, 10.6], HOVER.toArray()].map((p) => new THREE.Vector3(...p)))
+export const ARRIVAL_WAY = new THREE.CatmullRomCurve3([[0, 1.15, 10.2], [0.9, 2.2, 8], [4, 2.6, -2], [1.4, 3, -12], [-1.6, 1.8, -5], [-0.2, 0.7, 5], [0, 0.45, 10.6], HOVER.toArray()].map((p) => new THREE.Vector3(...p)))
 /** Seconds: the start from the small planet, the moment in the ring, and the rest in front of it. `leave` is the way on to the first planet, after the login. */
-export const ARRIVAL = { start: 0.9, ring: 4.1, rest: 4.9, leave: 1.9 }
+export const ARRIVAL = { start: 1.9, ring: 6.2, rest: 7, leave: 1.9 }
+/** How far each planet behind the login has come up, from 0 to 1. Moved every frame. */
+export const risen = [0, 0, 0]
+/** From where they come: small points, far away. */
+export const FAR = { near: 0.3, z: -75 }
 
 /** Where the spaceship waits beside a planet. */
 export const dock = ({ x, y, z, r }: Globe) => new THREE.Vector3(x - r * 0.95, y + r * 0.42, z + r * 0.75)

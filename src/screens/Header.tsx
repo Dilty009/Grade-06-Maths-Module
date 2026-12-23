@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { StudentUser } from '../backend/types'
 import { readTold } from '../character'
+import { travel } from '../fx/travel'
 import { changeMedium, EN, L } from '../lang'
 import { canVibrate } from '../lib/haptics'
 import { isMuted, play, setMuted } from '../lib/sound'
@@ -37,7 +38,7 @@ export default function Header({ user, onNote, onCharacter, onPassport }: { user
       <button aria-label={quiet ? L(`${heard} on කරන්න`, `Turn ${heard} on`) : L(`${heard} off කරන්න`, `Turn ${heard} off`)} onClick={hush}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="currentColor" /><path d={quiet ? 'M15.5 9.5l5 5m0-5l-5 5' : 'M15.5 9q2.5 3 0 6m2.8-8.5q4.6 5.5 0 11'} /></svg>
       </button>
-      <button aria-label={L('Logout', 'Log out')} onClick={() => void leave()}>
+      <button aria-label={L('Logout', 'Log out')} onClick={() => travel(() => void leave())}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H6v16h7M10.5 12H20m-3.5-3.5L20.5 12 17 15.5" /></svg>
       </button>
     </header>

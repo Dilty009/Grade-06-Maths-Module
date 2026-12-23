@@ -12,7 +12,7 @@ import { Padlock } from './CountryMark'
 import { stick } from './Islands'
 import Child from './people/Child'
 import Arrival from './Arrival'
-import { BEHIND, dock, FLIGHT, globes, LEAN, top, type Globe } from './planets'
+import { BEHIND, dock, FLIGHT, FAR, globes, LEAN, risen, top, type Globe } from './planets'
 import { Glass, lamp, saucer, bright } from './saucer'
 import { bush, dice, islandParts, LANDS, palmParts, TOYS, TREES } from './scenery'
 import { ball, bead, cone, faceted, pebble, rod, sculpt, smooth, type Part } from './sculpt'
@@ -229,14 +229,19 @@ function Planet({ index, globe, open }: { index: number; /** Its own place, amon
     const t = still ? 0 : clock.elapsedTime
     materials.uniforms.time.value = t
     const goal = all ? globe : BEHIND[index], n = now.current ??= { ...goal }, step = still ? 1 : 1 - Math.exp(-2.1 * Math.min(delta, 0.05))
-    for (const key of ['x', 'y', 'z', 'r'] as const) n[key] += (goal[key] - n[key]) * step
+    const up = risen[index]
+    if (useWorld.getState().shot === 'login' && up < 1) {
+      const near = FAR.near + (1 - FAR.near) * up
+      Object.assign(n, { x: goal.x * near, y: goal.y * near, z: THREE.MathUtils.lerp(FAR.z, goal.z, up), r: goal.r * Math.min(1, up * 3) })
+    } else for (const key of ['x', 'y', 'z', 'r'] as const) n[key] += (goal[key] - n[key]) * step
+    if (whole.current) whole.current.visible = n.r > 0.01
     // The islands with the lessons face the child at the start.
     age.current += still ? 0 : Math.min(delta, 0.05)
     if (spinning.current) spinning.current.rotation.y = age.current * SPIN[index] - (index ? 0 : 0.12)
     if (mist.current) mist.current.rotation.y += still ? 0 : Math.min(delta, 0.05) * (open ? 0.1 : 0.16)
     if (whole.current) {
       whole.current.position.z = n.z
-      whole.current.scale.setScalar(n.r / globe.r)
+      whole.current.scale.setScalar(Math.max(0.001, n.r / globe.r))
       whole.current.position.y = n.y + Math.sin(t * 0.7 + index * 2) * 0.07 * (index ? 1 : 0)
       whole.current.position.x = n.x + (shaking && !still ? Math.sin(t * 42) * 0.06 : 0)
     }
