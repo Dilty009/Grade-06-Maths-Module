@@ -21,7 +21,7 @@ import { view } from './world'
 
 const smoothly = (from: number, to: number, now: number) => THREE.MathUtils.smoothstep(now, from, to)
 const crown = sculpt(championParts())
-const pad = sculpt([
+export const pad = sculpt([
   { shape: rod, colour: '#3fae5c', size: [1.05, 0.12, 1.05] }, { shape: rod, colour: '#6fd07c', at: [0, 0.03, 0], size: [0.92, 0.12, 0.92] },
   ...Array.from({ length: 6 }, (_, i): Part => ({ shape: ball, colour: i % 2 ? '#ffb9da' : '#ff86bd', at: [Math.sin(i * 1.047) * 0.98, 0.1, Math.cos(i * 1.047) * 0.98], size: [0.16, 0.12, 0.16] })),
 ])

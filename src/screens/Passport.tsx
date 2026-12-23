@@ -5,6 +5,7 @@ import type { StudentUser } from '../backend/types'
 import type { Standing } from '../countries'
 import { cheer } from '../fx/bus'
 import { feel, play } from '../lib/sound'
+import type { Seal } from '../turtle/shell'
 
 const INKS = ['#1f8a4c', '#b8590c', '#6a3fb5']
 const day = (time: string) => {
@@ -24,6 +25,22 @@ function Stamp({ index, won }: { index: number; won: string }) {
       <polygon points={edge} className="line thick" /><circle cx="60" cy="60" r="44" className="line" />
       <path d="M60 24l6.500 13.200 14.500 2.100-10.500 10.200 2.500 14.500L60 57.200 47 64l2.500-14.500L39 39.300l14.500-2.100z" />
       <text x="60" y="80">{day(won)}</text>
+    </svg>
+  )
+}
+
+/** The mark of the turtle, seen from above. */
+function TurtleStamp({ won }: { won: string }) {
+  return (
+    <svg viewBox="-2 -2 124 124" aria-hidden="true" style={{ color: '#a87400' }}>
+      <circle cx="60" cy="60" r="57" className="line thick" strokeDasharray="9 4" />
+      <g transform="translate(60 48)">
+        <ellipse cy="-28" rx="7" ry="8.500" className="full" />
+        {[[-25, -15, -40], [25, -15, 40], [-22, 17, 40], [22, 17, -40]].map(([x, y, turn]) => <ellipse key={`${x}${y}`} cx={x} cy={y} rx="11" ry="5" transform={`rotate(${-turn} ${x} ${y})`} className="full" />)}
+        <circle r="24" className="full" />
+        {[-12, 0, 12].flatMap((x) => [-12, 0, 12].map((y) => <rect key={`${x}${y}`} x={x - 4.5} y={y - 4.5} width="9" height="9" rx="2" className="bare" />))}
+      </g>
+      <text x="60" y="95">{day(won)}</text>
     </svg>
   )
 }
@@ -48,7 +65,7 @@ function Booklet() {
 }
 
 /** The child's passport. `fresh` is a stamp that falls on the page now. */
-export default function Passport({ user, standing, fresh, champion, onCertificate, onClose }: { user: StudentUser; standing: Standing[]; fresh: number | null; /** The grand challenge is won, so there is a certificate to look at. */ champion: boolean; onCertificate(): void; onClose(): void }) {
+export default function Passport({ user, standing, seal, fresh, champion, onCertificate, onClose }: { user: StudentUser; standing: Standing[]; seal: Seal | null; /** The number of a country, or the turtle. */ fresh: number | 'turtle' | null; /** The grand challenge is won, so there is a certificate to look at. */ champion: boolean; onCertificate?(): void; onClose(): void }) {
   useEffect(() => {
     if (fresh === null) return
     const timer = setTimeout(() => {
@@ -74,11 +91,18 @@ export default function Passport({ user, standing, fresh, champion, onCertificat
               <small>{won ? L('ඉවරයි!', 'Finished!') : done === of ? L('අවසන් අභියෝගය ඉතුරුයි', 'The final challenge is left') : `Levels ${done}/${of}`}</small>
             </li>
           ))}
+          {seal && (
+            <li className={`seal ${seal.won ? (fresh === 'turtle' ? 'stamped fresh-stamp' : 'stamped') : ''}`}>
+              <span>{seal.won ? <TurtleStamp won={seal.won} /> : <i>?</i>}</span>
+              <strong>{L('කැස්බෑවාගේ රහස', 'The secret of the turtle')}</strong>
+              <small>{seal.won ? L('හොයාගත්තා!', 'Found!') : L(`කොටු ${seal.lit}/9`, `Cells ${seal.lit}/9`)}</small>
+            </li>
+          )}
         </ul>
         <div className="brand"><Logo /><span>{TAG}</span></div>
         {every && <p className="notice">{champion ? L('ඔයා ගණිත ලෝකයේ ශූරයා!', 'You are the Champion of the World of Maths!') : L(<>රටවල් {standing.length} ම දිනුවා! ඔයා ගණිත ලෝකයේ ගවේෂකයෙක්.</>, <>You won all {standing.length} countries! You are an explorer of the World of Maths.</>)}</p>}
-        {champion && <button className="quiet paper" onClick={() => { play('tap'); onCertificate() }}>{L('මගේ සහතිකය', 'My certificate')}</button>}
-        <button className="main" autoFocus onClick={() => { play('tap'); onClose() }}>{fresh !== null && !every ? L('ගමන දිගට ම යමු', 'Continue the journey') : 'OK'}</button>
+        {champion && <button className="quiet paper" onClick={() => { play('tap'); onCertificate?.() }}>{L('මගේ සහතිකය', 'My certificate')}</button>}
+        <button className="main" autoFocus onClick={() => { play('tap'); onClose() }}>{typeof fresh === 'number' && !every ? L('ගමන දිගට ම යමු', 'Continue the journey') : 'OK'}</button>
       </section>
     </div>
   )

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { cheer } from '../fx/bus'
+import { readJourney } from '../journey'
 import { L } from '../lang'
 import { useNumberKeys } from '../lib/numberKeys'
 import { play } from '../lib/sound'
 import { spaced } from '../practicals/place-value/zones'
 import Practical from '../practicals/Practical'
 import { Message } from '../practicals/round'
+import { useApp } from '../store'
 import { useWorld } from '../three/world'
 import { EMPTY, firstDigits, isOpen, lampOf, lay, nextDigit, SECRET, type Row } from './divide'
 import SecretScene from './SecretScene'
@@ -26,6 +28,7 @@ export default function SecretPuzzle({ part, onExit }: PuzzleProps) {
   const round = usePuzzle(LAST, part, START)
   const open = isOpen(row)
   const { done } = round
+  const given = useApp((s) => !!s.user && readJourney(s.user.id).golden)
   useEffect(() => {
     if (!done) return
     useWorld.setState({ dusk: 0.7 })
@@ -70,6 +73,7 @@ export default function SecretPuzzle({ part, onExit }: PuzzleProps) {
         <div className="result shellwon">
           <h2>{spaced(SECRET)}</h2>
           <p>{L('කැස්බෑවා මෙච්චර කල් හංගාගෙන හිටපු රහස ඔයා හොයාගත්තා! මේ විදියේ සංඛ්‍යාවක් තියෙන්නේ එක ම එකයි.', 'You found the secret that the turtle kept for so long! There is only one number like this.')}</p>
+          {!given && <p className="message">{L('කැස්බෑවා ඔයාට දෙයක් තියාගෙන ඉන්නවා!', 'The turtle has something for you!')}</p>}
           <button className="main" onClick={onExit}>{L('කැස්බෑවා ළඟට', 'To the turtle')}</button>
         </div>
       ) : (

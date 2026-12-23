@@ -23,6 +23,7 @@ import MagicPuzzle from './MagicPuzzle'
 import MazePuzzle from './MazePuzzle'
 import PalindromePuzzle from './PalindromePuzzle'
 import PrimesPuzzle from './PrimesPuzzle'
+import Reward from './Reward'
 import SecretPuzzle from './SecretPuzzle'
 import SticksPuzzle from './SticksPuzzle'
 import TarsiaPuzzle from './TarsiaPuzzle'
@@ -56,6 +57,8 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
   const [playing, setPlaying] = useState<Playing | null>(null)
   /** Counts celebrations, so that the next one is looked for. */
   const [seen, setSeen] = useState(0)
+  /** The turtle gives its last gift. */
+  const [reward, setReward] = useState(false)
   const [gift, setGift] = useState<string | null>(null)
   const shell = shellOf(progress, openings)
   const golden = isGolden(progress), full = shell.lit.length === PUZZLES.length
@@ -65,7 +68,7 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
 
   // First what lit up since the last visit, then the gift that belongs to it.
   useEffect(() => {
-    if (playing) return
+    if (playing || reward) return
     const told = readJourney(user.id)
     const show = (cells: number[]) => useWorld.setState((s) => ({ shell: { ...s.shell, lit: cells, open: open.split(',').map(Number) } }))
     const now = lit ? lit.split(',').map(Number) : []
@@ -85,14 +88,15 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
       const after = setTimeout(() => setSeen((n) => n + 1), still ? 0 : 3400)
       return () => { clearTimeout(timer); clearTimeout(after) }
     }
-    const prize = giftsWon(now.length, golden).find((id) => !told.chests.includes(id))
+    const prize = giftsWon(now.length, golden).find((id) => id !== giftId(9) && !told.chests.includes(id))
+    if (!prize && golden && !told.golden) return setReward(true)
     if (prize) {
       play('done')
       cheer(2)
       setGift(prize)
       useWorld.setState((s) => ({ shell: { ...s.shell, gift: prize === giftId(3) } }))
     }
-  }, [lit, open, golden, playing, seen, user.id])
+  }, [lit, open, golden, playing, reward, seen, user.id])
   useEffect(() => () => useWorld.setState((s) => ({ dusk: null, shell: { ...s.shell, chosen: null, gift: false } })), [])
 
   if (playing) {
@@ -100,6 +104,7 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
     const next = parts[parts.findIndex((p) => p.id === playing.part) + 1]
     return <Page playing={playing} onExit={() => travel(() => setPlaying(null))} onNext={next && (() => setPlaying({ ...playing, part: next.id }))} />
   }
+  if (reward) return <Reward user={user} onExit={() => setReward(false)} />
   const { puzzle, done } = cell
   const treasure = gift ? treasureIn(gift) : null
   const keep = (now: boolean) => {
@@ -125,7 +130,7 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
         {treasure ? (
           <div className="result" role="status">
             <h2>{treasure.item.name}!</h2>
-            <p>{gift === giftId(3) ? L('පිටේ කොටු 3ක් එළිය කළ නිසා මේ පොඩි කැස්බෑවා දැන් ඔයාගේ යාළුවා.', 'You lit up 3 cells, so this baby turtle is your friend now.')  : gift === giftId(6) ? L('පිටේ කොටු 6ක් එළිය කළ නිසා මේ බෑග් එක දැන් ඔයාගේ.', 'You lit up 6 cells, so this bag is yours now.') : L('රහස් සංඛ්‍යාව හොයාගත්ත නිසා කැස්බෑවාගේ කටුව රන් වුණා. ඔයාටත් එකක්!', 'You found the secret number, so the shell of the turtle turned to gold. Here is one for you too!')}</p>
+            <p>{gift === giftId(3) ? L('පිටේ කොටු 3ක් එළිය කළ නිසා මේ පොඩි කැස්බෑවා දැන් ඔයාගේ යාළුවා.', 'You lit up 3 cells, so this baby turtle is your friend now.')  : L('පිටේ කොටු 6ක් එළිය කළ නිසා මේ බෑග් එක දැන් ඔයාගේ.', 'You lit up 6 cells, so this bag is yours now.')}</p>
             <button className="main" onClick={() => keep(true)}>{L('දැන් ම එක්ක යමු', 'Take it along now')}</button>
             <button className="quiet" onClick={() => keep(false)}>{L('පස්සේ', 'Later')}</button>
           </div>
@@ -149,6 +154,7 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
         <div className="keys">
           {LAYOUT.map((n) => <button key={n} aria-pressed={n === puzzle.number} onClick={() => useWorld.setState((s) => ({ shell: { ...s.shell, chosen: n } }))}>{n}. {PUZZLES[n - 1].title}</button>)}
         </div>
+        {backend.trial && !treasure && golden && <div className="rehearsal"><b>Test:</b><button onClick={() => { saveJourney(user.id, { golden: false, chests: readJourney(user.id).chests.filter((c) => c !== giftId(9)) }); travel(() => setReward(true)) }}>{L('තෑග්ග ආයේ', 'The gift again')}</button></div>}
         {backend.trial && !treasure && !cell.open && (
           <div className="rehearsal"><b>Test:</b><button onClick={() => finishLessons(user.id, [puzzle.needs])}>{L('මේක open කරන්න', 'Open this one')}</button></div>
         )}

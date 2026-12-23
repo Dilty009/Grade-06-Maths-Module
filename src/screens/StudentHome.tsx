@@ -18,7 +18,7 @@ import { HOPPING } from '../three/Hop'
 import { LAYING, RISING } from '../three/Palace'
 import { SAILING } from '../three/Voyage'
 import { labels, useWorld } from '../three/world'
-import { shellOf, starsOf, TITLE } from '../turtle/shell'
+import { isGolden, sealOf, shellOf, starsOf, TITLE } from '../turtle/shell'
 import { opened, treasureIn, wear } from '../wardrobe'
 import Certificate from './Certificate'
 import Passport from './Passport'
@@ -380,7 +380,7 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
           <li ref={pin('turtle')} className="swimmer">
             <button className={swims ? '' : 'locked'} onClick={swim}>
               <strong>{!swims && <Lock />}{TITLE}</strong>
-              {swims && <span>🐢 {shell.lit.length}/9</span>}
+              {swims && <span>{isGolden(progress) && !readJourney(user.id).golden ? L('🎁 තෑග්ගක්!', '🎁 A gift!') : `🐢 ${shell.lit.length}/9`}</span>}
             </button>
           </li>
         </ol>
@@ -442,7 +442,7 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
       {paper && grand.won && <Certificate user={user} won={grand.won.updatedAt} onClose={() => setPaper(false)} onAgain={onCelebrate} />}
       {passport && (
         <Passport
-          user={user} standing={standing} fresh={passport.fresh} champion={!!grand.won} onCertificate={() => { setPassport(null); setPaper(true) }}
+          user={user} standing={standing} seal={sealOf(progress, openings)} fresh={passport.fresh} champion={!!grand.won} onCertificate={() => { setPassport(null); setPaper(true) }}
           onClose={() => {
             if (passport.fresh !== null) saveJourney(user.id, { stamps: [...readJourney(user.id).stamps, passport.fresh + 1] })
             setPassport(null)

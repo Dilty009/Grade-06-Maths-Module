@@ -4,8 +4,8 @@ import { create } from 'zustand'
 import type { Character } from '../character'
 import { LESSONS } from '../practicals/catalog'
 
-/** Where the camera looks: all countries, one country, one island, the shell of the turtle, the palace in the middle, the great parade, or the table. */
-export type Shot = 'login' | 'choose' | 'dress' | 'world' | 'map' | 'shell' | 'palace' | 'gala' | 'lesson' | 'play'
+/** Where the camera looks: all countries, one country, one island, the shell of the turtle, the turtle beside the child who gets its gift, the palace in the middle, the great parade, or the table. */
+export type Shot = 'login' | 'choose' | 'dress' | 'world' | 'map' | 'shell' | 'award' | 'palace' | 'gala' | 'lesson' | 'play'
 
 /** Not there, coming now, or there. */
 export type Growth = 'no' | 'coming' | 'yes'
@@ -46,11 +46,11 @@ interface WorldState {
   /** The shell of the turtle: its lit and open cells by number, the one that is chosen, and whether its gift swims beside it. */
   /** The child has called the turtle: it is on its way to its button, or has arrived there. */
   call: 'coming' | 'here' | null
-  shell: { lit: number[]; open: number[]; chosen: number | null; gift: boolean }
+  shell: { lit: number[]; open: number[]; chosen: number | null; gift: boolean; /** Still green, although the last secret is found: it turns to gold in a moment. */ plain: boolean }
 }
 
 /** The map before a child has logged in. */
-export const ATLAS = { island: LESSONS[0].id, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null, call: null, lit: null as string[] | null, bridge: 'no' as Growth, palace: 'no' as Growth, shell: { lit: [] as number[], open: [] as number[], chosen: null, gift: false } }
+export const ATLAS = { island: LESSONS[0].id, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null, call: null, lit: null as string[] | null, bridge: 'no' as Growth, palace: 'no' as Growth, shell: { lit: [] as number[], open: [] as number[], chosen: null, gift: false, plain: false } }
 
 export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, trying: null, diving: false, ...ATLAS }))
 

@@ -105,6 +105,12 @@ export const giftId = (lit: number) => `shell-${lit}`
 /** The last secret opens when all nine cells are lit. It is saved under its own name, and its answer turns the shell to gold. */
 export const LAST = 'turtle-secret'
 export const isGolden = (progress: Progress[]) => progress.some((p) => p.practical === LAST && p.stars > 0)
+/** The stamp of the turtle in the passport: when it was won, or how many cells are lit. Null before the turtle has come. */
+export function sealOf(progress: Progress[], openings: number[] = []) {
+  const { open, lit } = shellOf(progress, openings)
+  return open ? { won: progress.find((p) => p.practical === LAST && p.stars > 0)?.updatedAt, lit: lit.length } : null
+}
+export type Seal = NonNullable<ReturnType<typeof sealOf>>
 /** Nine cells alone are not enough for the last gift: it waits behind the secret. */
 export const giftsWon = (lit: number, golden: boolean) => GIFTS.filter((n) => lit >= n && (n < 9 || golden)).map(giftId)
 /** Everything whose treasure the child has a right to: finished islands, gifts of the turtle, and the crown of the champion. */

@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { onMoment } from '../fx/bus'
 import { still } from '../lib/motion'
 import { play } from '../lib/sound'
+import { award, GIVING } from './award'
 import { TURNS, clearance } from './turtlePath'
 import { useApp } from '../store'
 import { isGolden, LAYOUT } from '../turtle/shell'
@@ -54,6 +55,12 @@ function Cell({ index }: { index: number }) {
     }
     burst.current = Math.max(0, burst.current - Math.min(delta, 0.05) / 1.5)
     const t = still ? 0 : clock.elapsedTime
+    // Before the turtle gives its last gift, the cells flash in the order of their numbers.
+    const flash = useWorld.getState().shot === 'award' ? award.time - GIVING.cells - (number - 1) * GIVING.each : -1
+    if (!still && flash >= 0 && flash < 0.1 && burst.current < 0.5) {
+      burst.current = 1
+      sparkle(group.current.getWorldPosition(new THREE.Vector3()), '#ffd447', 9, 2)
+    }
     const b = burst.current
     const up = Math.sin(b * Math.PI) * 1.5 + (chosen ? 0.2 + Math.sin(t * 3) * 0.03 : 0)
     g.position.y += (up - g.position.y) * (still ? 1 : 1 - Math.exp(-12 * Math.min(delta, 0.05)))
@@ -80,9 +87,11 @@ const SMALL = 0.82
 export default function Turtle({ home, places, tall }: { home: Place; places: Place[]; tall: boolean }) {
   const camera = useThree((s) => s.camera)
   const size = useThree((s) => s.size)
-  const near = useWorld((s) => s.shot === 'shell')
+  const giving = useWorld((s) => s.shot === 'award')
+  const near = useWorld((s) => s.shot === 'shell' || s.shot === 'award')
   const gift = useWorld((s) => s.shell.gift)
-  const golden = useApp((s) => isGolden(s.progress))
+  const plain = useWorld((s) => s.shell.plain)
+  const golden = useApp((s) => isGolden(s.progress)) && !plain
   const riding = useWorld((s) => s.shot === 'gala')
   const middle = useMemo(() => palaceSpot(tall), [tall])
   const path = useMemo(() => TURNS(tall, home), [tall, home])
@@ -93,6 +102,7 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
   const body = useRef<THREE.Group>(null)
   const head = useRef<THREE.Group>(null)
   const fins = useRef<THREE.Group>(null)
+  const shell = useRef<THREE.Mesh>(null)
   const joy = useRef(0)
   const at = useMemo(() => new THREE.Vector3(), [])
   const shapes = useMemo(() => ({ shell: sculpt(giantParts.shell(golden)), head: sculpt(giantParts.head()), front: sculpt(giantParts.front()), back: sculpt(giantParts.back()) }), [golden])
@@ -106,7 +116,7 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
     const step = Math.min(delta, 0.05)
     const { call, shot, voyage, bridge } = useWorld.getState()
     const parading = shot === 'gala'
-    const called = shot === 'shell' || call !== null
+    const called = shot === 'shell' || shot === 'award' || call !== null
     const [oldX, oldZ] = [s.x, s.z]
     const away = Math.hypot(home.x - s.x, home.z - s.z)
     if (parading) Object.assign(s, { x: gala.x, z: gala.z, trip: null })
@@ -163,6 +173,9 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
     const off = parading && !still ? gala.time - ACTS.leap : -1
     const spring = off > 0 && off < 1.6 ? -Math.sin(off * 9) * Math.exp(-off * 2.6) * 0.4 : 0
     const glad = !still && ((near && joy.current > 0) || (off > ACTS.podium - ACTS.leap && gala.time < ACTS.name))
+    // The shell swells for a moment when it turns to gold.
+    const since = giving && !still ? award.time - GIVING.gold : -1
+    if (shell.current) shell.current.scale.setScalar(since > 0 && since < 1 ? 1 + Math.sin(since * Math.PI) * 0.1 : 1)
     if (body.current) {
       body.current.position.y = -1.02 + Math.sin(t * 1.1) * 0.06 + (glad ? Math.abs(Math.sin(t * 6)) * 0.22 : 0) + spring
       body.current.rotation.set(Math.sin(t * 0.9) * 0.025, near ? Math.sin(t * 0.4) * 0.03 : Math.sin(t * 0.35) * 0.1, Math.sin(t * 0.7) * 0.03)
@@ -183,17 +196,17 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
         ref={body} onClick={press}
         onPointerOver={() => { if (near || labels.get(home.id)) document.body.style.cursor = 'pointer' }} onPointerOut={() => { document.body.style.cursor = '' }}
       >
-        <mesh geometry={shapes.shell} material={golden ? metal : smooth} castShadow receiveShadow />
+        <mesh ref={shell} geometry={shapes.shell} material={golden ? metal : smooth} castShadow receiveShadow />
         <group ref={head} position={[0, 0.42, 2.75]}><mesh geometry={shapes.head} material={smooth} castShadow /></group>
         <group ref={fins}>
           {[[-1.5, 1.35], [1.5, 1.35], [-1.35, -1.6], [1.35, -1.6]].map(([x, z], i) => <group key={i} position={[x, 0, z]}><mesh geometry={i < 2 ? shapes.front : shapes.back} material={smooth} castShadow /></group>)}
         </group>
         {riding && <Rider tall={tall} />}
         {LAYOUT.map((n, i) => (
-          <group key={n} onClick={(e) => { if (!near) return; e.stopPropagation(); play('tap'); useWorld.setState((s) => ({ shell: { ...s.shell, chosen: n } })) }}><Cell index={i} /></group>
+          <group key={n} onClick={(e) => { if (!near || giving) return; e.stopPropagation(); play('tap'); useWorld.setState((s) => ({ shell: { ...s.shell, chosen: n } })) }}><Cell index={i} /></group>
         ))}
       </group>
-      {riding && golden && <Halo level={GLOWING} radius={2.7} />}
+      {(riding || giving) && golden && <Halo level={GLOWING} radius={2.7} />}
       {gift && <group position={[1.6, -1, 3]} rotation-y={-0.3} scale={1.7}><Baby /></group>}
     </group>
   )

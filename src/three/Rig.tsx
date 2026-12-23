@@ -21,6 +21,10 @@ function onMap(all: Place[], turtle: Place, palace: Place, shot: Shot, country: 
     const { x, z } = turtle
     return { focus: v(x, -0.3, z + 0.4), from: v(0, 1.75, 1), keep: [v(x - 2.35, -0.5, z), v(x + 2.35, -0.5, z), v(x, 0, z - 2.5), v(x, -0.6, z + 3.5)], fill: 0.97 }
   }
+  if (shot === 'award') {
+    const { x, z } = turtle
+    return { focus: v(x + 0.55, 0.35, z + 2), from: v(0.1, 0.42, 1), keep: [v(x - 2.4, -0.8, z + 1.5), v(x + 3.7, -0.8, z + 3), v(x, 2.2, z), v(x + 2.5, 1.9, z + 3.3), v(x, -1, z + 4.6)], fill: 0.95 }
+  }
   if (shot === 'palace') {
     const { x, z } = palace
     return { focus: v(x, 1.5, z), from: v(0.1, 0.42, 1), keep: [v(x - 2.7, 0, z + 1), v(x + 2.7, 0, z + 1), v(x, 4.6, z - 0.8), v(x, -0.8, z + 2.6)], fill: 0.95 }
@@ -119,7 +123,7 @@ export default function Rig({ places, turtle, palace }: { places: Place[]; turtl
       n.dive = 0
     }
     const step = Math.min(delta, 0.05)
-    const ease = jump && still ? 1 : 1 - Math.exp(-(finale !== null ? 2.2 : shot === 'gala' ? gala.pace : shot === 'world' || shot === 'map' || shot === 'shell' ? 2.6 : 3.6) * step)
+    const ease = jump && still ? 1 : 1 - Math.exp(-(finale !== null ? 2.2 : shot === 'gala' ? gala.pace : shot === 'world' || shot === 'map' || shot === 'shell' || shot === 'award' ? 2.6 : 3.6) * step)
     n.at.lerp(n.goal, ease)
     n.look.lerp(n.focus, ease)
     const slide = jump ? 1 : 1 - Math.exp(-6 * step)

@@ -3,6 +3,7 @@ import { Suspense, useMemo, useRef, useState } from 'react'
 import { readJson, writeJson } from '../lib/storage'
 import { Sea, Sky } from './Air'
 import Islands from './Islands'
+import Award from './Award'
 import Gala from './Gala'
 import Palace from './Palace'
 import { layOut, palaceSpot, turtleSpot } from './places'
@@ -48,7 +49,7 @@ function Everything() {
   const shores = useMemo(() => (table ? [{ x: 0, z: 0, radius: 8.55 }] : [...places.map((p) => ({ ...p, radius: p.radius + 0.55 })), swimmer, ...(bridge ? [{ ...palace, radius: palace.radius + 0.55 }] : [])]), [table, places, bridge, palace])
   const light = useMemo(() => {
     if (table) return { centre: [0, 0] as [number, number], reach: 7.5 }
-    if (shot === 'shell') return { centre: [turtle.x, turtle.z] as [number, number], reach: 6 }
+    if (shot === 'shell' || shot === 'award') return { centre: [turtle.x, turtle.z] as [number, number], reach: 6 }
     if (shot === 'palace') return { centre: [palace.x, palace.z] as [number, number], reach: 6 }
     const lit = shot === 'world' || shot === 'gala' ? places : places.filter((p) => p.country === (shot === 'map' ? country ?? 0 : 0))
     const middle = (axis: 'x' | 'z') => (Math.min(...lit.map((p) => p[axis])) + Math.max(...lit.map((p) => p[axis]))) / 2
@@ -58,6 +59,7 @@ function Everything() {
   return (
     <>
       {shot === 'gala' && <Gala places={places} palace={palace} tall={tall} />}
+      {shot === 'award' && <Award home={turtle} />}
       <Rig places={places} turtle={turtle} palace={palace} />
       <Sky wide={!table} {...light} />
       <Sea shores={shores} />

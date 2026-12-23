@@ -133,6 +133,12 @@ body:has(.page) .universe { display: none; }
 .passport li svg path { fill: currentColor; }
 .passport li svg text { fill: currentColor; font: 700 12px 'Noto Sans Sinhala', sans-serif; text-anchor: middle; }
 .passport .fresh-stamp svg { animation: slam .45s .6s cubic-bezier(.3,1.4,.5,1) both; }
+.passport li.seal { grid-column: 1 / -1; grid-template-columns: auto auto; justify-content: center; align-content: center; column-gap: 14px; justify-items: start; text-align: left; margin-top: 4px; padding-top: 10px; border-top: 2px dashed #0d5c6333; }
+.passport li.seal > span { width: 96px; margin: 0; grid-row: 1 / 3; }
+.passport li.seal strong { align-self: end; }
+.passport li.seal i { font-size: 32px; }
+.passport li svg .full { fill: currentColor; }
+.passport li svg .bare { fill: #fbf4e2; }
 .passport .notice { margin: 8px 20px 0; text-align: center; font-weight: 600; }
 .passport .main { width: calc(100% - 40px); margin: 14px 20px 20px; }
 
@@ -637,6 +643,8 @@ body:has(.page) .universe { display: none; }
 .passing strong { display: inline-block; font-size: clamp(26px, 7vw, 40px); line-height: 1.25; color: #fff; background: #0d5c63d9; border-radius: 99px; padding: 6px 26px; }
 .champion { justify-self: center; width: min(520px, calc(100% - 28px)); margin: 0 0 max(16px, env(safe-area-inset-bottom)); background: var(--paper); border-radius: 28px; padding: 14px 22px 18px; text-align: center; box-shadow: 0 12px 44px #0008; animation: pop .6s cubic-bezier(.2,1.5,.4,1) both; }
 .champion h2 { font-size: clamp(28px, 8vw, 40px); margin: 0 0 10px; color: #a3305a; }
+.champion.golden h2 { color: #a56a00; }
+.champion p { margin: 0 0 14px; }
 .champion .quiet { margin-top: 12px; }
 .certificate { width: min(860px, 100%, calc((100dvh - 210px) * 1.414)); min-width: min(330px, 100%); animation: rise .6s cubic-bezier(.2,1.3,.4,1) both; }
 .certificate > div { aspect-ratio: 2000 / 1414; border-radius: 12px; background: var(--paper); box-shadow: 0 16px 50px #0009; overflow: hidden; }

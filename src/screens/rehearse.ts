@@ -2,10 +2,10 @@ import { rehearse } from '../backend/local'
 import type { Progress } from '../backend/types'
 import { writeJson } from '../lib/storage'
 import { COUNTRIES } from '../countries'
-import { saveJourney } from '../journey'
+import { readJourney, saveJourney } from '../journey'
 import { ACTIVITIES, LESSONS } from '../practicals/catalog'
 import { useApp } from '../store'
-import { LAST, PUZZLES } from '../turtle/shell'
+import { giftId, LAST, PUZZLES } from '../turtle/shell'
 
 /** Trial mode only: replaces everything the child has done. */
 export function become(userId: string, rows: Progress[]) {
@@ -30,9 +30,9 @@ export function nearlyDone(userId: string) {
   become(userId, [...progress.filter((p) => p.practical !== COUNTRIES[2].final), ...finals])
   finishLessons(userId, LESSONS.map((l) => l.id))
 }
-/** As if every puzzle of the turtle and its last secret had been solved and celebrated, so that its shell is gold. */
+/** As if every puzzle of the turtle and its last secret had just been solved. Only its last gift is left. */
 export function gildTurtle(userId: string) {
-  saveJourney(userId, { turtle: true, cells: PUZZLES.map((p) => p.number) })
+  saveJourney(userId, { turtle: true, golden: false, cells: PUZZLES.map((p) => p.number), chests: [...readJourney(userId).chests.filter((c) => !c.startsWith('shell-')), giftId(3), giftId(6)] })
   const { progress } = useApp.getState()
   const rest = progress.filter((p) => p.practical !== LAST && !PUZZLES.some((z) => z.id === p.practical))
   become(userId, [...rest, ...PUZZLES.flatMap((z) => z.parts.map((part) => played(z.id, part.id, 1))), played(LAST, '1', 1)])
