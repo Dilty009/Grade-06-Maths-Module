@@ -1,10 +1,12 @@
 import { count, L } from '../lang'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { StudentUser } from '../backend/types'
 import { readTold, saveCharacter, saveTold, useCharacter } from '../character'
 import { LESSONS } from '../practicals/catalog'
 import { cheer } from '../fx/bus'
-import { GRAND } from '../grand'
+import { standings } from '../countries'
+import { GRAND, grandOf } from '../grand'
+import { readJourney } from '../journey'
 import { play } from '../lib/sound'
 import { useApp } from '../store'
 import { starsOf, treasuresWon } from '../turtle/shell'
@@ -12,6 +14,8 @@ import Hole from '../three/Hole'
 import { fitting, useWorld } from '../three/world'
 import { picturesOf } from '../three/people/pictures'
 import { isOpen, itemsFor, lookOf, nextPrize, PAGES, SLOTS, wear, type Character, type Item, type Slot } from '../wardrobe'
+import { follow, WaysOut, whereLeft } from '../way'
+import { ToTasks } from './GoOn'
 
 const BEHIND = 2.7
 /** Slides a row to the thing that is worn, when the row appears. */
@@ -20,9 +24,14 @@ const toChosen = (row: HTMLDivElement | null) => {
   if (row && chosen) row.scrollLeft = chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2
 }
 
-/** The child dresses their figure. Everything can be tried on; what has been opened with stars is also kept. */
-export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit(): void }) {
-  const progress = useApp((s) => s.progress)
+/** The child dresses their figure. Everything can be tried on; what has been opened with stars is also kept. `onBack` leads to where the child came from, `onPlanets` to the planets. */
+export default function Wardrobe({ user, onBack, onPlanets }: { user: StudentUser; onBack(): void; onPlanets(): void }) {
+  const { progress, openings } = useApp()
+  const ways = useContext(WaysOut)
+  const standing = standings(progress, openings)
+  const stop = whereLeft(standing, grandOf(standing, progress), progress)
+  // Before the first activity the story begins with the planets.
+  const fresh = progress.length === 0 && useWorld.getState().planet === null
   const stars = starsOf(progress)
   const finished = treasuresWon(progress)
   const mine = useCharacter((s) => s.character)!
@@ -71,7 +80,7 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
   return (
     <main className="practical wardrobe">
       <Hole shot="dress">
-        <button className="back over" onClick={onExit}>{L('හරි, යමු', 'OK, let us go')}</button>
+        <button className="back over" onClick={onBack}>Back</button>
         <div
           className="turner" aria-hidden="true"
           onPointerDown={(e) => { grip.current = { x: e.clientX, turn: fitting.turn }; e.currentTarget.setPointerCapture(e.pointerId) }}
@@ -110,13 +119,16 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
             </section>
           )
         })}
-        <p className="message" role="status">
-          {trying?.item.lesson === GRAND ? <span key={trying.item.id}>{L('මේක ගණිත ලෝකයේ ශූරයාගේ ඔටුන්න. මහා අභියෝගය දිනලා පළඳගන්න!', 'This is the crown of the Champion of the World of Maths. Win the grand challenge to wear it!')}</span>
-            : trying?.item.lesson?.startsWith('shell-') ? <span key={trying.item.id}>{trying.item.lesson === 'shell-9' ? L('මේක කැස්බෑවාගේ ලොකු ම තෑග්ග. පිටේ කොටු 9 ම එළිය කරලා, රහස් සංඛ්‍යාව හොයලා දිනාගන්න!', 'This is the greatest gift of the turtle. Light up all 9 cells and find the secret number to win it!') : L(`මේක කැස්බෑවාගේ තෑග්ගක්. පිටේ කොටු ${trying.item.lesson.slice(6)}ක් එළිය කරලා දිනාගන්න!`, `This is a gift of the turtle. Light up ${trying.item.lesson.slice(6)} cells on its shell to win it!`)}</span>
-            : trying?.item.lesson ? <span key={trying.item.id}>{L(<>මේක තියෙන්නේ "{LESSONS.find((l) => l.id === trying.item.lesson)!.title}" දූපතේ නිධන් පෙට්ටියේ. දූපත ඉවර කරලා දිනාගන්න!</>, <>This is in the treasure chest of the island “{LESSONS.find((l) => l.id === trying.item.lesson)!.title}”. Finish the island to win it!</>)}</span>
-            : trying ? <span key={trying.item.id}>{L(<>ලස්සනයි නේද? තව තරු {trying.item.stars! - stars}ක් දිනුවාම {trying.item.name} ඔයාගේ!</>, <>Beautiful, isn't it? Win {count(trying.item.stars! - stars, 'stars')} more and it is yours: {trying.item.name}</>)}</span>
-            : next ? <span>{L(<>ඊළඟ තෑග්ග: {next.name}. තව තරු {next.stars! - stars}යි</>, <>Next gift: {next.name}. {count(next.stars! - stars, 'stars')} to go</>)}</span> : <span>{L('නියමයි! හැම තෑග්ගක් ම දිනලා ඉවරයි!', 'Excellent! You have won all the gifts!')}</span>}
-        </p>
+        <div className="onward">
+          <p className="message" role="status">
+            {trying?.item.lesson === GRAND ? <span key={trying.item.id}>{L('මේක ගණිත ලෝකයේ ශූරයාගේ ඔටුන්න. මහා අභියෝගය දිනලා පළඳගන්න!', 'This is the crown of the Champion of the World of Maths. Win the grand challenge to wear it!')}</span>
+              : trying?.item.lesson?.startsWith('shell-') ? <span key={trying.item.id}>{trying.item.lesson === 'shell-9' ? L('මේක කැස්බෑවාගේ ලොකු ම තෑග්ග. පිටේ කොටු 9 ම එළිය කරලා, රහස් සංඛ්‍යාව හොයලා දිනාගන්න!', 'This is the greatest gift of the turtle. Light up all 9 cells and find the secret number to win it!') : L(`මේක කැස්බෑවාගේ තෑග්ගක්. පිටේ කොටු ${trying.item.lesson.slice(6)}ක් එළිය කරලා දිනාගන්න!`, `This is a gift of the turtle. Light up ${trying.item.lesson.slice(6)} cells on its shell to win it!`)}</span>
+              : trying?.item.lesson ? <span key={trying.item.id}>{L(<>මේක තියෙන්නේ "{LESSONS.find((l) => l.id === trying.item.lesson)!.title}" දූපතේ නිධන් පෙට්ටියේ. දූපත ඉවර කරලා දිනාගන්න!</>, <>This is in the treasure chest of the island “{LESSONS.find((l) => l.id === trying.item.lesson)!.title}”. Finish the island to win it!</>)}</span>
+              : trying ? <span key={trying.item.id}>{L(<>ලස්සනයි නේද? තව තරු {trying.item.stars! - stars}ක් දිනුවාම {trying.item.name} ඔයාගේ!</>, <>Beautiful, isn't it? Win {count(trying.item.stars! - stars, 'stars')} more and it is yours: {trying.item.name}</>)}</span>
+              : next ? <span>{L(<>ඊළඟ තෑග්ග: {next.name}. තව තරු {next.stars! - stars}යි</>, <>Next gift: {next.name}. {count(next.stars! - stars, 'stars')} to go</>)}</span> : <span>{L('නියමයි! හැම තෑග්ගක් ම දිනලා ඉවරයි!', 'Excellent! You have won all the gifts!')}</span>}
+          </p>
+          <ToTasks stop={stop} fresh={fresh} onClick={() => { play('whoosh'); if (fresh) onPlanets(); else follow(stop, standing, readJourney(user.id), ways) }} />
+        </div>
       </section>
     </main>
   )

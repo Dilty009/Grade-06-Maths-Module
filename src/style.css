@@ -544,9 +544,19 @@ details[open] > .step-row .ico { transform: rotate(90deg); }
   /* The panel keeps its size from page to page, with the message always in sight. */
   .practical.wardrobe .panel { display: flex; flex-direction: column; height: min(100dvh - 24px, 620px); padding-bottom: 0; }
   .wardrobe .rack { flex: none; }
-  .wardrobe .message { position: sticky; bottom: 0; margin-top: auto; padding: 8px 0 12px; background: var(--paper); }
+  .wardrobe .onward { --under: 0px; margin-top: auto; }
 }
-.wardrobe .message { min-height: 3.3em; margin-top: 2px; }
+/* On a phone both rows, the message and the button are in sight together. */
+@media (hover: none) and (max-width: 639px) and (min-height: 600px) {
+  .practical.wardrobe .panel { max-height: 66dvh; padding-top: 12px; }
+  .rack button { height: 80px; }
+  .rack img { width: 60px; height: 60px; }
+  .rack .locked img { width: 50px; height: 50px; }
+  .rack h2 { margin-top: 2px; }
+  .rack div { padding: 4px 16px 6px; }
+}
+.wardrobe .onward { padding-top: 6px; box-shadow: none; border-radius: 0; }
+.wardrobe .onward .message { display: grid; align-content: center; min-height: 2.9em; margin: 0 0 6px; font: 600 15px/1.45 'Noto Sans Sinhala', sans-serif; color: var(--deep); }
 .home .top .tongue { min-width: 42px; height: 42px; font: 600 15px/1 'Noto Sans Sinhala', sans-serif; }
 .home .top .dress { position: relative; display: flex; align-items: center; gap: 6px; background: var(--sun); color: var(--ink); }
 .gift { display: flex; align-items: center; gap: 10px; text-align: left; font-size: 15px; line-height: 1.45; margin: 8px 0; padding: 8px 14px; border-radius: 18px; background: #fff3c9; box-shadow: inset 0 0 0 3px var(--sun); animation: pop .6s 1.9s cubic-bezier(.2,1.6,.4,1) both; }

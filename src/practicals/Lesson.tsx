@@ -9,7 +9,7 @@ import GoOn, { ToTreasure } from '../screens/GoOn'
 import { Stars } from '../screens/ui'
 import { forgetSlips, useApp } from '../store'
 import Hole from '../three/Hole'
-import { nextStop, treasureWaits, WaysOut } from '../way'
+import { follow, nextStop, treasureWaits, WaysOut } from '../way'
 import { ACTIVITIES } from './catalog'
 
 export interface Section {
@@ -26,25 +26,18 @@ export interface Section {
 /** Stays in sight below the list of a finished island: first to the treasure, and later to what comes next. */
 function Finished({ lesson }: { lesson: string }) {
   const { user, progress, openings } = useApp()
-  const { toMap, toIsle } = useContext(WaysOut)
+  const ways = useContext(WaysOut)
   if (!user) return null
   const here = countryOf(lesson)
   const standing = standings(progress, openings)
   const stop = nextStop(standing, grandOf(standing, progress), here)
-  const { chests, isles } = readJourney(user.id)
-  const waits = treasureWaits(lesson, progress, chests)
+  const journey = readJourney(user.id)
+  const waits = treasureWaits(lesson, progress, journey.chests)
   if (!waits && !stop) return null
-  const go = () => {
-    if (stop!.kind === 'grand') return toMap(null)
-    if (stop!.kind === 'country') return toMap(stop!.country, stop!.id)
-    // The map shows how an island opens. Once that was seen, the way is short.
-    if (isles.includes(stop!.id)) toIsle(stop!.id, here)
-    else toMap(here, lesson)
-  }
   return (
     <div className="onward">
       <p>✓ {L('ඔයා මේ දූපත ඉවර කළා!', 'You have finished this island!')}</p>
-      {waits ? <ToTreasure onClick={() => toMap(here, lesson)} /> : <GoOn stop={stop!} standing={standing} onClick={go} />}
+      {waits ? <ToTreasure onClick={() => ways.toMap(here, lesson)} /> : <GoOn stop={stop!} standing={standing} onClick={() => follow(stop, standing, journey, ways, lesson)} />}
     </div>
   )
 }

@@ -19,6 +19,11 @@ export default function GoOn({ stop, standing, onClick }: { stop: Stop; standing
   const [words, place] = wordsFor(stop, standing)
   return <button className="main goon" onClick={onClick}><span><strong>{words}</strong>{place && <small>{place}</small>}</span><Arrow /></button>
 }
+/** Out of the fitting room: to the activities where the child left them, or, before the first one, to the planets. */
+export const ToTasks = ({ stop, fresh, onClick }: { stop: Stop | null; fresh: boolean; onClick(): void }) => {
+  const isle = stop?.kind === 'isle' && !fresh ? LESSONS.find((l) => l.id === stop.id)!.title : stop?.kind === 'final' ? L('අවසන් අභියෝගය', 'Final challenge') : null
+  return <button className="main goon" onClick={onClick}><span><strong>{fresh ? L('ගවේෂණය පටන් ගමු', 'Start exploring') : isle ? L('ක්‍රියාකාරකම් වලට යමු', 'To the activities') : L('Map එකට යමු', 'To the map')}</strong>{isle && <small>{isle}</small>}</span><Arrow /></button>
+}
 /** The same button on the way to a treasure. */
 export const ToTreasure = ({ onClick }: { onClick(): void }) => (
   <button className="main goon prize" onClick={onClick}><i aria-hidden="true">🎁</i><span><strong>{L('නිධානය ළඟට යමු', 'Go to the treasure')}</strong></span><Arrow /></button>

@@ -77,6 +77,7 @@ A child never has to guess the next step. `nextStop` in `src/way.ts` works it ou
 - The level that finishes an island, whichever it is, ends with "Island finished!" and one button to the treasure (`Result.tsx`, `treasureWaits`).
 - The list of a finished island keeps a button at its lower edge: to the treasure while the chest is closed, and later to the next stop (`Lesson.tsx`).
 - The map of a country has no such button, at the wish of the owner of the class: the names of the islands and the red one of the final challenge are the way on. After the visit of the turtle the child is back in the same country.
+- The fitting room has a button at its lower edge that leads straight to the activities the child played last, or to the next stop when they are finished (`whereLeft`, `follow`). Before the first activity it leads to the planets. "Back" leads to where the child came from.
 - On the turtle a lit cell leads to the next open puzzle. When the shell is gold, a button opens a list of all nine puzzles and the secret number, to play them again.
 
 In trial mode, "Leave one level" in the "Test:" bar finishes an island but for one short level.

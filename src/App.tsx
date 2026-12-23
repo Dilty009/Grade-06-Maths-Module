@@ -52,17 +52,20 @@ function Screen() {
   /** The country to come back to from the turtle. Null is the map of the world. */
   const [before, setBefore] = useState<number | null>(null)
   const planet = useWorld((s) => s.planet)
-  const [dressing, setDressing] = useState(false)
+  /** In the fitting room, right after the choice of the character or later. */
+  const [dressing, setDressing] = useState<'first' | 'later' | false>(false)
   const [renewing, setRenewing] = useState(backend.arrival === 'recovery')
   const [welcomed, setWelcomed] = useState(false)
   const ways = useMemo((): Ways => ({
     toMap: (country, island) => travel(() => {
-      useWorld.setState(island ? { country, island } : { country })
+      useWorld.setState((s) => ({ country, island: island ?? s.island, planet: s.planet ?? 0 }))
       setPlaying(null)
+      setDressing(false)
     }),
     toIsle: (id, country) => travel(() => {
-      useWorld.setState({ country, island: id })
+      useWorld.setState((s) => ({ country, island: id, planet: s.planet ?? 0 }))
       setPlaying(id)
+      setDressing(false)
     }),
   }), [])
   const teacher = user?.role === 'teacher'
@@ -99,8 +102,15 @@ function Screen() {
   if (!ready || !welcomed) return <main className="login"><Hole shot="login" /></main>
   if (!user) return <Login />
   if (user.role === 'teacher') return renewing ? <NewPassword onDone={() => setRenewing(false)} /> : <TeacherHome />
-  if (!character) return <ChooseCharacter key={user.id} user={user} onDone={() => setDressing(true)} />
-  if (dressing) return <Wardrobe user={user} onExit={() => travel(() => setDressing(false))} />
+  if (!character) return <ChooseCharacter key={user.id} user={user} onDone={() => setDressing('first')} />
+  if (dressing) {
+    const back = () => travel(() => {
+      setDressing(false)
+      // To the choice between girl and boy.
+      if (dressing === 'first') useCharacter.setState({ character: null })
+    })
+    return <WaysOut value={ways}><Wardrobe user={user} onBack={back} onPlanets={() => travel(() => setDressing(false))} /></WaysOut>
+  }
   // The camera flies from the map to the shell of the turtle without clouds.
   if (playing === 'turtle') return <TurtleHome user={user} onExit={() => { useWorld.setState({ country: before }); setPlaying(null) }} />
   if (playing === GRAND) return <GrandFinal onExit={() => travel(() => setPlaying(null))} onWon={() => travel(() => setPlaying('gala'))} />
@@ -111,6 +121,6 @@ function Screen() {
     const Page = PAGES[playing]
     return <WaysOut value={ways}><Page key={playing} title={LESSONS.find((l) => l.id === playing)!.title} onExit={() => travel(() => setPlaying(null))} /></WaysOut>
   }
-  if (planet === null) return <Planets user={user} onCharacter={() => travel(() => setDressing(true))} />
-  return <StudentHome user={user} onOpen={(lesson) => { if (lesson !== GRAND) useWorld.setState({ island: lesson }); travel(() => setPlaying(lesson), lesson !== GRAND) }} onCelebrate={() => travel(() => setPlaying('gala'))} onTurtle={(from) => { setBefore(from); setPlaying('turtle') }} onCharacter={() => travel(() => setDressing(true))} />
+  if (planet === null) return <Planets user={user} onCharacter={() => travel(() => setDressing('later'))} />
+  return <StudentHome user={user} onOpen={(lesson) => { if (lesson !== GRAND) useWorld.setState({ island: lesson }); travel(() => setPlaying(lesson), lesson !== GRAND) }} onCelebrate={() => travel(() => setPlaying('gala'))} onTurtle={(from) => { setBefore(from); setPlaying('turtle') }} onCharacter={() => travel(() => setDressing('later'))} />
 }
