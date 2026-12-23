@@ -234,10 +234,11 @@ function Stage({ spot, dock, tall }: { spot: Place; /** Where the turtle waits, 
     <group position={[spot.x, 0, spot.z]}>
       <group position-z={1} scale={SMALL}><mesh geometry={podium} material={smooth} castShadow receiveShadow /></group>
       <group ref={kid} position={[0, top, 1]}><group ref={tumble} position-y={0.62}><group position-y={-0.62} scale={SMALL}><Figure who={child} act={beCrowned} busy /></group></group></group>
-      <group ref={sir} scale={SMALL} visible={false}><Figure who="teacher" act={sirActs} /></group>
+      <group ref={sir} scale={SMALL} visible={false}><Figure who="teacher-gala" act={sirActs} /></group>
       <mesh ref={loose} geometry={crown} material={metal} scale={SMALL} visible={false} castShadow />
       <group ref={friends}>
-        {([[-1.02, 1.25, 0, 0.35], [-1.62, 0.55, 1, 0.5], [1.72, 0.5, 2, -0.5]] as const).map(([x, z, kind, turn]) => <mesh key={kind} geometry={animals[kind]} material={smooth} position={[x * side, 0, z]} rotation-y={turn * side} scale={0.95} castShadow />)}
+        {/* On the side of the teacher the frog keeps clear of his feet. */}
+        {([[side < 0 ? -1.68 : -1.02, side < 0 ? 1.4 : 1.25, 0, 0.35], [-1.62, 0.55, 1, 0.5], [1.72, 0.5, 2, -0.5]] as const).map(([x, z, kind, turn]) => <mesh key={kind} geometry={animals[kind]} material={smooth} position={[x * side, 0, z]} rotation-y={turn * side} scale={0.95} castShadow />)}
       </group>
       <NameStars name={name} width={wide} height={1.7} position={[0, NAME_Y, -2.6]} come={() => (still ? 1 : THREE.MathUtils.clamp((gala.time - ACTS.name) / (ACTS.written - ACTS.name), 0, 1))} />
     </group>
@@ -346,13 +347,15 @@ export default function Gala({ places, palace, tall }: { places: Place[]; palace
       const { x } = palace, z = palace.z + 1
       const close = still ? 0 : smoothly(ACTS.teacher + 1, ACTS.lift, now) * (1 - smoothly(ACTS.crowned + 1.3, ACTS.crowned + 2.6, now))
       const far = Math.max(9.2, (tall ? 1.75 : 2.6) / (TAN * aspect))
-      const near = Math.max(4, 1.15 / (TAN * aspect))
+      const near = Math.max(4, 1.32 / (TAN * aspect))
+      // On a narrow screen a little to the side, so that the teacher is not cut off.
+      const aside = aspect < 1 ? 0.3 * close : 0
       const d = THREE.MathUtils.lerp(far, near, close)
       const height = 1.1
       const upper = Math.atan((NAME_Y + 1.05 - height) / (far + 3.6)), lower = Math.atan((height + 0.35) / far)
       const wide = height + Math.tan((upper - lower) / 2) * far
-      gala.eye.set(x + close * 0.5, height + close * 0.45, z + d)
-      gala.look.set(x + close * 0.12, THREE.MathUtils.lerp(wide, 1.15, close), z)
+      gala.eye.set(x + close * 0.5 + aside, height + close * 0.45, z + d)
+      gala.look.set(x + close * 0.12 + aside, THREE.MathUtils.lerp(wide, 1.15, close), z)
       gala.pace = 2.6
       gala.fire = now < ACTS.crowned ? 0 : now < ACTS.end + 2 ? 0.34 : 1.7
     }

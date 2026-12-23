@@ -47,6 +47,10 @@ Each term of the school year is a planet, and the first screen after the login (
 
 After the first crowning the celebration leads to space. A spaceship fetches the child from the first planet and flies to the second (`flight`: `board`, `fly`, `arrive`; the places, camera shots and times are in `three/planets.ts`, the rest in `three/Space.tsx`). This is seen once (`flown` in the journey on the device), also by children who were crowned before it existed. From then on the ship waits there with the child on board. In trial mode the "Test:" bar in space shows it.
 
+### The teacher
+
+`three/people/teacher.ts` makes the teacher of the class, after photos that are not in this repository. He wears a red suit wherever he gives a medal (`teacher`), and a suit sewn with golden and red beads when he crowns the child (`teacher-gala`). The beads are in `beads.ts`: one draw for each arm, leg and the body, and their sparkle is worked out on the graphics chip.
+
 The login is in space too (`three/Arrival.tsx`): the spaceship brings a girl and a boy from class 5 to class 6. At first only the small planet of class 5 is there. It is lost in the distance while the ship flies far out, the three planets come up one after the other (`risen`, then `BEHIND`), and the ship returns through a golden ring with the name of class 6. It sets off when the login appears (`arriving`). The way and the times are `ARRIVAL_WAY` and `ARRIVAL` in `three/planets.ts`. On the first login the child chooses the girl or the boy in the ship. After the login the camera draws back without clouds, the planets glide to their own places, and the ship flies on to the first planet.
 
 ### Adding the next term

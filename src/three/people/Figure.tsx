@@ -4,7 +4,8 @@ import * as THREE from 'three'
 import type { Character } from '../../wardrobe'
 import { still } from '../../lib/motion'
 import { smooth } from '../sculpt'
-import { bodyOf, eyeShape, laughShape, smileShape } from './bodies'
+import { beadStuff, glintStuff, shine } from './beads'
+import { bodyOf, eyeShape, laughShape, smileShape, type Teacher } from './bodies'
 
 /** How a figure is standing. Angles are in radians and arms hang down at 0. Index 0 is the figure's left, on the viewer's right. */
 export interface Pose {
@@ -34,7 +35,7 @@ export const standing = (): Pose => ({
 export const HOLDING = { out: 0.62, forward: 0.1, elbow: -1.62 }
 
 interface Props {
-  who: Character | 'teacher'
+  who: Character | Teacher
   /** Changes the standing pose for this frame. */
   act(pose: Pose, time: number, delta: number): void
   /** Things that move with the body, such as a medal. */
@@ -60,12 +61,16 @@ export default function Figure({ who, act, children, busy, ...props }: Props) {
   const eyes = useRef<(THREE.Mesh | null)[]>([])
   const swing = useMemo(() => ({ at: 0, speed: 0, height: 0 }), [])
 
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock, size, viewport }, delta) => {
     const g = root.current
     const h = head.current
     if (!g || !h) return
     const step = Math.min(delta, 0.05)
     const t = still ? 1 : clock.elapsedTime
+    if (body.beads) {
+      shine.time.value = t
+      shine.high.value = size.height * viewport.dpr
+    }
     const pose = standing()
     pose.squash = 1 + Math.sin(t * 2.1) * 0.01
     pose.headTilt = Math.sin(t * 0.8) * 0.04
@@ -109,15 +114,20 @@ export default function Figure({ who, act, children, busy, ...props }: Props) {
     <group {...props}>
       <group ref={root}>
         <mesh geometry={body.torso} material={smooth} castShadow />
+        {body.beads && <mesh geometry={body.beads.torso} material={beadStuff} />}
+        {body.beads && <points geometry={body.beads.glints} material={glintStuff} />}
         {[1, -1].map((side, i) => (
           <group key={side}>
             <group ref={(g) => { legs.current[i] = g }} position={[side * body.hip.x, body.hip.y, 0]}>
               <mesh geometry={body.leg} material={smooth} castShadow />
+              {body.beads && <mesh geometry={body.beads.leg} material={beadStuff} />}
             </group>
             <group ref={(g) => { arms.current[i] = g }} position={[side * body.shoulder.x, body.shoulder.y, 0]} rotation-order="ZXY">
               <mesh geometry={body.upperArm} material={smooth} castShadow />
+              {body.beads && <mesh geometry={body.beads.upperArm} material={beadStuff} />}
               <group ref={(g) => { elbows.current[i] = g }} position-y={-body.arm}>
                 <mesh geometry={body.lowerArm} material={smooth} castShadow />
+                {body.beads && <mesh geometry={body.beads.lowerArm} material={beadStuff} />}
                 {i === 0 && body.hold && !busy && <mesh geometry={body.hold} material={smooth} rotation-y={HOLDING.out + 0.08} castShadow />}
                 {i === 1 && body.wrist && <mesh geometry={body.wrist} material={smooth} />}
               </group>
