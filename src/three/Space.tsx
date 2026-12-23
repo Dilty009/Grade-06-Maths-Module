@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { useCharacter } from '../character'
@@ -9,10 +9,11 @@ import { play } from '../lib/sound'
 import { LESSONS } from '../practicals/catalog'
 import { cloud } from './Air'
 import { Padlock } from './CountryMark'
-import { marks } from './Crest'
 import { stick } from './Islands'
 import Child from './people/Child'
-import { dock, FLIGHT, globes, LEAN, top, type Globe } from './planets'
+import Arrival from './Arrival'
+import { BEHIND, dock, FLIGHT, globes, LEAN, top, type Globe } from './planets'
+import { Glass, lamp, saucer, bright } from './saucer'
 import { bush, dice, islandParts, LANDS, palmParts, TOYS, TREES } from './scenery'
 import { ball, bead, cone, faceted, pebble, rod, sculpt, smooth, type Part } from './sculpt'
 import { sparkle } from './Sparkles'
@@ -194,8 +195,11 @@ const darkFragment = /* glsl */ `
 const SPIN = [0.07, -0.06, 0.055]
 const AIR = ['#6fd6ff', '#8dff9a', '#ff7a3c']
 
-function Planet({ index, globe, open }: { index: number; globe: Globe; open: boolean }) {
+function Planet({ index, globe, open }: { index: number; /** Its own place, among the others. */ globe: Globe; open: boolean }) {
   const age = useRef(0)
+  const all = useWorld((s) => s.shot === 'space')
+  /** Where it is now, on its way from behind the login to its own place. */
+  const now = useRef<Globe>(null)
   const spinning = useRef<THREE.Group>(null)
   const embers = useRef<THREE.Group>(null)
   const mist = useRef<THREE.Group>(null)
@@ -224,13 +228,17 @@ function Planet({ index, globe, open }: { index: number; globe: Globe; open: boo
   useFrame(({ clock }, delta) => {
     const t = still ? 0 : clock.elapsedTime
     materials.uniforms.time.value = t
+    const goal = all ? globe : BEHIND[index], n = now.current ??= { ...goal }, step = still ? 1 : 1 - Math.exp(-2.1 * Math.min(delta, 0.05))
+    for (const key of ['x', 'y', 'z', 'r'] as const) n[key] += (goal[key] - n[key]) * step
     // The islands with the lessons face the child at the start.
     age.current += still ? 0 : Math.min(delta, 0.05)
     if (spinning.current) spinning.current.rotation.y = age.current * SPIN[index] - (index ? 0 : 0.12)
     if (mist.current) mist.current.rotation.y += still ? 0 : Math.min(delta, 0.05) * (open ? 0.1 : 0.16)
     if (whole.current) {
-      whole.current.position.y = globe.y + Math.sin(t * 0.7 + index * 2) * 0.07 * (index ? 1 : 0)
-      whole.current.position.x = globe.x + (shaking && !still ? Math.sin(t * 42) * 0.06 : 0)
+      whole.current.position.z = n.z
+      whole.current.scale.setScalar(n.r / globe.r)
+      whole.current.position.y = n.y + Math.sin(t * 0.7 + index * 2) * 0.07 * (index ? 1 : 0)
+      whole.current.position.x = n.x + (shaking && !still ? Math.sin(t * 42) * 0.06 : 0)
     }
     embers.current?.children.forEach((e, i) => {
       const life = (t * 0.32 + i * 0.137) % 1, d = VENTS[i % VENTS.length]
@@ -239,7 +247,7 @@ function Planet({ index, globe, open }: { index: number; globe: Globe; open: boo
       e.scale.setScalar(0.03 * (1 - life))
     })
     const label = labels.get(`planet-${index}`)
-    if (label) stick(label, spot.set(globe.x, globe.y - globe.r * 0.6, globe.z + globe.r * 0.8), camera, size)
+    if (label) stick(label, spot.set(n.x, n.y - n.r * 0.6, n.z + n.r * 0.8), camera, size)
   })
   const press = () => labels.get(`planet-${index}`)?.querySelector('button')?.click()
   return (
@@ -264,21 +272,11 @@ function Planet({ index, globe, open }: { index: number; globe: Globe; open: boo
         </group>
         <mesh material={materials.air} scale={1.17} raycast={() => null}><sphereGeometry args={[1, 48, 32]} /></mesh>
       </group>
-      <Padlock at={[0, globe.r * 0.18, globe.r * 1.45]} scale={globe.r * 0.36} open={open} shaking={shaking} seen onClick={press} />
+      <Padlock at={[0, globe.r * 0.18, globe.r * 1.45]} scale={globe.r * 0.36} open={open} shaking={shaking} seen={all} onClick={press} />
     </group>
   )
 }
 
-const PLATE = new THREE.CylinderGeometry(1, 1, 1, 32)
-const saucer = sculpt([
-  { shape: ball, colour: '#0f6c74', size: [1.25, 0.3, 1.25] }, { shape: ball, colour: '#0d5c63', at: [0, -0.14, 0], size: [0.8, 0.28, 0.8] },
-  { shape: new THREE.TorusGeometry(1.2, 0.09, 10, 48), colour: '#ffc12e', turn: [Math.PI / 2, 0, 0] }, { shape: new THREE.TorusGeometry(0.66, 0.07, 10, 40), colour: '#ffc12e', at: [0, 0.24, 0], turn: [Math.PI / 2, 0, 0] },
-  // The mark of the class, on a plate in front of the ring.
-  { shape: PLATE, colour: '#ffc12e', at: [0, -0.02, 1.31], turn: [Math.PI / 2, 0, 0], size: [0.45, 0.05, 0.45] }, { shape: PLATE, colour: '#fffaf0', at: [0, -0.02, 1.34], turn: [Math.PI / 2, 0, 0], size: [0.38, 0.05, 0.38] },
-  ...marks('#0d5c63', 0.5, [0, -0.02, 0]).slice(0, 1).map((m): Part => ({ ...m, at: [0, -0.02, 1.37] })),
-])
-const lamp = sculpt(Array.from({ length: 10 }, (_, i): Part => ({ shape: ball, colour: ['#ff5a4f', '#ffe27a', '#5de08a'][i % 3], at: [Math.sin((i + 0.5) * 0.628) * 1.02, 0.13, Math.cos((i + 0.5) * 0.628) * 1.02], size: 0.085 })))
-const bright = new THREE.MeshBasicMaterial({ vertexColors: true })
 const SMALL = 0.46
 
 /** The spaceship of the class. It fetches the child who has won a planet and flies to the next one. */
@@ -344,9 +342,7 @@ function Ship({ all }: { all: Globe[] }) {
         <mesh ref={lamps} geometry={lamp} material={bright} />
         <mesh ref={jet} position={[0, -0.46, 0]}><sphereGeometry args={[0.3, 16, 10]} /><meshBasicMaterial color="#7be3ff" transparent opacity={0.7} /></mesh>
         <group ref={pilot}>{character && <Child character={character} waving glad={step === 'arrive' && flight} position={[0, 0.1, 0]} scale={SMALL} />}</group>
-        <mesh position={[0, 0.24, 0]} scale={[0.66, 1.02, 0.66]} renderOrder={2}>
-          <sphereGeometry args={[1, 36, 18, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshBasicMaterial color="#bdf0ff" transparent opacity={0.2} depthWrite={false} />
-        </mesh>
+        <Glass radius={0.66} />
       </group>
       <group ref={walker} visible={false}>{character && <Child character={character} waving scale={SMALL} />}</group>
     </>
@@ -359,6 +355,11 @@ export default function Space() {
   const all = globes(tall)
   const open = useWorld((s) => s.planets)
   const character = useCharacter((s) => s.character)
+  const docked = useWorld((s) => s.docked)
+  const alone = useWorld((s) => s.shot === 'space')
+  // The two children of the login, until their ship has flown on.
+  const [guests, setGuests] = useState(!alone)
+  useEffect(() => { if (!alone) setGuests(true) }, [alone])
   const aboard = useWorld((s) => !!s.flight || s.docked !== null)
   const stand = useMemo(() => top(all[0], 0.34), [all])
   const dome = useRef<THREE.Mesh>(null)
@@ -374,8 +375,9 @@ export default function Space() {
       <hemisphereLight args={['#ffffff', '#7d86c9', 1.9]} />
       <directionalLight color="#fff1d6" position={[-9, 12, 11]} intensity={2.1} />
       {all.map((g, i) => <Planet key={i} index={i} globe={g} open={open[i] ?? false} />)}
-      {character && !aboard && <Child character={character} waving position={stand.toArray()} scale={SMALL} />}
-      {aboard && <Ship all={all} />}
+      {character && !aboard && !guests && alone && <Child character={character} waving position={stand.toArray()} scale={SMALL} />}
+      {guests && <Arrival home={docked === null ? stand : dock(all[docked])} stays={docked !== null} onGone={() => setGuests(false)} />}
+      {aboard && alone && !guests && <Ship all={all} />}
     </>
   )
 }

@@ -1,11 +1,12 @@
 import { changeMedium, L, medium } from '../lang'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { backend } from '../backend'
 import { TRIAL_LOGIN } from '../backend/local'
 import { Logo } from '../brand/Logo'
 import { BackendError, type User } from '../backend/types'
 import { useApp } from '../store'
 import Hole from '../three/Hole'
+import { useWorld } from '../three/world'
 import TeacherLogin from './TeacherLogin'
 
 const MESSAGES: Record<BackendError['code'], string> = {
@@ -29,6 +30,12 @@ export default function Login() {
   const [who, setWho] = useState<'student' | 'teacher'>(expired || history.state?.who === 'teacher' ? 'teacher' : 'student')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
+  // The spaceship sets off when the welcome has gone.
+  useEffect(() => {
+    useWorld.setState({ arriving: true })
+    return () => useWorld.setState({ arriving: false })
+  }, [])
 
   // Changing the medium loads the page again, and should not lose the choice between child and teacher.
   const choose = (to: typeof who) => {

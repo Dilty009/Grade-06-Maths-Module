@@ -60,15 +60,9 @@ function onMap(all: Place[], turtle: Place, palace: Place, shot: Shot, country: 
     return { focus: middle, from: v(0.1, 0.72, 1), keep: ends, fill: 0.9 }
   }
   const places = shot === 'map' && country !== null ? all.filter((p) => p.country === country) : all
-  const { x, z } = all[0]
-  if (shot === 'choose') {
-    return { focus: v(x + 0.1, 0.72, z + 1), from: v(0, 0.16, 1), keep: [v(x - 1, 0, z + 1), v(x + 1.2, 0, z + 1), v(x, 1.75, z + 1), v(x, -0.1, z + 1.2)], fill: 0.95 }
-  }
   if (shot === 'dress') {
+    const { x, z } = all[0]
     return { focus: v(x + 0.1, 0.78, z + 1), from: v(0, 0.13, 1), keep: [v(x - 0.65, 0, z + 1), v(x + 0.85, 0, z + 1), v(x + 0.1, 1.98, z + 1), v(x + 0.1, -0.08, z + 1.2)], fill: 0.95 }
-  }
-  if (shot === 'login') {
-    return { focus: v(x, 1.6, z), from: v(0.12, 0.14, 1), keep: [v(x - 2.3, 0, z), v(x + 2.3, 0, z), v(x, 3.95, z - 1.5), v(x, -0.6, z + 2)], fill: 0.97 }
   }
   // Space below for the name buttons, which look bigger from far away.
   const room = shot === 'world' ? 6 : 2.6
@@ -127,12 +121,13 @@ export default function Rig({ places, turtle, palace }: { places: Place[]; turtl
     const n = now.current
     const leaving = voyage && (voyage.step === 'gate' || voyage.step === 'light' || voyage.step === 'shore') ? voyage : undefined
     const table = shot === 'lesson' || shot === 'play'
-    const scene = shot === 'space' ? 'space' : table ? 'table' : 'map'
+    const away = shot === 'space' || shot === 'login' || shot === 'choose' ? shot : null
+    const scene = away ? 'space' : table ? 'table' : 'map'
     const tall = size.width < size.height * 1.05
     const aspect = view.width / view.height
     const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}${chest?.isle}${hop?.to}${hop?.step === 'build' || hop?.step === 'walk'}${leaving?.step}${landing}${flight?.step}${tall}`
     if (key !== n.key) {
-      const framing = shot === 'space' ? spaceShot(tall, landing, flight) : table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, turtle, palace, shot, country, chest?.isle, hop, leaving)
+      const framing = away ? spaceShot(away, tall, landing, flight) : table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, turtle, palace, shot, country, chest?.isle, hop, leaving)
       n.key = key
       n.focus.copy(framing.focus)
       n.goal.copy(framing.focus).addScaledVector(framing.from.clone().normalize(), standAt(framing, aspect))

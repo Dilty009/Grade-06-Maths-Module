@@ -20,6 +20,8 @@ interface WorldState {
   dusk: number | null
   /** The character that is being tried on, on the screen where the child chooses one. */
   chosen: Character['body'] | null
+  /** The login is on the screen, and the spaceship with both children sets off. Before that it waits. */
+  arriving: boolean
   /** Clothes that are being tried on. */
   trying: Character | null
   /** The camera is falling towards an island, behind the closing clouds. */
@@ -73,7 +75,7 @@ interface WorldState {
 /** The map before a child has logged in. */
 export const ATLAS = { island: LESSONS[0].id, champion: false, visiting: false, planet: null as number | null, planets: [true, false, false], landing: null, knocked: null, flight: null, docked: null, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null, gates: [] as number[], call: null, lit: null as string[] | null, bridge: 'no' as Growth, palace: 'no' as Growth, shell: { lit: [] as number[], open: [] as number[], chosen: null, gift: false, plain: false } }
 
-export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, trying: null, diving: false, ...ATLAS }))
+export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, arriving: false, trying: null, diving: false, ...ATLAS }))
 
 /** On the map of the world, the champion stands before the palace, and so does a child who visits it. Inside a country the child is on an island as usual. */
 export const onCarpet = (s: WorldState) => (s.champion || s.visiting) && s.country === null && s.palace === 'yes' && (s.shot === 'world' || s.shot === 'shell' || s.shot === 'palace')

@@ -44,19 +44,19 @@ export default function Planets({ user, onCharacter }: { user: StudentUser; onCh
   }, [open, user.id, flight])
   useEffect(() => {
     if (due === null || useWorld.getState().flight) return
-    // Time for the clouds to part after the celebration.
-    after(1.4, () => {
+    // Time for the clouds to part after the celebration, or for the ship of the login to go.
+    after(2.2, () => {
       setNote('')
       useWorld.setState({ flight: { to: due, step: 'board' } })
       play('horn')
     })
-    after(1.4 + FLIGHT.board, () => {
+    after(2.2 + FLIGHT.board, () => {
       useWorld.setState({ flight: { to: due, step: 'fly' } })
       play('rocket')
       ascend()
       feel('unlock')
     })
-    after(1.4 + FLIGHT.board + FLIGHT.fly, () => {
+    after(2.2 + FLIGHT.board + FLIGHT.fly, () => {
       saveJourney(user.id, { flown: [...readJourney(user.id).flown, due + 1] })
       useWorld.setState({ flight: { to: due, step: 'arrive' } })
       play('done')

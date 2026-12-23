@@ -35,7 +35,7 @@ Before merging the countries to `main`, apply `supabase/migrations/2026122400000
 
 ## The brand
 
-- `src/brand/paths.ts` holds the logo as lines, traced from its owner's picture files (1000 and 3000 pixels wide). Do not change its shapes; use it in black or white. `Logo.tsx` draws it on a page, `src/three/Crest.tsx` as the great coin on the first screen and on the balloon over the map.
+- `src/brand/paths.ts` holds the logo as lines, traced from its owner's picture files (1000 and 3000 pixels wide). Do not change its shapes; use it in black or white. `Logo.tsx` draws it on a page, `src/three/Crest.tsx` as a solid, for the balloon over the map, the boat and the spaceship.
 - The app icon (`public/icon-*.png`, `apple-touch-icon.png`) is a picture made from the 3D pieces of the app: the balloon with the logo over the islands, and the two children. `icon-maskable-512.png` has more room around it, because Android cuts the icon to a circle. `icon.svg`, for the browser tab, is the mark alone.
 - The welcome is written in `index.html`, so that it also covers the time in which the app loads. `src/brand/welcome.ts` ends it: the child presses the button, a voice (`welcome-si.mp3`, `welcome-en.mp3`) speaks the line, and the clouds open. Another touch skips the voice. This happens once each time the app is opened. The Sinhala recording was made by the owner of the class with an AI voice, and has music added; its last 1.3 seconds ring on while the clouds close. The English one is Microsoft's `en-US-AndrewNeural`.
 - The pictures in `public/` for the home screen show the same mark. Phones keep the old picture until the app is added to the home screen again.
@@ -46,6 +46,8 @@ Before merging the countries to `main`, apply `supabase/migrations/2026122400000
 Each term of the school year is a planet, and the first screen after the login (`screens/Planets.tsx`) shows all three among the stars: water with the islands of the map, a jungle, and fire. `src/worlds.ts` says which ones a child can land on. A press on an open planet lets the camera fall towards it (`landing`), the clouds close, and it sinks down to the map from high above. A button on the map of the world leads back to space. In the state of the 3D world (`three/world.ts`) `planet` is null in space.
 
 After the first crowning the celebration leads to space. A spaceship fetches the child from the first planet and flies to the second (`flight`: `board`, `fly`, `arrive`; the places, camera shots and times are in `three/planets.ts`, the rest in `three/Space.tsx`). This is seen once (`flown` in the journey on the device), also by children who were crowned before it existed. From then on the ship waits there with the child on board. In trial mode the "Test:" bar in space shows it.
+
+The login is in space too (`three/Arrival.tsx`): the spaceship brings a girl and a boy from a small planet with a 5 round behind a golden ring with a 6 and through it, from class 5 to class 6, while the three planets stand behind (`BEHIND`). It sets off when the login appears (`arriving`). The way and the times are `ARRIVAL_WAY` and `ARRIVAL` in `three/planets.ts`. On the first login the child chooses the girl or the boy in the ship. After the login the camera draws back without clouds, the planets glide to their own places, and the ship flies on to the first planet.
 
 ### Adding the next term
 

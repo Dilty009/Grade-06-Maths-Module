@@ -57,7 +57,7 @@ function Everything() {
     const centre: [number, number] = [middle('x'), middle('z')]
     return { centre, reach: Math.max(...lit.map((p) => Math.hypot(p.x - centre[0], p.z - centre[1]))) + 4 }
   }, [table, shot, places, turtle, palace, country])
-  if (shot === 'space') return <><Rig places={places} turtle={turtle} palace={palace} /><Space /><Sparkles /></>
+  if (shot === 'space' || shot === 'login' || shot === 'choose') return <><Rig places={places} turtle={turtle} palace={palace} /><Space /><Sparkles /></>
   return (
     <>
       {shot === 'gala' && <Gala places={places} palace={palace} tall={tall} />}
@@ -65,7 +65,7 @@ function Everything() {
       <Rig places={places} turtle={turtle} palace={palace} />
       <Sky wide={!table} {...light} />
       <Sea shores={shores} />
-      {table ? <Table /> : <><Islands places={places} />{shot !== 'login' && <Turtle home={turtle} places={places} tall={tall} />}{shot !== 'login' && bridge && <Palace places={places} spot={palace} />}</>}
+      {table ? <Table /> : <><Islands places={places} /><Turtle home={turtle} places={places} tall={tall} />{bridge && <Palace places={places} spot={palace} />}</>}
       {table && <Suspense fallback={null}>{content}</Suspense>}
       <Sparkles />
     </>

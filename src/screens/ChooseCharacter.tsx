@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { StudentUser } from '../backend/types'
 import { saveCharacter, type Character } from '../character'
 import { cheer } from '../fx/bus'
+import { travel } from '../fx/travel'
 import { play } from '../lib/sound'
 import Hole from '../three/Hole'
 import { useWorld } from '../three/world'
@@ -27,10 +28,10 @@ export default function ChooseCharacter({ user, onDone }: { user: StudentUser; o
     cheer(1)
     // Time to see the character jump for joy. Another tap in that time changes the choice.
     clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => {
+    timer.current = window.setTimeout(() => travel(() => {
       onDone()
       saveCharacter(user.id, { body })
-    }, 1500)
+    }), 1500)
   }
   return (
     <main className="login">

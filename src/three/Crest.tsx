@@ -4,12 +4,10 @@ import * as THREE from 'three'
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 import { MARK, MARK_BOX } from '../brand/paths'
 import { still } from '../lib/motion'
-import { play } from '../lib/sound'
 import { paint } from './paint'
 import { ball, box, rod, sculpt, smooth, type Part } from './sculpt'
-import { sparkle } from './Sparkles'
 
-const TEAL = '#0d5c63', GOLD = '#ffc12e'
+const GOLD = '#ffc12e'
 const [WIDTH, HEIGHT] = MARK_BOX
 
 /** The mark of the class as a solid, one unit high, with its middle at zero. It is the same from the front and the back. */
@@ -22,34 +20,6 @@ const shape = (() => {
 export const marks = (colour: string, size: number, [x, y, z]: [number, number, number]): Part[] => [
   { shape, colour, at: [x, y, z], turn: [Math.PI, 0, 0], size }, { shape, colour, at: [x, y, -z], turn: [0, 0, Math.PI], size },
 ]
-
-const disc = new THREE.CylinderGeometry(1, 1, 1, 56)
-const coin = sculpt([
-  { shape: disc, colour: TEAL, turn: [Math.PI / 2, 0, 0], size: [1.2, 0.16, 1.2] },
-  { shape: new THREE.TorusGeometry(1.22, 0.12, 12, 64), colour: GOLD },
-])
-const relief = sculpt(marks('#ffffff', 1.72, [0, 0, 0.09]))
-// It stays white in the shade as well.
-const white = new THREE.MeshLambertMaterial({ emissive: '#ffffff', emissiveIntensity: 0.3 })
-
-/** A great coin with the mark of the class. It flies in, spins and lands behind the children on the first screen. */
-export default function Crest({ position: [x, y, z], scale }: { position: [number, number, number]; scale: number }) {
-  const group = useRef<THREE.Mesh>(null)
-  const time = useRef(0)
-  useFrame((_, delta) => {
-    const before = time.current
-    const t = time.current = before + Math.min(delta, 0.05)
-    const g = group.current
-    if (!g) return
-    const p = still ? 1 : Math.min(1, t / 1.5)
-    const away = (1 - p) ** 3
-    g.position.set(x, y + away * 5 + (still ? 0 : Math.sin(t * 1.1) * 0.05), z)
-    g.rotation.set(0, away * Math.PI * 6 + (still ? 0 : Math.sin(t * 0.7) * 0.28 * p), 0)
-    g.scale.setScalar(scale * (0.4 + p * 0.6))
-    if (before < 1.1 && t >= 1.1) for (const [colour, speed] of [['#ffd447', 4], ['#ffffff', 3]] as const) sparkle(new THREE.Vector3(x, y, z + 0.3), colour, 26, speed)
-  })
-  return <mesh geometry={coin} material={smooth} castShadow ref={group} onClick={() => { time.current = 0; play('found') }}><mesh geometry={relief} material={white} /></mesh>
-}
 
 const basket = sculpt([
   { shape: box, colour: '#b9773a', at: [0, -1.72, 0], size: [0.46, 0.34, 0.46] }, { shape: box, colour: '#8a5427', at: [0, -1.54, 0], size: [0.54, 0.08, 0.54] },

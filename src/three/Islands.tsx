@@ -3,11 +3,11 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../lib/motion'
 import { useCharacter } from '../character'
-import { BOY, GIRL, type Character } from '../wardrobe'
+import type { Character } from '../wardrobe'
 import { COUNTRIES } from '../countries'
 import { cloud } from './Air'
 import Chest from './Chest'
-import Crest, { Balloon, marks } from './Crest'
+import { Balloon, marks } from './Crest'
 import CountryMark, { IsleLock } from './CountryMark'
 import Child from './people/Child'
 import Crossing, { Bridge } from './Crossing'
@@ -28,7 +28,7 @@ function Island({ place, index }: { place: Place; index: number }) {
   const camera = useThree((s) => s.camera)
   const size = useThree((s) => s.size)
   const open = useWorld((s) => s.open[place.country] && s.isles.includes(place.id))
-  // The login and the choice of a character are always at the first island. At sea the child is on the boat.
+  // The child is dressed at the first island. At sea the child is on the boat.
   const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' || s.shot === 'shell' || s.shot === 'palace' ? s.island === place.id && !onCarpet(s) && !s.voyage?.through && s.voyage?.step !== 'sail' && s.hop?.step !== 'walk' : s.shot !== 'gala' && index === 0))
   const { level, chunky, round } = useLamps(useWorld((s) => s.lit && s.lit.includes(place.id)))
   const spot = useMemo(() => new THREE.Vector3(), [])
@@ -147,20 +147,13 @@ function Fitting({ character }: { character: Character }) {
   return <group ref={group} position={[0.1, 0, 1.05]}><Child character={character} glad={fitting.changes && character} scale={0.74} /></group>
 }
 
-/** The child's own character, or both of them before one is chosen. */
+/** The child's own character. */
 function Children({ at }: { at: [number, number, number] }) {
   const shot = useWorld((s) => s.shot)
-  const chosen = useWorld((s) => s.chosen)
   const trying = useWorld((s) => s.trying)
   const character = useCharacter((s) => s.character)
   if (shot === 'dress' && character) return <Fitting character={trying ?? character} />
-  if ((shot === 'map' || shot === 'world' || shot === 'shell' || shot === 'palace') && character) return <Child key={character.body} character={character} waving position={at} scale={0.74} />
-  return (
-    <>
-      <Child character={GIRL} waving glad={chosen === 'girl'} position={[-0.42, 0, 1.05]} scale={0.74} rotation={[0, 0.12, 0]} />
-      <Child character={BOY} waving glad={chosen === 'boy'} position={[0.62, 0, 1.05]} scale={0.74} rotation={[0, -0.12, 0]} />
-    </>
-  )
+  return character && <Child key={character.body} character={character} waving position={at} scale={0.74} />
 }
 
 export const hull = sculpt([
@@ -215,7 +208,6 @@ export default function Islands({ places }: { places: Place[] }) {
   const shot = useWorld((s) => s.shot)
   // The balloon stays out of the way of the boat.
   const travelling = useWorld((s) => s.voyage !== null)
-  const [first] = places
   const sailing = useWorld((s) => !!s.voyage && (s.voyage.through || s.voyage.step === 'sail'))
   useFrame(({ clock }) => {
     clouds.current?.children.forEach((c, i) => {
@@ -228,7 +220,6 @@ export default function Islands({ places }: { places: Place[] }) {
       {places.map((place, i) => <Island key={place.id} place={place} index={i} />)}
       {COUNTRIES.map((c, i) => <CountryMark key={c.id} index={i} places={places} />)}
       {places.map((to, i) => places[i - 1]?.country === to.country && <Link key={to.id} from={places[i - 1]} to={to} />)}
-      {shot === 'login' && <Crest position={[first.x, 2.5, first.z - 1.5]} scale={1} />}
       {shot === 'world' && !travelling && <Balloon position={tall ? [7.2, 2.4, -41.5] : [-15, 3, -8.5]} scale={1.9} />}
       <Boat centre={[0, depth - 7]} />
       {places.map((place) => <IsleLock key={place.id} place={place} />)}
