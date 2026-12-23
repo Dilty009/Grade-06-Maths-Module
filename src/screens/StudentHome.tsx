@@ -181,8 +181,6 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
     const activities = ACTIVITIES.filter((a) => a.lesson === lesson)
     return progress.filter((p) => activities.some((a) => a.id === p.practical)).reduce((sum, p) => sum + p.stars, 0)
   }
-  /** One and the same line from the last island until the challenge is won, whatever else happens on the map. */
-  const invited = !!here?.ready && !here.won
   const every = standing.every((s) => s.won)
   const shakes = canVibrate()
   const hush = () => {
@@ -190,10 +188,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
     setQuiet(!quiet)
     play('place')
     // On a computer the picture on the button says it all.
-    if (!shakes) return
-    const told = quiet ? L('Sound සහ vibration on', 'Sound and vibration are on') : L('Sound සහ vibration off', 'Sound and vibration are off')
-    setNote(told)
-    timers.current.push(window.setTimeout(() => setNote((now) => (now === told ? '' : now)), 2500))
+    if (shakes) setNote(quiet ? L('Sound සහ vibration on', 'Sound and vibration are on') : L('Sound සහ vibration off', 'Sound and vibration are off'))
   }
   const heard = shakes ? L('Sound සහ vibration', 'the sound and vibration') : L('Sound', 'the sound')
   return (
@@ -220,7 +215,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
           <>
             <button className="toworld" disabled={!!hop || !!chest} onClick={() => { play('whoosh'); setNote(''); setArrived(null); useWorld.setState({ country: null }) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>World map</button>
             <h1>{here.country.name}</h1>
-            <p role="status">{invited && !note ? L('නියමයි! දූපත් ඔක්කොම ඉවරයි. දැන් අවසන් අභියෝගයට යමු!', 'Well done! You finished all the islands. Now for the final challenge!') : chest ? L(`"${titleOf(chest.isle)}" දූපත ඉවරයි!`, `You finished the island “${titleOf(chest.isle)}”!`) : hop ? (hop.step === 'lock' ? L('බලන්න…', 'Look…') : L(`අලුත් දූපතක් ඇරුණා: ${titleOf(hop.to)}`, `A new island is open: ${titleOf(hop.to)}`)) : note || (here.won ? L('මේ රට ඉවරයි! තරු වැඩි කරගන්න ආයේ යන්න පුළුවන්', 'You finished this country! You can go back for more stars') : L('අද මොන දූපතටද යන්නේ?', 'Which island shall we visit today?'))}</p>
+            <p role="status">{chest ? L(`"${titleOf(chest.isle)}" දූපත ඉවරයි!`, `You finished the island “${titleOf(chest.isle)}”!`) : hop ? (hop.step === 'lock' ? L('බලන්න…', 'Look…') : L(`අලුත් දූපතක් ඇරුණා: ${titleOf(hop.to)}`, `A new island is open: ${titleOf(hop.to)}`)) : note || (here.won ? L('මේ රට ඉවරයි! තරු වැඩි කරගන්න ආයේ යන්න පුළුවන්', 'You finished this country! You can go back for more stars') : here.ready ? L('දොර ළඟට යමු. අවසන් අභියෝගය බලාගෙන ඉන්නවා!', 'Go to the gate. The final challenge is waiting!') : L('අද මොන දූපතටද යන්නේ?', 'Which island shall we visit today?'))}</p>
           </>
         ) : (
           <>
