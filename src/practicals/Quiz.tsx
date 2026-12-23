@@ -4,7 +4,7 @@ import Result from '../screens/Result'
 import Pad from './operations/Pad'
 import Practical from './Practical'
 import { Ask, Asking, Choose, Message, Next, useRound, type LevelProps } from './round'
-import { isRight, type Question } from './question'
+import { isRight, missingZero, type Question } from './question'
 
 export interface QuizState {
   at: number
@@ -57,9 +57,11 @@ export default function Quiz({ part, label, page, start, title, nextLabel, quest
               : now.pick ? <Choose key={step} items={now.pick} right={now.right!} hint={now.hint} praise={now.praise} round={round} onChange={setChosen} onRight={() => pass(now.right!.join())} />
               : (
                 <Pad
-                  key={step} before={now.before} after={now.after}
-                  onEnter={(n, button) => {
+                  key={step} before={now.before} after={now.after} zeros={!!now.zeros}
+                  onEnter={(n, button, typed) => {
                     if (!isRight(now, n)) return round.slip(now.hint)
+                    const missing = missingZero(now, typed)
+                    if (missing) return round.say(missing)
                     round.hit(now.praise, step + 1 === steps.length ? 2 : 1, button)
                     pass(n)
                   }}

@@ -85,7 +85,7 @@ The English side follows the English medium textbook, not a translation: its ter
 - `src/practicals/place-value/`: rules (`logic.ts`, `money.ts`, `missions.ts`, `zones.ts`, `grid.ts`, tested), 3D (`Scene.tsx`, `MoneyScene.tsx`, `DigitsScene.tsx`, `TrainScene.tsx`, `GridScene.tsx`) and screens
 - `src/practicals/operations/`: adding and subtracting (`harvest.ts`, tested; `HarvestScene.tsx`; `Harvest.tsx`)
   - multiplying (`field.ts`, `Multiply.tsx`), ×10 and ÷10 (`shift.ts`, `ShiftMachine.tsx`), sharing with long division (`share.ts`, `Divide.tsx`) and the shop poster (`market.ts`, `Market.tsx`); the rules are tested in `rest.test.ts`
-  - `Pad.tsx` takes answers of several digits
+  - `Pad.tsx` takes answers of several digits. With `zeros` it takes two digits and keeps a 0 in front, for times and dates. In a `Step`, `zeros: 'must'` asks for that 0 as the book does (p. 117-118); leaving it out gives a hint and costs no star
 - `src/three/Swarm.tsx` flies many small things about in one draw; `DigitTile.tsx` and `Plate.tsx` show digits on the table
 - `src/practicals/number-line/`: the frog pond and the numbers between two flags (`line.ts`, `PondScene.tsx`), the thermometer and the sea (`heat.ts`, `GaugeScene.tsx`) and the crocodile that compares (`croc.ts`, `CrocScene.tsx`); tested in `line.test.ts`
 - `src/practicals/angles/`: lesson 4, angles. `figures.ts` holds the drawings measured from the textbook, `Board.tsx` draws sticks, coloured angles and letters. The name a child gives the dancer (`Dancer.tsx`) stays in that level and is not saved.

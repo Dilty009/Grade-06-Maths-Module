@@ -39,9 +39,9 @@ export const readingOf = (time: number): Question => {
   const { hour, minute, second } = partsOf(time)
   return {
     text: L('මේ ඔරලෝසුවේ වේලාව කීයද?', 'What time does this clock show?'), steps: [
-      { ask: L('පැය කීයද? නිල් කටුව බලන්න', 'How many hours? Look at the blue hand'), before: L('පැය', 'Hours'), answer: hour, hint: L('නිල් කටුව පහු කරපු අන්තිම අංකය බලන්න', 'Look at the last number the blue hand has passed'), praise: L(`හරි! පැය ${hour}යි`, `Correct! ${count(hour, 'hours')}`) },
-      { ask: L('මිනිත්තු කීයද? කළු කටුව බලන්න', 'How many minutes? Look at the black hand'), before: L('මිනිත්තු', 'Minutes'), answer: minute, hint: L('එක අංකයකට මිනිත්තු 5යි. කටුව පහු කරපු පුංචි ඉරි ගණන් කරන්න', 'Each number is 5 minutes. Count the short lines the hand has passed'), praise: L(`හරි! මිනිත්තු ${minute}යි`, `Correct! ${count(minute, 'minutes')}`) },
-      { ask: L('තත්පර කීයද? රතු කටුව බලන්න', 'How many seconds? Look at the red hand'), before: L('තත්පර', 'Seconds'), answer: second, hint: L('එක අංකයකට තත්පර 5යි. ඉතුරු පුංචි ඉරි ටිකත් එකතු කරන්න', 'Each number is 5 seconds. Add the short lines that are left too'), praise: L(`හරි! පැය ${hour}යි මිනිත්තු ${minute}යි තත්පර ${second}යි`, `Correct! ${count(hour, 'hours')} ${count(minute, 'minutes')} ${count(second, 'seconds')}`) },
+      { ask: L('පැය කීයද? නිල් කටුව බලන්න', 'How many hours? Look at the blue hand'), before: L('පැය', 'Hours'), answer: hour, zeros: 'may', hint: L('නිල් කටුව පහු කරපු අන්තිම අංකය බලන්න', 'Look at the last number the blue hand has passed'), praise: L(`හරි! පැය ${hour}යි`, `Correct! ${count(hour, 'hours')}`) },
+      { ask: L('මිනිත්තු කීයද? කළු කටුව බලන්න', 'How many minutes? Look at the black hand'), before: L('මිනිත්තු', 'Minutes'), answer: minute, zeros: 'may', hint: L('එක අංකයකට මිනිත්තු 5යි. කටුව පහු කරපු පුංචි ඉරි ගණන් කරන්න', 'Each number is 5 minutes. Count the short lines the hand has passed'), praise: L(`හරි! මිනිත්තු ${minute}යි`, `Correct! ${count(minute, 'minutes')}`) },
+      { ask: L('තත්පර කීයද? රතු කටුව බලන්න', 'How many seconds? Look at the red hand'), before: L('තත්පර', 'Seconds'), answer: second, zeros: 'may', hint: L('එක අංකයකට තත්පර 5යි. ඉතුරු පුංචි ඉරි ටිකත් එකතු කරන්න', 'Each number is 5 seconds. Add the short lines that are left too'), praise: L(`හරි! පැය ${hour}යි මිනිත්තු ${minute}යි තත්පර ${second}යි`, `Correct! ${count(hour, 'hours')} ${count(minute, 'minutes')} ${count(second, 'seconds')}`) },
     ],
   }
 }
@@ -66,7 +66,7 @@ export const to24 = (time: number): Question => {
   const { hour } = partsOf(time)
   return {
     text: L(`${spoken(time)}, පැය 24 ඔරලෝසුවේ කීයද?`, `What is ${spoken(time)} in the 24 - hour clock?`), steps: [{
-      before: L('පැය', ''), after: `: ${two(partsOf(time).minute)}`, answer: hour, praise: L(`හරි! ${digital(time)}`, `Correct! ${digital(time)}`),
+      before: L('පැය', ''), after: `: ${two(partsOf(time).minute)}`, answer: hour, zeros: 'must', praise: L(`හරි! ${digital(time)}`, `Correct! ${digital(time)}`),
       hint: hour === 0 ? L('මධ්‍යම රාත්‍රි 12 කියන්නේ අලුත් දවසේ පටන් ගැන්ම, ඒ කියන්නේ 0', '12 midnight is the start of a new day, and that is 0') : hour < 13 ? L('දවල් 12 වෙනකල් පැය ගණන වෙනස් වෙන්නේ නැහැ', 'Until 12 noon the hours do not change') : L('පස්වරු නම් පැය ගණනට 12ක් එකතු කරන්න. රතු අංක බලන්න', 'For p.m., add 12 to the hours. Look at the red numbers'),
     }],
   }
@@ -110,8 +110,8 @@ export const HALF_DAYS: Question[] = [
 export interface Stamp { question: Question; tiles: string }
 const dateSteps = (y: number, m: number, d: number, month: string): Step[] => [
   { before: L('වර්ෂය', 'Year'), answer: y, hint: L('මුලින් ම එන්නේ වර්ෂය, ඉලක්කම් 4න්', 'The year comes first, with 4 digits'), praise: L('හරි! දැන් මාසය', 'Correct! Now the month') },
-  { before: `${y} -`, after: '- __', answer: m, hint: L(`${month} අවුරුද්දේ කීවෙනි මාසයද?`, `Which month of the year is ${month}?`), praise: L(`හරි! ${two(m)} කියලා ඉලක්කම් දෙකෙන් ලියනවා. දැන් දිනය`, `Correct! It is written with two digits, ${two(m)}. Now the date`) },
-  { before: `${y}-${two(m)} -`, answer: d, hint: L('අන්තිමට එන්නේ දිනය', 'The date comes last'), praise: L(`හරි! ${y}-${two(m)}-${two(d)}`, `Correct! ${y}-${two(m)}-${two(d)}`) },
+  { before: `${y} -`, after: '- __', answer: m, zeros: 'must', hint: L(`${month} අවුරුද්දේ කීවෙනි මාසයද?`, `Which month of the year is ${month}?`), praise: L(`හරි! ${two(m)} කියලා ඉලක්කම් දෙකෙන් ලියනවා. දැන් දිනය`, `Correct! It is written with two digits, ${two(m)}. Now the date`) },
+  { before: `${y}-${two(m)} -`, answer: d, zeros: 'must', hint: L('අන්තිමට එන්නේ දිනය', 'The date comes last'), praise: L(`හරි! ${y}-${two(m)}-${two(d)}`, `Correct! ${y}-${two(m)}-${two(d)}`) },
 ]
 const MONTHS = [L('ජනවාරි', 'January'), L('පෙබරවාරි', 'February'), L('මාර්තු', 'March'), L('අප්‍රේල්', 'April'), L('මැයි', 'May'), L('ජූනි', 'June'), L('ජූලි', 'July'), L('අගෝස්තු', 'August'), L('සැප්තැම්බර්', 'September'), L('ඔක්තෝබර්', 'October'), L('නොවැම්බර්', 'November'), L('දෙසැම්බර්', 'December')]
 const stamp = (text: string, y: number, m: number, d: number): Stamp => ({ tiles: `${y}-${two(m)}-${two(d)}`, question: { text: L(`${text}: ${y} ${MONTHS[m - 1]} ${d}. සම්මත ආකාරයට ලියමු`, `${text}: ${MONTHS[m - 1]} ${d}, ${y}. Write it in standard form`), steps: dateSteps(y, m, d, MONTHS[m - 1]) } })
@@ -125,8 +125,8 @@ export const stampsOf = (today: Date): Stamp[] => [
   {
     tiles: '06:21:30', question: {
       text: L('මුල්ගල තිබ්බේ පෙ.ව. 6ට මිනිත්තු 21යි තත්පර 30ක් පහු වෙලා. වේලාව සම්මත ආකාරයට ලියමු', 'The foundation stone was laid 21 minutes and 30 seconds after 6 a.m. Write the time in standard form'), steps: [
-        { before: L('පැය', 'Hours'), answer: 6, hint: L('පෙරවරු 6 නම්, පැය 24 ඔරලෝසුවෙත් 6යි', 'For 6 a.m., the 24 - hour clock also shows 6'), praise: L('හරි! 06 කියලා ඉලක්කම් දෙකෙන් ලියනවා', 'Correct! It is written with two digits, 06') },
-        { before: '06 :', answer: 21, hint: L('දැන් මිනිත්තු', 'Now the minutes'), praise: L('හරි! දැන් තත්පර', 'Correct! Now the seconds') }, { before: '06:21 :', answer: 30, hint: L('අන්තිමට තත්පර', 'The seconds come last'), praise: L('හරි! 06:21:30', 'Correct! 06:21:30') },
+        { before: L('පැය', 'Hours'), answer: 6, zeros: 'must', hint: L('පෙරවරු 6 නම්, පැය 24 ඔරලෝසුවෙත් 6යි', 'For 6 a.m., the 24 - hour clock also shows 6'), praise: L('හරි! 06 කියලා ඉලක්කම් දෙකෙන් ලියනවා', 'Correct! It is written with two digits, 06') },
+        { before: '06 :', answer: 21, zeros: 'must', hint: L('දැන් මිනිත්තු', 'Now the minutes'), praise: L('හරි! දැන් තත්පර', 'Correct! Now the seconds') }, { before: '06:21 :', answer: 30, zeros: 'must', hint: L('අන්තිමට තත්පර', 'The seconds come last'), praise: L('හරි! 06:21:30', 'Correct! 06:21:30') },
       ],
     },
   },
@@ -138,8 +138,8 @@ export const shownTiles = (tiles: string, steps: number) => (tiles.match(/[^-:]*
 export const CHESS = { from: at(10, 30), to: at(13, 30) }
 export const chess: Question = {
   text: L('චෙස් තරගාවලිය පෙ.ව. 10.30ට පටන් අරන් ප.ව. 1.30ට ඉවර වුණා. කොච්චර වෙලා තිබුණද?', 'The inter school chess tournament was started at 10.30 a.m. and finished at 1.30 p.m. How long was it held?'), steps: [
-    { before: L('ආරම්භය', 'Started'), after: ': 30', answer: 10, hint: L('පෙරවරු 10 නම්, පැය 24 ඔරලෝසුවෙත් 10යි', 'For 10 a.m., the 24 - hour clock also shows 10'), praise: L('හරි! ආරම්භය 10:30', 'Correct! It started at 10:30') },
-    { before: L('අවසානය', 'Ended'), after: ': 30', answer: 13, hint: L('පස්වරු නම් 12ක් එකතු කරන්න', 'For p.m., add 12'), praise: L('හරි! අවසානය 13:30', 'Correct! It ended at 13:30') },
+    { before: L('ආරම්භය', 'Started'), after: ': 30', answer: 10, zeros: 'must', hint: L('පෙරවරු 10 නම්, පැය 24 ඔරලෝසුවෙත් 10යි', 'For 10 a.m., the 24 - hour clock also shows 10'), praise: L('හරි! ආරම්භය 10:30', 'Correct! It started at 10:30') },
+    { before: L('අවසානය', 'Ended'), after: ': 30', answer: 13, zeros: 'must', hint: L('පස්වරු නම් 12ක් එකතු කරන්න', 'For p.m., add 12'), praise: L('හරි! අවසානය 13:30', 'Correct! It ended at 13:30') },
     { before: L('13:30 − 10:30 = පැය', '13:30 − 10:30 = hours'), answer: 3, hint: L('අවසන් වේලාවෙන් ආරම්භක වේලාව අඩු කරන්න', 'Elapsed time is the ended time minus the started time'), praise: L('හරි! චෙස් තරගාවලිය පැය 3ක් තිබුණා', 'Correct! The chess tournament was held for 3 hours') },
   ],
 }

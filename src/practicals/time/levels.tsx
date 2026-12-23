@@ -88,16 +88,16 @@ export function Elapsed(props: LevelProps) {
   const [inHour, inMinute, outHour, outMinute] = mine
   const gone = (outHour - inHour) * 60 + outMinute - inMinute
   const questions = useMemo((): Question[] => {
-    const minute = { fits: (n: number) => n < 60, hint: L('මිනිත්තු 0 ඉඳන් 59 වෙනකල් විතරයි', 'Minutes go only from 0 to 59'), praise: L('හරි!', 'Correct!') }
+    const minute = { zeros: 'must' as const, fits: (n: number) => n < 60, hint: L('මිනිත්තු 0 ඉඳන් 59 වෙනකල් විතරයි', 'Minutes go only from 0 to 59'), praise: L('හරි!', 'Correct!') }
     return [
       {
         text: L('මම දවසකට පාසලේ කොච්චර වෙලා ඉන්නවද?', 'How long do I stay at school each day?'), steps: [
-          { ask: L('ඔයා පාසලට ඇතුළු වෙන්නේ කීයටද? පැය 24 ඔරලෝසුවෙන්', 'At what time do you attend school? Use the 24 - hour clock'), before: L('පැය', 'Hours'), fits: (n) => n >= 5 && n <= 10, hint: L('උදේ වේලාවක් දාන්න', 'Give a time in the morning'), praise: L('හරි! දැන් මිනිත්තු', 'Correct! Now the minutes') },
+          { ask: L('ඔයා පාසලට ඇතුළු වෙන්නේ කීයටද? පැය 24 ඔරලෝසුවෙන්', 'At what time do you attend school? Use the 24 - hour clock'), before: L('පැය', 'Hours'), zeros: 'must', fits: (n) => n >= 5 && n <= 10, hint: L('උදේ වේලාවක් දාන්න', 'Give a time in the morning'), praise: L('හරි! දැන් මිනිත්තු', 'Correct! Now the minutes') },
           { ask: L('ඒකේ මිනිත්තු කීයද?', 'How many minutes?'), before: L('මිනිත්තු', 'Minutes'), ...minute },
-          { ask: L('පාසලෙන් පිට වෙන්නේ කීයටද? පැය 24 ඔරලෝසුවෙන්', 'At what time do you leave school? Use the 24 - hour clock'), before: L('පැය', 'Hours'), fits: (n) => n >= 11 && n <= 18, hint: L('පස්වරු නම් 12ක් එකතු කරන්න. ප.ව. 1 කියන්නේ 13', 'For p.m., add 12. 1 p.m. is 13'), praise: L('හරි! දැන් මිනිත්තු', 'Correct! Now the minutes') },
+          { ask: L('පාසලෙන් පිට වෙන්නේ කීයටද? පැය 24 ඔරලෝසුවෙන්', 'At what time do you leave school? Use the 24 - hour clock'), before: L('පැය', 'Hours'), zeros: 'must', fits: (n) => n >= 11 && n <= 18, hint: L('පස්වරු නම් 12ක් එකතු කරන්න. ප.ව. 1 කියන්නේ 13', 'For p.m., add 12. 1 p.m. is 13'), praise: L('හරි! දැන් මිනිත්තු', 'Correct! Now the minutes') },
           { ask: L('ඒකේ මිනිත්තු කීයද?', 'How many minutes?'), before: L('මිනිත්තු', 'Minutes'), ...minute },
           { ask: L('පාසලේ ඉන්න කාලය: සම්පූර්ණ පැය කීයද?', 'The time you stay in school: how many full hours?'), before: L('පැය', 'Hours'), answer: Math.floor(gone / 60), hint: L('පිට වෙන වේලාවෙන් ඇතුළු වෙන වේලාව අඩු කරන්න. මිනිත්තු මදි නම් පැය 1ක් කඩන්න', 'Subtract the time you attend school from the time you leave. If there are not enough minutes, carry 1 hour'), praise: L('හරි! තව මිනිත්තු කීයද?', 'Correct! How many more minutes?') },
-          { ask: L('පැය ගණනට අමතරව මිනිත්තු කීයද?', 'How many minutes besides the hours?'), before: L('මිනිත්තු', 'Minutes'), answer: gone % 60, hint: L('සම්පූර්ණ පැය ගණන අයින් කළාම ඉතුරු මිනිත්තු', 'The minutes left after taking away the full hours'), praise: L(`හරි! ඔයා පාසලේ පැය ${Math.floor(gone / 60)}${gone % 60 ? `යි මිනිත්තු ${gone % 60}ක්` : 'ක්'} ඉන්නවා`, `Correct! You stay in school for ${count(Math.floor(gone / 60), 'hours')}${gone % 60 ? ` and ${count(gone % 60, 'minutes')}` : ''}`) },
+          { ask: L('පැය ගණනට අමතරව මිනිත්තු කීයද?', 'How many minutes besides the hours?'), before: L('මිනිත්තු', 'Minutes'), answer: gone % 60, zeros: 'may', hint: L('සම්පූර්ණ පැය ගණන අයින් කළාම ඉතුරු මිනිත්තු', 'The minutes left after taking away the full hours'), praise: L(`හරි! ඔයා පාසලේ පැය ${Math.floor(gone / 60)}${gone % 60 ? `යි මිනිත්තු ${gone % 60}ක්` : 'ක්'} ඉන්නවා`, `Correct! You stay in school for ${count(Math.floor(gone / 60), 'hours')}${gone % 60 ? ` and ${count(gone % 60, 'minutes')}` : ''}`) },
         ],
       },
       chess,

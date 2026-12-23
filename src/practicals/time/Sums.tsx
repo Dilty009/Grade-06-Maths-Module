@@ -32,7 +32,7 @@ export default function Sums({ level, practical, onExit, onNext }: { level: SumL
     join: { before: `${a[1]} + ${b[1]} =`, answer: a[1] + b[1], hint: L(`${small} දෙක එකතු කරන්න`, `Add the ${small}`), praise: L(`${small} ${a[1] + b[1]}ක්! ඒකේ සම්පූර්ණ ${big} 1ක් තියෙනවා`, `${a[1] + b[1]} ${small}! That has 1 full ${one(big)} in it`) },
     small: {
       before: plus ? (move ? `${a[1] + b[1]} − ${per} =` : `${a[1]} + ${b[1]} =`) : `${opened} − ${b[1]} =`, answer: answer[1],
-      hint: plus ? (move ? L(`${big} 1කට ගිය ${small} ${per} අඩු කරන්න`, `Take away the ${per} ${small} that went into 1 ${one(big)}`) : L(`${small} දෙක එකතු කරන්න`, `Add the ${small}`)) : L('උඩ එකෙන් යට එක අඩු කරන්න', 'Subtract the lower one from the upper one'), praise: L(`හරි! ${small} තීරයේ ${answer[1]} ලියමු`, `Correct! Let us write ${answer[1]} in the ${small} column`),
+      hint: plus ? (move ? L(`${big} 1කට ගිය ${small} ${per} අඩු කරන්න`, `Take away the ${per} ${small} that went into 1 ${one(big)}`) : L(`${small} දෙක එකතු කරන්න`, `Add the ${small}`)) : L('උඩ එකෙන් යට එක අඩු කරන්න', 'Subtract the lower one from the upper one'), praise: L(`හරි! ${small} තීරයේ ${two(answer[1])} ලියමු`, `Correct! Let us write ${two(answer[1])} in the ${small} column`),
     },
     big: {
       before: plus ? `${past('move') ? '1 + ' : ''}${a[0]} + ${b[0]} =` : `${top} − ${b[0]} =`, answer: answer[0],
@@ -66,7 +66,7 @@ export default function Sums({ level, practical, onExit, onNext }: { level: SumL
           <Message round={round} />
           {pad && (
             <Pad
-              key={stage} before={pad.before} onEnter={(n, button) => {
+              key={stage} before={pad.before} zeros={stage !== 'big'} onEnter={(n, button) => {
                 if (n !== pad.answer) return round.slip(pad.hint)
                 round.hit(pad.praise, stage === 'big' ? 2 : 1, button)
                 setStep(step + 1)

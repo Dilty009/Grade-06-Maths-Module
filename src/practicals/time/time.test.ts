@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { digital, dragged, FACES, HANDS, HALF_DAYS, nudged, readingOf, shownTiles, spoken, stampsOf, SUNS, TO_12, to12, TO_24, to24 } from './clock'
 import { amountsOf, CONVERSIONS, questionsOf } from './convert'
-import { isRight } from '../question'
+import { isRight, missingZero } from '../question'
 import { resultOf, tableAt, TIME_DIFFERENCES, TIME_SUMS } from './sums'
 
 test('the worked conversions of the book', () => {
@@ -24,6 +24,21 @@ test('times in both clocks', () => {
 test('every question can be answered', () => {
   const all = [...HANDS.map((h) => h.question), ...FACES.map(readingOf), ...TO_24.map(to24), ...TO_12.map(to12), ...HALF_DAYS, ...stampsOf(new Date(2027, 0, 5)).map((s) => s.question), ...CONVERSIONS.flatMap(questionsOf)]
   for (const step of all.flatMap((q) => q.steps)) expect(step.options ? step.right!.every((r) => step.options!.includes(r)) : isRight(step, step.answer!)).toBe(true)
+})
+test('the parts of a written time or date need two digits', () => {
+  const [year, month, day] = stampsOf(new Date(2027, 0, 5))[2].question.steps
+  expect(missingZero(year, '2024')).toBeUndefined()
+  expect(missingZero(month, '12')).toBeUndefined()
+  expect(missingZero(day, '1')).toBeTruthy()
+  expect(missingZero(day, '01')).toBeUndefined()
+  const [midnight] = to24(TO_24[0]).steps
+  expect(isRight(midnight, Number('00'))).toBe(true)
+  expect(missingZero(midnight, '0')).toBeTruthy()
+  expect(missingZero(midnight, '00')).toBeUndefined()
+  // The number keys take only two digits there.
+  const steps = [...FACES.map(readingOf), ...TO_24.map(to24), ...stampsOf(new Date(2027, 0, 5)).map((s) => s.question)].flatMap((q) => q.steps)
+  for (const step of steps.filter((s) => s.zeros)) expect(step.answer).toBeLessThan(100)
+  for (const l of [...TIME_SUMS, ...TIME_DIFFERENCES]) for (const { a, b } of l.sums) expect(a[1] + b[1]).toBeLessThan(100)
 })
 test('tiles appear mark by mark', () => {
   expect([0, 1, 2, 3].map((n) => shownTiles('2024-12-01', n))).toEqual(['', '2024-', '2024-12-', '2024-12-01'])

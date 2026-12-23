@@ -8,7 +8,7 @@ import Result from '../../screens/Result'
 import { forgetSlips, useApp } from '../../store'
 import Pad from '../operations/Pad'
 import Practical from '../Practical'
-import { isRight } from '../question'
+import { isRight, missingZero } from '../question'
 import { Ask, Message, Next, type Round } from '../round'
 import GateScene, { type Lamp } from './GateScene'
 import type { Opening } from '../angles/angle'
@@ -141,7 +141,15 @@ function Challenge({ contest, turn, onExit, onWon, onAgain }: RoundsProps & { tu
             <Message round={round} />
             {solved ? <Next last={at + 1 === trials.length} onClick={next} />
               : step.options ? <Ask options={step.options} right={step.right!} hint={step.hint} praise={step.praise} round={round} onRight={() => {}} wide={step.options.some((o) => o.length > 34)} />
-              : <Pad before={step.before} after={step.after} onEnter={(n, button) => (isRight(step, n) ? round.hit(step.praise, 2, button) : round.slip(step.hint))} />}
+              : <Pad
+                before={step.before} after={step.after} zeros={!!step.zeros}
+                onEnter={(n, button, typed) => {
+                  if (!isRight(step, n)) return round.slip(step.hint)
+                  const missing = missingZero(step, typed)
+                  if (missing) return round.say(missing)
+                  round.hit(step.praise, 2, button)
+                }}
+              />}
           </div>
         )}
     </Practical>
