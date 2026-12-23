@@ -82,7 +82,7 @@ The English side follows the English medium textbook, not a translation: its ter
 - `src/fx/`: celebrations. Call `cheer(1 | 2 | 3)` or `oops()` and the confetti, fireworks, the child's character and the blocks all react.
 - `src/practicals/Practical.tsx`: the layout to use for each new practical. End it with `screens/Result.tsx` to get the night-time finale
   with the medal and the trophy.
-- `src/three/people/`: the girl, the boy and the teacher (`bodies.ts`), how they move (`Figure.tsx`) and the prize-giving (`Ceremony.tsx`).
+- `src/three/people/`: the girl, the boy and the teacher, who is drawn after the owner of The Maths Class (`bodies.ts`), how they move (`Figure.tsx`) and the prize-giving (`Ceremony.tsx`).
   A child's character and clothes (`src/character.ts`) stay on the device.
 - `src/wardrobe.ts`: what a character can wear and how many stars open each thing (stars are counted, never spent). The 3D clothes are in `src/three/people/clothes.ts`; to add one, add it to both.
 - `src/teacher/`: the teacher's page. `summary.ts` holds the rules (who needs help, class averages); the rest only draws.

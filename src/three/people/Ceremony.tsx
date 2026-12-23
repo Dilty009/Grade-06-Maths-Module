@@ -145,6 +145,8 @@ export default function Ceremony() {
       const walking = now < STEPS.medal - 0.25
       pose.height = walking ? Math.abs(Math.sin(t * 8)) * 0.05 : 0
       pose.turn = walking ? -1.1 : -0.7
+      const stride = walking ? Math.sin(t * 8) * 0.45 : 0
+      pose.leg = [stride, -stride]
       pose.forward = [0.95, 0.95]
       pose.elbow = [-0.75, -0.75]
       pose.out = [0, 0]
@@ -159,7 +161,7 @@ export default function Ceremony() {
       const clap = (Math.sin(t * 13) + 1) * 0.13
       pose.forward = [1.05, 1.05]
       pose.elbow = [-0.95, -0.95]
-      pose.out = [clap - 0.3, clap - 0.3]
+      pose.out = [clap - 0.37, clap - 0.37]
       pose.laugh = true
       pose.height = Math.abs(Math.sin(t * 6.5)) * 0.04
       pose.pace = 30
