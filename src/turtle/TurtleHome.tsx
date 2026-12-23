@@ -18,6 +18,7 @@ import FindPuzzle from './FindPuzzle'
 import MagicPuzzle from './MagicPuzzle'
 import PalindromePuzzle from './PalindromePuzzle'
 import TarsiaPuzzle from './TarsiaPuzzle'
+import ZeroPuzzle from './ZeroPuzzle'
 import { giftsWon, LAYOUT, PUZZLES, shellOf, TITLE } from './shell'
 
 interface Playing { puzzle: number; part: string }
@@ -25,6 +26,7 @@ interface Playing { puzzle: number; part: string }
 function Page({ playing, onExit, onNext }: { playing: Playing; onExit(): void; onNext?: () => void }) {
   const { puzzle, part } = playing
   const props = { part, onExit, onNext }
+  if (puzzle === 5) return <ZeroPuzzle key={part} {...props} />
   if (puzzle === 4) return <TarsiaPuzzle key={part} {...props} />
   if (puzzle === 3) return <PalindromePuzzle key={part} {...props} />
   if (puzzle === 2 && part === '1') return <FindPuzzle key={part} {...props} />

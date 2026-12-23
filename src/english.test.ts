@@ -24,7 +24,7 @@ test('the English medium has no Sinhala left, and its questions can be answered'
   vi.stubGlobal('localStorage', { getItem: (key: string) => (key === 'g6.medium' ? '"en"' : null), setItem() {}, removeItem() {} })
   const { EN } = await import('./lang')
   expect(EN).toBe(true)
-  const files = import.meta.glob(['./practicals/**/*.ts', './turtle/{shell,magic,palindrome,tarsia}.ts', './wardrobe.ts', './countries.ts', '!./**/*.test.ts'])
+  const files = import.meta.glob(['./practicals/**/*.ts', './turtle/{shell,magic,palindrome,tarsia,zero}.ts', './wardrobe.ts', './countries.ts', '!./**/*.test.ts'])
   for (const [path, load] of Object.entries(files)) {
     const module = { ...(await load() as object) }
     for (const text of texts(module)) expect(text, path).not.toMatch(SINHALA)

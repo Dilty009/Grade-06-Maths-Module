@@ -595,6 +595,8 @@ body:has(.page) .universe { display: none; }
 .palindrome .typed { font-size: 25px; }
 .wordy .picks { grid-template-columns: 1fr 1fr; }
 .wordy .picks button { font-size: 17px; }
+/* The keys take much room, and the squares need it too. */
+.zero .message { min-height: 1.5em; }
 /* Room for the card, so that the turtle can be seen above it. */
 .home.visited .stage { margin-bottom: 290px; }
 @media (max-width: 420px) { .lessons .swimmer strong { max-width: 118px; } }

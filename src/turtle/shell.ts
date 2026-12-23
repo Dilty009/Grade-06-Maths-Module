@@ -2,6 +2,7 @@ import type { Progress } from '../backend/types'
 import { finishedLessons, levelsIn } from '../countries'
 import { L } from '../lang'
 import { FIGURES } from './tarsia'
+import { OWN, STARTS } from './zero'
 
 /**
  * The further learning module of the textbook, "Let us play with numbers". It is not a country: a turtle that swims in
@@ -50,7 +51,11 @@ export const PUZZLES: Puzzle[] = [
     about: L('අඩු කිරීමයි පිළිතුරයි ගැළපෙන්න ත්‍රිකෝණ තියලා රූප හදන්න.', 'Match each subtraction with its answer, and make figures from triangles.'),
     parts: FIGURES.map(({ id, name }) => ({ id, label: name })),
   },
-  later(5, L('බිංදුවට යන කොටු', 'Squares down to zero'), '15-16'),
+  {
+    number: 5, id: 'turtle-5', title: L('බිංදුවට යන කොටු', 'Squares down to zero'), page: '15-16', needs: 'operations', light: 3,
+    about: L('වෙනස හොය හොයා කොටුවක් වටේ කොටුවක් හදන්න, හතර ම 0 වෙනකල්.', 'Find the differences, and build square around square until all four are 0.'),
+    parts: [...STARTS.map(({ id, numbers }) => ({ id, label: String(numbers[0]) })), { id: OWN, label: L('මගේ 4', 'My four') }],
+  },
   later(6, L('අඩු කිරීමේ වංකගිරිය', 'The subtraction maze'), '17'),
   later(7, L('ජපන් කෝටු', 'Japanese sticks'), '19-23'),
   later(8, L('චීන කොටු', 'Chinese boxes'), '24-26'),
