@@ -15,18 +15,22 @@ import Hole from '../three/Hole'
 import { useWorld } from '../three/world'
 import { treasureIn, wear } from '../wardrobe'
 import FindPuzzle from './FindPuzzle'
+import LanesPuzzle from './LanesPuzzle'
 import MagicPuzzle from './MagicPuzzle'
 import MazePuzzle from './MazePuzzle'
 import PalindromePuzzle from './PalindromePuzzle'
+import SticksPuzzle from './SticksPuzzle'
 import TarsiaPuzzle from './TarsiaPuzzle'
 import ZeroPuzzle from './ZeroPuzzle'
-import { giftsWon, LAYOUT, PUZZLES, shellOf, TITLE } from './shell'
+import { giftId, giftsWon, LAYOUT, PUZZLES, shellOf, TITLE } from './shell'
 
 interface Playing { puzzle: number; part: string }
 
 function Page({ playing, onExit, onNext }: { playing: Playing; onExit(): void; onNext?: () => void }) {
   const { puzzle, part } = playing
   const props = { part, onExit, onNext }
+  if (puzzle === 8) return <LanesPuzzle key={part} {...props} />
+  if (puzzle === 7) return <SticksPuzzle key={part} {...props} />
   if (puzzle === 6) return <MazePuzzle key={part} {...props} />
   if (puzzle === 5) return <ZeroPuzzle key={part} {...props} />
   if (puzzle === 4) return <TarsiaPuzzle key={part} {...props} />
@@ -76,7 +80,7 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
       play('done')
       cheer(2)
       setGift(prize)
-      useWorld.setState((s) => ({ shell: { ...s.shell, gift: true } }))
+      useWorld.setState((s) => ({ shell: { ...s.shell, gift: prize === giftId(3) } }))
     }
   }, [lit, open, playing, seen, user.id])
   useEffect(() => () => useWorld.setState((s) => ({ dusk: null, shell: { ...s.shell, chosen: null, gift: false } })), [])
@@ -111,7 +115,7 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
         {treasure ? (
           <div className="result" role="status">
             <h2>{treasure.item.name}!</h2>
-            <p>{L('පිටේ කොටු 3ක් එළිය කළ නිසා මේ පොඩි කැස්බෑවා දැන් ඔයාගේ යාළුවා.', 'You lit up 3 cells, so this baby turtle is your friend now.')}</p>
+            <p>{gift === giftId(3) ? L('පිටේ කොටු 3ක් එළිය කළ නිසා මේ පොඩි කැස්බෑවා දැන් ඔයාගේ යාළුවා.', 'You lit up 3 cells, so this baby turtle is your friend now.') : L('පිටේ කොටු 6ක් එළිය කළ නිසා මේ බෑග් එක දැන් ඔයාගේ.', 'You lit up 6 cells, so this bag is yours now.')}</p>
             <button className="main" onClick={() => keep(true)}>{L('දැන් ම එක්ක යමු', 'Take it along now')}</button>
             <button className="quiet" onClick={() => keep(false)}>{L('පස්සේ', 'Later')}</button>
           </div>

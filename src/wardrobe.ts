@@ -7,7 +7,7 @@ export interface Item {
   icon: string
   /** Stars needed. Without a number it is there from the start. */
   stars?: number
-  /** Comes from the treasure chest of this lesson's island, and in no other way. `shell-3` is the gift of the turtle for three lit cells. */
+  /** Comes from the treasure chest of this lesson's island, and in no other way. `shell-3` is the gift of the turtle for three lit cells, and so on. */
   lesson?: string
 }
 export type Slot = 'body' | 'skin' | 'hair' | 'tint' | 'outfit' | 'shoes' | 'hat' | 'glasses' | 'back' | 'friend' | 'hold' | 'wrist'
@@ -35,6 +35,7 @@ export const SLOTS: { slot: Slot; name: string; icon: string; items: Item[] }[] 
   { slot: 'back', name: L('පිටට', 'Back'), icon: '🎒', items: [
     { id: 'orange', name: L('තැඹිලි බෑග් එක', 'Orange bag'), icon: '#ff8a3c' }, { id: 'teal', name: L('නිල් බෑග් එක', 'Blue bag'), icon: '#19a7b8' }, NONE(L('මුකුත් නැහැ', 'Nothing')), { id: 'cape', name: L('රතු සළුව', 'Red cape'), icon: '🦸', stars: 35 },
     { id: 'wings', name: L('සමනල තටු', 'Butterfly wings'), icon: '🦋', stars: 120 }, { id: 'jet', name: L('රොකට් බෑග් එක', 'Rocket pack'), icon: '🚀', stars: 250 }, { id: 'blocks', name: L('කැට බෑග් එක', 'Bag of blocks'), icon: '🧊', lesson: 'place-value' },
+    { id: 'shell', name: L('කැස්බෑ කටුවේ බෑග් එක', 'Turtle-shell bag'), icon: '🐢', lesson: 'shell-6' },
   ] },
   { slot: 'friend', name: L('යාළුවා', 'Friend'), icon: '🐾', items: [NONE(L('මුකුත් නැහැ', 'Nothing')), { id: 'frog', name: L('පොකුණේ ගෙම්බා', 'Pond frog'), icon: '🐸', lesson: 'number-line' }, { id: 'chick', name: L('කුකුල් පැටියා', 'Chick'), icon: '🐥', lesson: 'number-types' }, { id: 'turtle', name: L('පොඩි කැස්බෑවා', 'Baby turtle'), icon: '🐢', lesson: 'shell-3' }] },
   { slot: 'hold', name: L('අතට', 'Hand'), icon: '✋🏽', items: [NONE(L('මුකුත් නැහැ', 'Nothing')), { id: 'protractor', name: L('රන් කෝණමානය', 'Golden protractor'), icon: '📐', lesson: 'angles' }, { id: 'umbrella', name: L('දේදුනු කුඩය', 'Rainbow umbrella'), icon: '☂️', lesson: 'estimation' }] },

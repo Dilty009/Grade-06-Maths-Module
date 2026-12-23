@@ -2,6 +2,7 @@ import type { Progress } from '../backend/types'
 import { finishedLessons, levelsIn } from '../countries'
 import { L } from '../lang'
 import { MAZES } from './maze'
+import { LANES, STICKS } from './multiply'
 import { FIGURES } from './tarsia'
 import { OWN, STARTS } from './zero'
 
@@ -62,8 +63,16 @@ export const PUZZLES: Puzzle[] = [
     about: L('ගලෙන් ගලට පනින්න. පනින ගානේ සංඛ්‍යාව අඩු වෙනවා. හරි ගාණට එළියට එන්න.', 'Hop from stone to stone. Each one takes its number away. Come out with the right number.'),
     parts: MAZES.map(({ id, stones, start }) => ({ id, label: String(stones[start]) })),
   },
-  later(7, L('ජපන් කෝටු', 'Japanese sticks'), '19-23'),
-  later(8, L('චීන කොටු', 'Chinese boxes'), '24-26'),
+  {
+    number: 7, id: 'turtle-7', title: L('ජපන් කෝටු', 'Japanese sticks'), page: '19-23', needs: 'operations', light: 3,
+    about: L('කෝටු එක උඩ එක තියලා, කැපෙන තැන් ගණන් කරලා ගුණ කරන්න.', 'Multiply by laying sticks across each other and counting where they cross.'),
+    parts: STICKS.map(({ id, a, b }) => ({ id, label: `${a}×${b}` })),
+  },
+  {
+    number: 8, id: 'turtle-8', title: L('චීන කොටු', 'Chinese boxes'), page: '24-26', needs: 'operations', light: 3,
+    about: L('කොටු පුරවලා, ඇළවල් දිගේ එකතු කරලා ගුණ කරන්න.', 'Multiply by filling cells and adding along the slanted lanes.'),
+    parts: LANES.map(({ id, a, b }) => ({ id, label: `${a}×${b}` })),
+  },
   later(9, L('7, 8, 11, 13 රහස්', 'Secrets of 7, 8, 11, 13'), '28-39', 'factors'),
 ]
 /** How the puzzles lie on the shell: every row, column and diagonal has the sum 15. The children may find that out. */
@@ -86,7 +95,7 @@ export function shellOf(progress: Progress[], openings: number[] = []) {
 export type Shell = ReturnType<typeof shellOf>
 
 /** Gifts of the turtle, by the number of lit cells. Each is an item in the wardrobe with `lesson: 'shell-3'` and so on. */
-export const GIFTS = [3]
+export const GIFTS = [3, 6]
 export const giftId = (lit: number) => `shell-${lit}`
 export const giftsWon = (lit: number) => GIFTS.filter((n) => lit >= n).map(giftId)
 /** Everything whose treasure the child has a right to: finished islands, and gifts of the turtle. */
