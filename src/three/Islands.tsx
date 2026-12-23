@@ -17,7 +17,7 @@ import Voyage from './Voyage'
 import { bush, islandParts, LANDS, rock, TOYS, TREES } from './scenery'
 import { Halo, useLamps } from './lamps'
 import { ball, sculpt, smooth } from './sculpt'
-import { fitting, labels, sky, useWorld, view } from './world'
+import { fitting, labels, onCarpet, sky, useWorld, view } from './world'
 
 function Island({ place, index }: { place: Place; index: number }) {
   const group = useRef<THREE.Group>(null)
@@ -26,7 +26,7 @@ function Island({ place, index }: { place: Place; index: number }) {
   const size = useThree((s) => s.size)
   const open = useWorld((s) => s.open[place.country] && s.isles.includes(place.id))
   // The login and the choice of a character are always at the first island. At sea the child is on the boat.
-  const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' || s.shot === 'shell' || s.shot === 'palace' ? s.island === place.id && s.voyage?.step !== 'sail' && s.hop?.step !== 'walk' : s.shot !== 'gala' && index === 0))
+  const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' || s.shot === 'shell' || s.shot === 'palace' ? s.island === place.id && !onCarpet(s) && s.voyage?.step !== 'sail' && s.hop?.step !== 'walk' : s.shot !== 'gala' && index === 0))
   const { level, chunky, round } = useLamps(useWorld((s) => s.lit && s.lit.includes(place.id)))
   const spot = useMemo(() => new THREE.Vector3(), [])
   const [land, thing] = useMemo(() => {

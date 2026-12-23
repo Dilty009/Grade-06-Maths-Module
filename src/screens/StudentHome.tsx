@@ -77,6 +77,9 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
     useWorld.setState((s) => ({ shell: { ...s.shell, lit: cells ? cells.split(',').map(Number).filter((n) => told.includes(n)) : [] } }))
   }, [cells, user.id])
 
+  const champion = !!grand.won
+  useLayoutEffect(() => useWorld.setState({ champion }), [champion])
+
   const sail = useCallback((to: number) => {
     const from = Math.max(0, Math.min(countryOf(useWorld.getState().island), to - 1))
     const after = (seconds: number, work: () => void) => timers.current.push(window.setTimeout(work, still ? 0 : seconds * 1000))

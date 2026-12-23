@@ -1,16 +1,18 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { useCharacter } from '../character'
 import { still } from '../lib/motion'
 import { play } from '../lib/sound'
 import { marks } from './Crest'
 import { stick } from './Islands'
 import { Halo, useLamps } from './lamps'
+import Child from './people/Child'
 import { signs, type Place } from './places'
 import { ball, box, rod, sculpt, smooth, type Part } from './sculpt'
 import { islandParts } from './scenery'
 import { sparkle } from './Sparkles'
-import { labels, useWorld } from './world'
+import { labels, onCarpet, useWorld } from './world'
 
 const WHITE = '#fff8ea', STONE = '#eadfca', GOLD = '#ffc12e', TEAL = '#0d5c63', PINK = '#e0479a', VIOLET = '#7a4fd0', WINDOW = '#ffd76a'
 /** Seconds in which the bridges are laid, and in which the palace rises. */
@@ -18,6 +20,8 @@ export const LAYING = 2.8, RISING = 3.2
 
 /** The keep stands at the back, so that there is room for a stage in front. */
 export const KEEP = -0.75
+/** Where the champion stands: on the red carpet. */
+const CARPET: [number, number, number] = [0, 0.03, 1]
 const roof = new THREE.ConeGeometry(1, 1, 20), pipe = new THREE.CylinderGeometry(1, 1, 1, 24), dome = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2)
 const tower = (x: number, z: number, r: number, high: number, colour: string): Part[] => [
   { shape: pipe, colour: WHITE, at: [x, high / 2, z], size: [r, high, r] }, { shape: pipe, colour: GOLD, at: [x, high, z], size: [r * 1.16, 0.09, r * 1.16] },
@@ -67,6 +71,8 @@ export default function Palace({ places, spot }: { places: Place[]; spot: Place 
   const size = useThree((s) => s.size)
   const bridge = useWorld((s) => s.bridge)
   const grown = useWorld((s) => s.palace)
+  const champion = useWorld(onCarpet)
+  const character = useCharacter((s) => s.character)
   const lit = useWorld((s) => s.lit !== null)
   const planks = useMemo(() => layPlanks(places, spot), [places, spot])
   const ground = useMemo(() => base(spot.radius), [spot.radius])
@@ -128,7 +134,7 @@ export default function Palace({ places, spot }: { places: Place[]; spot: Place 
     <>
       <instancedMesh key={planks.length} ref={all} args={[plank, round, planks.length]} frustumCulled={false} raycast={() => null} castShadow />
       <group position={[spot.x, 0, spot.z]} onClick={press}>
-        <group ref={floor}><mesh geometry={ground} material={chunky} receiveShadow castShadow /></group>
+        <group ref={floor}><mesh geometry={ground} material={chunky} receiveShadow castShadow />{champion && character && <Child key={character.body} character={character} waving position={CARPET} scale={0.85} />}</group>
         <group ref={house}><mesh geometry={palace} material={round} castShadow receiveShadow /></group>
         <group ref={star}><mesh geometry={starShape} material={smooth} /></group>
         <Halo level={level} radius={spot.radius} />

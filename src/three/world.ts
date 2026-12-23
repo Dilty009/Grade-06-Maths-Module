@@ -26,6 +26,8 @@ interface WorldState {
   diving: boolean
   /** The island where the child stands: the last one visited. */
   island: string
+  /** The grand challenge is won: on the map of the world the child stands on the red carpet of the palace, not on an island. */
+  champion: boolean
   /** The country on the screen, counted from 0. Null shows all of them. */
   country: number | null
   /** Which countries are open, as the map shows it now. */
@@ -50,9 +52,12 @@ interface WorldState {
 }
 
 /** The map before a child has logged in. */
-export const ATLAS = { island: LESSONS[0].id, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null, call: null, lit: null as string[] | null, bridge: 'no' as Growth, palace: 'no' as Growth, shell: { lit: [] as number[], open: [] as number[], chosen: null, gift: false, plain: false } }
+export const ATLAS = { island: LESSONS[0].id, champion: false, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null, call: null, lit: null as string[] | null, bridge: 'no' as Growth, palace: 'no' as Growth, shell: { lit: [] as number[], open: [] as number[], chosen: null, gift: false, plain: false } }
 
 export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, trying: null, diving: false, ...ATLAS }))
+
+/** On the map of the world, the champion stands before the palace. Inside a country the child is on an island as usual. */
+export const onCarpet = (s: WorldState) => s.champion && s.country === null && s.palace === 'yes' && (s.shot === 'world' || s.shot === 'shell' || s.shot === 'palace')
 
 /** The part of the window that is not covered by a panel. Read every frame, so it is not React state. */
 export const view = { x: 0, y: 0, width: 1, height: 1 }
