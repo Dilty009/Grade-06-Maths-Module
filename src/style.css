@@ -682,3 +682,8 @@ body:has(.page) .universe { display: none; }
 .shell .goon { margin-top: 12px; }
 /* On a phone the test buttons take one line, so that the map is as large as for the children. */
 @media (max-width: 620px) { .home .rehearsal { width: 100%; flex-wrap: nowrap; overflow-x: auto; } .home .rehearsal > * { flex: none; } }
+.shell .panel .again h1 { font-size: 26px; margin-bottom: 10px; }
+.again div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.again button { display: flex; align-items: center; gap: 10px; padding: 8px 10px; min-height: 58px; text-align: left; border-radius: 16px; background: #dff3e8; color: var(--ink); font: 700 18px/1.2 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; box-shadow: 0 4px 0 #a9d8bf; }
+.again button:active { transform: translateY(3px); box-shadow: 0 1px 0 #a9d8bf; }
+.again i { flex: none; width: 34px; font: 700 23px/34px 'Gemunu Libre', sans-serif; text-align: center; border-radius: 10px; background: #ffc422; color: #7a3b00; }

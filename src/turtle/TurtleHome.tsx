@@ -59,6 +59,8 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
   const [seen, setSeen] = useState(0)
   /** The turtle gives its last gift. */
   const [reward, setReward] = useState(false)
+  /** All puzzles in a list, to play them again when everything is done. */
+  const [listed, setListed] = useState(false)
   const [gift, setGift] = useState<string | null>(null)
   const shell = shellOf(progress, openings)
   const golden = isGolden(progress), full = shell.lit.length === PUZZLES.length
@@ -99,6 +101,9 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
   }, [lit, open, golden, playing, reward, seen, user.id])
   useEffect(() => () => useWorld.setState((s) => ({ dusk: null, shell: { ...s.shell, chosen: null, gift: false } })), [])
 
+  // A cell that is touched on the shell itself closes the list too.
+  useEffect(() => setListed(false), [chosen])
+
   if (playing) {
     const parts = PUZZLES[playing.puzzle - 1]?.parts ?? []
     const next = parts[parts.findIndex((p) => p.id === playing.part) + 1]
@@ -113,6 +118,10 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
     saveJourney(user.id, { chests: [...readJourney(user.id).chests, gift!] })
     useWorld.setState((s) => ({ shell: { ...s.shell, gift: false } }))
     setGift(null)
+  }
+  const openSecret = () => {
+    play('boom')
+    travel(() => setPlaying({ puzzle: SECRET, part: '1' }))
   }
   const pick = (part: string) => {
     play('tap')
@@ -136,6 +145,14 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
             <button className="main" onClick={() => keep(true)}>{L('දැන් ම එක්ක යමු', 'Take it along now')}</button>
             <button className="quiet" onClick={() => keep(false)}>{L('පස්සේ', 'Later')}</button>
           </div>
+        ) : golden && listed ? (
+          <div className="again">
+            <h1>{L('මොකක්ද ආයෙත් කරන්නේ?', 'Which one shall we play again?')}</h1>
+            <div>
+              {PUZZLES.map((p) => <button key={p.id} onClick={() => { play('tap'); useWorld.setState((s) => ({ shell: { ...s.shell, chosen: p.number } })); setListed(false) }}><i aria-hidden="true">{p.number}</i>{p.title}</button>)}
+              <button onClick={openSecret}><i aria-hidden="true">★</i>{L('රහස් සංඛ්‍යාව', 'The secret number')}</button>
+            </div>
+          </div>
         ) : (
           <div className={`cell ${cell.lit ? 'lit' : ''}`} key={puzzle.id}>
             <h1><i aria-hidden="true">{puzzle.number}</i>{puzzle.title}</h1>
@@ -154,7 +171,8 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
         )}
         {following && !treasure && <button className="main goon" onClick={() => { play('tap'); useWorld.setState((s) => ({ shell: { ...s.shell, chosen: following.puzzle.number } })) }}><span><strong>{L('ඊළඟ puzzle එකට යමු', 'To the next puzzle')}</strong><small>{following.puzzle.title}</small></span></button>}
         {cell.lit && !full && !following && !treasure && <button className="main goon" onClick={() => { play('whoosh'); onExit() }}><span><strong>{L('දූපත් ගවේෂණය කරමු', 'Explore the islands')}</strong><small>{L('තව දූපත් ඉවර කළාම තව puzzles open වෙනවා', 'More puzzles open when you finish more islands')}</small></span></button>}
-        {full && !treasure && <button className="main secret" onClick={() => { play('boom'); travel(() => setPlaying({ puzzle: SECRET, part: '1' })) }}>{golden ? L('රහස් සංඛ්‍යාව ආයෙත්', 'The secret number again') : L('රහස් සංඛ්‍යාව ඇරුණා!', 'The secret number is open!')}</button>}
+        {full && !golden && !treasure && <button className="main secret" onClick={openSecret}>{L('රහස් සංඛ්‍යාව ඇරුණා!', 'The secret number is open!')}</button>}
+        {golden && !listed && !treasure && <button className="main goon" onClick={() => { play('tap'); setListed(true) }}><span><strong>{L('කැස්බෑවාගේ puzzles ආයෙත් කරමු', "Play the turtle's puzzles again")}</strong></span></button>}
         <div className="keys">
           {LAYOUT.map((n) => <button key={n} aria-pressed={n === puzzle.number} onClick={() => useWorld.setState((s) => ({ shell: { ...s.shell, chosen: n } }))}>{n}. {PUZZLES[n - 1].title}</button>)}
         </div>
