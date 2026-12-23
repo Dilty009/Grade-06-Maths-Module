@@ -42,7 +42,7 @@ function onMap(all: Place[], turtle: Place, palace: Place, shot: Shot, country: 
     return { focus: v(x, 1.6, z), from: v(0.12, 0.14, 1), keep: [v(x - 2.3, 0, z), v(x + 2.3, 0, z), v(x, 3.95, z - 1.5), v(x, -0.6, z + 2)], fill: 0.97 }
   }
   // Space below for the name buttons, which look bigger from far away.
-  const room = shot === 'world' ? 5 : 2.6
+  const room = shot === 'world' ? 6 : 2.6
   // And at the sides of the world for the turtle, which swims round every country.
   const side = shot === 'world' ? 2.6 : 0.2
   const xs = places.flatMap((p) => [p.x - p.radius - side, p.x + p.radius + side])

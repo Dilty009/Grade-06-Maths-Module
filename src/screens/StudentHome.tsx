@@ -36,6 +36,9 @@ const pin = (id: string) => (element: HTMLElement | null) => {
   else labels.delete(id)
 }
 
+/** The arrow from a name to its place on the map. It is drawn by `stick`. */
+const Lead = () => <svg className="lead" aria-hidden="true"><path /></svg>
+
 /** The map: the countries of the world, or the islands of one of them. They are 3D; their names are buttons that float in front. */
 export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCelebrate }: { user: StudentUser; onOpen(id: string): void; onCelebrate(): void; onTurtle(): void; onCharacter(): void }) {
   const { progress, openings, waiting, leave } = useApp()
@@ -354,18 +357,20 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
         </section>
       ) : backend.trial && <Rehearsal user={user} standing={standing} country={country} hidden={!!voyage || !!hop || arrived !== null || visitor || !!show} onShow={onCelebrate} />}
       {!voyage && !here && !visitor && !show && (
-        <ol className={palace ? 'lessons lands joined' : 'lessons lands'} key="world">
+        <ol className="lessons lands" key="world">
           {standing.map((s, i) => (
             <li key={s.country.id} ref={pin(s.country.id)}>
+              <Lead />
               <button className={s.open ? '' : 'locked'} onClick={() => enter(i)}>
-                <small>{L(<>රට {s.country.number}</>, <>Country {s.country.number}</>)}</small>
+                <small>{L(<>රට {s.country.number}</>, <>Country {s.country.number}</>)}{s.won && L(' · ✓ ඉවරයි', ' · ✓ Finished')}</small>
                 <strong>{!s.open && <Lock />}{s.country.name}</strong>
-                {s.open && <><span className="meter"><i style={{ width: `${(s.done / s.of) * 100}%` }} /></span><span>{s.won ? L('✓ ඉවරයි', '✓ Finished') : `Levels ${s.done}/${s.of}`}{s.isles.some((i) => i.done === i.of && treasureIn(i.id) && !readJourney(user.id).chests.includes(i.id)) && ' 🎁'}</span></>}
+                {s.open && (!s.won || s.isles.some((i) => i.done === i.of && treasureIn(i.id) && !readJourney(user.id).chests.includes(i.id))) && <>{!s.won && <span className="meter"><i style={{ width: `${(s.done / s.of) * 100}%` }} /></span>}<span>{!s.won && `Levels ${s.done}/${s.of}`}{s.isles.some((i) => i.done === i.of && treasureIn(i.id) && !readJourney(user.id).chests.includes(i.id)) && ' 🎁'}</span></>}
               </button>
             </li>
           ))}
           {palace && (
             <li ref={pin('palace')} className="crowning">
+              <Lead />
               <button onClick={() => { play('whoosh'); onOpen(GRAND) }}>
                 <strong>{GRAND_LABEL}</strong>
                 <span>{grand.won ? `✓ ★ ${grand.won.stars}` : L('දැන් යමු!', 'Let us go!')}</span>

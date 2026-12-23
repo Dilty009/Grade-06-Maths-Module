@@ -11,7 +11,8 @@ import Crest, { Balloon, marks } from './Crest'
 import CountryMark, { IsleLock } from './CountryMark'
 import Child from './people/Child'
 import Hop from './Hop'
-import type { Place } from './places'
+import { ACTS, gala } from './parade'
+import type { Place, Sign } from './places'
 import Voyage from './Voyage'
 import { bush, islandParts, LANDS, rock, TOYS, TREES } from './scenery'
 import { Halo, useLamps } from './lamps'
@@ -42,8 +43,14 @@ function Island({ place, index }: { place: Place; index: number }) {
     ]
   }, [place, index, open])
   useEffect(() => () => { land.dispose(); thing.dispose() }, [land, thing])
-  useFrame(({ clock }) => {
+  const whole = useRef<THREE.Group>(null)
+  const sunk = useRef(0)
+  useFrame(({ clock }, delta) => {
     const t = still ? 0 : clock.elapsedTime
+    // On a narrow map this island lies between the camera and the stage of the celebration, and dives for a while.
+    const inWay = gala.running && gala.time > ACTS.arrive && place.id === 'number-line' && size.width < size.height * 1.05
+    sunk.current += ((inWay ? 1 : 0) - sunk.current) * (still ? 1 : 1 - Math.exp(-2.6 * Math.min(delta, 0.05)))
+    if (whole.current) whole.current.position.y = -6 * sunk.current
     if (group.current) group.current.position.y = Math.sin(t * 0.8 + index * 1.7) * 0.05
     if (toy.current && !place.gate) {
       toy.current.position.y = 0.02 + Math.abs(Math.sin(t * 1.3 + index)) * (open ? 0.12 : 0.04)
@@ -56,7 +63,7 @@ function Island({ place, index }: { place: Place; index: number }) {
   const button = () => (labels.get(place.id) ?? labels.get(COUNTRIES[place.country].id))?.querySelector('button')
   return (
     <group
-      position={[place.x, 0, place.z]}
+      ref={whole} position={[place.x, 0, place.z]}
       onClick={() => button()?.click()}
       onPointerOver={() => { if (button()) document.body.style.cursor = 'pointer' }}
       onPointerOut={() => { document.body.style.cursor = '' }}
@@ -71,13 +78,34 @@ function Island({ place, index }: { place: Place; index: number }) {
   )
 }
 
-/** Moves a name button to its place in the picture. */
-export function stick(label: HTMLElement, at: THREE.Vector3, camera: THREE.Camera, size: { width: number; height: number }) {
+const goal = new THREE.Vector3()
+/** Moves a name button to its place in the picture: below `at`, or as its sign says, with an arrow. */
+export function stick(label: HTMLElement, at: THREE.Vector3, camera: THREE.Camera, size: { width: number; height: number }, sign?: Sign) {
+  if (sign) at.set(sign.at[0], -1, sign.at[1])
   at.project(camera)
+  const wide = label.offsetWidth, high = label.offsetHeight
   // Kept on the screen while the camera flies past.
-  const half = label.offsetWidth / 2 + 6
-  const x = THREE.MathUtils.clamp(((at.x + 1) / 2) * size.width, half, Math.max(half, size.width - half))
-  label.style.transform = `translate(-50%, 0) translate(${x}px, ${Math.min(((1 - at.y) / 2) * size.height, view.y + view.height - label.offsetHeight - 8)}px)`
+  const half = wide / 2 + 6
+  const aside = sign?.side === 'left' ? -wide / 2 : sign?.side === 'right' ? wide / 2 : 0
+  const x = THREE.MathUtils.clamp(((at.x + 1) / 2) * size.width + aside, half, Math.max(half, size.width - half))
+  const y = Math.min(((1 - at.y) / 2) * size.height - (aside ? high / 2 : 0), view.y + view.height - high - 8)
+  label.style.transform = `translate(-50%, 0) translate(${x}px, ${y}px)`
+  const arrow = label.querySelector('.lead path')
+  if (!sign || !arrow) return
+  const target = goal.set(sign.to[0], -0.4, sign.to[1]).project(camera)
+  // From the middle of the button, whose corner is where the drawing starts.
+  const dx = ((target.x + 1) / 2) * size.width - x, dy = ((1 - target.y) / 2) * size.height - (y + high / 2)
+  const far = Math.hypot(dx, dy)
+  // Starts at the edge of the button.
+  const out = Math.min(1, Math.min((wide / 2 + 3) / Math.abs(dx || 1), (high / 2 + 5) / Math.abs(dy || 1)))
+  if (far * (1 - out) < 10) return arrow.setAttribute('d', '')
+  const [cx, cy] = [wide / 2, high / 2]
+  const from = [cx + dx * out, cy + dy * out], to = [cx + dx, cy + dy]
+  const bow = far * (1 - out) * 0.22 * (dx < 0 ? 1 : -1)
+  const bend = [(from[0] + to[0]) / 2 - (dy / far) * bow, (from[1] + to[1]) / 2 + (dx / far) * bow]
+  const angle = Math.atan2(to[1] - bend[1], to[0] - bend[0])
+  const tip = (turn: number) => `${to[0] - Math.cos(angle + turn) * 12} ${to[1] - Math.sin(angle + turn) * 12}`
+  arrow.setAttribute('d', `M${from.join(' ')} Q${bend.join(' ')} ${to.join(' ')} M${tip(0.55)} L${to.join(' ')} L${tip(-0.55)}`)
 }
 
 /** The child's character while clothes are tried on. It can be turned round. */
@@ -170,7 +198,7 @@ export default function Islands({ places }: { places: Place[] }) {
       {COUNTRIES.map((c, i) => <CountryMark key={c.id} index={i} places={places} />)}
       <mesh geometry={floats} material={smooth} />
       {shot === 'login' && <Crest position={[first.x, 2.5, first.z - 1.5]} scale={1} />}
-      {shot === 'world' && !travelling && <Balloon position={tall ? [5, 2.4, -21.5] : [-9.5, 3, -9.5]} scale={tall ? 2.2 : 1.9} />}
+      {shot === 'world' && !travelling && <Balloon position={tall ? [6.4, 2.4, -32] : [-15, 3, -8.5]} scale={1.9} />}
       <Boat centre={[0, depth - 7]} />
       {places.map((place) => <IsleLock key={place.id} place={place} />)}
       {chest && <Chest key={chest} places={places} />}

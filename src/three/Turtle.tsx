@@ -9,7 +9,7 @@ import { TURNS, clearance } from './turtlePath'
 import { useApp } from '../store'
 import { isGolden, LAYOUT } from '../turtle/shell'
 import { Rider } from './Gala'
-import { gala } from './parade'
+import { ACTS, gala } from './parade'
 import { metal } from './people/Ceremony'
 import { palaceSpot, type Place } from './places'
 import { stick } from './Islands'
@@ -159,9 +159,12 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
       sparkle(at.set(s.x - Math.sin(s.turn + back) * 2.3, -0.5, s.z - Math.cos(s.turn + back) * 2.3), '#ffd447', 7, 1.5)
     }
     const rush = s.trip !== null || (parading && moving)
-    const glad = near && !still && joy.current > 0
+    // It is glad with the child on the podium, and its back springs up when the child jumps off.
+    const off = parading && !still ? gala.time - ACTS.leap : -1
+    const spring = off > 0 && off < 1.6 ? -Math.sin(off * 9) * Math.exp(-off * 2.6) * 0.4 : 0
+    const glad = !still && ((near && joy.current > 0) || (off > ACTS.podium - ACTS.leap && gala.time < ACTS.name))
     if (body.current) {
-      body.current.position.y = -1.02 + Math.sin(t * 1.1) * 0.06 + (glad ? Math.abs(Math.sin(t * 6)) * 0.22 : 0)
+      body.current.position.y = -1.02 + Math.sin(t * 1.1) * 0.06 + (glad ? Math.abs(Math.sin(t * 6)) * 0.22 : 0) + spring
       body.current.rotation.set(Math.sin(t * 0.9) * 0.025, near ? Math.sin(t * 0.4) * 0.03 : Math.sin(t * 0.35) * 0.1, Math.sin(t * 0.7) * 0.03)
     }
     head.current?.rotation.set(-0.4 + Math.sin(t * 1.3) * 0.06, Math.sin(t * 0.6) * 0.25, glad ? Math.sin(t * 9) * 0.18 : 0)
@@ -171,7 +174,7 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
       fin.rotation.set(0, (side > 0 ? 0 : Math.PI) + side * ((i > 1 ? 0.75 : -0.35) + stroke * 0.28), stroke * 0.22 + 0.05)
     })
     const label = labels.get(home.id)
-    if (label) stick(label, at.set(home.x + (tall ? 1.1 : 0), -0.6, home.z + 3.1), camera, size)
+    if (label) stick(label, at.set(home.x + (tall ? 1.1 : 0), -0.6, home.z + 3.8), camera, size)
   })
   const press = () => { if (!near) labels.get(home.id)?.querySelector('button')?.click() }
   return (
@@ -185,7 +188,7 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
         <group ref={fins}>
           {[[-1.5, 1.35], [1.5, 1.35], [-1.35, -1.6], [1.35, -1.6]].map(([x, z], i) => <group key={i} position={[x, 0, z]}><mesh geometry={i < 2 ? shapes.front : shapes.back} material={smooth} castShadow /></group>)}
         </group>
-        {riding && <Rider />}
+        {riding && <Rider tall={tall} />}
         {LAYOUT.map((n, i) => (
           <group key={n} onClick={(e) => { if (!near) return; e.stopPropagation(); play('tap'); useWorld.setState((s) => ({ shell: { ...s.shell, chosen: n } })) }}><Cell index={i} /></group>
         ))}

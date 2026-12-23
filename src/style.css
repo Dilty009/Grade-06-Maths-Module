@@ -618,12 +618,18 @@ body:has(.page) .universe { display: none; }
   .lessons .swimmer strong { max-width: 112px; font-size: 16px; }
 }
 
+/* Arrows from the names to the islands. The names themselves lie on open water. */
+.lead { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px #06384aa6); }
+.lessons.lands button { position: relative; }
+
 /* The end of the world of maths */
 .lessons .crowning button { background: linear-gradient(#ffe07a, #ffbf1f); color: #6b1d3a; box-shadow: 0 4px 0 #b97a00, 0 0 26px #ffd447cc; }
 .lessons .crowning strong { font-size: clamp(18px, 5vw, 27px); max-width: 190px; }
-/* Narrow, so that the name of the palace fits between the countries. */
-@media (min-width: 621px) { .lands.joined strong { max-width: 370px; } }
-@media (max-width: 620px) { .lands.joined li:not(.crowning, .swimmer) strong { max-width: 122px; } }
+@media (min-width: 621px) { .lands strong { max-width: 370px; } }
+@media (max-width: 620px) {
+  .lands li:not(.swimmer) button { padding: 5px 11px 6px; }
+  .lands li:not(.swimmer) strong { max-width: 116px; font-size: 18px; line-height: 1.15; }
+}
 .gala { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; pointer-events: none; }
 .gala button, .champion { pointer-events: auto; }
 .gala .skip { position: absolute; z-index: 1; top: 12px; right: 12px; border-radius: 99px; padding: 8px 18px; background: #fffdf6d9; }

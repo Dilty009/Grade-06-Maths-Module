@@ -6,7 +6,7 @@ import { play } from '../lib/sound'
 import { marks } from './Crest'
 import { stick } from './Islands'
 import { Halo, useLamps } from './lamps'
-import type { Place } from './places'
+import { signs, type Place } from './places'
 import { ball, box, rod, sculpt, smooth, type Part } from './sculpt'
 import { islandParts } from './scenery'
 import { sparkle } from './Sparkles'
@@ -121,7 +121,7 @@ export default function Palace({ places, spot }: { places: Place[]; spot: Place 
       star.current.scale.setScalar((0.5 + Math.sin(t * 4) * 0.03) * (1 - rise))
     }
     const label = labels.get('palace')
-    if (label) stick(label, at.set(spot.x, -0.5, spot.z + spot.radius + 0.6), camera, size)
+    if (label) stick(label, at, camera, size, signs(size.width < size.height * 1.05).palace)
   })
   const press = () => labels.get('palace')?.querySelector('button')?.click()
   return (

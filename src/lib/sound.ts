@@ -37,9 +37,9 @@ function begin() {
   return context
 }
 
-interface Tone { type?: OscillatorType; to?: number; volume?: number; length?: number; at?: number }
+interface Tone { type?: OscillatorType; to?: number; volume?: number; length?: number; at?: number; /** Seconds until it is at its loudest. */ swell?: number }
 
-function tone(frequency: number, { type = 'triangle', to, volume = 0.15, length = 0.25, at = 0 }: Tone = {}) {
+function tone(frequency: number, { type = 'triangle', to, volume = 0.15, length = 0.25, at = 0, swell = 0.012 }: Tone = {}) {
   const start = context!.currentTime + at
   const source = context!.createOscillator()
   const level = context!.createGain()
@@ -47,7 +47,7 @@ function tone(frequency: number, { type = 'triangle', to, volume = 0.15, length 
   source.frequency.setValueAtTime(frequency, start)
   if (to) source.frequency.exponentialRampToValueAtTime(to, start + length)
   level.gain.setValueAtTime(0.0001, start)
-  level.gain.exponentialRampToValueAtTime(volume, start + 0.012)
+  level.gain.exponentialRampToValueAtTime(volume, start + swell)
   level.gain.exponentialRampToValueAtTime(0.0001, start + length)
   source.connect(level).connect(output!)
   source.start(start)
@@ -93,6 +93,12 @@ const SOUNDS = {
     ;[262, 392, 523, 659, 784].forEach((f) => tone(f, { volume: 0.06, length: 2, at: 1.66 }))
     ;[1047, 1319, 1568, 2093].forEach((f, i) => bell(f, 1.75 + i * 0.09, 0.09))
   },
+  /** A leap through the air. */
+  leap: () => { tone(260, { type: 'sine', to: 980, volume: 0.16, length: 0.32 }); hiss(500, 3000, 0.07, 0.7) },
+  /** Both feet on the ground again. */
+  land: () => { tone(170, { type: 'sine', to: 70, volume: 0.3, length: 0.16 }); hiss(2400, 500, 0.1, 0.12); [784, 1047].forEach((f, i) => bell(f, 0.03 + i * 0.07, 0.09)) },
+  /** On a drum, until the crown is on. */
+  roll: () => { for (let i = 0; i < 34; i++) hiss(4200, 1900, 0.015 + (i / 34) * 0.06, 0.05, i * 0.041); tone(62, { type: 'sine', to: 88, volume: 0.12, length: 1.4, swell: 1.1 }) },
   /** Something great comes up out of the sea. */
   rumble: () => { hiss(140, 700, 0.35, 2.6); tone(48, { type: 'sine', to: 96, volume: 0.3, length: 2.6 }) },
   star: () => { bell(1175, 0, 0.12); bell(1760, 0.06, 0.12) },
@@ -115,6 +121,30 @@ export function chime(step: number) {
     begin()
     const scale = [0, 2, 4, 7, 9]
     bell(392 * 2 ** ((scale[step % 5] + 12 * Math.floor(step / 5)) / 12), 0, 0.14)
+  } catch { /* As in `play`. */ }
+}
+
+/** The parts of the music while the stars write a name, half a second each. After them comes the last chord. */
+export const GATHERING = 6
+const CHORDS = [[48, 55, 64, 67], [53, 60, 65, 69], [55, 62, 67, 71]]
+/** Soft strings under a harp that climbs, and more and more little bells: stars that come together. Call it once for each part, and once more for the chord. */
+export function starlight(part: number) {
+  if (muted) return
+  try {
+    begin()
+    const pitch = (key: number) => 440 * 2 ** ((key - 69) / 12)
+    if (part >= GATHERING) {
+      ;[36, 48, 55, 60, 64, 67, 72].forEach((key) => { for (const off of [1, 1.004]) tone(pitch(key) * off, { volume: 0.032, length: 3.4, swell: 0.12 }) })
+      ;[72, 76, 79, 84, 88, 91, 96].forEach((key, i) => bell(pitch(key), i * 0.055, 0.085))
+      hiss(6000, 9000, 0.03, 1.6)
+      return
+    }
+    const chord = CHORDS[Math.floor(part / 2)]
+    if (part % 2 === 0) for (const key of chord) for (const off of [1, 1.004]) tone(pitch(key) * off, { volume: 0.026 + part * 0.003, length: 1.35, swell: 0.45 })
+    // The harp: up through the chord, a little higher each time.
+    for (let i = 0; i < 4; i++) tone(pitch(chord[i] + 12 + (part % 2) * 12), { type: 'sine', volume: 0.075, length: 0.6, at: i * 0.125 })
+    const scale = [0, 2, 4, 7, 9]
+    for (let i = 0; i < 2 + part; i++) tone(pitch(84 + scale[Math.floor(Math.random() * 5)] + (Math.random() < 0.4 ? 12 : 0)), { type: 'sine', volume: 0.028, length: 0.45, at: Math.random() * 0.5 })
   } catch { /* As in `play`. */ }
 }
 

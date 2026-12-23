@@ -13,13 +13,17 @@ const WIDE: [number, number][] = [
 export const TURNS = (tall: boolean, home: Round) =>
   new THREE.CatmullRomCurve3([[home.x, home.z] as [number, number], ...(tall ? TALL : WIDE)].map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal')
 
-/** The way of the great parade: past every country, on the outside. It never touches an island. */
+/** The way of the great parade: past every country in turn, on the outside, to the square in front of the palace. It never touches an island. */
 const PARADE_TALL: [number, number][] = [
-  [4.7, 2], [2.6, 7], [-3, 8.6], [-8.8, 6.6], [-9.9, 0], [-9.9, -7], [-10, -15], [-9.7, -23], [-7.6, -29.4], [-1.5, -32.6], [3.2, -29.5], [4.4, -24.5], [6.4, -20.2], [9.4, -15.5], [9.3, -10.5], [8, -5.5],
+  [-9.8, -3.5], [-9.9, 2], [-8.4, 6.8], [-3, 8.6], [2.6, 7], [5.6, 1.5], [7.4, -5], [9.6, -10.5], [9.4, -15.5], [6.4, -20.2], [4.4, -24.5], [3.2, -29.5], [-1.5, -32.6], [-7.6, -30], [-10.1, -25], [-10.8, -18.5], [-10.4, -13], [-8.7, -8.9],
 ]
 const PARADE_WIDE: [number, number][] = [
-  [-0.6, 5.4], [-5.5, 8.6], [-12.5, 8.6], [-19, 8], [-21.4, 4], [-18.6, 0], [-13.6, -4], [-9.6, -9], [-5.4, -14.6], [1, -16.4], [7, -15], [11, -10.4], [14.4, -5.4], [20, -2.6], [22.6, 1.8], [19.6, 7.2], [13, 9], [6.4, 8.6], [2.6, 5], [4.8, -0.2],
+  [-0.6, 5.4], [-5.5, 8.6], [-12.5, 8.6], [-19, 8], [-21.4, 4], [-18.6, 0], [-13.6, -4], [-9.6, -9], [-5.4, -14.6], [1, -16.4], [7, -15], [11, -10.4], [14.4, -5.4], [20, -2.6], [22.6, 1.8], [19.6, 7.2], [13, 9], [6.4, 8.8], [1.6, 8], [-1.1, 5.6], [-0.4, 3], [1.9, 1.5],
 ]
+/** The side of the turtle on which the open sea lies, and the camera with it: 1 for its left. */
+export const SEAWARD = (tall: boolean) => (tall ? -1 : 1)
+/** Where the turtle waits once the child has jumped off, out of the way of the stage. */
+export const ASIDE = (tall: boolean) => (tall ? new THREE.Vector3(-10.2, 0, -8.4) : new THREE.Vector3(4.8, 0, 0.1))
 export const PARADE_WAY = (tall: boolean) => new THREE.CatmullRomCurve3((tall ? PARADE_TALL : PARADE_WIDE).map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal')
 
 /** How much water there is between a place and the nearest island. */
