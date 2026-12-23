@@ -37,8 +37,8 @@ export default defineConfig(({ mode }) => {
               short_name: 'The Maths Class',
               lang: 'si',
               display: 'standalone',
-              background_color: '#0d5c63',
-              theme_color: '#0d5c63',
+              background_color: '#14114a',
+              theme_color: '#14114a',
               icons: [
                 { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
                 { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
