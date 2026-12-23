@@ -38,7 +38,7 @@ export default function ChooseCharacter({ user, onDone }: { user: StudentUser; o
       <Hole shot="choose" />
       <div className="sheet">
         <h1>{L(<>{user.name}, ඔයා කවුද?</>, <>{user.name}, who are you?</>)}</h1>
-        <p className="lead">{L('දූපතේ සෙල්ලම් කරන්න ඔයාගේ චරිතය තෝරගන්න. ඊට පස්සේ ඇඳුම්, කොණ්ඩේ ඔයා ම හදාගන්න.', 'Choose your character to play on the islands. Then you can choose the clothes and the hair yourself.')}</p>
+        <p className="lead">{L('ග්‍රහලෝක ගවේෂණය කරන්න ඔයාගේ චරිතය තෝරගන්න. ඊට පස්සේ ඇඳුම්, කොණ්ඩේ ඔයා ම හදාගන්න.', 'Choose your character to explore the planets. Then you can choose the clothes and the hair yourself.')}</p>
         <div className="choices">
           {CHOICES.map(({ body, label }) => <button key={body} aria-pressed={chosen === body} onClick={() => choose(body)}>{label}</button>)}
         </div>

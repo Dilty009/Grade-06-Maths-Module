@@ -41,7 +41,7 @@ const around = ({ x, y, z, r }: Globe, above = 0) => [v(x - r, y, z), v(x + r, y
 /** What the camera shows: all planets, the one the child lands on, or the spaceship at the start and the end of its journey. */
 export function spaceShot(shot: 'space' | 'login' | 'choose', tall: boolean, landing: number | null, flight: { to: number; step: 'board' | 'fly' | 'arrive' } | null) {
   if (shot === 'login') return { focus: v(0, 0.75, HOVER.z), from: v(0, 0.03, 1), keep: [v(-2.35, 0, HOVER.z), v(2.35, 0, HOVER.z), v(0, 3.5, RING.z), v(0, -1, HOVER.z)], fill: 0.97 }
-  if (shot === 'choose') return { focus: v(0, 0.95, HOVER.z), from: v(0, 0.08, 1), keep: [v(-1.5, 0, HOVER.z), v(1.5, 0, HOVER.z), v(0, 2.1, HOVER.z), v(0, -0.45, HOVER.z + 1)], fill: 0.97 }
+  if (shot === 'choose') return { focus: v(0, 0.95, HOVER.z), from: v(0, 0.08, 1), keep: [v(-1.5, 0, HOVER.z), v(1.5, 0, HOVER.z), v(0, 2.1, HOVER.z), v(0, -0.5, HOVER.z + 1.4)], fill: 0.97 }
   const all = globes(tall)
   if (landing !== null) {
     const g = all[landing]
