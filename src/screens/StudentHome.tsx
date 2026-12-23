@@ -4,7 +4,7 @@ import { backend } from '../backend'
 import { Logo } from '../brand/Logo'
 import type { StudentUser } from '../backend/types'
 import { readTold, saveCharacter, useCharacter } from '../character'
-import { countryOf, standings, type Standing } from '../countries'
+import { COUNTRIES, countryOf, standings, type Standing } from '../countries'
 import { cheer } from '../fx/bus'
 import { readJourney, saveJourney } from '../journey'
 import { still } from '../lib/motion'
@@ -43,6 +43,8 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
   const [passport, setPassport] = useState<{ fresh: number | null } | null>(null)
   /** The country that has just opened, while it is being announced. */
   const [arrived, setArrived] = useState<number | null>(null)
+  /** The final challenge of the country on the screen has just opened. */
+  const [invited, setInvited] = useState(false)
   const timers = useRef<number[]>([])
   const standing = standings(progress, openings)
   const stars = progress.reduce((sum, p) => sum + p.stars, 0)
@@ -96,6 +98,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
     after(3.5 + HOPPING, () => {
       saveJourney(user.id, { isles: [...readJourney(user.id).isles, to] })
       useWorld.setState({ hop: null, island: to })
+      setInvited(COUNTRIES.some((c) => c.final === to))
       play('done')
       cheer(2)
     })
@@ -213,7 +216,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
       <div className="greeting" key={`greeting-${country}`}>
         {here ? (
           <>
-            <button className="toworld" disabled={!!hop || !!chest} onClick={() => { play('whoosh'); setNote(''); setArrived(null); useWorld.setState({ country: null }) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>World map</button>
+            <button className="toworld" disabled={!!hop || !!chest} onClick={() => { play('whoosh'); setNote(''); setArrived(null); setInvited(false); useWorld.setState({ country: null }) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>World map</button>
             <h1>{here.country.name}</h1>
             <p role="status">{chest ? L(`"${titleOf(chest.isle)}" දූපත ඉවරයි!`, `You finished the island “${titleOf(chest.isle)}”!`) : hop ? (hop.step === 'lock' ? L('බලන්න…', 'Look…') : L(`අලුත් දූපතක් ඇරුණා: ${titleOf(hop.to)}`, `A new island is open: ${titleOf(hop.to)}`)) : note || (here.won ? L('මේ රට ඉවරයි! තරු වැඩි කරගන්න ආයේ යන්න පුළුවන්', 'You finished this country! You can go back for more stars') : here.ready ? L('දොර ළඟට යමු. අවසන් අභියෝගය බලාගෙන ඉන්නවා!', 'Go to the gate. The final challenge is waiting!') : L('අද මොන දූපතටද යන්නේ?', 'Which island shall we visit today?'))}</p>
           </>
@@ -237,7 +240,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
             </>
           ) : <><h2>{L('නිධන් පෙට්ටියක්!', 'A treasure chest!')}</h2><div><button className="main" onClick={openChest}>{L('අරින්න', 'Open it')}</button></div></>}
         </section>
-      ) : backend.trial && <Rehearsal user={user} standing={standing} country={country} hidden={!!voyage || !!hop || arrived !== null} />}
+      ) : backend.trial && <Rehearsal user={user} standing={standing} country={country} hidden={!!voyage || !!hop || arrived !== null || invited} />}
       {!voyage && !here && (
         <ol className="lessons lands" key="world">
           {standing.map((s, i) => (
@@ -251,7 +254,7 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
           ))}
         </ol>
       )}
-      {!voyage && !hop && !chest && here && arrived === null && (
+      {!voyage && !hop && !chest && here && arrived === null && !invited && (
         <ol className="lessons" key={`country-${country}`}>
           {here.isles.slice(0, -1).map(({ id, done, of, open }, index) => (
             <li key={id} ref={pin(id)}>
@@ -274,6 +277,13 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
           <h2>{L('අලුත් රටක් ඇරුණා!', 'A new country is open!')}</h2>
           <p><b>{standing[arrived].country.name}</b>{!standing[arrived - 1]?.won && openings.includes(arrived + 1) && <>{L(<><br />ගුරුවරයා ඔයාට මේ රට ඇරලා දුන්නා</>, <><br />Your teacher opened this country for you</>)}</>}</p>
           {!voyage && <button className="main" onClick={() => { play('tap'); setArrived(null) }}>{L('ගවේෂණය පටන් ගමු', 'Start exploring')}</button>}
+        </section>
+      )}
+      {invited && here && (
+        <section className="treasure" role="status">
+          <h2>{L('සුබ පැතුම්!', 'Congratulations!')}</h2>
+          <p>{L('දූපත් ඔක්කොම ඉවරයි. දැන් අවසන් අභියෝගය ඔයාට open!', 'You finished all the islands. The final challenge is now open for you!')}</p>
+          <div><button className="main" onClick={() => onOpen(here.country.final)}>{L('අභියෝගයට යමු', 'Take the challenge')}</button><button className="quiet" onClick={() => { play('tap'); setInvited(false) }}>{L('පස්සේ', 'Later')}</button></div>
         </section>
       )}
       {passport && (
