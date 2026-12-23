@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { backend } from './backend'
-import { afterWelcome, endWelcome, isShort, leaveWelcome } from './brand/welcome'
+import { afterWelcome, endWelcome, glideToLogin, isShort, leaveWelcome } from './brand/welcome'
 import { useCharacter } from './character'
 import Clouds from './fx/Clouds'
 import Party from './fx/Party'
@@ -75,6 +75,11 @@ function Screen() {
     }
     return afterWelcome(() => {
       if (isShort()) return enter()
+      if (!useApp.getState().user) {
+        // The login takes over the ship where the welcome leaves it.
+        setWelcomed(true)
+        return glideToLogin()
+      }
       leaveWelcome()
       travel(enter)
     })

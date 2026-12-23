@@ -18,7 +18,11 @@ export default defineConfig(({ mode }) => {
   const single = mode === 'single'
   return {
     base: './',
-    build: { outDir: single ? 'dist-single' : 'dist', chunkSizeWarningLimit: 1200 },
+    build: {
+      outDir: single ? 'dist-single' : 'dist', chunkSizeWarningLimit: 1200,
+      // The pictures of the welcome are written into index.html, so that it is whole while the app still loads.
+      assetsInlineLimit: (file) => file.includes('/welcome-') && file.endsWith('.webp') ? true : undefined,
+    },
     plugins: [
       react(),
       brand,

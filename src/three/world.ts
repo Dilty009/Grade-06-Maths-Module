@@ -92,6 +92,9 @@ export const sky = { night: 0, clear: 1, flash: new THREE.Color(0, 0, 0) }
 /** Where the turtle is now, for the light water around it. Moved every frame. With radius 0 it is under water. */
 export const swimmer = { x: 0, z: 0, radius: 0 }
 
+/** Where the planet of grade 5 and the spaceship on it are in the window, in pixels, while the login waits. `r` is the length of 1 in their own measure; 0 before they are drawn. */
+export const port = { planet: { x: 0, y: 0, r: 0 }, ship: { x: 0, y: 0, r: 0 } }
+
 /** The name buttons on the map, moved with their islands every frame. */
 export const labels = new Map<string, HTMLElement>()
 

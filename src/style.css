@@ -68,6 +68,8 @@ input, textarea { width: 100%; font: inherit; color: inherit; background: #fff; 
 .home, .practical { position: relative; pointer-events: none; }
 .home button, .home .badge, .practical button, .panel { pointer-events: auto; }
 .page { position: relative; min-height: 100%; }
+/* Until the first picture of space is drawn. */
+body:has(.login) { background: #14114a; }
 body:has(.page) { background: var(--sky); }
 body:has(.page) .universe { display: none; }
 

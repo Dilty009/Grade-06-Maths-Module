@@ -6,62 +6,73 @@
     <meta name="description" content="The Maths Class (#themathsclz): 6 ශ්‍රේණියේ ගණිතය 3D සෙල්ලම් විදියට. Grade 6 maths as 3D activities." />
     <meta name="claude:search" content="The Maths Class: Grade 6 maths practice app in Sinhala and English medium. Children drag green, red and blue number cards onto a table to build three-digit numbers, and see each number appear as 3D hundreds plates, tens rods and ones cubes. A teacher view shows the class and each child's progress." />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0d5c63" />
+    <meta name="theme-color" content="#14114a" />
     <meta name="apple-mobile-web-app-title" content="The Maths Class" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <style>
       /* The welcome. It is here and not in the app, so that it is on the screen while the app still loads. */
-      #welcome { position: fixed; inset: 0; z-index: 1; overflow: hidden; display: grid; place-content: center; justify-items: center; padding: 24px 20px; background: radial-gradient(circle at 50% 42%, #1f97a0, #0d5c63 48%, #06323c); color: #fff; text-align: center; font-family: 'Gemunu Libre', 'Noto Sans Sinhala', 'Iskoola Pota', sans-serif; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      #welcome { --u: min(1vw, .5vh); position: fixed; inset: 0; z-index: 1; overflow: hidden; color: #fff; text-align: center; font-family: 'Gemunu Libre', 'Noto Sans Sinhala', 'Iskoola Pota', sans-serif; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      #welcome > * { position: absolute; }
       #welcome svg { display: block; fill: #fff; overflow: visible; }
-      #welcome .crest { position: relative; height: min(34vh, 270px); aspect-ratio: 564 / 886; animation: w-land .5s 1.02s cubic-bezier(.3,1.6,.5,1) both; }
-      #welcome .crest svg { height: 100%; filter: drop-shadow(0 10px 24px #04252c80); }
+      #welcome .dark { inset: 0; width: 100%; height: 100%; object-fit: cover; background: #14114a; }
+      #welcome .crest { left: 50%; top: 6vh; height: 21vh; aspect-ratio: 564 / 886; translate: -50% 0; animation: w-land .5s 1.02s cubic-bezier(.3,1.6,.5,1) both; }
+      #welcome .crest svg { height: 100%; filter: drop-shadow(0 0 20px #6fe9ff66); }
       #welcome .crest path { animation: w-lid .75s .25s cubic-bezier(.5,0,.3,1) both; }
       #welcome .crest path:nth-child(2) { animation-name: w-m; animation-delay: .35s; }
       #welcome .crest path:nth-child(3) { animation-name: w-l; animation-delay: .45s; }
-      #welcome .ring { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px; border-radius: 50%; border: 10px solid #ffc93c; opacity: 0; animation: w-ring .9s 1.08s ease-out forwards; }
-      #welcome .ring + .ring { border: 4px solid #fff; animation-delay: 1.2s; }
-      #welcome .name { width: min(76vw, 480px); margin-top: 26px; animation: w-wipe .7s 1.35s cubic-bezier(.4,0,.2,1) both; }
-      #welcome p { margin: 12px 0 0; font-size: clamp(25px, 7.2vw, 42px); line-height: 1.25; text-wrap: balance; animation: w-rise .6s 1.85s cubic-bezier(.2,1.4,.4,1) both; }
-      #welcome b { margin-top: 18px; padding: 5px 20px 7px; border-radius: 99px; background: #ffc93c; color: #12343b; font-size: 21px; animation: w-pop .5s 2.4s cubic-bezier(.2,1.8,.4,1) both; }
-      /* Numbers and signs that fly past, as if one travels into the world of maths. */
-      #welcome .fly { position: absolute; inset: 0; perspective: 420px; }
-      #welcome i { position: absolute; left: 50%; top: 42%; font-style: normal; font-size: 46px; line-height: 1; color: var(--c); opacity: 0; animation: w-fly 3.4s var(--d) linear infinite; }
+      #welcome .name { left: 50%; top: 29.6vh; width: calc(var(--u) * 70); translate: -50% 0; animation: w-wipe .7s 1.35s cubic-bezier(.4,0,.2,1) both; }
+      #welcome p { left: 0; right: 0; top: 34.6vh; margin: 0; font-size: calc(var(--u) * 6.8); line-height: 1.25; animation: w-rise .6s 1.85s cubic-bezier(.2,1.4,.4,1) both; }
+      /* The small planet of grade 5, with the spaceship on it. The login begins at the same place. */
+      #welcome .planet { left: 50%; top: 63vh; width: max(var(--u) * 176, 88vw); translate: -50% 0; }
+      #welcome .planet img { display: block; width: 100%; animation: w-sway 14s ease-in-out infinite alternate; }
+      #welcome .ship { left: 50%; top: 43.4vh; width: calc(var(--u) * 84); translate: -50% 0; }
+      #welcome .ship img { display: block; width: 100%; animation: w-come 1.1s .7s cubic-bezier(.2,.9,.3,1) both, w-hover 4s 1.8s ease-in-out infinite; }
+      #welcome b { left: 50%; bottom: 3vh; translate: -50% 0; font-size: calc(var(--u) * 4.9); text-shadow: 0 1px 6px #6b2347; animation: w-pop .5s 2.4s cubic-bezier(.2,1.8,.4,1) both; }
       /* It keeps its place from the start, and shows when the app is ready. */
-      #welcome button { display: flex; align-items: center; gap: 8px; margin-top: 30px; min-height: 58px; padding: 8px 30px; border: 0; border-radius: 99px; background: #fff; color: #0d5c63; font: inherit; font-size: 25px; box-shadow: 0 6px 0 #9ccbd4; cursor: pointer; visibility: hidden; }
-      #welcome button svg { width: 24px; fill: currentColor; }
+      #welcome button { left: 50%; bottom: 8.8vh; translate: -50% 0; display: flex; align-items: center; gap: 8px; min-height: 58px; padding: .32em 1.2em .4em; border: 0; border-radius: 99px; background: #ffc93c; color: #12343b; font: inherit; font-size: max(25px, var(--u) * 5.6); white-space: nowrap; box-shadow: 0 6px 0 #c98f12; cursor: pointer; visibility: hidden; }
+      #welcome button svg { width: 1em; fill: currentColor; }
       #welcome.ready button { visibility: visible; animation: w-pop .5s 2.9s cubic-bezier(.2,1.8,.4,1) backwards, w-call 1.4s 3.6s ease-in-out infinite; }
       #welcome.speaking button { visibility: hidden; animation: none; }
       #welcome.speaking p { animation: w-speak .7s ease-in-out infinite alternate; }
       #welcome:lang(si) [lang=en], #welcome:lang(en) [lang=si] { display: none; }
-      #welcome.again :is(.fly, .ring, .name, p, b, button) { display: none; }
-      #welcome.again * { animation: none; }
-      #welcome.leaving .crest { animation: w-through .62s cubic-bezier(.6,0,.9,.5) both; }
-      #welcome.leaving :is(.name, p, b) { animation: w-gone .25s both; }
+      #welcome.again > :not(.dark) { display: none; }
+      #welcome.leaving { pointer-events: none; }
+      #welcome.leaving :is(.crest, .name, p, b) { animation: w-gone .3s both; }
+      /* For those who are logged in already the ship flies off. For the others src/brand/welcome.ts moves it to its place behind the login. */
+      #welcome.leaving.off .ship { animation: w-off .8s cubic-bezier(.6,0,.9,.5) both; }
       @keyframes w-lid { from { transform: translate(0, -1500px) rotate(-30deg); } }
       @keyframes w-m { from { transform: translate(-1500px, 500px) rotate(40deg); } }
       @keyframes w-l { from { transform: translate(1500px, 700px) rotate(-50deg); } }
       @keyframes w-land { from { transform: scale(1.16); } }
-      @keyframes w-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
       @keyframes w-wipe { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -2% -10% 0); } }
       @keyframes w-rise { from { transform: translateY(34px); opacity: 0; } }
       @keyframes w-pop { from { transform: scale(0); } }
-      @keyframes w-fly { from { transform: translate3d(var(--x), var(--y), -1700px); opacity: 0; } 45% { opacity: 0; } 62% { opacity: .75; } 88% { opacity: .75; } to { transform: translate3d(var(--x), var(--y), 380px) rotate(50deg); opacity: 0; } }
-      @keyframes w-through { to { transform: scale(9); opacity: 0; } }
+      @keyframes w-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+      @keyframes w-come { from { transform: translate(70vw, -70vh) scale(.3) rotate(-24deg); } }
+      @keyframes w-hover { 50% { transform: translateY(-1.6vh) rotate(1.6deg); } }
+      @keyframes w-off { to { transform: translate(30vw, -100vh) rotate(-14deg); } }
       @keyframes w-call { 50% { transform: scale(1.07); } }
       @keyframes w-speak { to { transform: scale(1.05); text-shadow: 0 0 22px #ffffff80; } }
       @keyframes w-gone { to { opacity: 0; } }
-      @media (max-height: 480px) { #welcome .name { width: 300px; margin-top: 14px; } #welcome p { font-size: 24px; margin-top: 6px; } #welcome b { font-size: 16px; margin-top: 8px; } #welcome button { min-height: 44px; margin-top: 12px; font-size: 20px; } }
-      @media (prefers-reduced-motion: reduce) { #welcome * { animation: none !important; } #welcome .fly, #welcome .ring { display: none; } }
+      /* A phone on its side: the words on the left, the ship on the right. */
+      @media (max-height: 480px) and (orientation: landscape) {
+        #welcome .crest { left: 27%; top: 7vh; height: 30vh; } #welcome .name { left: 27%; top: 41vh; width: 240px; }
+        #welcome p { right: 46%; top: 50vh; font-size: 19px; } #welcome button { left: 27%; bottom: 12vh; min-height: 46px; font-size: 20px; } #welcome b { left: 74%; bottom: 5vh; font-size: 17px; }
+        #welcome .ship { left: 74%; top: 12vh; width: 72vh; } #welcome .planet { left: 74%; top: 44vh; width: 150vh; }
+      }
+      @media (prefers-reduced-motion: reduce) { #welcome * { animation: none !important; } }
     </style>
   </head>
   <body>
     <div id="welcome">
-      <div class="fly" aria-hidden="true"></div>
-      <div class="crest"><div class="ring"></div><div class="ring"></div><!--brand:mark--></div>
+      <img class="dark" src="./src/brand/welcome-sky.webp" alt="" />
+      <div class="crest"><!--brand:mark--></div>
       <!--brand:name-->
       <p lang="si">ගණිත ලෝකයට ඔයාලව<br />සාදරෙන් පිළිගන්නවා!</p>
       <p lang="en">welcomes you to<br />the World of Maths!</p>
+      <div class="planet"><img src="./src/brand/welcome-planet.webp" alt="" /></div>
+      <div class="ship"><img src="./src/brand/welcome-ship.webp" alt="" /></div>
       <b>#themathsclz</b>
       <button type="button"><span lang="si">ඇතුල් වෙමු</span><span lang="en">Let us go in</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg></button>
     </div>
@@ -75,13 +86,6 @@
           if (sessionStorage.getItem('g6.welcomed')) page.classList.add('again')
           sessionStorage.setItem('g6.welcomed', '1')
         } catch (e) {}
-        var signs = ['7', '+', '△', '3', '×', '9', '÷', '○', '5', '=', '□', '2', '−', '8', '%', '4', '6', '<']
-        var colours = ['#ffc93c', '#7fe0d8', '#ff9c8f', '#ffffff', '#a9d8ff']
-        page.firstElementChild.innerHTML = signs.map(function (sign, i) {
-          var angle = i * 2.4
-          var far = 170 + (i % 4) * 75
-          return '<i style="--x:' + Math.round(Math.cos(angle) * far) + 'px;--y:' + Math.round(Math.sin(angle) * far * 1.25) + 'px;--c:' + colours[i % 5] + ';--d:-' + (i * 0.61 % 3.4).toFixed(2) + 's">' + sign + '</i>'
-        }).join('')
       })()
     </script>
     <div id="root"></div>

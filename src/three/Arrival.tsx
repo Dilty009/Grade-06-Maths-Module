@@ -12,7 +12,7 @@ import { ARRIVAL, ARRIVAL_WAY, FIVE, HOVER, RING, risen } from './planets'
 import { bright, Glass, lamp, saucer } from './saucer'
 import { ball, faceted, pebble, sculpt, smooth, type Part } from './sculpt'
 import { sparkle } from './Sparkles'
-import { useWorld } from './world'
+import { port, useWorld } from './world'
 
 const ramp = THREE.MathUtils.smoothstep
 /** Small, soft hills, as a planet for the younger ones. */
@@ -56,6 +56,15 @@ function Sign({ text, colour }: { text: string; colour: string }) {
   return skin && <mesh raycast={() => null}><planeGeometry args={[768 / 224, 1]} /><meshBasicMaterial map={skin} transparent /></mesh>
 }
 
+const edge = new THREE.Vector3()
+/** Notes where something is in the window, for the welcome that lies over it. */
+function note(spot: typeof port.ship, thing: THREE.Object3D, camera: THREE.Camera, { width, height }: { width: number; height: number }) {
+  edge.setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(thing.scale.x).add(thing.position).project(camera)
+  const right = edge.x
+  edge.copy(thing.position).project(camera)
+  Object.assign(spot, { x: ((edge.x + 1) / 2) * width, y: ((1 - edge.y) / 2) * height, r: ((right - edge.x) / 2) * width })
+}
+
 /** How far along its way the ship is in the ring. */
 const IN_RING = (() => {
   let part = 1
@@ -73,7 +82,7 @@ export default function Arrival({ home, stays, onGone }: { home: THREE.Vector3; 
   const s = useMemo(() => ({ time: 0, away: 0, shut: 0, trail: 0, rung: 0, set: false, through: false, gone: false, from: new THREE.Vector3(), last: new THREE.Vector3(), spot: new THREE.Vector3() }), [])
   // Each login begins with the journey. Whoever chooses a character sees that it is over.
   useEffect(() => { if (arriving) Object.assign(s, { time: 0, away: 0, shut: 0, rung: 0, set: false, through: false, gone: false }) }, [arriving, s])
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock, camera, size }, delta) => {
     const g = ship.current
     if (!g) return
     const d = Math.min(delta, 0.05), t = still ? 0 : clock.elapsedTime, { shot } = useWorld.getState()
@@ -135,6 +144,10 @@ export default function Arrival({ home, stays, onGone }: { home: THREE.Vector3; 
       five.current.visible = behind < 1 && !leaving
       five.current.position.set(FIVE.x - behind * 7, FIVE.y - behind * 5, FIVE.z - behind * 26)
       five.current.scale.setScalar(FIVE.r * (1 - behind * 0.85))
+    }
+    if (five.current && s.time < start) {
+      note(port.planet, five.current, camera, size)
+      note(port.ship, g, camera, size)
     }
     // The ring is only for the login. Its number would be cut off when the children are seen from closer by.
     s.shut = shot === 'login' ? 0 : Math.min(1, s.shut + (still ? 1 : d / 0.6))
