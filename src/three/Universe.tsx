@@ -15,7 +15,7 @@ import Table from './Table'
 import Turtle from './Turtle'
 import { swimmer, useWorld } from './world'
 
-const LEVELS = [2, 1.5, 1.15, 0.85]
+const LEVELS = [2, 1.6, 1.3]
 // `?quality=high` keeps full sharpness, for judging the picture on a slow machine.
 const fixed = new URLSearchParams(location.search).get('quality') === 'high'
 
@@ -24,12 +24,13 @@ function Pace({ level, onSlow }: { level: number; onSlow(): void }) {
   const seen = useRef({ frames: 0, time: 0, slow: 0 })
   useFrame((_, delta) => {
     const s = seen.current
+    // Phones that save power show 30 pictures a second whatever is drawn, so only less than that counts as slow.
     // A long gap is a hidden tab or a loading pause, not a slow device.
     if (fixed || delta > 0.4 || level === LEVELS.length - 1) return
     s.frames++
     s.time += delta
     if (s.frames < 45) return
-    s.slow = s.time / s.frames > 1 / 38 ? s.slow + 1 : 0
+    s.slow = s.time / s.frames > 1 / 27 ? s.slow + 1 : 0
     s.frames = s.time = 0
     if (s.slow < 2) return
     s.slow = 0
@@ -77,14 +78,14 @@ function Everything() {
 /** The one 3D world behind every screen that a child sees. */
 export default function Universe() {
   const showing = useWorld((s) => s.shot !== null)
-  const [level, setLevel] = useState(() => (fixed ? 0 : Math.min(readJson('g6.sharpness', 0), LEVELS.length - 1)))
+  const [level, setLevel] = useState(() => (fixed ? 0 : Math.min(readJson('g6.sharp', 0), LEVELS.length - 1)))
   return (
     <div className="universe" aria-hidden="true">
       <Canvas
         flat shadows="percentage" frameloop={showing ? 'always' : 'never'} dpr={Math.min(devicePixelRatio, LEVELS[level])}
         camera={{ fov: 36, near: 0.5, far: 300, manual: true }} style={{ touchAction: 'none' }}
       >
-        <Pace level={level} onSlow={() => { writeJson('g6.sharpness', level + 1); setLevel(level + 1) }} />
+        <Pace level={level} onSlow={() => { writeJson('g6.sharp', level + 1); setLevel(level + 1) }} />
         <Everything />
       </Canvas>
     </div>

@@ -10,9 +10,15 @@ import { useApp } from '../store'
 import { starsOf, treasuresWon } from '../turtle/shell'
 import Hole from '../three/Hole'
 import { fitting, useWorld } from '../three/world'
-import { isOpen, itemsFor, lookOf, nextPrize, SLOTS, wear, type Character, type Item, type Slot } from '../wardrobe'
+import { picturesOf } from '../three/people/pictures'
+import { isOpen, itemsFor, lookOf, nextPrize, PAGES, SLOTS, wear, type Character, type Item, type Slot } from '../wardrobe'
 
 const BEHIND = 2.7
+/** Slides a row to the thing that is worn, when the row appears. */
+const toChosen = (row: HTMLDivElement | null) => {
+  const chosen = row?.querySelector<HTMLElement>('[aria-pressed=true]')
+  if (row && chosen) row.scrollLeft = chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2
+}
 
 /** The child dresses their figure. Everything can be tried on; what has been opened with stars is also kept. */
 export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit(): void }) {
@@ -20,12 +26,13 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
   const stars = starsOf(progress)
   const finished = treasuresWon(progress)
   const mine = useCharacter((s) => s.character)!
-  const [slot, setSlot] = useState<Slot>('outfit')
+  const [page, setPage] = useState(PAGES[0])
   const [trying, setTrying] = useState<{ character: Character; item: Item } | null>(null)
   const seen = useMemo(() => readTold(user.id).seen, [user.id])
   const grip = useRef<{ x: number; turn: number } | null>(null)
   const look = lookOf(trying?.character ?? mine)
-  const items = itemsFor(slot, look.body)
+  const { body, skin, tint } = look
+  const pictures = useMemo(() => picturesOf(page.slots.filter((s) => s !== 'tint' && s !== 'skin').flatMap((slot) => itemsFor(slot, body).filter((i) => i.id !== 'none').map(({ id }) => ({ slot, id }))), { body, skin, tint }), [page, body, skin, tint])
   const next = nextPrize(stars, look.body)
   const isNew = (item: Item) => !!item.stars && item.stars > seen && isOpen(item, stars)
 
@@ -35,15 +42,17 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
     Object.assign(fitting, { turn: 0, changes: 0 })
   }, [])
 
-  const open = (to: Slot) => {
+  const open = (to: typeof page) => {
     play('tap')
-    setSlot(to)
+    setPage(to)
     // Something that was only tried on is taken off again.
     setTrying(null)
     useWorld.setState({ trying: null })
-    fitting.turn = to === 'back' ? BEHIND : 0
+    fitting.turn = 0
   }
-  const put = (item: Item) => {
+  const put = (slot: Slot, item: Item) => {
+    // What is worn on the back is shown from behind.
+    fitting.turn = slot === 'back' && item.id !== 'none' ? BEHIND : 0
     const character = wear(mine, slot, item.id)
     fitting.changes++
     if (isOpen(item, stars, finished)) {
@@ -72,27 +81,35 @@ export default function Wardrobe({ user, onExit }: { user: StudentUser; onExit()
         <p className="bookpage">★ {stars}</p>
       </Hole>
       <section className="panel" aria-label={L("මගේ චරිතය", 'My character')}>
-        <h1>{L('මගේ චරිතය', 'My character')}</h1>
-        <div className="slots">
-          {SLOTS.map((s) => (
-            <button key={s.slot} aria-pressed={s.slot === slot} onClick={() => open(s.slot)}>
-              <i aria-hidden="true">{s.slot === 'hair' && look.body === 'boy' ? '💇🏽‍♂️' : s.icon}</i>{s.name}{itemsFor(s.slot, look.body).some(isNew) && <b className="fresh" aria-label="New" />}
+        <div className="wearpages" role="tablist">
+          {PAGES.map((p) => (
+            <button key={p.id} role="tab" aria-selected={p.id === page.id} onClick={() => open(p)}>
+              <i aria-hidden="true">{p.icon}</i>{p.name}{p.slots.some((s) => itemsFor(s, look.body).some(isNew)) && <b className="fresh" aria-label="New" />}
             </button>
           ))}
         </div>
-        <div className="racks" key={slot}>
-          {items.map((item) => {
-            const has = isOpen(item, stars, finished)
-            return (
-              <button key={item.id} aria-pressed={look[slot] === item.id} className={has ? '' : 'locked'} onClick={() => put(item)}>
-                {item.icon.startsWith('#') ? <i className="paint" style={{ background: item.icon }} aria-hidden="true" /> : <i aria-hidden="true">{item.icon}</i>}
-                <span>{item.name}</span>
-                {!has && <b>{item.lesson ? '🎁' : `★ ${item.stars}`}</b>}
-                {isNew(item) && <b className="open">New!</b>}
-              </button>
-            )
-          })}
-        </div>
+        {page.slots.map((slot) => {
+          const { name } = SLOTS.find((s) => s.slot === slot)!
+          const items = itemsFor(slot, look.body)
+          return (
+            <section className="rack" key={slot} aria-label={name}>
+              <h2>{name}<span>{items.find((i) => i.id === look[slot])!.name}</span></h2>
+              <div ref={toChosen}>
+                {items.map((item) => {
+                  const has = isOpen(item, stars, finished), colour = slot === 'tint' || slot === 'skin'
+                  const picture = pictures[`${slot} ${item.id}`]
+                  return (
+                    <button key={item.id} aria-label={item.name} aria-pressed={look[slot] === item.id} className={`${colour ? 'colour' : ''} ${has ? '' : 'locked'}`} onClick={() => put(slot, item)}>
+                      {colour ? <i className="paint" style={{ background: item.icon }} /> : item.id === 'none' ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M6.500 17.500l11-11" /></svg> : picture ? <img src={picture} alt="" draggable={false} /> : <i>{item.icon.startsWith('#') ? '●' : item.icon}</i>}
+                      {!has && <b>{item.lesson ? '🎁' : `★ ${item.stars}`}</b>}
+                      {isNew(item) && <em className="fresh" />}
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          )
+        })}
         <p className="message" role="status">
           {trying?.item.lesson === GRAND ? <span key={trying.item.id}>{L('මේක ගණිත ලෝකයේ ශූරයාගේ ඔටුන්න. මහා අභියෝගය දිනලා පළඳගන්න!', 'This is the crown of the Champion of the World of Maths. Win the grand challenge to wear it!')}</span>
             : trying?.item.lesson?.startsWith('shell-') ? <span key={trying.item.id}>{trying.item.lesson === 'shell-9' ? L('මේක කැස්බෑවාගේ ලොකු ම තෑග්ග. පිටේ කොටු 9 ම එළිය කරලා, රහස් සංඛ්‍යාව හොයලා දිනාගන්න!', 'This is the greatest gift of the turtle. Light up all 9 cells and find the secret number to win it!') : L(`මේක කැස්බෑවාගේ තෑග්ගක්. පිටේ කොටු ${trying.item.lesson.slice(6)}ක් එළිය කරලා දිනාගන්න!`, `This is a gift of the turtle. Light up ${trying.item.lesson.slice(6)} cells on its shell to win it!`)}</span>

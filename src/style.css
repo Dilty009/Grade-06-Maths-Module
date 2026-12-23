@@ -480,22 +480,45 @@ body:has(.page) .universe { display: none; }
 .turner { position: absolute; inset: 0; pointer-events: auto; cursor: grab; }
 .turner:active { cursor: grabbing; }
 .wardrobe .over { z-index: 1; }
-.wardrobe .panel h1 { font-size: 28px; margin: 0 0 6px; }
-.slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px 4px; padding: 4px 0 10px; }
-.slots button { position: relative; display: grid; justify-items: center; align-content: start; font-size: 10.5px; line-height: 1.25; padding: 4px 0; border-radius: 14px; background: #e2f1f1; }
-.slots i { font: normal 22px/1.3 sans-serif; }
-.slots [aria-pressed=true] { background: var(--deep); color: #fff; }
+.wearpages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 8px; border-radius: 20px; background: #e2f1f1; }
+.wearpages button { position: relative; display: grid; justify-items: center; font-size: 11px; line-height: 1.3; min-height: 54px; padding: 5px 0; border-radius: 16px; background: none; transition: background .2s; }
+.wearpages i { font: normal 23px/1.2 sans-serif; }
+.wearpages [aria-selected=true] { background: var(--deep); color: #fff; }
 .fresh { position: absolute; right: 2px; top: -2px; width: 14px; height: 14px; border-radius: 99px; background: #e0403f; border: 2px solid #fff; animation: pop .4s cubic-bezier(.2,1.6,.4,1) both; }
-.racks { display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 9px 7px; min-height: 173px; margin: 4px 0 8px; animation: slide .35s cubic-bezier(.2,1,.3,1) both; }
-.racks button { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 12px; line-height: 1.25; min-height: 82px; padding: 6px 3px; border-radius: 18px; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); transition: transform .12s; }
-.racks button:active { transform: scale(.95); }
-.racks button[aria-pressed=true] { background: #fff3c9; box-shadow: inset 0 0 0 4px var(--sun); }
-.racks i { font: normal 31px/1.25 sans-serif; }
-.racks .paint { width: 34px; height: 34px; margin: 3px; border-radius: 99px; border: 2px solid #0002; }
-.racks .locked i, .racks .locked span { opacity: .55; }
-.racks b { position: absolute; right: -3px; top: -5px; font: 700 14px/1.5 'Gemunu Libre', sans-serif; padding: 0 8px; border-radius: 99px; background: #46606a; color: #fff; }
-.racks .open { background: #e0403f; font-family: 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; }
-.wardrobe .message { min-height: 3em; }
+.rack { animation: slide .35s cubic-bezier(.2,1,.3,1) both; }
+.rack h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 6px 2px 0; font: 700 19px/1.4 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; }
+.rack h2 span { font: 600 13px/1.4 'Noto Sans Sinhala', sans-serif; color: var(--deep); }
+/* One row, moved sideways with a finger, up to the edges of the panel. Half a card shows that there is more. */
+.rack div { position: relative; display: flex; gap: 8px; margin: 0 -16px; padding: 5px 16px 9px; overflow-x: auto; scrollbar-width: none; }
+.rack div::-webkit-scrollbar { display: none; }
+.rack button { position: relative; flex: none; display: grid; justify-items: center; align-content: center; width: clamp(64px, calc((100vw - 16px) / 4.5 - 8px), 84px); height: 88px; min-height: 0; padding: 0; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 2px var(--line); transition: transform .12s; }
+.rack button:active { transform: scale(.95); }
+.rack button[aria-pressed=true] { background: #fff3c9; box-shadow: inset 0 0 0 4px var(--sun); }
+.rack img { width: 66px; height: 66px; pointer-events: none; }
+.rack svg { width: 34px; fill: none; stroke: #9db5b8; stroke-width: 2; stroke-linecap: round; }
+.rack i { font: normal 34px/1.3 sans-serif; }
+.rack .locked { background: #eef4f3; }
+.rack .locked img { width: 58px; height: 58px; }
+.rack .locked[aria-pressed=true] { background: #fff3c9; }
+.rack b { font: 700 14px/19px 'Gemunu Libre', sans-serif; color: #46606a; }
+.rack .colour { width: 58px; }
+.rack .colour, .rack .colour[aria-pressed=true] { background: none; box-shadow: none; }
+.rack .paint { width: 46px; height: 46px; border-radius: 99px; box-shadow: inset 0 0 0 2px #0002; }
+.rack .colour[aria-pressed=true] .paint { box-shadow: 0 0 0 3px var(--paper), 0 0 0 7px var(--sun); }
+/* With a mouse everything is seen at once. */
+@media (hover: hover) and (pointer: fine) {
+  .rack div { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 7px; margin: 0; padding: 4px 0 8px; }
+  .rack button, .rack .colour { width: auto; height: 78px; }
+  .rack img { width: 58px; height: 58px; }
+  .rack .locked img { width: 50px; height: 50px; }
+  .rack .paint { width: 42px; height: 42px; }
+  .wearpages button { font-size: clamp(9.5px, .95vw, 12.5px); }
+  /* The panel keeps its size from page to page, with the message always in sight. */
+  .practical.wardrobe .panel { display: flex; flex-direction: column; height: min(100dvh - 24px, 620px); padding-bottom: 0; }
+  .wardrobe .rack { flex: none; }
+  .wardrobe .message { position: sticky; bottom: 0; margin-top: auto; padding: 8px 0 12px; background: var(--paper); }
+}
+.wardrobe .message { min-height: 3.3em; margin-top: 2px; }
 .home .top .tongue { min-width: 42px; height: 42px; font: 600 15px/1 'Noto Sans Sinhala', sans-serif; }
 .home .top .dress { position: relative; display: flex; align-items: center; gap: 6px; background: var(--sun); color: var(--ink); }
 .gift { display: flex; align-items: center; gap: 10px; text-align: left; font-size: 15px; line-height: 1.45; margin: 8px 0; padding: 8px 14px; border-radius: 18px; background: #fff3c9; box-shadow: inset 0 0 0 3px var(--sun); animation: pop .6s 1.9s cubic-bezier(.2,1.6,.4,1) both; }

@@ -56,6 +56,16 @@ export const SLOTS: { slot: Slot; name: string; icon: string; items: Item[] }[] 
 ]
 export const itemsOf = (slot: Slot) => SLOTS.find((s) => s.slot === slot)!.items
 
+/** The pages of the wardrobe. Each has two kinds of things. */
+export const PAGES: { id: string; name: string; icon: string; slots: [Slot, Slot] }[] = [
+  { id: 'clothes', name: L('ඇඳුම්', 'Clothes'), icon: '👕', slots: ['outfit', 'shoes'] },
+  { id: 'hair', name: L('කොණ්ඩේ', 'Hair'), icon: '✂️', slots: ['hair', 'tint'] },
+  { id: 'head', name: L('හිසට', 'Head'), icon: '🧢', slots: ['hat', 'glasses'] },
+  { id: 'trip', name: L('පිටට', 'Back'), icon: '🎒', slots: ['back', 'friend'] },
+  { id: 'hand', name: L('අතට', 'Hand'), icon: '⌚', slots: ['hold', 'wrist'] },
+  { id: 'me', name: L('මම', 'Me'), icon: '🙂', slots: ['body', 'skin'] },
+]
+
 const fits = (item: Item, body: Character['body']) => !item.only || item.only === body
 /** What a girl or a boy can choose from. */
 export const itemsFor = (slot: Slot, body: Character['body']) => itemsOf(slot).filter((i) => fits(i, body))

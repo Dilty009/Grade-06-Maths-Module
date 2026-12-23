@@ -4,10 +4,10 @@ import * as THREE from 'three'
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js'
 import { useCharacter } from '../character'
 import { still } from '../lib/motion'
-import { itemsFor, lookOf, type Character } from '../wardrobe'
+import { itemsFor, type Character } from '../wardrobe'
 import { paint } from './paint'
 import Child from './people/Child'
-import { outfitOf, treasureParts } from './people/clothes'
+import { hung, treasureParts } from './people/clothes'
 import { bright } from './saucer'
 import { ball, box, rod, sculpt, smooth, type Part } from './sculpt'
 import { fitting, useWorld } from './world'
@@ -53,6 +53,10 @@ function Mirror() {
     const shape = new THREE.CircleGeometry(1, 48).scale(MIRROR.wide, MIRROR.high, 1)
     const made = new Reflector(shape, { textureWidth: 1024, textureHeight: 1024, color: 0x86908f })
     made.raycast = () => {}
+    // Drawn for every second picture only: it costs as much as the room itself.
+    const draw = made.onBeforeRender
+    let turn = 0
+    made.onBeforeRender = (...all) => { if (turn++ % 2 === 0) draw.apply(made, all) }
     return made
   }, [])
   useEffect(() => () => { glass.geometry.dispose(); glass.dispose() }, [glass])
@@ -120,12 +124,7 @@ function rackFor(body: Character['body']) {
   const pieces = [sculpt(parts)]
   const put = (made: Part[], x: number, y: number, size: number, turn = 0) => pieces.push(sculpt(made).applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, turn, 0)), new THREE.Vector3(size, size, size))))
   outfits.forEach(({ id }, i) => {
-    const { torso, sleeve, long: full } = outfitOf(lookOf({ body, outfit: id }))
-    const arm = full ? 0.42 : 0.2
-    put([
-      ...torso, ...[-1, 1].map((s): Part => ({ shape: rod, colour: sleeve, at: [s * (0.27 + arm * 0.17), 0.99 - arm * 0.45, 0], turn: [0, 0, s * 0.35], size: [0.1, arm, 0.1] })),
-      { shape: rod, colour: '#8a5a33', at: [0, 1.1, 0], turn: [0, 0, Math.PI / 2], size: [0.025, 0.4, 0.025] }, { shape: rod, colour: '#8a5a33', at: [0, 1.22, 0], size: [0.015, 0.24, 0.015] },
-    ], (i - (outfits.length - 1) / 2) * 0.35, 0.5, 0.67, 0.75)
+    put(hung(body, id), (i - (outfits.length - 1) / 2) * 0.35, 0.5, 0.67, 0.75)
   })
   hats.forEach(({ id }, i) => put(treasureParts('hat', id), (i - (hats.length - 1) / 2) * 0.58, id === 'crown' || id === 'flowers' ? 1.6 : 1.68, 0.44, 0.3))
   return pieces

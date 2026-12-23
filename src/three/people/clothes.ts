@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Look } from '../../wardrobe'
+import { itemsOf, lookOf, type Character, type Look } from '../../wardrobe'
 import { frogParts } from '../scenery'
 import { babyParts } from '../turtle'
 import { ball, box, cone, orb, rod, type Part } from '../sculpt'
@@ -131,6 +131,27 @@ const OUTFITS: Record<string, (girl: boolean) => Outfit> = {
   }),
 }
 export const outfitOf = (look: Look) => (OUTFITS[look.outfit] ?? OUTFITS.uniform)(look.body === 'girl')
+
+/** An outfit by itself, on a hanger. */
+export function hung(body: Character['body'], id: string): Part[] {
+  const { torso, sleeve, long, trousers, full } = outfitOf(lookOf({ body, outfit: id }))
+  const arm = long ? 0.42 : 0.2, leg = full ? 0.44 : 0.2
+  return [
+    ...torso, ...mirrored((s) => [
+      { shape: rod, colour: sleeve, at: [s * (0.27 + arm * 0.17), 0.99 - arm * 0.45, 0], turn: [0, 0, s * 0.35], size: [0.1, arm, 0.1] },
+      ...(trousers ? [{ shape: rod, colour: trousers, at: [s * 0.13, 0.58 - leg / 2, 0] as Triple, size: [0.13, leg, 0.13] as Triple }] : []),
+    ]),
+    { shape: rod, colour: '#8a5a33', at: [0, 1.1, 0], turn: [0, 0, Math.PI / 2], size: [0.025, 0.4, 0.025] }, { shape: rod, colour: '#8a5a33', at: [0, 1.17, 0], size: [0.015, 0.14, 0.015] },
+  ]
+}
+/** A pair of shoes by itself. */
+export const shoesOf = (id: string): Part[] => {
+  const colour = itemsOf('shoes').find((i) => i.id === id)!.icon
+  return mirrored((s) => [
+    { shape: ball, colour, at: [s * 0.15, 0.085, 0.05], size: [0.125, 0.085, 0.19] }, { shape: rod, colour, at: [s * 0.15, 0.13, -0.03], size: [0.1, 0.08, 0.1] }, { shape: rod, colour: '#8d8378', at: [s * 0.15, 0.172, -0.03], size: [0.075, 0.005, 0.075] },
+    { shape: rod, colour: id === 'white' ? '#cfd8dc' : '#fffdf7', at: [s * 0.15, 0.028, 0.05], size: [0.12, 0.025, 0.18] },
+  ])
+}
 
 /** Straps and a bag, bright against the uniform. */
 const bag = (colour: string, dark: string): Part[] => [
@@ -397,6 +418,6 @@ export const friendOf = (id: string) => FRIENDS[id]?.() ?? []
 
 /** A thing by itself, as it comes out of a treasure chest. */
 export function treasureParts(slot: string, id: string): Part[] {
-  const make = { hat: HATS, back: BACKS, friend: FRIENDS, hold: HOLDS, wrist: WRISTS }[slot]?.[id]
+  const make = { hat: HATS, glasses: GLASSES, back: BACKS, friend: FRIENDS, hold: HOLDS, wrist: WRISTS }[slot]?.[id]
   return make?.() ?? []
 }
