@@ -128,9 +128,9 @@ export default function Party() {
 
     const stop = onMoment((moment) => {
       if (moment.kind !== 'cheer') return
-      const { size, x, y } = moment
+      const { size, x, y, word } = moment
       if (size === 2) {
-        setPraise({ word: pick(PRAISE), key: performance.now() })
+        setPraise({ word: word ?? pick(PRAISE), key: performance.now() })
         clearTimeout(hide)
         hide = window.setTimeout(() => setPraise(null), 1700)
       }

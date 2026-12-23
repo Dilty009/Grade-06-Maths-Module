@@ -4,7 +4,7 @@ import { backend } from '../backend'
 import { Logo } from '../brand/Logo'
 import type { StudentUser } from '../backend/types'
 import { readTold, saveCharacter, useCharacter } from '../character'
-import { countryOf, standings, type Standing } from '../countries'
+import { COUNTRIES, countryOf, standings, type Standing } from '../countries'
 import { cheer } from '../fx/bus'
 import { readJourney, saveJourney } from '../journey'
 import { still } from '../lib/motion'
@@ -97,7 +97,8 @@ export default function StudentHome({ user, onOpen, onCharacter }: { user: Stude
       saveJourney(user.id, { isles: [...readJourney(user.id).isles, to] })
       useWorld.setState({ hop: null, island: to })
       play('done')
-      cheer(2)
+      // Always the same words when the final challenge opens.
+      cheer(2, null, COUNTRIES.some((c) => c.final === to) ? L('සුබ පැතුම්!', 'Congratulations!') : undefined)
     })
   }, [user.id])
 
