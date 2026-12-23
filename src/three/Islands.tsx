@@ -10,13 +10,15 @@ import Chest from './Chest'
 import Crest, { Balloon, marks } from './Crest'
 import CountryMark, { IsleLock } from './CountryMark'
 import Child from './people/Child'
-import Hop from './Hop'
+import Crossing, { Bridge } from './Crossing'
+import { STANDING } from './footpath'
 import { ACTS, gala } from './parade'
-import type { Place, Sign } from './places'
+import { depths, type Place, type Sign } from './places'
 import Voyage from './Voyage'
-import { bush, islandParts, LANDS, rock, TOYS, TREES } from './scenery'
+import { bush, DOOR, islandParts, LANDS, rock, TOYS, TREES } from './scenery'
 import { Halo, useLamps } from './lamps'
 import { ball, sculpt, smooth } from './sculpt'
+import { sparkle } from './Sparkles'
 import { fitting, labels, onCarpet, sky, useWorld, view } from './world'
 
 function Island({ place, index }: { place: Place; index: number }) {
@@ -26,7 +28,7 @@ function Island({ place, index }: { place: Place; index: number }) {
   const size = useThree((s) => s.size)
   const open = useWorld((s) => s.open[place.country] && s.isles.includes(place.id))
   // The login and the choice of a character are always at the first island. At sea the child is on the boat.
-  const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' || s.shot === 'shell' || s.shot === 'palace' ? s.island === place.id && !onCarpet(s) && s.voyage?.step !== 'sail' && s.hop?.step !== 'walk' : s.shot !== 'gala' && index === 0))
+  const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' || s.shot === 'shell' || s.shot === 'palace' ? s.island === place.id && !onCarpet(s) && !s.voyage?.through && s.voyage?.step !== 'sail' && s.hop?.step !== 'walk' : s.shot !== 'gala' && index === 0))
   const { level, chunky, round } = useLamps(useWorld((s) => s.lit && s.lit.includes(place.id)))
   const spot = useMemo(() => new THREE.Vector3(), [])
   const [land, thing] = useMemo(() => {
@@ -37,7 +39,7 @@ function Island({ place, index }: { place: Place; index: number }) {
     return [
       sculpt([
         ...islandParts(r, index * 91 + 7, LANDS[place.country]), ...tree(-r * 0.62, -r * 0.45, 0.62 + (index % 3) * 0.08),
-        ...bush(r * 0.66, -r * 0.5, 0.75), ...rock(r * 0.6, r * 0.5, 0.7), ...(index % 2 && !place.gate ? tree(r * 0.5, -r * 0.68, 0.5) : bush(-r * 0.7, r * 0.3, 0.6)),
+        ...(place.gate ? [] : bush(r * 0.66, -r * 0.5, 0.75)), ...rock(r * 0.6, r * 0.5, 0.7), ...(place.gate ? [] : index % 2 ? tree(r * 0.5, -r * 0.68, 0.5) : bush(-r * 0.7, r * 0.3, 0.6)),
       ], '#dff1f2', mist),
       sculpt(TOYS[place.gate ? 'gate' : place.id], '#dff1f2', mist * 0.8),
     ]
@@ -50,6 +52,7 @@ function Island({ place, index }: { place: Place; index: number }) {
     // On a narrow map this island lies between the camera and the stage of the celebration, and dives for a while.
     const inWay = gala.running && gala.time > ACTS.arrive && place.id === 'number-line' && size.width < size.height * 1.05
     sunk.current += ((inWay ? 1 : 0) - sunk.current) * (still ? 1 : 1 - Math.exp(-2.6 * Math.min(delta, 0.05)))
+    depths.set(place.id, -6 * sunk.current)
     if (whole.current) whole.current.position.y = -6 * sunk.current
     if (group.current) group.current.position.y = Math.sin(t * 0.8 + index * 1.7) * 0.05
     if (toy.current && !place.gate) {
@@ -71,12 +74,30 @@ function Island({ place, index }: { place: Place; index: number }) {
       <group ref={group}>
         <mesh geometry={land} material={chunky} castShadow receiveShadow />
         <mesh ref={toy} geometry={thing} material={round} castShadow position-z={index === 0 || place.gate ? -0.35 : 0.1} />
+        {place.gate && <Doors place={place} />}
         {here && <Children />}
       </group>
       <Halo level={level} radius={place.radius} />
     </group>
   )
 }
+
+const leaf = sculpt(DOOR)
+/** The doors of a gate. They swing open when the final challenge of the country is won, and stay open. */
+function Doors({ place }: { place: Place }) {
+  const open = useWorld((s) => s.gates.includes(place.country))
+  const leaves = useRef<(THREE.Group | null)[]>([])
+  const swing = useRef(open ? 1 : 0)
+  useFrame((_, delta) => {
+    if (open && swing.current === 0) for (const c of ['#ffd447', '#ffffff']) sparkle(new THREE.Vector3(place.x, 0.8, place.z), c, 24, 3)
+    swing.current = still ? +open : THREE.MathUtils.clamp(swing.current + (open ? 1 : -1) * Math.min(delta, 0.05) / 1.1, 0, 1)
+    const angle = (1 - (1 - swing.current) ** 3) * 1.9
+    leaves.current.forEach((g, i) => { if (g) g.rotation.y = i ? angle : -angle })
+  })
+  // The second door is the first one in a mirror.
+  return <>{[-0.61, 0.61].map((x, i) => <group key={x} ref={(g) => { leaves.current[i] = g }} position={[x, 0, -0.35]}><mesh geometry={i ? mirrored : leaf} material={smooth} castShadow /></group>)}</>
+}
+const mirrored = sculpt(DOOR.map((p) => ({ ...p, at: [-p.at![0], p.at![1], p.at![2]] as [number, number, number] })))
 
 const goal = new THREE.Vector3()
 /** Moves a name button to its place in the picture: below `at`, or as its sign says, with an arrow. */
@@ -117,9 +138,6 @@ function Fitting({ character }: { character: Character }) {
   // The place where the figure stands is made of the same character every time, so it jumps only for new clothes.
   return <group ref={group} position={[0.1, 0, 1.05]}><Child character={character} glad={fitting.changes && character} scale={0.74} /></group>
 }
-
-/** Where on an island the child stands. */
-export const STANDING: [number, number, number] = [0.45, 0, 0.95]
 
 /** The child's own character, or both of them before one is chosen. */
 function Children() {
@@ -162,20 +180,25 @@ function Boat({ centre }: { centre: [number, number] }) {
   )
 }
 
-/** The map: a group of islands for each country, joined by a line of floats. */
-export default function Islands({ places }: { places: Place[] }) {
-  const floats = useMemo(() => sculpt(places.flatMap((to, i) => {
-    const from = places[i - 1]
-    if (from?.country !== to.country) return []
+/** Two neighbours in a country: a line of floats while the second one is locked, and then a bridge. */
+function Link({ from, to }: { from: Place; to: Place }) {
+  const locked = useWorld((s) => !s.isles.includes(to.id) || !s.isles.includes(from.id) || (s.hop?.to === to.id && (s.hop.step === 'lock' || s.hop.step === 'break')))
+  const floats = useMemo(() => {
     const way = new THREE.Vector2(to.x - from.x, to.z - from.z)
     const length = way.length()
     const start = from.radius + 0.75
     const count = Math.max(1, Math.floor((length - start - to.radius - 0.6) / 0.5) + 1)
-    return Array.from({ length: count }, (_, k) => {
+    return sculpt(Array.from({ length: count }, (_, k) => {
       const d = (start + k * 0.5) / length
       return { shape: ball, colour: k % 2 ? '#ffffff' : '#ff8a5c', at: [from.x + way.x * d, -1.08, from.z + way.y * d] as [number, number, number], size: 0.11 }
-    })
-  })), [places])
+    }))
+  }, [from, to])
+  useEffect(() => () => floats.dispose(), [floats])
+  return <>{locked && <mesh geometry={floats} material={smooth} />}<Bridge from={from} to={to} /></>
+}
+
+/** The map: a group of islands for each country, joined by bridges or by lines of floats. */
+export default function Islands({ places }: { places: Place[] }) {
   const clouds = useRef<THREE.Group>(null)
   const tall = useThree((s) => s.size.width < s.size.height * 1.05)
   const depth = Math.min(...places.map((p) => p.z))
@@ -185,7 +208,7 @@ export default function Islands({ places }: { places: Place[] }) {
   // The balloon stays out of the way of the boat.
   const travelling = useWorld((s) => s.voyage !== null)
   const [first] = places
-  const sailing = useWorld((s) => s.voyage?.step === 'sail')
+  const sailing = useWorld((s) => !!s.voyage && (s.voyage.through || s.voyage.step === 'sail'))
   useFrame(({ clock }) => {
     clouds.current?.children.forEach((c, i) => {
       c.position.x = (((still ? 0 : clock.elapsedTime * 0.25) + i * 9.5) % 38) - 19
@@ -196,13 +219,13 @@ export default function Islands({ places }: { places: Place[] }) {
     <>
       {places.map((place, i) => <Island key={place.id} place={place} index={i} />)}
       {COUNTRIES.map((c, i) => <CountryMark key={c.id} index={i} places={places} />)}
-      <mesh geometry={floats} material={smooth} />
+      {places.map((to, i) => places[i - 1]?.country === to.country && <Link key={to.id} from={places[i - 1]} to={to} />)}
       {shot === 'login' && <Crest position={[first.x, 2.5, first.z - 1.5]} scale={1} />}
       {shot === 'world' && !travelling && <Balloon position={tall ? [6.4, 2.4, -32] : [-15, 3, -8.5]} scale={1.9} />}
       <Boat centre={[0, depth - 7]} />
       {places.map((place) => <IsleLock key={place.id} place={place} />)}
       {chest && <Chest key={chest} places={places} />}
-      {walking && <Hop places={places} />}
+      {walking && <Crossing places={places} />}
       {sailing && <Voyage places={places} />}
       <group ref={clouds}>
         {[0, 1, 2, 3].map((i) => <mesh key={i} geometry={cloud} material={smooth} position={[0, 1.6 + (i % 2) * 0.6, depth - 5.5 - (i % 3) * 2.4]} scale={0.75 + (i % 2) * 0.35} />)}

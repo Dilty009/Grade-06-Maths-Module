@@ -134,12 +134,11 @@ export const TOYS: Record<string, Part[]> = {
   ],
   gate: [
     ...[-0.95, 0.95].flatMap((x): Part[] => [
-      { shape: rod, colour: '#e9e2d2', at: [x, 0.8, 0], size: [0.4, 1.6, 0.4] }, { shape: rod, colour: '#cfc5b0', at: [x, 1.62, 0], size: [0.48, 0.14, 0.48] }, { shape: cone, colour: RED, at: [x, 2.05, 0], size: [0.5, 0.8, 0.5] },
-      { shape: ball, colour: SUN, at: [x, 2.5, 0], size: 0.09 },
+      { shape: rod, colour: '#e9e2d2', at: [x, 0.95, 0], size: [0.4, 1.9, 0.4] }, { shape: rod, colour: '#cfc5b0', at: [x, 1.92, 0], size: [0.48, 0.14, 0.48] }, { shape: cone, colour: RED, at: [x, 2.35, 0], size: [0.5, 0.8, 0.5] },
+      { shape: ball, colour: SUN, at: [x, 2.8, 0], size: 0.09 },
     ]),
-    { shape: box, colour: '#e9e2d2', at: [0, 1.32, 0], size: [1.5, 0.42, 0.5] }, { shape: box, colour: '#cfc5b0', at: [0, 1.58, 0], size: [1.6, 0.12, 0.56] },
-    ...[-0.31, 0.31].map((x): Part => ({ shape: box, colour: '#9a5b2e', at: [x, 0.55, 0], size: [0.6, 1.12, 0.16] })), ...[-0.12, 0.12].map((x): Part => ({ shape: ball, colour: SUN, at: [x, 0.55, 0.12], size: 0.07 })),
-    { shape: ball, colour: SUN, at: [0, 1.36, 0.27], size: 0.16 },
+    { shape: box, colour: '#e9e2d2', at: [0, 1.66, 0], size: [1.5, 0.42, 0.5] }, { shape: box, colour: '#cfc5b0', at: [0, 1.92, 0], size: [1.6, 0.12, 0.56] },
+    { shape: ball, colour: SUN, at: [0, 1.7, 0.27], size: 0.16 },
   ],
   factors: Array.from({ length: 12 }, (_, i): Part => ({
     shape: ball, colour: [RED, SUN, BLUE][i % 3], at: [-0.42 + (i % 3) * 0.42, 0.2, -0.65 + Math.floor(i / 3) * 0.42], size: 0.19,
@@ -148,6 +147,12 @@ export const TOYS: Record<string, Part[]> = {
     shape: ball, colour: [PURPLE, BLUE, GREEN, SUN, '#ff9f43', RED][i], at: [x, 0.24 + row * 0.38, 0], size: 0.24,
   })),
 }
+
+/** One of the two doors of a gate, seen from its hinge. */
+export const DOOR: Part[] = [
+  { shape: box, colour: '#9a5b2e', at: [0.3, 0.73, 0], size: [0.6, 1.44, 0.12] }, ...[0.12, 0.3, 0.48].map((x): Part => ({ shape: box, colour: '#7d4722', at: [x, 0.73, 0.05], size: [0.025, 1.4, 0.05] })),
+  ...[0.3, 1.15].map((y): Part => ({ shape: box, colour: '#5d6a72', at: [0.3, y, 0.065], size: [0.6, 0.09, 0.04] })), { shape: ball, colour: SUN, at: [0.5, 0.73, 0.1], size: 0.07 },
+]
 
 /** The garden around the table. */
 export function gardenParts(): Part[] {

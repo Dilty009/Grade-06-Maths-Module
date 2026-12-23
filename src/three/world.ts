@@ -36,10 +36,15 @@ interface WorldState {
   isles: string[]
   /** The treasure chest on a finished island: it has landed, or its lid is open. */
   chest: { isle: string; open: boolean } | null
-  /** A new island is being opened: its lock shakes, it breaks, then the child hops there over the floats. */
-  hop: { from: string; to: string; step: 'lock' | 'break' | 'walk' } | null
-  /** A new country is being opened: its lock shakes, it breaks, then the child sails there. */
-  voyage: { from: number; to: number; step: 'lock' | 'break' | 'sail' } | null
+  /** A new island is being opened: its lock shakes, it breaks, a bridge is built, then the child walks over it. */
+  hop: { from: string; to: string; step: 'lock' | 'break' | 'build' | 'walk' } | null
+  /**
+   * A new country is being opened: its lock shakes, it breaks, then the child sails there. Before that, a child who has won the
+   * final challenge goes `through` the gate to the boat.
+   */
+  voyage: { from: number; to: number; through: boolean; step: 'gate' | 'lock' | 'break' | 'sail' } | null
+  /** Countries, counted from 0, whose gate stands open. */
+  gates: number[]
   /** Islands whose lamps burn, while the world of maths is lit up at night. Null before that. */
   lit: string[] | null
   /** The golden bridges that join the countries, and the palace where they meet. */
@@ -52,7 +57,7 @@ interface WorldState {
 }
 
 /** The map before a child has logged in. */
-export const ATLAS = { island: LESSONS[0].id, champion: false, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null, call: null, lit: null as string[] | null, bridge: 'no' as Growth, palace: 'no' as Growth, shell: { lit: [] as number[], open: [] as number[], chosen: null, gift: false, plain: false } }
+export const ATLAS = { island: LESSONS[0].id, champion: false, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null, gates: [] as number[], call: null, lit: null as string[] | null, bridge: 'no' as Growth, palace: 'no' as Growth, shell: { lit: [] as number[], open: [] as number[], chosen: null, gift: false, plain: false } }
 
 export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, trying: null, diving: false, ...ATLAS }))
 

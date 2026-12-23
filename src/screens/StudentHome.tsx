@@ -14,9 +14,10 @@ import { chestMusic, chime, feel, isMuted, play, setMuted } from '../lib/sound'
 import { ACTIVITIES, LESSONS } from '../practicals/catalog'
 import { useApp } from '../store'
 import Hole from '../three/Hole'
-import { HOPPING } from '../three/Hop'
+import { BUILDING, WALKING } from '../three/Crossing'
+import { DEPART } from '../three/footpath'
 import { LAYING, RISING } from '../three/Palace'
-import { SAILING } from '../three/Voyage'
+import { ASHORE, SAILING } from '../three/Voyage'
 import { labels, useWorld } from '../three/world'
 import { isGolden, sealOf, shellOf, starsOf, TITLE } from '../turtle/shell'
 import { opened, treasureIn, wear } from '../wardrobe'
@@ -80,8 +81,9 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
   const champion = !!grand.won
   useLayoutEffect(() => useWorld.setState({ champion }), [champion])
 
-  const sail = useCallback((to: number) => {
-    const from = Math.max(0, Math.min(countryOf(useWorld.getState().island), to - 1))
+  /** `through` the gate of the country before, whose final challenge the child has just won. */
+  const sail = useCallback((to: number, through: boolean) => {
+    const from = through ? to - 1 : Math.max(0, Math.min(countryOf(useWorld.getState().island), to - 1))
     const after = (seconds: number, work: () => void) => timers.current.push(window.setTimeout(work, still ? 0 : seconds * 1000))
     const land = () => {
       const first = LESSONS.find((l) => countryOf(l.id) === to)!.id
@@ -91,24 +93,32 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
       cheer(3)
     }
     setNote('')
-    useWorld.setState({ country: null, voyage: { from, to, step: 'lock' } })
-    after(2.4, () => {
-      useWorld.setState((s) => ({ open: s.open.map((o, i) => o || i === to), voyage: { from, to, step: 'break' } }))
+    const lead = through ? DEPART.end : 0
+    if (through) {
+      useWorld.setState({ country: from, island: COUNTRIES[from].final, voyage: { from, to, through, step: 'gate' } })
+      play('horn')
+      after(DEPART.open, () => {
+        useWorld.setState((s) => ({ gates: [...s.gates, from] }))
+        play('rumble')
+        feel('unlock')
+      })
+    }
+    after(lead, () => useWorld.setState({ country: null, voyage: { from, to, through, step: 'lock' } }))
+    after(lead + 2.4, () => {
+      useWorld.setState((s) => ({ open: s.open.map((o, i) => o || i === to), voyage: { from, to, through, step: 'break' } }))
       setArrived(to)
       play('boom')
       feel('unlock')
       cheer(2)
     })
-    after(4.2, () => {
-      useWorld.setState({ voyage: { from, to, step: 'sail' } })
+    after(lead + 4.2, () => {
+      useWorld.setState({ voyage: { from, to, through, step: 'sail' } })
       play('horn')
     })
-    after(4.2 + SAILING, land)
+    after(lead + 4.2 + SAILING + ASHORE, land)
   }, [user.id])
 
-  const walk = useCallback((to: string, before: string) => {
-    const { island } = useWorld.getState()
-    const from = countryOf(island) === countryOf(to) && island !== to ? island : before
+  const walk = useCallback((to: string, from: string) => {
     const after = (seconds: number, work: () => void) => timers.current.push(window.setTimeout(work, still ? 0 : seconds * 1000))
     setNote('')
     useWorld.setState({ island: from, hop: { from, to, step: 'lock' } })
@@ -119,11 +129,9 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
       feel('unlock')
       cheer(1)
     })
-    after(3.5, () => {
-      useWorld.setState({ hop: { from, to, step: 'walk' } })
-      play('whoosh')
-    })
-    after(3.5 + HOPPING, () => {
+    after(3.4, () => useWorld.setState({ hop: { from, to, step: 'build' } }))
+    after(3.4 + BUILDING, () => useWorld.setState({ hop: { from, to, step: 'walk' } }))
+    after(3.4 + BUILDING + WALKING, () => {
       saveJourney(user.id, { isles: [...readJourney(user.id).isles, to] })
       useWorld.setState({ hop: null, island: to })
       play('done')
@@ -192,12 +200,14 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
     const told = readJourney(user.id)
     useWorld.setState({ open: standing.map((s) => s.open && told.opened.includes(s.country.number)), isles: standing.flatMap((s) => s.isles.filter((i) => i.open && told.isles.includes(i.id)).map((i) => i.id)) })
     useWorld.setState({ bridge: told.lights ? 'yes' : 'no', palace: told.palace ? 'yes' : 'no' })
+    const news = standing.findLastIndex((s) => s.open && !told.opened.includes(s.country.number))
+    // After the stamp the gate stands open. The one to a new country opens before the child's eyes.
+    useWorld.setState({ gates: standing.flatMap((s, i) => (s.won && told.stamps.includes(s.country.number) && i !== news - 1 ? [i] : [])) })
     if (passport) return
     const stamp = standing.findIndex((s) => s.won && !told.stamps.includes(s.country.number))
     if (stamp >= 0) return setPassport({ fresh: stamp })
     // The app was closed before the crowning.
     if (grand.won && !told.crowned) return onCelebrate()
-    const news = standing.findLastIndex((s) => s.open && !told.opened.includes(s.country.number))
     if (news < 0) {
       const greet = () => {
         if (!swims || told.turtle) return
@@ -228,7 +238,7 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
     }
     // With two new countries at once, the child sails to the last one.
     saveJourney(user.id, { opened: standing.filter((s, i) => s.open && i !== news).map((s) => s.country.number) })
-    sail(news)
+    sail(news, news > 0 && !!standing[news - 1].won)
     // `state` stands for everything in `standing` that matters here.
   }, [state, swims, passport, user.id, sail, walk, country, arrived, hop, chest, show]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -336,9 +346,9 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
       <div className="greeting" style={{ visibility: visitor || show ? 'hidden' : undefined }} key={`greeting-${country}`}>
         {here ? (
           <>
-            <button className="toworld" disabled={!!hop || !!chest} onClick={() => { play('whoosh'); setNote(''); setArrived(null); useWorld.setState({ country: null }) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>World map</button>
+            <button className="toworld" disabled={!!hop || !!chest || !!voyage} onClick={() => { play('whoosh'); setNote(''); setArrived(null); useWorld.setState({ country: null }) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>World map</button>
             <h1>{here.country.name}</h1>
-            <p role="status">{chest ? L(`"${titleOf(chest.isle)}" දූපත ඉවරයි!`, `You finished the island “${titleOf(chest.isle)}”!`) : hop ? (hop.step === 'lock' ? L('බලන්න…', 'Look…') : L(`අලුත් දූපතක් ඇරුණා: ${titleOf(hop.to)}`, `A new island is open: ${titleOf(hop.to)}`)) : note || (here.won ? L('මේ රට ඉවරයි! තරු වැඩි කරගන්න ආයේ යන්න පුළුවන්', 'You finished this country! You can go back for more stars') : here.ready ? L('දොර ළඟට යමු. අවසන් අභියෝගය බලාගෙන ඉන්නවා!', 'Go to the gate. The final challenge is waiting!') : L('අද මොන දූපතටද යන්නේ?', 'Which island shall we visit today?'))}</p>
+            <p role="status">{voyage ? L('දොර ඇරෙනවා! බෝට්ටුවට යමු', 'The gate is opening! To the boat') : chest ? L(`"${titleOf(chest.isle)}" දූපත ඉවරයි!`, `You finished the island “${titleOf(chest.isle)}”!`) : hop ? (hop.step === 'lock' ? L('බලන්න…', 'Look…') : L(`අලුත් දූපතක් ඇරුණා: ${titleOf(hop.to)}`, `A new island is open: ${titleOf(hop.to)}`)) : note || (here.won ? L('මේ රට ඉවරයි! තරු වැඩි කරගන්න ආයේ යන්න පුළුවන්', 'You finished this country! You can go back for more stars') : here.ready ? L('දොර ළඟට යමු. අවසන් අභියෝගය බලාගෙන ඉන්නවා!', 'Go to the gate. The final challenge is waiting!') : L('අද මොන දූපතටද යන්නේ?', 'Which island shall we visit today?'))}</p>
           </>
         ) : (
           <>

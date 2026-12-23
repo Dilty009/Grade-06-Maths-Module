@@ -45,6 +45,10 @@ Before merging the countries to `main`, apply `supabase/migrations/2026122400000
 
 Each module of the textbook is a country (`src/countries.ts`), its lessons are islands. A country opens when the final challenge of the one before is won, or when the teacher opens it for a child or the class. The final challenge opens when every level of the country is done, with any number of stars. Inside a country the islands open one after the other, each when every level of the one before is finished; a country opened by the teacher has all its lesson islands open. Each finished island gives a treasure chest with one thing for the child's character (`lesson` in `src/wardrobe.ts`); the right to it comes from the saved results, not from the device. The final's questions are in `src/practicals/final/pool.ts`: 8 are asked, and 6 right at the first try open the gate. A country where a child has already played never closes.
 
+### From island to island
+
+When an island opens, a wooden bridge builds itself plank by plank from the last one and the child walks over it (`three/Crossing.tsx`). Islands that are still locked are joined only by loose planks on the water. When a country's final challenge is won, the doors of its gate swing open, the child walks through them, jumps into the boat of The Maths Class and sails to the first island of the next country (`three/Voyage.tsx`). If the teacher opened the country, only the sailing is shown. The bridges, the child's paths, the way of the boat and the times are in `three/footpath.ts`; `footpath.test.ts` checks that nobody walks on water and that the boat touches no island, so run it after moving an island. The order of the steps is in `walk` and `sail` in `screens/StudentHome.tsx`.
+
 ### What comes next
 
 A child never has to guess the next step. `nextStop` in `src/way.ts` works it out: the open island with levels left, then the final challenge, then another country, then the grand challenge.

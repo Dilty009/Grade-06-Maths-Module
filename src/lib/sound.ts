@@ -126,6 +126,19 @@ export function chime(step: number) {
   } catch { /* As in `play`. */ }
 }
 
+/** A plank that falls into its place in a bridge: wood that climbs a scale. */
+export function knock(step: number) {
+  if (muted) return
+  try {
+    begin()
+    const scale = [0, 2, 4, 7, 9]
+    const f = 294 * 2 ** ((scale[step % 5] + 12 * Math.floor(step / 5)) / 12)
+    tone(f, { type: 'sine', volume: 0.2, length: 0.2, swell: 0.004 })
+    tone(f * 3.9, { type: 'sine', volume: 0.05, length: 0.07, swell: 0.003 })
+    hiss(2200, 500, 0.06, 0.05)
+  } catch { /* As in `play`. */ }
+}
+
 /** The parts of the music while the stars write a name, half a second each. After them comes the last chord. */
 export const GATHERING = 6
 const CHORDS = [[48, 55, 64, 67], [53, 60, 65, 69], [55, 62, 67, 71]]

@@ -16,7 +16,7 @@ const TABLE: Record<'lesson' | 'play' | 'finale', Framing> = {
   finale: { focus: v(0.15, 3.25, -4), from: v(0, -0.01, 1), keep: [v(-1.7, 0.2, -3.7), v(2.3, 0.2, -3.7), v(0, 6.7, -4), v(0, -0.2, -3)], fill: 0.98 },
 }
 
-function onMap(all: Place[], turtle: Place, palace: Place, shot: Shot, country: number | null, chest?: string): Framing {
+function onMap(all: Place[], turtle: Place, palace: Place, shot: Shot, country: number | null, chest?: string, hop?: { from: string; to: string; step: string } | null, leaving?: number): Framing {
   if (shot === 'shell') {
     const { x, z } = turtle
     return { focus: v(x, -0.3, z + 0.4), from: v(0, 1.75, 1), keep: [v(x - 2.35, -0.5, z), v(x + 2.35, -0.5, z), v(x, 0, z - 2.5), v(x, -0.6, z + 3.5)], fill: 0.97 }
@@ -33,6 +33,20 @@ function onMap(all: Place[], turtle: Place, palace: Place, shot: Shot, country: 
   if (treasure) {
     const { x, z } = treasure
     return { focus: v(x, 0.95, z + 0.9), from: v(0.12, 0.34, 1), keep: [v(x - 1.5, 0, z + 1), v(x + 1.3, 0, z + 1), v(x, 2.35, z + 1), v(x, -0.4, z + 1.6)], fill: 0.95 }
+  }
+  const gate = leaving === undefined ? undefined : all.find((p) => p.gate && p.country === leaving)
+  if (gate) {
+    // From the side, so that the child can be seen in front of the gate and behind it, and the boat too.
+    const { x, z } = gate
+    return { focus: v(x + 1.2, 0.7, z), from: v(0.7, 0.62, 1), keep: [v(x - 1.7, 0, z + 0.4), v(x + 4.7, -0.8, z - 0.4), v(x, 2.9, z - 0.3), v(x + 0.8, -0.8, z + 1.7)], fill: 0.95 }
+  }
+  const [from, to] = [hop?.from, hop?.to].map((id) => all.find((p) => p.id === id))
+  if (hop && from && to) {
+    const middle = v((from.x + to.x) / 2, 0.3, (from.z + to.z) / 2)
+    // Both islands while the lock breaks, then closer to the bridge.
+    const near = hop.step === 'build' || hop.step === 'walk'
+    const ends = [from, to].flatMap((p) => (near ? [v(p.x + 0.1, 0, p.z + 1.1), v(p.x + 0.8, 1.5, p.z + 0.9)] : [v(p.x - p.radius, 0, p.z), v(p.x + p.radius, 0, p.z), v(p.x, 2.6, p.z), v(p.x, -0.6, p.z + p.radius)]))
+    return { focus: middle, from: v(0.1, 0.72, 1), keep: ends, fill: 0.9 }
   }
   const places = shot === 'map' && country !== null ? all.filter((p) => p.country === country) : all
   const { x, z } = all[0]
@@ -97,14 +111,14 @@ export default function Rig({ places, turtle, palace }: { places: Place[]; turtl
 
   // Runs before the drag handlers, so they always see this frame's camera.
   useFrame(({ size, clock }, delta) => {
-    const { shot, finale, diving, country, island, chest } = useWorld.getState()
+    const { shot, finale, diving, country, island, chest, hop, voyage } = useWorld.getState()
     if (!shot) return
     const n = now.current
     const table = shot === 'lesson' || shot === 'play'
     const aspect = view.width / view.height
-    const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}${chest?.isle}`
+    const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}${chest?.isle}${hop?.to}${hop?.step === 'build' || hop?.step === 'walk'}${voyage?.step === 'gate'}`
     if (key !== n.key) {
-      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, turtle, palace, shot, country, chest?.isle)
+      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, turtle, palace, shot, country, chest?.isle, hop, voyage?.step === 'gate' ? voyage.from : undefined)
       n.key = key
       n.focus.copy(framing.focus)
       n.goal.copy(framing.focus).addScaledVector(framing.from.clone().normalize(), standAt(framing, aspect))

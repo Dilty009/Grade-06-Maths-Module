@@ -15,6 +15,8 @@ interface Props {
   /** Jumps for joy each time this changes to something, for example when this character is chosen. */
   glad?: unknown
   waving?: boolean
+  /** True while the figure walks. Read every frame. */
+  walking?: { current: boolean }
   children?: ReactNode
   position?: [number, number, number]
   rotation?: [number, number, number]
@@ -38,7 +40,7 @@ function jump(pose: Pose, beat: number, high: number) {
 }
 
 /** The logged-in child, inside the world. */
-export default function Child({ character, playing, glad, waving, children, ...place }: Props) {
+export default function Child({ character, playing, glad, waving, walking, children, ...place }: Props) {
   const mood = useRef({ cheer: 0, size: 1, oops: 0, deal: 0, wave: waving ? 3 : 0, beat: 0 })
   const pointer = useMemo(() => new THREE.Vector2(), [])
   useEffect(() => {
@@ -76,6 +78,21 @@ export default function Child({ character, playing, glad, waving, children, ...p
     }
     if (still) {
       pose.laugh = m.cheer > 0
+      return
+    }
+    if (walking?.current) {
+      const stride = Math.sin(t * 11)
+      pose.leg = [stride * 0.75, -stride * 0.75]
+      if (look.hold === 'none') {
+        pose.forward[0] = -stride * 0.7
+        pose.elbow[0] = -0.5
+      }
+      pose.forward[1] = stride * 0.7
+      pose.elbow[1] = -0.5
+      pose.height = Math.abs(Math.cos(t * 11)) * 0.07
+      pose.headTurn = pose.headNod = 0
+      pose.laugh = true
+      pose.pace = 24
       return
     }
     if (m.cheer > 0) {
