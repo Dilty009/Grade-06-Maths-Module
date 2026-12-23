@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import Result from '../screens/Result'
 import Pad from './operations/Pad'
 import Practical from './Practical'
-import { Ask, Choose, Message, Next, useRound, type LevelProps } from './round'
+import { Ask, Asking, Choose, Message, Next, useRound, type LevelProps } from './round'
 import { isRight, type Question } from './question'
 
 export interface QuizState {
@@ -49,6 +49,7 @@ export default function Quiz({ part, label, page, start, title, nextLabel, quest
       ) : (
         <div className="quiz farm" key={at}>
           {questions.length > 1 && <p className="step">{L(<>ප්‍රශ්න {at + 1}/{questions.length}</>, <>Question {at + 1}/{questions.length}</>)}</p>}
+          <Asking of={Math.min(step, steps.length - 1)} round={round}>
           <h2>{(!solved && now.ask) || text}</h2>
           <Message round={round} />
           {solved ? <Next last={last} onClick={() => { if (last) return round.finish(); setAt(at + 1); setStep(0); setChosen([]); round.say(' ') }} />
@@ -64,6 +65,7 @@ export default function Quiz({ part, label, page, start, title, nextLabel, quest
                   }}
                 />
               )}
+          </Asking>
         </div>
       )}
     </Practical>

@@ -1,7 +1,7 @@
 import { L } from '../lang'
 import Pad from '../practicals/operations/Pad'
 import Practical from '../practicals/Practical'
-import { Message } from '../practicals/round'
+import { Asking, Message } from '../practicals/round'
 import { HEAP, MANGOES, SHARES } from './divide'
 import GiftsScene from './GiftsScene'
 import { useKept, usePuzzle, type PuzzleProps } from './usePuzzle'
@@ -35,9 +35,11 @@ export default function GiftsPuzzle({ part, onExit, onNext }: PuzzleProps) {
         </Won>
       ) : (
         <div className="quiz magic zero">
+          <Asking of={Math.min(at, SHARES.length)} round={round}>
           <h2>{share ? share.title : over ? L(`අඹ ${MANGOES}යි!`, `${MANGOES} mangoes!`) : L(`අඹ ${HEAP}කට වැඩියි. 2න්, 3න්, 6න් බෙදුවාම මුකුත් ඉතිරි නැහැ. අඩු ම ගාණ කීය ද?`, `There are more than ${HEAP} mangoes. Divided by 2, 3 and 6, none are left. What is the smallest number?`)}</h2>
           <Message round={round} />
-          {over ? <><button className="main" onClick={round.finish}>{L('කැස්බෑවාට පෙන්නමු', 'Show the turtle')}</button><button className="quiet" onClick={() => setAt(0)}>{L('මුල ඉඳන්', 'Start again')}</button></> : <Pad key={at} before={share ? L('ඉතුරු', 'Left:') : L('අඹ', 'Mangoes:')} onEnter={enter} />}
+          {over ? <><button className="main" onClick={round.finish}>{L('කැස්බෑවාට පෙන්නමු', 'Show the turtle')}</button><button className="quiet" onClick={() => { setAt(0); round.say(' ') }}>{L('මුල ඉඳන්', 'Start again')}</button></> : <Pad key={at} before={share ? L('ඉතුරු', 'Left:') : L('අඹ', 'Mangoes:')} onEnter={enter} />}
+          </Asking>
         </div>
       )}
     </Practical>

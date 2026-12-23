@@ -1,7 +1,7 @@
 import { L } from '../lang'
 import Pad from '../practicals/operations/Pad'
 import Practical from '../practicals/Practical'
-import { Message } from '../practicals/round'
+import { Asking, Message } from '../practicals/round'
 import { afloat, firstOf, PRIMES, WAVES } from './divide'
 import PrimesScene from './PrimesScene'
 import { useKept, usePuzzle, type PuzzleProps } from './usePuzzle'
@@ -35,9 +35,11 @@ export default function PrimesPuzzle({ part, onExit, onNext }: PuzzleProps) {
         <Won puzzle="turtle-9" title={L('100 වෙනකල් ප්‍රථමක සංඛ්‍යා 25යි!', '25 prime numbers up to 100!')} onExit={onExit} onNext={onNext}><p>{PRIMES.join(', ')}</p></Won>
       ) : (
         <div className="quiz magic zero">
+          <Asking of={Math.min(at, WAVES.length + 1)} round={round}>
           <h2>{wave ? L(`${wave} හැර, ${wave}න් බෙදෙන, තාම පාවෙන කුඩා ම සංඛ්‍යාව?`, `Besides ${wave}, which is the smallest floating number that ${wave} divides?`) : one ? L('තව එකක් ප්‍රථමක නැහැ. ඒ මොකක් ද?', 'One more is not a prime. Which one?') : count ? L('ප්‍රථමක සංඛ්‍යා කීයක් ඉතුරු ද?', 'How many prime numbers are left?') : L('ප්‍රථමක සංඛ්‍යා 25ක්!', '25 prime numbers!')}</h2>
           <Message round={round} />
-          {over ? <><button className="main" onClick={round.finish}>{L('කැස්බෑවාට පෙන්නමු', 'Show the turtle')}</button><button className="quiet" onClick={() => setAt(0)}>{L('මුල ඉඳන්', 'Start again')}</button></> : <Pad key={at} onEnter={enter} />}
+          {over ? <><button className="main" onClick={round.finish}>{L('කැස්බෑවාට පෙන්නමු', 'Show the turtle')}</button><button className="quiet" onClick={() => { setAt(0); round.say(' ') }}>{L('මුල ඉඳන්', 'Start again')}</button></> : <Pad key={at} onEnter={enter} />}
+          </Asking>
         </div>
       )}
     </Practical>

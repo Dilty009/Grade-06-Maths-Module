@@ -4,7 +4,7 @@ import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import Pad from '../operations/Pad'
 import Practical from '../Practical'
-import { Ask, Message, Next, useRound, type LevelProps } from '../round'
+import { Ask, Asking, Message, Next, useRound, type LevelProps } from '../round'
 import { at as clockAt, digital } from './clock'
 import type { Run } from './TrackScene'
 
@@ -99,7 +99,8 @@ export default function Track({ practical, onExit, onNext }: LevelProps) {
           {phase === 'found' && <Next last={false} onClick={next} />}
         </div>
       ) : (
-        <div className="quiz farm" key={heart ? 'heart' : 'more'}>
+        <div className="quiz farm" key="after">
+          <Asking of={heart ? 'heart' : 'more'} round={round}>
           <h2>{heart ? L('දුවද්දී හද ගැස්මට මොකද වෙන්නේ?', 'What happens to your heart beat when you run?') : L('උපරිම වේගයෙන් දුවනවාට වඩා ඇවිදින්න තත්පර කීයක් වැඩිපුර ගියාද?', 'How many more seconds did it take to walk than to run at maximum speed?')}</h2>
           <Message round={round} />
           {phase === 'found' ? <Next last onClick={round.finish} /> : heart ? (
@@ -113,6 +114,7 @@ export default function Track({ practical, onExit, onNext }: LevelProps) {
               }}
             />
           )}
+          </Asking>
         </div>
       )}
     </Practical>

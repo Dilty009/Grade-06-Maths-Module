@@ -3,7 +3,7 @@ import { play } from '../lib/sound'
 import Pad from '../practicals/operations/Pad'
 import { spaced } from '../practicals/place-value/zones'
 import Practical from '../practicals/Practical'
-import { Message } from '../practicals/round'
+import { Asking, Message } from '../practicals/round'
 import LanesScene from './LanesScene'
 import { cellsOf, LANES, lanesOf, nameOf } from './multiply'
 import { useKept, usePuzzle, type PuzzleProps } from './usePuzzle'
@@ -48,10 +48,12 @@ export default function LanesPuzzle({ part, onExit, onNext }: PuzzleProps) {
         </Won>
       ) : (
         <div className="quiz magic zero">
+          <Asking of={Math.min(at, cells.length + lanes.length)} round={round}>
           <h2>{over ? `${nameOf(product)} = ${spaced(a * b)}` : cell ? `${nameOf(product)} = ?` : lane ? L('පාට ඇළේ ඉලක්කම් එකතු කරන්න', 'Add the digits in the bright lane') : L('දැන් පිළිතුර කියවන්න', 'Now read the answer')}</h2>
           <Message round={round} />
           {over ? <><button className="main" onClick={round.finish}>{L('කැස්බෑවාට පෙන්නමු', 'Show the turtle')}</button><button className="quiet" onClick={() => { play('whoosh'); setAt(0); round.say(start) }}>{L('මුල ඉඳන්', 'Start again')}</button></>
             : <Pad key={at} before={cell ? `${cell.a} × ${cell.b} =` : terms ? `${terms.join(' + ')} =` : `${nameOf(product)} =`} onEnter={enter} />}
+          </Asking>
         </div>
       )}
     </Practical>

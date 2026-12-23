@@ -3,7 +3,7 @@ import { play } from '../lib/sound'
 import Pad from '../practicals/operations/Pad'
 import { AT_PLACES, spaced } from '../practicals/place-value/zones'
 import Practical from '../practicals/Practical'
-import { Message } from '../practicals/round'
+import { Asking, Message } from '../practicals/round'
 import { nameOf, placesOf, STICKS, stepsOf, valueOf } from './multiply'
 import SticksScene from './SticksScene'
 import { useKept, usePuzzle, type PuzzleProps } from './usePuzzle'
@@ -55,12 +55,14 @@ export default function SticksPuzzle({ part, onExit, onNext }: PuzzleProps) {
         </Won>
       ) : (
         <div className="quiz magic zero">
+          <Asking of={Math.min(at, steps.length - 1)} round={round}>
           <h2>{!step ? `${nameOf(product)} = ${spaced(a * b)}` : place ? (step.kind === 'count' ? L(`${AT_PLACES[place.power]} කැපෙන තැන් කීයද?`, `How many crossings at the ${AT_PLACES[place.power]}?`) : L(`${AT_PLACES[place.power]} ${place.count}යි. අගය කීයද?`, `${place.count} at the ${AT_PLACES[place.power]}. What is the value?`)) : step.kind === 'sum' ? L('දැන් ඔක්කොම එකතු කරමු', 'Now add them all') : `${nameOf(product)} = ?`}</h2>
           {step?.kind === 'sum' && <p className="chain">{sum}</p>}
           <Message round={round} />
           {!step ? <><button className="main" onClick={round.finish}>{L('කැස්බෑවාට පෙන්නමු', 'Show the turtle')}</button><button className="quiet" onClick={() => { play('whoosh'); setAt(0); round.say(' ') }}>{L('මුල ඉඳන්', 'Start again')}</button></>
             : step.kind === 'lay' ? <button className="main" onClick={lay}>{L(`${at ? b : a}ට කෝටු තියන්න`, `Lay the sticks for ${at ? b : a}`)}</button>
               : <Pad key={at} before={step.kind === 'sum' ? `${nameOf(product)} =` : step.kind === 'value' ? `${place!.count} × ${spaced(10 ** place!.power)} =` : ''} onEnter={enter} />}
+          </Asking>
         </div>
       )}
     </Practical>

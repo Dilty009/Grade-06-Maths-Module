@@ -36,7 +36,7 @@ function Challenge({ country, turn, onExit, onAgain }: { country: Country; turn:
   const lit = lamps.filter((l) => l === 'lit').length
   const stars = finalStars(lit)
   const round: Round = {
-    message, stars, done: stage === 'won', say: setMessage, finish: () => {},
+    message, praised: false, stars, done: stage === 'won', say: setMessage, finish: () => {},
     slip(hint) {
       play('wrong')
       oops()

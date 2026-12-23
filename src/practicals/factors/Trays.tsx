@@ -4,7 +4,7 @@ import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import Pad from '../operations/Pad'
 import Practical from '../Practical'
-import { Message, Next, useRound, type LevelProps } from '../round'
+import { Asking, Message, Next, useRound, type LevelProps } from '../round'
 import type { Tray } from './levels'
 import { factorsOf, pairsOf } from './numbers'
 
@@ -60,6 +60,7 @@ export default function Trays({ tray, practical, onExit, onNext }: { tray: Tray 
       ) : (
         <div className="quiz farm gauge" key={at}>
           {numbers.length > 1 && <p className="step">{L(<>සංඛ්‍යා {at + 1}/{numbers.length}</>, <>Number {at + 1}/{numbers.length}</>)}</p>}
+          <Asking of={phase === 'find' ? 'find' : 'count'} round={round}>
           <h2>{phase === 'find' ? L(`${story} ${n}ක් කොටුවකට හදන්න පුළුවන් විදි ඔක්කොම හොයමු`, `${story}: find all the ways of arranging ${n} in a rectangle`) : phase === 'count' ? L(`${n}ට සාධක කීයක් තියෙනවද?`, `How many factors does ${n} have?`) : L(`${n}හි සාධක: ${factorsOf(n).join(', ')}`, `The factors of ${n}: ${factorsOf(n).join(', ')}`)}</h2>
           <p className="pairs">{found.map((side) => <b key={side}>{side} × {n / side}</b>)}</p>
           <Message round={round} />
@@ -81,6 +82,7 @@ export default function Trays({ tray, practical, onExit, onNext }: { tray: Tray 
             }} />
           )}
           {phase === 'done' && <Next last={last} onClick={next} />}
+          </Asking>
         </div>
       )}
     </Practical>

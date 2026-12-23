@@ -269,6 +269,10 @@ body:has(.page) .universe { display: none; }
 .found li { height: 34px; line-height: 32px; text-align: center; border-radius: 8px; border: 2px dashed #b7cfcd; }
 .found .on { background: var(--sun); border: 2px solid #f0a90f; animation: pop .5s cubic-bezier(.2,2,.4,1) both; }
 /* The cards as plain buttons, for keyboards and screen readers. */
+/* Holds no place of its own, so a question lies in the panel as before. */
+.holding { display: contents; }
+.holding[inert] { pointer-events: none; }
+.holding .options .right { grid-column: auto; }
 .keys { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .keys:focus-within { position: static; width: auto; height: auto; clip-path: none; }
 

@@ -4,7 +4,7 @@ import { still } from '../lib/motion'
 import { play } from '../lib/sound'
 import Pad from '../practicals/operations/Pad'
 import Practical from '../practicals/Practical'
-import { Message, type Round } from '../practicals/round'
+import { Asking, Message, type Round } from '../practicals/round'
 import { ASK, useKept, usePuzzle, type PuzzleProps } from './usePuzzle'
 import Won from './Won'
 import { begin, fill, isDone, MANY, OWN, pairAt, squares, STARTS, type Row, type Start } from './zero'
@@ -62,14 +62,14 @@ function Climb({ given, round, onShow }: GameProps & { given: Start }) {
     if (next.length > rows.length) return round.hit(L(`${right}. කොටුව සම්පූර්ණයි, ඊළඟ එක!`, `${right}. The square is full, now the next one!`), 1, button)
     play('found')
     const filled = (all: Row[]) => all.at(-1)!.filter((x) => x !== null).length
-    round.say(filled(next) - filled(rows) > 1 ? L(`${right}. එක ම සංඛ්‍යා දෙක තියෙන අනිත් තැනත් ${n}`, `${right}. The other place between the same numbers is ${n} too`) : `${right}`)
+    round.say(filled(next) - filled(rows) > 1 ? L(`${right}. එක ම සංඛ්‍යා දෙක තියෙන අනිත් තැනත් ${n}`, `${right}. The other place between the same numbers is ${n} too`) : right, true)
   }
   return (
-    <>
+    <Asking of={`${rows.length}.${corner}`} round={round}>
       <p className="step">{L(`${rows.length} වෙනි කොටුව`, `Square ${rows.length}`)}</p>
       <Message round={round} />
       <Pad key={`${rows.length}.${corner}`} before={`${a} − ${b} =`} onEnter={enter} />
-    </>
+    </Asking>
   )
 }
 

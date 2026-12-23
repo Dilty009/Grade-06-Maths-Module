@@ -4,7 +4,7 @@ import { play } from '../lib/sound'
 import Pad from '../practicals/operations/Pad'
 import { spaced } from '../practicals/place-value/zones'
 import Practical from '../practicals/Practical'
-import { Message } from '../practicals/round'
+import { Asking, Message } from '../practicals/round'
 import { divided, HUNTS, isFinished, RULE, stepsOf } from './divide'
 import HuntScene from './HuntScene'
 import { ASK, useKept, usePuzzle, type PuzzleProps } from './usePuzzle'
@@ -63,6 +63,7 @@ export default function HuntPuzzle({ part, onExit, onNext }: PuzzleProps) {
         </Won>
       ) : (
         <div className="quiz magic zero">
+          <Asking of={work ? `${work.n}/${work.at}` : 'pick'} round={round}>
           <h2>{!work || work.told ? count : step ? step.title : L(`ඉතින්, ${spaced(work.n)} කියන්නේ ${divisor}න් බෙදෙන සංඛ්‍යාවක් ද?`, `So, is ${spaced(work.n)} divisible by ${divisor}?`)}</h2>
           <Message round={round} />
           {!work || work.told ? (
@@ -79,6 +80,7 @@ export default function HuntPuzzle({ part, onExit, onNext }: PuzzleProps) {
             </div>
           )}
           <div className="keys">{numbers.map((n) => <button key={n} onClick={() => pick(n)}>{spaced(n)}{tested.includes(n) && ' ✓'}</button>)}</div>
+          </Asking>
         </div>
       )}
     </Practical>

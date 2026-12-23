@@ -6,6 +6,7 @@ import Result from '../../screens/Result'
 import { useApp } from '../../store'
 import { spaced } from '../place-value/zones'
 import Practical from '../Practical'
+import { Asking, Message, useMessage } from '../round'
 import { goodCut, sumsOf, tensOf, type Field } from './field'
 import { farmStars } from './harvest'
 import Pad from './Pad'
@@ -21,7 +22,7 @@ export default function Multiply({ field, practical, onExit, onNext }: { field: 
   const [aim, setAim] = useState<number | null>(null)
   const [at, setAt] = useState(0)
   const [mistakes, setMistakes] = useState(0)
-  const [message, setMessage] = useState(L('ලෑල්ල තියන්න ඕන තැන ඔබාගෙන ඇදලා, හරි තැනදී අතහරින්න', 'Press where the plank should go, slide it, and let go at the right place'))
+  const talk = useMessage(L('ලෑල්ල තියන්න ඕන තැන ඔබාගෙන ඇදලා, හරි තැනදී අතහරින්න', 'Press where the plank should go, slide it, and let go at the right place'))
   const [done, setDone] = useState(false)
   const { across, rows } = field
   const tens = tensOf(rows)
@@ -32,14 +33,14 @@ export default function Multiply({ field, practical, onExit, onNext }: { field: 
     play('wrong')
     oops()
     setMistakes(mistakes + 1)
-    setMessage(hint)
+    talk.say(hint)
   }
   const fence = (n: number) => {
     if (!goodCut(field, n)) return slip(L(`ගොඩවල් ${n}යි, ${rows - n}යි. ගොඩවල් ${tens}ක් එක පැත්තකට එන්න ලෑල්ල තියන්න`, `${n} lots and ${rows - n} lots. Put the plank so that ${tens} lots are on one side`))
     play('place')
     cheer(1)
     setCut(n)
-    setMessage(L(`හරි! ${rows} කියන්නේ ${tens} + ${rows - tens}`, `Correct! ${rows} is ${tens} + ${rows - tens}`))
+    talk.say(L(`හරි! ${rows} කියන්නේ ${tens} + ${rows - tens}`, `Correct! ${rows} is ${tens} + ${rows - tens}`), true)
   }
   const answer = (n: number, button: Element) => {
     if (n !== sums[at].answer) return slip(HINTS[at])
@@ -47,7 +48,7 @@ export default function Multiply({ field, practical, onExit, onNext }: { field: 
     play(last ? 'right' : 'found')
     cheer(last ? 2 : 1, button)
     setAt(at + 1)
-    setMessage(last ? L(`නියමයි! ${across} × ${rows} = ${spaced(n)}`, `Excellent! ${across} × ${rows} = ${spaced(n)}`) : L(`හරි! ${sums[at].ask} = ${spaced(n)}`, `Correct! ${sums[at].ask} = ${spaced(n)}`))
+    talk.say(last ? L(`නියමයි! ${across} × ${rows} = ${spaced(n)}`, `Excellent! ${across} × ${rows} = ${spaced(n)}`) : L(`හරි! ${sums[at].ask} = ${spaced(n)}`, `Correct! ${sums[at].ask} = ${spaced(n)}`), true)
   }
   const sign = (i: number) => (at > i ? spaced(sums[i].answer) : sums[i].ask)
   return (
@@ -73,12 +74,14 @@ export default function Multiply({ field, practical, onExit, onNext }: { field: 
               <><b className="tens">{sign(0)}</b> + <b className="rest">{sign(1)}</b></>
             )}
           </p>
-          <p className="message" role="status"><span key={message}>{message}</span></p>
+          <Asking of={cut === null ? 'cut' : Math.min(at, sums.length - 1)} round={talk}>
+          <Message round={talk} />
           {cut !== null && !solved && <Pad key={at} before={`${sums[at].ask} =`} onEnter={answer} />}
           {solved && <button className="main" onClick={() => { play('tap'); setDone(true); void record({ practical, part: field.id, stars, feeling: 0 }) }}>{L('Result එක බලමු', 'See the result')}</button>}
           {cut === null && (
             <div className="keys">{Array.from({ length: rows - 1 }, (_, i) => <button key={i} onClick={() => fence(i + 1)}>{L(<>ගොඩවල් {i + 1}කට පස්සේ ලෑල්ල තියන්න</>, <>Put the plank after {i + 1} lots</>)}</button>)}</div>
           )}
+          </Asking>
         </div>
       )}
     </Practical>

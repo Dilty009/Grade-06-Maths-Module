@@ -5,7 +5,7 @@ import { play } from '../lib/sound'
 import Pad from '../practicals/operations/Pad'
 import Practical from '../practicals/Practical'
 import { spaced } from '../practicals/place-value/zones'
-import { Choose, Message, Next, type Round } from '../practicals/round'
+import { Asking, Choose, Message, Next, type Round } from '../practicals/round'
 import { addMirror, chain, FAMILIES, isPalindrome, mirrorOf, WORDS, type Family } from './palindrome'
 import PalindromeScene from './PalindromeScene'
 import { usePuzzle, type PuzzleProps } from './usePuzzle'
@@ -103,10 +103,12 @@ function Run({ start, before = 0, sums, round, onShow, children }: GameProps & {
     const timer = setTimeout(() => on(step + 1), still ? 50 : last > 8 ? 650 : 1100)
     return () => clearTimeout(timer)
   }, [running, step]) // eslint-disable-line react-hooks/exhaustive-deps
-  if (over) return <><p className="bignumber word">{spaced(n)}</p><Message round={round} />{children}</>
   const sum = `${spaced(n)} + ${spaced(mirrorOf(n))}`
+  // The machine's own sums are one step, and the palindrome belongs to the step that made it.
+  const asked = !over && step < sums ? step : last <= sums ? last - 1 : 'machine'
+  if (over) return <Asking of={asked} round={round}><p className="bignumber word">{spaced(n)}</p><Message round={round} />{children}</Asking>
   return (
-    <>
+    <Asking of={asked} round={round}>
       <p className="step">{L(`එකතු කිරීම ${before + step + 1}`, `Addition ${before + step + 1}`)}</p>
       {step < sums && !running ? (
         <>
@@ -120,7 +122,7 @@ function Run({ start, before = 0, sums, round, onShow, children }: GameProps & {
           {!running && <button className="main" onClick={() => { play('whoosh'); round.say(L('යන්ත්‍රය දුවනවා…', 'The machine is running…')); setRunning(true) }}>{L('යන්ත්‍රය දුවවන්න', 'Run the machine')}</button>}
         </>
       )}
-    </>
+    </Asking>
   )
 }
 
@@ -162,13 +164,15 @@ function Together({ family, round, onShow }: GameProps & { family: Family }) {
   const [stage, setStage] = useState<'sums' | 'run' | 'features' | 'others' | 'end'>('sums')
   const n = numbers[index]
   useEffect(() => {
-    if (stage === 'sums') onShow({ letters: digits(n), mirrored: true, golden: false })
-  }, [n, stage]) // eslint-disable-line react-hooks/exhaustive-deps
+    // The next number waits until the praise was read.
+    if (stage === 'sums' && !round.praised) onShow({ letters: digits(n), mirrored: true, golden: false })
+  }, [n, stage, round.praised]) // eslint-disable-line react-hooks/exhaustive-deps
   const go = (to: typeof stage) => { play('tap'); round.say(' '); setStage(to) }
   const list = <p className="pairs">{numbers.map((m, i) => <b key={m} className={stage === 'sums' && i > index ? 'empty' : ''}>{m}</b>)}</p>
+  if (stage === 'run') return <Asking of="run" round={round}><Run start={meet} before={1} sums={family.id === '4' ? 2 : 1} round={round} onShow={onShow}><Next last={false} onClick={() => go('features')} /></Run></Asking>
   if (stage === 'sums') {
     return (
-      <>
+      <Asking of={index} round={round}>
         <h2>{L('හැම එකක් ම පෙරළලා එකතු කරන්න', 'Turn each one round and add')}</h2>
         {list}
         <Message round={round} />
@@ -181,10 +185,9 @@ function Together({ family, round, onShow }: GameProps & { family: Family }) {
           round.hit(L(`පහ ම ${meet}! දැන් යන්ත්‍රය`, `All five make ${meet}! Now the machine`), 2, button)
           setStage('run')
         }} />
-      </>
+      </Asking>
     )
   }
-  if (stage === 'run') return <Run start={meet} before={1} sums={family.id === '4' ? 2 : 1} round={round} onShow={onShow}><Next last={false} onClick={() => go('features')} /></Run>
   if (stage === 'features') {
     return (
       <>

@@ -3,7 +3,7 @@ import { cheer } from '../fx/bus'
 import { L } from '../lang'
 import { readJson, writeJson } from '../lib/storage'
 import { play } from '../lib/sound'
-import type { Round } from '../practicals/round'
+import { useMessage, type Round } from '../practicals/round'
 import { useApp } from '../store'
 
 export interface PuzzleProps { /** The part of the puzzle that is played. */ part: string; onExit(): void; onNext?: () => void }
@@ -11,18 +11,18 @@ export interface PuzzleProps { /** The part of the puzzle that is played. */ par
 /** Like `useRound`, but without stars: a mistake is not counted, and the child's figure is not sad about it. */
 export function usePuzzle(practical: string, part: string, start: string): Round {
   const record = useApp((s) => s.record)
-  const [message, setMessage] = useState(start)
+  const talk = useMessage(start)
   const [done, setDone] = useState(false)
   return {
-    message, done, stars: 1, say: setMessage,
+    ...talk, done, stars: 1,
     slip(hint) {
       play('place')
-      setMessage(hint)
+      talk.say(hint)
     },
     hit(text, size = 2, from) {
       play(size === 2 ? 'right' : 'found')
       cheer(size, from)
-      setMessage(text)
+      talk.say(text, true)
     },
     finish() {
       setDone(true)

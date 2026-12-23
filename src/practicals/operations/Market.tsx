@@ -6,6 +6,7 @@ import Result from '../../screens/Result'
 import { useApp } from '../../store'
 import { spaced } from '../place-value/zones'
 import Practical from '../Practical'
+import { Asking, Message, useMessage } from '../round'
 import { farmStars } from './harvest'
 import { BILL, kiloPrice, quarterPrice, type Poster } from './market'
 import Pad from './Pad'
@@ -22,7 +23,7 @@ export default function Market({ poster, practical, onExit, onNext }: { poster: 
   const [at, setAt] = useState(0)
   const [quarters, setQuarters] = useState(false)
   const [mistakes, setMistakes] = useState(0)
-  const [message, setMessage] = useState(L('මුලින් 1 kg එකක මිල හොයමු', 'First let us find the price of 1 kg'))
+  const talk = useMessage(L('මුලින් 1 kg එකක මිල හොයමු', 'First let us find the price of 1 kg'))
   const [paper, setPaper] = useState(PAPERS[0])
   const [done, setDone] = useState(false)
   const stars = farmStars(mistakes)
@@ -34,21 +35,21 @@ export default function Market({ poster, practical, onExit, onNext }: { poster: 
       play('wrong')
       oops()
       setMistakes(mistakes + 1)
-      setMessage(quarters ? L('1 kg කියන්නේ 250 g කොටස් 4ක්. 4න් බෙදන්න', '1 kg is 4 lots of 250 g. Divide by 4') : L(`මුළු මිල kg ගණනින් බෙදන්න: ${spaced(v.paid)} ÷ ${v.kg}`, `Divide the total price by the number of kg: ${spaced(v.paid)} ÷ ${v.kg}`))
+      talk.say(quarters ? L('1 kg කියන්නේ 250 g කොටස් 4ක්. 4න් බෙදන්න', '1 kg is 4 lots of 250 g. Divide by 4') : L(`මුළු මිල kg ගණනින් බෙදන්න: ${spaced(v.paid)} ÷ ${v.kg}`, `Divide the total price by the number of kg: ${spaced(v.paid)} ÷ ${v.kg}`))
       return
     }
     if (!quarters) {
       play('found')
       cheer(1, button)
       setQuarters(true)
-      setMessage(L(`හරි! 1 kg = රු. ${n}. දැන් ඒක 250 g කොටස් 4කට කැඩුවා`, `Correct! 1 kg = Rs. ${n}. Now it is cut into 4 lots of 250 g`))
+      talk.say(L(`හරි! 1 kg = රු. ${n}. දැන් ඒක 250 g කොටස් 4කට කැඩුවා`, `Correct! 1 kg = Rs. ${n}. Now it is cut into 4 lots of 250 g`), true)
       return
     }
     play('right')
     cheer(2, button)
     setQuarters(false)
     setAt(at + 1)
-    setMessage(L(`නියමයි! ${v.name} 250 g = රු. ${n}`, `Excellent! ${v.name}: 250 g = Rs. ${n}`))
+    talk.say(L(`නියමයි! ${v.name} 250 g = රු. ${n}`, `Excellent! ${v.name}: 250 g = Rs. ${n}`), true)
   }
   return (
     <Practical label={L("එළවළු කඩේ", 'Fresh Market')} page={43} onExit={onExit} scene={<MarketScene key={poster.id} goods={goods} at={at} quarters={quarters} closed={done} />}>
@@ -56,9 +57,11 @@ export default function Market({ poster, practical, onExit, onNext }: { poster: 
         <Result title={L("පෝස්ටරය කඩේ එල්ලුවා!", 'You put up the poster!')} practical={practical} part={poster.id} stars={stars} nextLabel={L("ඊළඟ පෝස්ටරයට", 'To the next poster')} onNext={onNext} onExit={onExit} />
       ) : v ? (
         <div className="quiz farm">
+          <Asking of={`${at}${quarters}`} round={talk}>
           <h2>{L(<><Picture kind={v.kind} /> බිලේ {v.name} {v.kg} kg = රු.{'\u00a0'}{spaced(v.paid).replace(/ /g, '\u00a0')}. {quarters ? '250 g කීයද?' : '1 kg කීයද?'}</>, <><Picture kind={v.kind} /> On the invoice: {v.name} {v.kg} kg = Rs.{'\u00a0'}{spaced(v.paid).replace(/ /g, '\u00a0')}. {quarters ? 'How much is 250 g?' : 'How much is 1 kg?'}</>)}</h2>
-          <p className="message" role="status"><span key={message}>{message}</span></p>
+          <Message round={talk} />
           <Pad key={`${at}${quarters}`} before={quarters ? L(`${spaced(kiloPrice(v))} ÷ 4 = රු.`, `${spaced(kiloPrice(v))} ÷ 4 = Rs.`) : L(`${spaced(v.paid)} ÷ ${v.kg} = රු.`, `${spaced(v.paid)} ÷ ${v.kg} = Rs.`)} onEnter={answer} />
+          </Asking>
         </div>
       ) : (
         <div className="quiz farm">

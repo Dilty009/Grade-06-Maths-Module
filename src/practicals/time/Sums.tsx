@@ -4,7 +4,7 @@ import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import Pad from '../operations/Pad'
 import Practical from '../Practical'
-import { Message, Next, useRound, type LevelProps } from '../round'
+import { Asking, Message, Next, useRound, type LevelProps } from '../round'
 import { two } from './clock'
 import { moves, resultOf, stagesOf, tableAt, type SumLevel } from './sums'
 
@@ -43,7 +43,7 @@ export default function Sums({ level, practical, onExit, onNext }: { level: SumL
   const carry = () => {
     play('whoosh')
     setStep(step + 1)
-    round.say(plus ? L(`හරි! ${small} ${per}ක් ${big} 1ක් වුණා`, `Correct! ${per} ${small} became 1 ${one(big)}`) : L(`හරි! ${big} 1ක් කඩලා ${small} ${per}ක් ගත්තා`, `Correct! 1 ${one(big)} was opened into ${per} ${small}`))
+    round.say(plus ? L(`හරි! ${small} ${per}ක් ${big} 1ක් වුණා`, `Correct! ${per} ${small} became 1 ${one(big)}`) : L(`හරි! ${big} 1ක් කඩලා ${small} ${per}ක් ගත්තා`, `Correct! 1 ${one(big)} was opened into ${per} ${small}`), true)
   }
   return (
     <Practical
@@ -62,6 +62,7 @@ export default function Sums({ level, practical, onExit, onNext }: { level: SumL
             <span>{plus ? '+' : '−'}</span><b>{b[0]}</b><b>{two(b[1])}</b>
             <span /><b className="total">{past('big') ? answer[0] : ' '}</b><b className="total">{past('small') ? two(answer[1]) : ' '}</b>
           </div>
+          <Asking of={stage === 'done' ? 'big' : stage} round={round}>
           <Message round={round} />
           {pad && (
             <Pad
@@ -74,6 +75,7 @@ export default function Sums({ level, practical, onExit, onNext }: { level: SumL
           )}
           {stage === 'move' && <button className="main" onClick={carry}>{plus ? L(`${small} ${per}න් ${big} 1ක් හදමු`, `Make 1 ${one(big)} from ${per} ${small}`) : L(`${small} ${a[1]}න් ${b[1]}ක් ගන්න බැහැ. ${big} 1ක් කඩමු`, `${b[1]} ${small} cannot be subtracted from ${a[1]} ${small}. Let us carry 1 ${one(big)}`)}</button>}
           {stage === 'done' && <Next last={last} onClick={() => { if (last) return round.finish(); setAt(at + 1); setStep(0); round.say(L(`${small} තීරයෙන් පටන් ගමු`, `Start with the ${small} column`)) }} />}
+          </Asking>
         </div>
       )}
     </Practical>
