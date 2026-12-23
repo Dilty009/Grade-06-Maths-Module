@@ -696,3 +696,10 @@ body:has(.page) .universe { display: none; }
   .lands strong { font-size: 16px; line-height: 1.15; }
   .lands :is(small, span) { font-size: 13px; }
 }
+
+/* The planets of the school year. The dark of space opens softly after the bright login. */
+.space::before { content: ''; position: fixed; inset: 0; background: #0a0f2c; animation: lift 1s .1s both; }
+@keyframes lift { to { opacity: 0; } }
+.space .greeting { background: none; text-shadow: 0 2px 0 #0a0f2c, 0 3px 16px #0a0f2c; }
+.space .greeting .logo { filter: none; }
+.planets .locked { background: #e6ecf7e6; }

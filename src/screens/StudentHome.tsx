@@ -1,16 +1,15 @@
-import { changeMedium, count, EN, L } from '../lang'
+import { count, L } from '../lang'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { backend } from '../backend'
-import { Logo } from '../brand/Logo'
 import type { StudentUser } from '../backend/types'
-import { readTold, saveCharacter, useCharacter } from '../character'
+import { saveCharacter, useCharacter } from '../character'
 import { COUNTRIES, countryOf, standings, type Standing } from '../countries'
 import { cheer } from '../fx/bus'
 import { GRAND, GRAND_LABEL, grandOf, ISLANDS } from '../grand'
 import { readJourney, saveJourney } from '../journey'
 import { still } from '../lib/motion'
-import { canVibrate } from '../lib/haptics'
-import { chestMusic, chime, feel, isMuted, play, radiance, setMuted } from '../lib/sound'
+import { chestMusic, chime, feel, play, radiance } from '../lib/sound'
+import { travel } from '../fx/travel'
 import { ACTIVITIES, LESSONS } from '../practicals/catalog'
 import { useApp } from '../store'
 import Hole from '../three/Hole'
@@ -19,9 +18,11 @@ import { DEPART } from '../three/footpath'
 import { LAYING, RISING } from '../three/Palace'
 import { ASHORE, SAILING } from '../three/Voyage'
 import { labels, useWorld } from '../three/world'
-import { isGolden, sealOf, shellOf, starsOf, TITLE } from '../turtle/shell'
-import { opened, treasureIn, wear } from '../wardrobe'
+import { isGolden, sealOf, shellOf, TITLE } from '../turtle/shell'
+import { treasureIn, wear } from '../wardrobe'
+import { WORLDS } from '../worlds'
 import Certificate from './Certificate'
+import Header from './Header'
 import Passport from './Passport'
 import Rehearsal from './Rehearsal'
 
@@ -42,13 +43,12 @@ const Lead = () => <svg className="pointer" aria-hidden="true"><path /></svg>
 
 /** The map: the countries of the world, or the islands of one of them. They are 3D; their names are buttons that float in front. */
 export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCelebrate }: { user: StudentUser; onOpen(id: string): void; onCelebrate(): void; /** Told where the child was when the turtle came. */ onTurtle(from: number | null): void; onCharacter(): void }) {
-  const { progress, openings, waiting, leave } = useApp()
+  const { progress, openings, waiting } = useApp()
   const country = useWorld((s) => s.country)
   const voyage = useWorld((s) => s.voyage)
   const hop = useWorld((s) => s.hop)
   const chest = useWorld((s) => s.chest)
   const mine = useCharacter((s) => s.character)
-  const [quiet, setQuiet] = useState(isMuted())
   const [note, setNote] = useState('')
   const [passport, setPassport] = useState<{ fresh: number | null } | null>(null)
   /** The country that has just opened, while it is being announced. */
@@ -68,8 +68,6 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
   const standing = standings(progress, openings)
   const grand = grandOf(standing, progress)
   const shell = shellOf(progress, openings)
-  const stars = starsOf(progress)
-  const fresh = opened(readTold(user.id).seen, stars).length > 0
   const state = standing.map((s) => `${+s.open}${+s.ready}${+!!s.won}${s.isles.map((i) => +i.open)}`).join() + [grand.bright, grand.open, !!grand.won]
   const swims = shell.open
   const here = country === null ? null : standing[country]
@@ -321,34 +319,9 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
     return progress.filter((p) => activities.some((a) => a.id === p.practical)).reduce((sum, p) => sum + p.stars, 0)
   }
   const gates = standing.filter((s) => !s.won).length
-  const shakes = canVibrate()
-  const hush = () => {
-    setMuted(!quiet)
-    setQuiet(!quiet)
-    play('place')
-    // On a computer the picture on the button says it all.
-    if (shakes) setNote(quiet ? L('Sound සහ vibration on', 'Sound and vibration are on') : L('Sound සහ vibration off', 'Sound and vibration are off'))
-  }
-  const heard = shakes ? L('Sound සහ vibration', 'the sound and vibration') : L('Sound', 'the sound')
   return (
     <main className={visitor ? 'home visited' : show && show !== 'lights' ? 'home shown' : 'home'}>
-      <header className="top">
-        <span className="badge"><b>★ {stars}</b><i>{user.classCode}</i></span>
-        <button className="dress" aria-label={fresh ? L('මගේ චරිතය. අලුත් දේවල් තියෙනවා', 'My character. There are new things') : L('මගේ චරිතය', 'My character')} onClick={onCharacter}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" /><path d="M4.5 20.5q0-6.5 7.5-6.5t7.5 6.5" /></svg>
-          <span>{L(<><i>මගේ </i>චරිතය</>, <><i>My </i>Character</>)}</span>{fresh && <b className="fresh" />}
-        </button>
-        <button aria-label="Passport" onClick={() => { play('tap'); setPassport({ fresh: null }) }}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.500" /><circle cx="12" cy="10.500" r="3.500" /><path d="M9 17.500h6M8.500 10.500h7" /></svg>
-        </button>
-        <button className="tongue" lang={L('en', 'si')} aria-label={L('Change to English medium', 'සිංහල medium එකට මාරු වෙන්න')} onClick={() => changeMedium(EN ? 'si' : 'en')}>{L('EN', 'සිං')}</button>
-        <button aria-label={quiet ? L(`${heard} on කරන්න`, `Turn ${heard} on`) : L(`${heard} off කරන්න`, `Turn ${heard} off`)} onClick={hush}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="currentColor" /><path d={quiet ? 'M15.5 9.5l5 5m0-5l-5 5' : 'M15.5 9q2.5 3 0 6m2.8-8.5q4.6 5.5 0 11'} /></svg>
-        </button>
-        <button aria-label={L('Logout', 'Log out')} onClick={() => void leave()}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H6v16h7M10.5 12H20m-3.5-3.5L20.5 12 17 15.5" /></svg>
-        </button>
-      </header>
+      <Header user={user} onNote={setNote} onCharacter={onCharacter} onPassport={() => setPassport({ fresh: null })} />
       <div className="greeting" style={{ visibility: visitor || show ? 'hidden' : undefined }} key={`greeting-${country}`}>
         {here ? (
           <>
@@ -358,8 +331,8 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
           </>
         ) : (
           <>
-            {!voyage && <Logo />}
-            <h1>{voyage ? (arrived === null ? L('බලන්න…', 'Look…') : L('යමු!', 'Let us go!')) : L(`ආයුබෝවන් ${user.name}!`, `Hello ${user.name}!`)}</h1>
+            <button className="toworld" disabled={!!voyage} onClick={() => travel(() => useWorld.setState({ planet: null, call: null }))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>{L('ග්‍රහලෝක', 'Planets')}</button>
+            <h1>{voyage ? (arrived === null ? L('බලන්න…', 'Look…') : L('යමු!', 'Let us go!')) : WORLDS[0].name}</h1>
             <p role="status">{voyage ? '' : note || (grand.won ? L('ඔයා ගණිත ලෝකයේ ශූරයා!', 'You are the Champion of the World of Maths!') : grand.open ? L('මාලිගාවේ මහා අභියෝගය බලාගෙන ඉන්නවා!', 'The grand challenge is waiting in the palace!') : L('අද මොන රටටද යන්නේ?', 'Which country shall we visit today?'))}</p>
           </>
         )}

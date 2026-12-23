@@ -41,6 +41,21 @@ Before merging the countries to `main`, apply `supabase/migrations/2026122400000
 - The pictures in `public/` for the home screen show the same mark. Phones keep the old picture until the app is added to the home screen again.
 - The brand stays out of the practicals.
 
+## Planets
+
+Each term of the school year is a planet, and the first screen after the login (`screens/Planets.tsx`) shows all three among the stars: water with the islands of the map, a jungle, and fire. `src/worlds.ts` says which ones a child can land on. A press on an open planet lets the camera fall towards it (`landing`), the clouds close, and it sinks down to the map from high above. A button on the map of the world leads back to space. In the state of the 3D world (`three/world.ts`) `planet` is null in space.
+
+After the first crowning the celebration leads to space. A spaceship fetches the child from the first planet and flies to the second (`flight`: `board`, `fly`, `arrive`; the places, camera shots and times are in `three/planets.ts`, the rest in `three/Space.tsx`). This is seen once (`flown` in the journey on the device), also by children who were crowned before it existed. From then on the ship waits there with the child on board. In trial mode the "Test:" bar in space shows it.
+
+### Adding the next term
+
+The second and third planet have nothing on them until their books are out (`last: null` in `WORLDS`). What is ready: the planet, its lock, and the journey, which ends with "New countries are waiting" instead of "coming soon" once `last` names the grand challenge of that term. What has to be done with the book:
+
+- Give its lessons, levels and finals ids of their own. Results are saved by id, so everything of the first term stays as it is.
+- `LESSONS`, `COUNTRIES`, `ISLANDS`, `GRAND`, `standings` and `places.ts` mean the first term. Give each planet its own lists. Do not add lessons to the first ones: modules with the same name would become one country, the map has room for three, and children who have won would no longer have finished.
+- `openings.country` in the database allows 2 to 9, and 9 is the turtle. A teacher who wants to open a country of a later term needs a migration.
+- The clothes that stars open were set against the total of the first term.
+
 ## Countries
 
 Each module of the textbook is a country (`src/countries.ts`), its lessons are islands. A country opens when the final challenge of the one before is won, or when the teacher opens it for a child or the class. The final challenge opens when every level of the country is done, with any number of stars. Inside a country the islands open one after the other, each when every level of the one before is finished; a country opened by the teacher has all its lesson islands open. Each finished island gives a treasure chest with one thing for the child's character (`lesson` in `src/wardrobe.ts`); the right to it comes from the saved results, not from the device. The final's questions are in `src/practicals/final/pool.ts`: 8 are asked, and 6 right at the first try open the gate. A country where a child has already played never closes.

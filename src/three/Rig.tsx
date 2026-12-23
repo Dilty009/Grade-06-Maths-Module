@@ -5,6 +5,7 @@ import { onMoment } from '../fx/bus'
 import { still } from '../lib/motion'
 import { atGate, DOORWAY } from './footpath'
 import type { Place } from './places'
+import { spaceShot } from './planets'
 import { gala } from './parade'
 import { useWorld, view, type Shot } from './world'
 
@@ -113,7 +114,7 @@ function standAt({ focus, from, keep, fill }: Framing, aspect: number) {
 /** Flies the camera between shots and keeps each shot inside the uncovered part of the window. */
 export default function Rig({ places, turtle, palace }: { places: Place[]; turtle: Place; palace: Place }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
-  const now = useRef({ at: v(0, 9, 14), look: v(0, 0, 0), x: 0, y: 0, width: 0, height: 0, table: false, beyond: false, kick: 0, dive: 0, key: '', goal: v(0, 9, 14), focus: v(0, 0, 0) })
+  const now = useRef({ at: v(0, 9, 14), look: v(0, 0, 0), x: 0, y: 0, width: 0, height: 0, scene: '', settle: 0, beyond: false, kick: 0, dive: 0, key: '', goal: v(0, 9, 14), focus: v(0, 0, 0) })
   const aim = useMemo(() => v(0, 0, 0), [])
   useEffect(() => onMoment((m) => {
     if (m.kind === 'cheer' && m.size === 2) now.current.kick = 1
@@ -121,15 +122,17 @@ export default function Rig({ places, turtle, palace }: { places: Place[]; turtl
 
   // Runs before the drag handlers, so they always see this frame's camera.
   useFrame(({ size, clock }, delta) => {
-    const { shot, finale, diving, country, island, chest, hop, voyage } = useWorld.getState()
+    const { shot, finale, diving, country, island, chest, hop, voyage, landing, flight } = useWorld.getState()
     if (!shot) return
     const n = now.current
     const leaving = voyage && (voyage.step === 'gate' || voyage.step === 'light' || voyage.step === 'shore') ? voyage : undefined
     const table = shot === 'lesson' || shot === 'play'
+    const scene = shot === 'space' ? 'space' : table ? 'table' : 'map'
+    const tall = size.width < size.height * 1.05
     const aspect = view.width / view.height
-    const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}${chest?.isle}${hop?.to}${hop?.step === 'build' || hop?.step === 'walk'}${leaving?.step}`
+    const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}${chest?.isle}${hop?.to}${hop?.step === 'build' || hop?.step === 'walk'}${leaving?.step}${landing}${flight?.step}${tall}`
     if (key !== n.key) {
-      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, turtle, palace, shot, country, chest?.isle, hop, leaving)
+      const framing = shot === 'space' ? spaceShot(tall, landing, flight) : table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, turtle, palace, shot, country, chest?.isle, hop, leaving)
       n.key = key
       n.focus.copy(framing.focus)
       n.goal.copy(framing.focus).addScaledVector(framing.from.clone().normalize(), standAt(framing, aspect))
@@ -142,16 +145,20 @@ export default function Rig({ places, turtle, palace }: { places: Place[]; turtl
     // While all is white the camera goes to the other side of the gate.
     const cut = leaving?.step === 'shore' && !n.beyond
     n.beyond = leaving?.step === 'shore'
-    const jump = still || cut || n.width === 0 || n.table !== table
+    const jump = still || cut || n.width === 0 || n.scene !== scene
     if (jump) {
+      // Out of space the map lies far below, and the camera sinks down to it.
+      const fall = n.scene === 'space' && scene === 'map'
+      n.settle = fall ? 1 : 0
       n.look.copy(n.focus)
       // Come out of the clouds a little too far away, then settle.
-      n.at.copy(n.goal).sub(n.focus).multiplyScalar(still ? 1 : cut ? 1.08 : 1.7).add(n.focus)
-      n.table = table
+      n.at.copy(n.goal).sub(n.focus).multiplyScalar(still ? 1 : cut ? 1.08 : fall ? 2.7 : scene === 'space' ? 1.35 : 1.7).add(n.focus)
+      n.scene = scene
       n.dive = 0
     }
     const step = Math.min(delta, 0.05)
-    const ease = jump && still ? 1 : 1 - Math.exp(-(finale !== null ? 2.2 : shot === 'gala' ? gala.pace : shot === 'world' || shot === 'map' || shot === 'shell' || shot === 'award' ? 2.6 : 3.6) * step)
+    n.settle = Math.max(0, n.settle - step / 2.6)
+    const ease = jump && still ? 1 : 1 - Math.exp(-(scene === 'space' ? (landing !== null ? 2.4 : 1.9) : n.settle ? 1.5 : finale !== null ? 2.2 : shot === 'gala' ? gala.pace : shot === 'world' || shot === 'map' || shot === 'shell' || shot === 'award' ? 2.6 : 3.6) * step)
     n.at.lerp(n.goal, ease)
     n.look.lerp(n.focus, ease)
     const slide = jump ? 1 : 1 - Math.exp(-6 * step)

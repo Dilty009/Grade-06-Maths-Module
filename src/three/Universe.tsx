@@ -8,6 +8,7 @@ import Gala from './Gala'
 import Palace from './Palace'
 import { layOut, palaceSpot, turtleSpot } from './places'
 import Rig from './Rig'
+import Space from './Space'
 import Sparkles from './Sparkles'
 import Table from './Table'
 import Turtle from './Turtle'
@@ -56,6 +57,7 @@ function Everything() {
     const centre: [number, number] = [middle('x'), middle('z')]
     return { centre, reach: Math.max(...lit.map((p) => Math.hypot(p.x - centre[0], p.z - centre[1]))) + 4 }
   }, [table, shot, places, turtle, palace, country])
+  if (shot === 'space') return <><Rig places={places} turtle={turtle} palace={palace} /><Space /><Sparkles /></>
   return (
     <>
       {shot === 'gala' && <Gala places={places} palace={palace} tall={tall} />}

@@ -23,7 +23,7 @@ const shackle = sculpt([
 ])
 
 /** A padlock in the air. When it opens it jumps up, turns over and falls into the sea. */
-function Padlock({ at, scale, open, shaking, seen, onClick }: { at: [number, number, number]; scale: number; open: boolean; shaking: boolean; seen: boolean; onClick(): void }) {
+export function Padlock({ at, scale, open, shaking, seen, onClick }: { at: [number, number, number]; scale: number; open: boolean; shaking: boolean; seen: boolean; onClick(): void }) {
   const lock = useRef<THREE.Group>(null)
   const bow = useRef<THREE.Mesh>(null)
   // From 0 to 1. What is open from the start never had a lock.

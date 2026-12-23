@@ -4,8 +4,8 @@ import { create } from 'zustand'
 import type { Character } from '../character'
 import { LESSONS } from '../practicals/catalog'
 
-/** Where the camera looks: all countries, one country, one island, the shell of the turtle, the turtle beside the child who gets its gift, the palace in the middle, the great parade, or the table. */
-export type Shot = 'login' | 'choose' | 'dress' | 'world' | 'map' | 'shell' | 'award' | 'palace' | 'gala' | 'lesson' | 'play'
+/** Where the camera looks: the planets of the school year, all countries, one country, one island, the shell of the turtle, the turtle beside the child who gets its gift, the palace in the middle, the great parade, or the table. */
+export type Shot = 'space' | 'login' | 'choose' | 'dress' | 'world' | 'map' | 'shell' | 'award' | 'palace' | 'gala' | 'lesson' | 'play'
 
 /** Not there, coming now, or there. */
 export type Growth = 'no' | 'coming' | 'yes'
@@ -30,6 +30,18 @@ interface WorldState {
   champion: boolean
   /** The child has come to the palace to begin the grand challenge. */
   visiting: boolean
+  /** The planet, or term, whose map is on the screen, counted from 0. Null shows all planets in space. */
+  planet: number | null
+  /** Planets a child can land on. */
+  planets: boolean[]
+  /** The planet towards which the camera falls. */
+  landing: number | null
+  /** A locked planet that was pressed shakes for a moment. */
+  knocked: number | null
+  /** The spaceship brings a champion to the next planet: the child gets on, it flies, it is there. */
+  flight: { to: number; step: 'board' | 'fly' | 'arrive' } | null
+  /** The planet beside which the spaceship with the child waits. Null before the first journey. */
+  docked: number | null
   /** The country on the screen, counted from 0. Null shows all of them. */
   country: number | null
   /** Which countries are open, as the map shows it now. */
@@ -59,7 +71,7 @@ interface WorldState {
 }
 
 /** The map before a child has logged in. */
-export const ATLAS = { island: LESSONS[0].id, champion: false, visiting: false, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null, gates: [] as number[], call: null, lit: null as string[] | null, bridge: 'no' as Growth, palace: 'no' as Growth, shell: { lit: [] as number[], open: [] as number[], chosen: null, gift: false, plain: false } }
+export const ATLAS = { island: LESSONS[0].id, champion: false, visiting: false, planet: null as number | null, planets: [true, false, false], landing: null, knocked: null, flight: null, docked: null, country: null, open: [true, false, false], isles: [LESSONS[0].id] as string[], chest: null, hop: null, voyage: null, gates: [] as number[], call: null, lit: null as string[] | null, bridge: 'no' as Growth, palace: 'no' as Growth, shell: { lit: [] as number[], open: [] as number[], chosen: null, gift: false, plain: false } }
 
 export const useWorld = create<WorldState>(() => ({ shot: null, content: null, finale: null, dusk: null, chosen: null, trying: null, diving: false, ...ATLAS }))
 

@@ -3,7 +3,7 @@ import type { StudentUser } from '../backend/types'
 import { saveCharacter, useCharacter } from '../character'
 import { COUNTRIES } from '../countries'
 import { GRAND } from '../grand'
-import { saveJourney } from '../journey'
+import { readJourney, saveJourney } from '../journey'
 import { L } from '../lang'
 import { still } from '../lib/motion'
 import { BAR, march, play } from '../lib/sound'
@@ -18,13 +18,14 @@ import { wear } from '../wardrobe'
 import Certificate from './Certificate'
 
 /** Seen once: the child rides past all countries, reads their name in the stars, and is crowned by the teacher. */
-export default function Celebration({ user, onExit }: { user: StudentUser; onExit(): void }) {
+export default function Celebration({ user, onExit }: { user: StudentUser; /** To the spaceship, which waits for the child after the first crowning, or back to the map. */ onExit(on: boolean): void }) {
   const [act, setAct] = useState<Act>('parade')
   const [land, setLand] = useState<number | null>(null)
   const [paper, setPaper] = useState(false)
   const won = useApp((s) => s.progress.find((p) => p.practical === GRAND)?.updatedAt)
   const golden = useApp((s) => isGolden(s.progress))
   const kept = useRef(false)
+  const [on] = useState(() => !readJourney(user.id).flown.includes(2))
   const places = useMemo(() => layOut(innerWidth < innerHeight * 1.05), [])
 
   useLayoutEffect(() => {
@@ -72,7 +73,7 @@ export default function Celebration({ user, onExit }: { user: StudentUser; onExi
         <section className="champion">
           <h2>{L('ගණිත ලෝකයේ ශූරයා!', 'Champion of the World of Maths!')}</h2>
           <button className="main" onClick={() => { play('tap'); setPaper(true) }}>{L('මගේ සහතිකය බලමු', 'See my certificate')}</button>
-          <button className="quiet" onClick={onExit}>{L('Map එකට යමු', 'Go to the map')}</button>
+          <button className="quiet" onClick={() => onExit(on)}>{on ? L('ඊළඟ ග්‍රහලෝකයට යමු', 'On to the next planet') : L('Map එකට යමු', 'Go to the map')}</button>
         </section>
       )}
       {paper && <Certificate user={user} won={won ?? new Date().toISOString()} onClose={() => setPaper(false)} />}

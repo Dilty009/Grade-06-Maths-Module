@@ -2,6 +2,7 @@ import { rehearse } from '../backend/local'
 import type { Progress } from '../backend/types'
 import { writeJson } from '../lib/storage'
 import { COUNTRIES } from '../countries'
+import { GRAND } from '../grand'
 import { readJourney, saveJourney } from '../journey'
 import { ACTIVITIES, LESSONS, PLACE_VALUE_DIGITS } from '../practicals/catalog'
 import { useApp } from '../store'
@@ -31,11 +32,17 @@ export function almostFinish(userId: string, lesson: string) {
 /** As if the last island of the last country had just been finished: only its gate is left. All that came before has been seen. */
 export function nearlyDone(userId: string) {
   const isles = [...LESSONS.map((l) => l.id), COUNTRIES[0].final, COUNTRIES[1].final]
-  saveJourney(userId, { opened: [1, 2, 3], stamps: [1, 2], isles, chests: LESSONS.map((l) => l.id), turtle: true, lights: false, palace: false, crowned: false })
+  saveJourney(userId, { opened: [1, 2, 3], stamps: [1, 2], isles, chests: LESSONS.map((l) => l.id), turtle: true, lights: false, palace: false, crowned: false, flown: [] })
   const { progress } = useApp.getState()
   const finals = COUNTRIES.slice(0, 2).filter((c) => !progress.some((p) => p.practical === c.final)).map((c) => played(c.final, '1'))
   become(userId, [...progress.filter((p) => p.practical !== COUNTRIES[2].final), ...finals])
   finishLessons(userId, LESSONS.map((l) => l.id))
+}
+/** As if the child had just been crowned: the spaceship comes next. */
+export function champion(userId: string) {
+  nearlyDone(userId)
+  saveJourney(userId, { stamps: [1, 2, 3], lights: true, palace: true, crowned: true })
+  become(userId, [...useApp.getState().progress, played(COUNTRIES[2].final, '1'), played(GRAND, '1')])
 }
 /** As if every puzzle of the turtle and its last secret had just been solved. Only its last gift is left. */
 export function gildTurtle(userId: string) {

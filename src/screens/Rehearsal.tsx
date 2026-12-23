@@ -22,11 +22,11 @@ export default function Rehearsal({ user, standing, country, hidden, onShow }: {
       {isle && isle.of - isle.done > 1 && <button onClick={() => almostFinish(user.id, isle.id)}>{L('එක level එකක් ඉතුරු කරන්න', 'Leave one level')}</button>}
       {now && !now.ready && <button onClick={() => finishLessons(user.id, now.country.lessons)}>{L('රටේ levels ඉවර කරන්න', 'Finish the levels of the country')}</button>}
       {now?.ready && <button onClick={() => become(user.id, [...progress, played(now.country.final, '1')])}>{L('අභියෝගය දිනන්න', 'Win the challenge')}</button>}
-      {!grand.bright && <button onClick={() => { nearlyDone(user.id); useWorld.setState(ATLAS) }}>{L('අවසානයට යන්න', 'Jump to the ending')}</button>}
+      {!grand.bright && <button onClick={() => { nearlyDone(user.id); useWorld.setState({ ...ATLAS, planet: 0 }) }}>{L('අවසානයට යන්න', 'Jump to the ending')}</button>}
       {country === null && shellOf(progress).open && !isGolden(progress) && <button onClick={() => gildTurtle(user.id)}>{L('රන් කැස්බෑවා ගන්න', 'Get the golden turtle')}</button>}
       {country === null && grand.open && !grand.won && <button onClick={() => become(user.id, [...progress, played(GRAND, '1')])}>{L('මහා අභියෝගය දිනන්න', 'Win the grand challenge')}</button>}
       {country === null && grand.won && <button onClick={onShow}>{L('උත්සවය ආයේ', 'Celebrate again')}</button>}
-      <button onClick={() => { saveJourney(user.id, { opened: [1], stamps: [], isles: [], chests: [], turtle: false, cells: [], golden: false, lights: false, palace: false, crowned: false }); become(user.id, []); useWorld.setState(ATLAS) }}>{L('මුල ඉඳන්', 'From the start')}</button>
+      <button onClick={() => { saveJourney(user.id, { opened: [1], stamps: [], isles: [], chests: [], turtle: false, cells: [], golden: false, lights: false, palace: false, crowned: false, flown: [] }); become(user.id, []); useWorld.setState(ATLAS) }}>{L('මුල ඉඳන්', 'From the start')}</button>
     </div>
   )
 }
