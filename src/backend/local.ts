@@ -1,7 +1,8 @@
 import { readJson, removeKey, writeJson } from '../lib/storage'
+import { newest } from '../character'
 import { mergeAll } from './progress'
 import { SAMPLE_NAMES, sampleName, sampleProgress } from './sample'
-import { BackendError, type Backend, type ClassRoom, type Opening, type Progress, type Student, type User } from './types'
+import { BackendError, type Backend, type ClassRoom, type Opening, type Progress, type SavedCharacter, type Student, type User } from './types'
 
 // Trial mode: one sample class kept on this device. Not for real children's data.
 export const TRIAL_LOGIN = { classCode: 'TRY234', number: 1, pin: '123456' }
@@ -11,6 +12,7 @@ interface Db {
   students: (Student & { classId: string; pin: string })[]
   progress: Record<string, Progress[]>
   openings?: (Opening & { classId: string })[]
+  characters?: Record<string, SavedCharacter>
   /** The sample children are in: the number of the set they come from. */
   sampled?: true | number
 }
@@ -100,6 +102,16 @@ export const localBackend: Backend = {
     const classId = db.students.find((s) => s.id === user?.id)?.classId
     return (db.openings ?? []).filter((o) => o.classId === classId && (!o.studentId || o.studentId === user?.id)).map((o) => o.country)
   },
+  async myCharacter(childId) {
+    return load().characters?.[childId] ?? null
+  },
+  async saveCharacter(childId, saved) {
+    const db = load()
+    const kept = newest(db.characters?.[childId], saved)
+    db.characters = { ...db.characters, [childId]: kept }
+    save(db)
+    return kept
+  },
   async openings(classId) {
     return (load().openings ?? []).filter((o) => o.classId === classId)
   },
@@ -142,6 +154,7 @@ export const localBackend: Backend = {
     const db = load()
     db.students = db.students.filter((s) => s.id !== studentId)
     delete db.progress[studentId]
+    delete db.characters?.[studentId]
     save(db)
   },
   async classProgress(classId) {

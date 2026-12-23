@@ -9,6 +9,7 @@ grant usage on schema auth, public to anon, authenticated, service_role;
 \i supabase/migrations/20261222000000_classes_and_progress.sql
 \i supabase/migrations/20261223000000_mistakes.sql
 \i supabase/migrations/20261224000000_openings.sql
+\i supabase/migrations/20261225000000_characters.sql
 
 insert into auth.users select ('00000000-0000-0000-0000-00000000000' || n)::uuid from generate_series(1, 4) n;
 create function pg_temp.be(n int) returns void language sql as
@@ -74,10 +75,28 @@ select pg_temp.want('child and other teachers cannot close one', (select count(*
 select pg_temp.be(1); delete from openings where student_id is null;
 select pg_temp.want('teacher closes one', (select count(*) = 1 from openings));
 select pg_temp.be(2);
+
+select pg_temp.be(3);
+select pg_temp.want('a figure is kept', (select look ->> 'hat' = 'cap' from save_character('00000000-0000-0000-0000-000000000003', '{"body":"girl","hat":"cap"}', '2026-01-02T00:00:00Z')));
+select pg_temp.want('an older figure gives way, and the answer is the newer one', (select look ->> 'hat' = 'cap' from save_character('00000000-0000-0000-0000-000000000003', '{"body":"boy"}', '2026-01-01T00:00:00Z')));
+select pg_temp.want('a newer figure is kept', (select look ->> 'body' = 'boy' from save_character('00000000-0000-0000-0000-000000000003', '{"body":"boy"}', '2026-01-03T00:00:00Z')));
+select pg_temp.want('a clock that is ahead does not win for ever', (select changed_at <= now() from save_character('00000000-0000-0000-0000-000000000003', '{"body":"girl"}', '2090-01-01T00:00:00Z')));
+select pg_temp.refused('child cannot save a figure for another child', $$select save_character('00000000-0000-0000-0000-000000000004', '{"body":"boy"}', now())$$);
+do $$ begin
+  begin perform save_character('00000000-0000-0000-0000-000000000003', '{"note":"x"}', now()); exception when check_violation then raise notice 'ok: only a figure can be saved'; return; end;
+  raise exception 'FAILED (was allowed): something that is not a figure';
+end $$;
+select pg_temp.be(4);
+select pg_temp.want('child cannot see the figure of another child', (select count(*) = 0 from characters));
+select pg_temp.be(1);
+select pg_temp.want('teacher cannot see figures', (select count(*) = 0 from characters));
+select pg_temp.refused('teacher cannot change a figure', $$select save_character('00000000-0000-0000-0000-000000000003', '{"body":"boy"}', now())$$);
+select pg_temp.be(2);
 reset role; set role anon;
+select pg_temp.refused('visitor cannot see figures', 'select * from characters');
 select pg_temp.refused('visitor cannot see openings', 'select * from openings');
 select pg_temp.refused('visitor sees nothing', 'select * from students');
 select pg_temp.refused('visitor cannot save', $$select save_progress('[]')$$);
 reset role;
 delete from auth.users where id = '00000000-0000-0000-0000-000000000003';
-select pg_temp.want('removing a login removes the child''s data', (select count(*) = 0 from progress) and (select count(*) = 1 from students));
+select pg_temp.want('removing a login removes the child''s data', (select count(*) = 0 from progress) and (select count(*) = 0 from characters) and (select count(*) = 1 from students));

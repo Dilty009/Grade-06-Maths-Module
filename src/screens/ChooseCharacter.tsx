@@ -1,7 +1,7 @@
 import { L } from '../lang'
 import { useEffect, useRef, useState } from 'react'
 import type { StudentUser } from '../backend/types'
-import { saveCharacter, type Character } from '../character'
+import { saveCharacter, useCharacter, type Character } from '../character'
 import { cheer } from '../fx/bus'
 import { travel } from '../fx/travel'
 import { play } from '../lib/sound'
@@ -13,7 +13,7 @@ const CHOICES: { body: Character['body']; label: string }[] = [
   { body: 'boy', label: L('පිරිමි ළමයා', 'Boy') },
 ]
 
-/** Shown once, after the first login on a device. The child picks who they are in the game. */
+/** Shown once, after the first login of a child whose account has no figure yet. The child picks who they are in the game. */
 export default function ChooseCharacter({ user, onDone }: { user: StudentUser; onDone(): void }) {
   const [chosen, setChosen] = useState<Character['body'] | null>(null)
   const timer = useRef(0)
@@ -29,6 +29,8 @@ export default function ChooseCharacter({ user, onDone }: { user: StudentUser; o
     // Time to see the character jump for joy. Another tap in that time changes the choice.
     clearTimeout(timer.current)
     timer.current = window.setTimeout(() => travel(() => {
+      // The figure from the account came after all.
+      if (useCharacter.getState().character) return
       onDone()
       saveCharacter(user.id, { body })
     }), 1500)

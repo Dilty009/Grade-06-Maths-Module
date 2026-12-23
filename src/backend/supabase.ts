@@ -1,7 +1,7 @@
 import { AuthError, AuthRetryableFetchError, createClient, type User as AuthUser } from '@supabase/supabase-js'
 import { readJson, removeKey, writeJson } from '../lib/storage'
 import { readArrival } from './arrival'
-import { BackendError, type Backend, type ClassRoom, type Opening, type NewLogin, type Progress, type Student, type User } from './types'
+import { BackendError, type Backend, type ClassRoom, type Opening, type NewLogin, type Progress, type SavedCharacter, type Student, type User } from './types'
 
 // Children have no email address. Their login name is built from the class code and register number.
 // Keep in step with supabase/functions/manage-students/index.ts.
@@ -125,6 +125,13 @@ export function createSupabaseBackend(url: string, key: string): Backend {
     },
     async myOpenings() {
       return check(await db.from('openings').select('country').returns<{ country: number }[]>()).map((o) => o.country)
+    },
+    async myCharacter(childId) {
+      return check(await db.from('characters').select('look, changedAt:changed_at').eq('student_id', childId).returns<SavedCharacter[]>())[0] ?? null
+    },
+    async saveCharacter(childId, { look, changedAt }) {
+      const [kept] = check(await db.rpc('save_character', { p_child: childId, p_look: look, p_changed_at: changedAt })) as { look: SavedCharacter['look']; changed_at: string }[]
+      return { look: kept.look, changedAt: kept.changed_at }
     },
     async openings(classId) {
       return check(await db.from('openings').select('studentId:student_id, country').eq('class_id', classId).returns<Opening[]>())

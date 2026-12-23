@@ -5,7 +5,7 @@ import { play } from '../lib/sound'
 import { drawCertificate, saveCertificate } from './drawCertificate'
 
 /** The certificate of the champion. It can be kept as a picture and shown at home. */
-export default function Certificate({ name, won, character, onClose, onAgain }: { name: string; /** The figure of the child. The teacher has none, as it never leaves the child's device. */ character: Character | null; /** When the grand challenge was won. */ won: string; onClose(): void; onAgain?: () => void }) {
+export default function Certificate({ name, won, character, onClose, onAgain }: { name: string; /** The figure of the child. The teacher has none, as only the child can see it. */ character: Character | null; /** When the grand challenge was won. */ won: string; onClose(): void; onAgain?: () => void }) {
   const [picture, setPicture] = useState('')
   const [note, setNote] = useState('')
   const figure = useRef(character)

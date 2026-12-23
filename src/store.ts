@@ -3,8 +3,9 @@ import { backend } from './backend'
 import { keyOf, mergeAll } from './backend/progress'
 import type { Progress, User } from './backend/types'
 import { onMoment } from './fx/bus'
-import { loadCharacter } from './character'
+import { isWaiting, loadCharacter, syncCharacter, useCharacter } from './character'
 import { readJson, writeJson } from './lib/storage'
+import { starsOf, treasuresWon } from './turtle/shell'
 
 const cacheKey = (id: string) => `g6.progress.${id}`
 const openingsKey = (id: string) => `g6.openings.${id}`
@@ -17,6 +18,30 @@ onMoment((moment) => {
 })
 /** A level that was left halfway does not add its mistakes to the next one. */
 export const forgetSlips = () => { slips = 0 }
+
+// One at a time, so that an earlier answer never replaces a later figure.
+let queue = Promise.resolve()
+/** Brings the child's figure here and in the account together. */
+function carryCharacter() {
+  queue = queue.then(async () => {
+    const { user, progress } = useApp.getState()
+    if (user?.role !== 'student' || (!backend.trial && !navigator.onLine)) return
+    try {
+      await syncCharacter(user.id, backend, starsOf(progress), treasuresWon(progress), () => useApp.getState().user?.id === user.id)
+    } catch (error) {
+      console.warn('The character will be sent again later', error)
+    }
+  })
+  return queue
+}
+// Sent when the child has stopped choosing for a moment, not at every tap.
+let pause: ReturnType<typeof setTimeout> | undefined
+useCharacter.subscribe(({ character }, before) => {
+  const { user } = useApp.getState()
+  if (!user || !character || character === before.character || !isWaiting(user.id)) return
+  clearTimeout(pause)
+  pause = setTimeout(() => void carryCharacter(), 1500)
+})
 
 interface State {
   user: User | null
@@ -43,6 +68,8 @@ export const useApp = create<State>((set, get) => ({
 
   async start() {
     addEventListener('online', () => void get().sync())
+    // An app on the home screen can stay open for days while the child uses another device.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) void get().sync() })
     try {
       const user = await backend.restore()
       if (user) await get().enter(user)
@@ -61,8 +88,13 @@ export const useApp = create<State>((set, get) => ({
         waiting: readJson<Progress[]>(outboxKey(user.id), []).length,
       })
     }
+    // On a new device the figure is on its way. Without an answer the child chooses one, which gives way to the one in the account.
+    const looking = user.role === 'student' && !useCharacter.getState().character && (backend.trial || navigator.onLine)
+    if (looking) useCharacter.setState({ looking })
     set({ user })
-    void get().sync()
+    const synced = get().sync()
+    if (!looking) return
+    void Promise.race([synced, new Promise((done) => setTimeout(done, 8000))]).then(() => useCharacter.setState({ looking: false }))
   },
 
   async leave() {
@@ -104,6 +136,7 @@ export const useApp = create<State>((set, get) => ({
       const merged = mergeAll(get().progress, remote)
       writeJson(cacheKey(user.id), merged)
       set({ progress: merged })
+      await carryCharacter()
       const openings = await backend.myOpenings()
       if (get().user?.id !== user.id) return
       writeJson(openingsKey(user.id), openings)

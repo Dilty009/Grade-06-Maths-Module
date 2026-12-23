@@ -88,6 +88,12 @@ export const wear = (character: Character, slot: Slot, id: string): Character =>
 
 /** `finished` holds the lessons that are completely done. */
 export const isOpen = (item: Item, stars: number, finished: string[] = []) => (item.lesson ? finished.includes(item.lesson) : (item.stars ?? 0) <= stars)
+/** The figure without the things that the child has not won. */
+export const owned = (character: Character, stars: number, finished: string[]) =>
+  Object.fromEntries(Object.entries(character).filter(([slot, id]) => {
+    const item = SLOTS.find((s) => s.slot === slot)?.items.find((i) => i.id === id)
+    return !item || isOpen(item, stars, finished)
+  })) as Character
 /** What is in the chest of a lesson's island. */
 export function treasureIn(lesson: string) {
   for (const { slot, items } of SLOTS) {

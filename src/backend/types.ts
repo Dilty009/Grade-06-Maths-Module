@@ -1,3 +1,4 @@
+import type { Character } from '../wardrobe'
 import type { Arrival } from './arrival'
 
 export interface StudentUser {
@@ -39,6 +40,11 @@ export interface Opening {
   studentId: string | null
   country: number
 }
+/** A child's figure as their account keeps it. */
+export interface SavedCharacter {
+  look: Character
+  changedAt: string
+}
 export interface NewLogin {
   number: number
   name: string
@@ -72,6 +78,10 @@ export interface Backend {
   saveProgress(rows: Progress[]): Promise<void>
   /** Numbers of the countries that the teacher opened for this child. */
   myOpenings(): Promise<number[]>
+  /** The child's own figure. The teacher has no way to ask for it. */
+  myCharacter(childId: string): Promise<SavedCharacter | null>
+  /** Keeps the figure unless the account has a newer one, and answers with the one that is kept. */
+  saveCharacter(childId: string, saved: SavedCharacter): Promise<SavedCharacter>
 
   classes(): Promise<ClassRoom[]>
   createClass(name: string): Promise<ClassRoom>

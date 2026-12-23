@@ -47,7 +47,7 @@ export default function App() {
 
 function Screen() {
   const { user, ready, start } = useApp()
-  const character = useCharacter((s) => s.character)
+  const { character, looking } = useCharacter()
   const [playing, setPlaying] = useState<string | null>(null)
   /** The country to come back to from the turtle. Null is the map of the world. */
   const [before, setBefore] = useState<number | null>(null)
@@ -102,6 +102,7 @@ function Screen() {
   if (!ready || !welcomed) return <main className="login"><Hole shot="login" /></main>
   if (!user) return <Login />
   if (user.role === 'teacher') return renewing ? <NewPassword onDone={() => setRenewing(false)} /> : <TeacherHome />
+  if (!character && looking) return <main className="login"><Hole shot="login" /></main>
   if (!character) return <ChooseCharacter key={user.id} user={user} onDone={() => setDressing('first')} />
   if (dressing) {
     const back = () => travel(() => {
