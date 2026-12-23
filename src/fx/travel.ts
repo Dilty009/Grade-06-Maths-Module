@@ -6,11 +6,10 @@ import { useWorld } from '../three/world'
 /** Clouds that close over the screen while one island is swapped for another. */
 export const useTravel = create<{ clouds: 'closing' | 'opening' | null }>(() => ({ clouds: null }))
 
-/** `silent` is for a trip that starts by itself: before the first touch a browser keeps sounds back and plays them later. */
-export function travel(change: () => void, dive = false, silent = false) {
+export function travel(change: () => void, dive = false) {
   if (still) return change()
   if (useTravel.getState().clouds === 'closing') return
-  if (!silent) play('whoosh')
+  play('whoosh')
   useTravel.setState({ clouds: 'closing' })
   useWorld.setState({ diving: dive })
   setTimeout(() => {

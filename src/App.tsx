@@ -55,10 +55,10 @@ function Screen() {
       endWelcome()
       setWelcomed(true)
     }
-    return afterWelcome((touched) => {
+    return afterWelcome(() => {
       if (isShort()) return enter()
       leaveWelcome()
-      travel(enter, false, !touched)
+      travel(enter)
     })
   }, [ready, welcomed])
   useEffect(() => {

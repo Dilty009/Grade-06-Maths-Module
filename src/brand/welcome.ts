@@ -1,28 +1,45 @@
-import { still } from '../lib/motion'
+import { L } from '../lang'
+import { play, say } from '../lib/sound'
+import english from './welcome-en.mp3?inline'
+import sinhala from './welcome-si.mp3?inline'
 
 /*
  * The welcome is written in index.html, so that it is on the screen before the app has loaded. It moves by itself.
- * Here it only waits for its end, or for a touch, and then goes away.
+ * Here it waits for the child to press the button, speaks, and then goes away. The press is needed: before the
+ * first touch a browser lets no page make a sound.
  */
-const LENGTH = 4000
 const page = () => document.getElementById('welcome')
 
 /** Seen already since the app was opened: after a change of medium the page loads again, without the show. */
-const short = () => !page() || page()!.classList.contains('again')
+export const isShort = () => !page() || page()!.classList.contains('again')
 
-/** Calls back when the welcome may end. `touched` is true if the person did not want to wait. */
-export function afterWelcome(done: (touched: boolean) => void) {
+/** Calls back when the welcome may end: after the voice, or at the next touch. */
+export function afterWelcome(done: () => void) {
   const element = page()
-  if (!element || short()) {
-    done(false)
+  if (!element || isShort()) {
+    done()
     return () => {}
   }
-  const wait = Math.max(0, LENGTH - (performance.now() - Number(element.dataset.from ?? 0)))
-  const timer = setTimeout(() => done(false), still ? Math.min(wait, 1800) : wait)
-  const touch = () => done(true)
+  let step: 'waiting' | 'speaking' | 'over' = 'waiting'
+  let hush = () => {}
+  const leave = () => {
+    if (step === 'over') return
+    step = 'over'
+    hush()
+    done()
+  }
+  const touch = () => {
+    if (step !== 'waiting') return leave()
+    step = 'speaking'
+    element.classList.add('speaking')
+    play('found')
+    hush = say(L(sinhala, english), leave)
+  }
+  element.classList.add('ready')
   element.addEventListener('click', touch)
   return () => {
-    clearTimeout(timer)
+    step = 'over'
+    hush()
     element.removeEventListener('click', touch)
   }
 }
@@ -30,4 +47,3 @@ export function afterWelcome(done: (touched: boolean) => void) {
 /** The mark flies past the viewer, while the clouds close. */
 export const leaveWelcome = () => page()?.classList.add('leaving')
 export const endWelcome = () => page()?.remove()
-export const isShort = short

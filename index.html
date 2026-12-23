@@ -14,7 +14,7 @@
       /* The welcome. It is here and not in the app, so that it is on the screen while the app still loads. */
       #welcome { position: fixed; inset: 0; z-index: 1; overflow: hidden; display: grid; place-content: center; justify-items: center; padding: 24px 20px; background: radial-gradient(circle at 50% 42%, #1f97a0, #0d5c63 48%, #06323c); color: #fff; text-align: center; font-family: 'Gemunu Libre', 'Noto Sans Sinhala', 'Iskoola Pota', sans-serif; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
       #welcome svg { display: block; fill: #fff; overflow: visible; }
-      #welcome .crest { position: relative; height: min(38vh, 270px); aspect-ratio: 564 / 886; animation: w-land .5s 1.02s cubic-bezier(.3,1.6,.5,1) both; }
+      #welcome .crest { position: relative; height: min(34vh, 270px); aspect-ratio: 564 / 886; animation: w-land .5s 1.02s cubic-bezier(.3,1.6,.5,1) both; }
       #welcome .crest svg { height: 100%; filter: drop-shadow(0 10px 24px #04252c80); }
       #welcome .crest path { animation: w-lid .75s .25s cubic-bezier(.5,0,.3,1) both; }
       #welcome .crest path:nth-child(2) { animation-name: w-m; animation-delay: .35s; }
@@ -27,8 +27,14 @@
       /* Numbers and signs that fly past, as if one travels into the world of maths. */
       #welcome .fly { position: absolute; inset: 0; perspective: 420px; }
       #welcome i { position: absolute; left: 50%; top: 42%; font-style: normal; font-size: 46px; line-height: 1; color: var(--c); opacity: 0; animation: w-fly 3.4s var(--d) linear infinite; }
+      /* It keeps its place from the start, and shows when the app is ready. */
+      #welcome button { display: flex; align-items: center; gap: 8px; margin-top: 30px; min-height: 58px; padding: 8px 30px; border: 0; border-radius: 99px; background: #fff; color: #0d5c63; font: inherit; font-size: 25px; box-shadow: 0 6px 0 #9ccbd4; cursor: pointer; visibility: hidden; }
+      #welcome button svg { width: 24px; fill: currentColor; }
+      #welcome.ready button { visibility: visible; animation: w-pop .5s 2.9s cubic-bezier(.2,1.8,.4,1) backwards, w-call 1.4s 3.6s ease-in-out infinite; }
+      #welcome.speaking button { visibility: hidden; animation: none; }
+      #welcome.speaking p { animation: w-speak .7s ease-in-out infinite alternate; }
       #welcome:lang(si) [lang=en], #welcome:lang(en) [lang=si] { display: none; }
-      #welcome.again :is(.fly, .ring, .name, p, b) { display: none; }
+      #welcome.again :is(.fly, .ring, .name, p, b, button) { display: none; }
       #welcome.again * { animation: none; }
       #welcome.leaving .crest { animation: w-through .62s cubic-bezier(.6,0,.9,.5) both; }
       #welcome.leaving :is(.name, p, b) { animation: w-gone .25s both; }
@@ -42,8 +48,10 @@
       @keyframes w-pop { from { transform: scale(0); } }
       @keyframes w-fly { from { transform: translate3d(var(--x), var(--y), -1700px); opacity: 0; } 45% { opacity: 0; } 62% { opacity: .75; } 88% { opacity: .75; } to { transform: translate3d(var(--x), var(--y), 380px) rotate(50deg); opacity: 0; } }
       @keyframes w-through { to { transform: scale(9); opacity: 0; } }
+      @keyframes w-call { 50% { transform: scale(1.07); } }
+      @keyframes w-speak { to { transform: scale(1.05); text-shadow: 0 0 22px #ffffff80; } }
       @keyframes w-gone { to { opacity: 0; } }
-      @media (max-height: 480px) { #welcome .name { width: 300px; margin-top: 14px; } #welcome p { font-size: 24px; margin-top: 6px; } #welcome b { font-size: 16px; margin-top: 8px; } }
+      @media (max-height: 480px) { #welcome .name { width: 300px; margin-top: 14px; } #welcome p { font-size: 24px; margin-top: 6px; } #welcome b { font-size: 16px; margin-top: 8px; } #welcome button { min-height: 44px; margin-top: 12px; font-size: 20px; } }
       @media (prefers-reduced-motion: reduce) { #welcome * { animation: none !important; } #welcome .fly, #welcome .ring { display: none; } }
     </style>
   </head>
@@ -55,6 +63,7 @@
       <p lang="si">ගණිත ලෝකයට ඔයාලව<br />සාදරෙන් පිළිගන්නවා!</p>
       <p lang="en">welcomes you to<br />the World of Maths!</p>
       <b>#themathsclz</b>
+      <button type="button"><span lang="si">ඇතුල් වෙමු</span><span lang="en">Let us go in</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg></button>
     </div>
     <script>
       // Runs before the app: chooses the medium of the welcome, and shows it only once each time the app is opened.

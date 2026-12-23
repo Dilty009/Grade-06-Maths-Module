@@ -106,3 +106,18 @@ export function play(name: keyof typeof SOUNDS) {
     // The app works the same without sound.
   }
 }
+
+/** Speaks a recording, then calls back. Also calls back when the sound is off or cannot be played. Returns a way to stop it. */
+export function say(recording: string, done: () => void) {
+  if (muted) {
+    done()
+    return () => {}
+  }
+  const voice = new Audio(recording)
+  voice.onended = voice.onerror = done
+  voice.play().catch(done)
+  return () => {
+    voice.onended = voice.onerror = null
+    voice.pause()
+  }
+}
