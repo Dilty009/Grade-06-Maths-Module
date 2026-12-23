@@ -11,7 +11,9 @@ export const isMuted = () => muted
 export function setMuted(value: boolean) {
   muted = value
   writeJson('g6.muted', value)
-  if (value) stopVibrating()
+  if (!value) return
+  stopVibrating()
+  fadeMusic(0.05)
 }
 
 function begin() {
@@ -175,6 +177,146 @@ export function march(part: number) {
       else for (const at of [0, 0.25, 0.5]) hiss(5200, 2400, at ? 0.03 : 0.06, 0.07, (i + at) * beat)
     }
   } catch { /* As in `play`. */ }
+}
+
+/** The tune that is playing now has a volume of its own, so that it can fade out before its last note. */
+let tune: GainNode | null = null
+export function fadeMusic(seconds = 0.5) {
+  if (!tune || !context) return
+  const old = tune, now = context.currentTime
+  tune = null
+  old.gain.setValueAtTime(1, now)
+  old.gain.linearRampToValueAtTime(0, now + seconds)
+  setTimeout(() => old.disconnect(), seconds * 1000 + 100)
+}
+/** Lets `notes` be heard through the volume of the tune. */
+function inTune(notes: () => void) {
+  if (muted) return
+  try {
+    begin()
+    // Notes for a sleeping sound system would pile up, and all be heard at once when it wakes.
+    if (context!.state !== 'running') return
+    const all = output
+    if (!tune) {
+      tune = context!.createGain()
+      tune.connect(all!)
+    }
+    output = tune
+    try { notes() } finally { output = all }
+  } catch { /* As in `play`. */ }
+}
+
+/** A trumpet: bright when the note starts, softer while it is held. */
+function brass(key: number, at: number, length: number, volume: number) {
+  const start = context!.currentTime + at
+  const filter = context!.createBiquadFilter()
+  const level = context!.createGain()
+  filter.type = 'lowpass'
+  filter.frequency.setValueAtTime(700, start)
+  filter.frequency.exponentialRampToValueAtTime(4800, start + 0.05)
+  filter.frequency.exponentialRampToValueAtTime(1900, start + length)
+  level.gain.setValueAtTime(0.0001, start)
+  level.gain.exponentialRampToValueAtTime(volume, start + 0.03)
+  level.gain.setValueAtTime(volume, start + length * 0.6)
+  level.gain.exponentialRampToValueAtTime(0.0001, start + length)
+  filter.connect(level).connect(output!)
+  for (const off of [0.997, 1.003]) {
+    const source = context!.createOscillator()
+    source.type = 'sawtooth'
+    source.frequency.value = 440 * 2 ** ((key - 69) / 12) * off
+    source.connect(filter)
+    source.start(start)
+    source.stop(start + length + 0.02)
+  }
+}
+
+/** Seconds from one shake of the closed chest to the next, and how long it shakes. */
+export const SHAKE = 1.6, SHAKING = 0.5
+/** Bars of the secret little tune beside the closed chest. After them it is quiet, however long the child waits. */
+const TIPTOE = [[45, 57, 60, 64], [45, 57, 62, 65], [45, 57, 60, 69], [40, 56, 59, 64]]
+const WAITING = 8
+/** Seconds after the press until the first full chord, when the treasure is out of the chest. */
+const LIFT = 0.36
+/** One bar each: the melody as key, beat and length in beats, the chord, the bass. */
+const TREASURE: [melody: [number, number, number][], chord: number[], bass: number][] = [
+  [[[72, 0, 0.5], [76, 0.5, 0.5], [79, 1, 1.5], [76, 2.5, 0.5], [79, 3, 1]], [60, 64, 67, 72], 36],
+  [[[81, 0, 1.5], [79, 1.5, 0.5], [77, 2, 1], [81, 3, 1]], [60, 65, 69, 72], 41],
+  [[[79, 0, 0.5], [81, 0.5, 0.5], [83, 1, 1], [86, 2, 1], [83, 3, 1]], [59, 62, 67, 71], 43],
+]
+const pitchOf = (key: number) => 440 * 2 ** ((key - 69) / 12)
+
+/** The music of a treasure chest, written for the app. Each part belongs to something the chest does, which calls it at that moment. */
+export const chestMusic = {
+  /** It falls out of the sky. */
+  fall: () => inTune(() => {
+    tone(1500, { type: 'sine', to: 330, volume: 0.09, length: 0.56, swell: 0.1 })
+    hiss(3000, 500, 0.05, 0.56)
+  }),
+  /** It hits the ground: heavy wood, and the gold inside jumps. */
+  land: () => inTune(() => {
+    tone(120, { type: 'sine', to: 42, volume: 0.4, length: 0.32 })
+    hiss(900, 120, 0.25, 0.22)
+    ;[2093, 2637, 2349, 3136].forEach((f, i) => tone(f, { type: 'sine', volume: 0.035, length: 0.3, at: 0.04 + i * 0.055 }))
+  }),
+  /** After its small bounce. */
+  settle: () => inTune(() => { tone(150, { type: 'sine', to: 60, volume: 0.2, length: 0.16 }); hiss(1200, 250, 0.1, 0.1) }),
+  /** It shakes once more: what can be in there? Call it for each shake, counted from 0. */
+  shake: (count: number) => {
+    if (count >= WAITING) return
+    inTune(() => {
+      for (let i = 0; i < 6; i++) {
+        hiss(1700, 500, 0.07, 0.045, i * 0.083)
+        tone(2350 + (i % 3) * 330, { type: 'sine', volume: 0.018, length: 0.12, at: i * 0.083 + 0.02 })
+      }
+      const [bass, ...keys] = TIPTOE[count % TIPTOE.length], step = SHAKE / 4
+      // On tiptoe: short plucked notes, with an answer high above.
+      ;[bass, keys[0], keys[1], keys[2]].forEach((key, i) => tone(pitchOf(key), { volume: i ? 0.09 : 0.15, length: 0.24, at: i * step }))
+      ;[keys[2], keys[1]].forEach((key, i) => bell(pitchOf(key + 12), (2.5 + i) * step, 0.04))
+      tone(pitchOf(keys[0]), { volume: 0.022, length: SHAKE, swell: 0.6 })
+    })
+  },
+  /** The lid flies open, the treasure rises into the light, and the trumpets play its tune. */
+  open: () => {
+    fadeMusic(0.06)
+    inTune(() => {
+      // The hinge, and a harp that runs up to the first chord.
+      tone(190, { type: 'sawtooth', to: 420, volume: 0.022, length: 0.3 })
+      ;[55, 59, 62, 65, 67, 71, 74, 77, 79, 83].forEach((key, i) => tone(pitchOf(key), { type: 'sine', volume: 0.05 + i * 0.006, length: 0.5, at: i * (LIFT / 10) }))
+      hiss(500, 7000, 0.07, LIFT + 0.05)
+
+      const beat = 0.4, bar = beat * 4, end = LIFT + TREASURE.length * bar
+      const drum = (at: number, volume: number) => tone(105, { type: 'sine', to: 44, volume, length: 0.26, at })
+      const cymbal = (at: number, volume: number, length: number) => hiss(11000, 5000, volume, length, at)
+      const strings = (keys: number[], at: number, length: number, volume: number) => {
+        for (const key of keys) for (const off of [0.998, 1.003]) tone(pitchOf(key) * off, { volume, length, at, swell: 0.08 })
+      }
+      cymbal(LIFT, 0.09, 1.3)
+      TREASURE.forEach(([melody, chord, bass], i) => {
+        const start = LIFT + i * bar
+        for (const [key, at, length] of melody) {
+          brass(key, start + at * beat, length * beat * 0.95, 0.075)
+          brass(key - 12, start + at * beat, length * beat * 0.95, 0.03)
+        }
+        strings(chord, start, bar + 0.1, 0.022)
+        for (let b = 0; b < 4; b++) {
+          tone(pitchOf(bass + (b % 2 ? 19 : 12)), { volume: 0.1, length: 0.32, at: start + b * beat })
+          if (b % 2 === 0) drum(start + b * beat, 0.26)
+          else hiss(5200, 2200, 0.05, 0.09, start + b * beat)
+        }
+        // The light turns behind the treasure: little bells, round and round.
+        for (let n = 0; n < 8; n++) tone(pitchOf(chord[[0, 2, 3, 1][n % 4]] + 24), { type: 'sine', volume: 0.022, length: 0.35, at: start + n * beat / 2 })
+      })
+      // A roll into the last chord.
+      for (let i = 0; i < 14; i++) hiss(5000, 2200, 0.012 + i * 0.004, 0.05, end - 2 * beat + i * (beat / 7))
+
+      drum(end, 0.36)
+      cymbal(end, 0.1, 2.2)
+      ;[[84, 0.08], [79, 0.045], [76, 0.045], [72, 0.04]].forEach(([key, volume]) => brass(key, end, 1.7, volume))
+      strings([36, 48, 55, 60, 64, 67], end, 3, 0.028)
+      ;[72, 76, 79, 84, 88, 91, 96].forEach((key, i) => bell(pitchOf(key), end + 0.1 + i * 0.07, 0.07))
+      ;[96, 91, 100, 96, 103].forEach((key, i) => tone(pitchOf(key), { type: 'sine', volume: 0.025, length: 0.7, at: end + 1 + i * 0.22 }))
+    })
+  },
 }
 
 /** For a moment that is felt more than, or without, its sound. Call it after `play`, whose feeling it replaces. */

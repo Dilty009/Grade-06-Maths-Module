@@ -10,7 +10,7 @@ import { GRAND, GRAND_LABEL, grandOf, ISLANDS } from '../grand'
 import { readJourney, saveJourney } from '../journey'
 import { still } from '../lib/motion'
 import { canVibrate } from '../lib/haptics'
-import { chime, feel, isMuted, play, setMuted } from '../lib/sound'
+import { chestMusic, chime, feel, isMuted, play, setMuted } from '../lib/sound'
 import { ACTIVITIES, LESSONS } from '../practicals/catalog'
 import { useApp } from '../store'
 import Hole from '../three/Hole'
@@ -211,10 +211,8 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
       if (country === null) return wonders() ? undefined : greet()
       const { isles } = standing[country]
       const prize = isles.find((i) => i.done === i.of && treasureIn(i.id) && !told.chests.includes(i.id))
-      if (prize) {
-        play('horn')
-        return useWorld.setState({ island: prize.id, chest: { isle: prize.id, open: false } })
-      }
+      // The chest brings its own music.
+      if (prize) return useWorld.setState({ island: prize.id, chest: { isle: prize.id, open: false } })
       if (wonders()) return
       const next = isles.findIndex((i) => i.open && !told.isles.includes(i.id))
       if (next > 0) walk(isles[next].id, isles[next - 1].id)
@@ -254,7 +252,7 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
   const treasure = chest && treasureIn(chest.isle)
   const openChest = () => {
     useWorld.setState({ chest: { ...chest!, open: true } })
-    play('boom')
+    chestMusic.open()
     feel('chest')
     cheer(3)
   }

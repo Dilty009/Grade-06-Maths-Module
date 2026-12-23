@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../lib/motion'
+import { chestMusic, fadeMusic, play, SHAKE, SHAKING } from '../lib/sound'
 import { treasureIn } from '../wardrobe'
 import type { Place } from './places'
 import { treasureParts } from './people/clothes'
@@ -31,7 +32,7 @@ export default function Chest({ places }: { places: Place[] }) {
   const top = useRef<THREE.Mesh>(null)
   const prize = useRef<THREE.Group>(null)
   const light = useRef<THREE.Group>(null)
-  const state = useRef({ fall: still ? 1 : 0, open: 0, landed: still })
+  const state = useRef({ fall: still ? 1 : 0, open: 0, seen: false, landed: still, settled: still, /** Seconds it has stood there closed. */ waited: 0, shakes: 0 })
   const at = useMemo(() => new THREE.Vector3(place.x - 0.55, 0, place.z + 1.0), [place])
   const thing = useMemo(() => {
     const treasure = treasureIn(isle)!
@@ -45,22 +46,41 @@ export default function Chest({ places }: { places: Place[] }) {
     return { shape: shape.translate(-center.x, -center.y, -center.z), scale: 0.62 / radius }
   }, [isle])
   useEffect(() => () => thing.shape.dispose(), [thing])
+  // The child has taken the treasure, or left the map.
+  useEffect(() => () => fadeMusic(), [])
   useFrame(({ clock }, delta) => {
     const s = state.current
     const step = Math.min(delta, 0.05)
     const t = still ? 0 : clock.elapsedTime
+    if (!s.seen) {
+      s.seen = true
+      if (still) play('horn')
+      else chestMusic.fall()
+    }
     s.fall = Math.min(1, s.fall + step / 0.9)
     s.open += ((open ? 1 : 0) - s.open) * (still ? 1 : 1 - Math.exp(-4.5 * step))
     const landed = s.fall >= 0.62
     if (landed && !s.landed) {
       s.landed = true
       sparkle(spot.copy(at), '#ffe9a6', 22, 3)
+      chestMusic.land()
+    }
+    if (s.fall >= 1 && !s.settled) {
+      s.settled = true
+      if (!open) chestMusic.settle()
+    }
+    // The first shake comes a moment after it has settled.
+    if (s.fall >= 1 && !open && !still) {
+      s.waited += delta
+      const shakes = Math.floor((s.waited + SHAKE - 0.4) / SHAKE)
+      if (shakes > s.shakes) chestMusic.shake(shakes - 1)
+      s.shakes = shakes
     }
     if (root.current) {
       // Falls, then bounces once.
       const u = s.fall
       root.current.position.set(at.x, u < 0.62 ? 5 * (1 - (u / 0.62) ** 2) : Math.sin(((u - 0.62) / 0.38) * Math.PI) * 0.35, at.z)
-      root.current.rotation.z = !open && u >= 1 && t % 1.6 < 0.5 ? Math.sin(t * 38) * 0.05 : 0
+      root.current.rotation.z = !open && s.shakes > 0 && (s.waited - 0.4) % SHAKE < SHAKING ? Math.sin(t * 38) * 0.05 : 0
     }
     if (top.current) top.current.rotation.x = -s.open * 1.9
     if (prize.current) {
