@@ -2,7 +2,7 @@ import { changeMedium, L, medium } from '../lang'
 import { useState, type FormEvent } from 'react'
 import { backend } from '../backend'
 import { TRIAL_LOGIN } from '../backend/local'
-import { Logo, TAG } from '../brand/Logo'
+import { Logo } from '../brand/Logo'
 import { BackendError, type User } from '../backend/types'
 import { useApp } from '../store'
 import Hole from '../three/Hole'
@@ -19,6 +19,9 @@ const MESSAGES: Record<BackendError['code'], string> = {
   failed: L('වැඩේ වුණේ නැහැ. ටිකකින් ආයේ try කරන්න.', 'That did not work. Try again in a little while.'),
 }
 export const messageFor = (error: unknown) => MESSAGES[error instanceof BackendError ? error.code : 'failed']
+
+/** The trial copy fills in the login of its sample child. */
+const sample = backend.trial ? TRIAL_LOGIN : null
 
 export default function Login() {
   const enter = useApp((s) => s.enter)
@@ -56,41 +59,32 @@ export default function Login() {
     <main className="login">
       <Hole shot="login" />
       <div className="sheet">
-        <Logo />
-        <h1>{L('ගණිත ලෝකයට ඔයාලව සාදරෙන් පිළිගන්නවා!', 'Welcome to the World of Maths!')}</h1>
-        <p className="lead">{L('6 ශ්‍රේණිය ගණිතය', 'Grade 6 Mathematics')} <b>{TAG}</b></p>
-        <div className="mediums" role="group" aria-label="Medium">
-          <button lang="si" aria-pressed={medium === 'si'} onClick={() => changeMedium('si')}><b>සිංහල</b> medium</button>
-          <button lang="en" aria-pressed={medium === 'en'} onClick={() => changeMedium('en')}><b>English</b> medium</button>
-        </div>
-        <div className="tabs">
-          <button aria-pressed={who === 'student'} onClick={() => choose('student')}>{L('මම ළමයෙක්', 'I am a student')}</button>
-          <button aria-pressed={who === 'teacher'} onClick={() => choose('teacher')}>{L('මම ගුරුවරයෙක්', 'I am a teacher')}</button>
-        </div>
-        {backend.trial ? (
-          <div className="trial">
-            <p>{L('මේක trial copy එකක්. හැම දෙයක් ම save වෙන්නේ මේ device එකේ විතරයි. ළමයින්ගේ ඇත්ත නම් දාන්න එපා.', 'This is a trial copy. Everything is saved only on this device. Do not enter the real names of children.')}</p>
-            <button
-              className="main" disabled={busy}
-              onClick={() => run(() => who === 'student'
-                ? backend.loginStudent(TRIAL_LOGIN.classCode, TRIAL_LOGIN.number, TRIAL_LOGIN.pin)
-                : backend.loginTeacher('', ''))}
-            >{who === 'student' ? L('Sample ළමයෙක් විදියට login වෙන්න', 'Go in as a sample student') : L('Sample ගුරුවරයා විදියට login වෙන්න', 'Go in as a sample teacher')}</button>
+        <div className="brand">
+          <Logo />
+          <div className="mediums" role="group" aria-label="Medium">
+            <button lang="si" aria-pressed={medium === 'si'} onClick={() => changeMedium('si')}>සිංහල</button>
+            <button lang="en" aria-pressed={medium === 'en'} onClick={() => changeMedium('en')}>English</button>
           </div>
-        ) : null}
+        </div>
+        <h1>{who === 'student' ? L('6 ශ්‍රේණිය ගණිතය', 'Grade 6 Mathematics') : L('ගුරුවරයාගේ login එක', 'Teacher’s login')}</h1>
         {who === 'student' ? (
           <form key="student" onSubmit={submit}>
             <label htmlFor="class">Class code</label>
-            <input id="class" name="class" required autoCapitalize="characters" autoComplete="off" maxLength={6} placeholder="ABC234" />
+            <input id="class" name="class" required autoCapitalize="characters" autoComplete="off" maxLength={6} defaultValue={sample?.classCode} />
             <div className="pair">
-              <div><label htmlFor="number">Number</label><input id="number" name="number" required inputMode="numeric" pattern="[0-9]{1,3}" autoComplete="off" /></div>
-              <div><label htmlFor="pin">PIN</label><input id="pin" name="pin" type="password" required inputMode="numeric" pattern="[0-9]{6}" autoComplete="off" /></div>
+              <div><label htmlFor="number">Number</label><input id="number" name="number" required inputMode="numeric" pattern="[0-9]{1,3}" autoComplete="off" defaultValue={sample?.number} /></div>
+              <div><label htmlFor="pin">PIN</label><input id="pin" name="pin" type="password" required inputMode="numeric" pattern="[0-9]{6}" autoComplete="off" defaultValue={sample?.pin} /></div>
             </div>
-            <button className={backend.trial ? 'quiet' : 'main'} disabled={busy}>{L('Login', 'Log in')}</button>
-            <p className="note">{L('Class code එක, number එක සහ PIN එක දෙන්නේ ඔයාගේ ගුරුවරයා.', 'Your teacher will give you the class code, the number and the PIN.')}</p>
+            <button className="main" disabled={busy}>{L('Login', 'Log in')}</button>
           </form>
-        ) : backend.trial ? null : <TeacherLogin expired={expired} />}
+        ) : backend.trial ? (
+          <button className="main" disabled={busy} onClick={() => run(() => backend.loginTeacher('', ''))}>{L('Sample ගුරුවරයා විදියට login වෙන්න', 'Go in as a sample teacher')}</button>
+        ) : <TeacherLogin expired={expired} />}
         <p className="error" role="alert">{error}</p>
+        <p className="note">{backend.trial
+          ? L('මේක trial copy එකක්. ළමයින්ගේ ඇත්ත නම් දාන්න එපා.', 'This is a trial copy. Do not enter the real names of children.')
+          : who === 'student' && L('මේ තුන ම දෙන්නේ ඔයාගේ ගුරුවරයා.', 'Your teacher will give you all three.')}</p>
+        <button className="link" onClick={() => choose(who === 'student' ? 'teacher' : 'student')}>{who === 'student' ? L('මම ගුරුවරයෙක්', 'I am a teacher') : L('මම ළමයෙක්', 'I am a student')}</button>
       </div>
     </main>
   )
