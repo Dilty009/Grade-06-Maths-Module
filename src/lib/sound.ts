@@ -107,17 +107,21 @@ export function play(name: keyof typeof SOUNDS) {
   }
 }
 
-/** Speaks a recording, then calls back. Also calls back when the sound is off or cannot be played. Returns a way to stop it. */
-export function say(recording: string, done: () => void) {
+/**
+ * Speaks a recording, then calls back, `tail` seconds before its end so that the last notes ring on.
+ * Also calls back when the sound is off or cannot be played. Returns a way to stop it.
+ */
+export function say(recording: string, done: () => void, tail = 0) {
   if (muted) {
     done()
     return () => {}
   }
   const voice = new Audio(recording)
   voice.onended = voice.onerror = done
+  voice.ontimeupdate = () => { if (voice.duration - voice.currentTime < tail) done() }
   voice.play().catch(done)
   return () => {
-    voice.onended = voice.onerror = null
+    voice.onended = voice.onerror = voice.ontimeupdate = null
     voice.pause()
   }
 }

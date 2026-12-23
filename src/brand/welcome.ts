@@ -25,21 +25,23 @@ export function afterWelcome(done: () => void) {
   const leave = () => {
     if (step === 'over') return
     step = 'over'
-    hush()
     done()
   }
   const touch = () => {
-    if (step !== 'waiting') return leave()
+    if (step !== 'waiting') {
+      if (step === 'speaking') hush()
+      return leave()
+    }
     step = 'speaking'
     element.classList.add('speaking')
-    play('found')
-    hush = say(L(sinhala, english), leave)
+    play('tap')
+    hush = say(L(sinhala, english), leave, L(1.3, 0))
   }
   element.classList.add('ready')
   element.addEventListener('click', touch)
   return () => {
+    if (step === 'speaking') hush()
     step = 'over'
-    hush()
     element.removeEventListener('click', touch)
   }
 }
