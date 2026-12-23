@@ -659,3 +659,27 @@ body:has(.page) .universe { display: none; }
 .certificate footer { display: flex; gap: 10px; margin-top: 14px; }
 .passport .paper { width: calc(100% - 40px); margin: 14px 20px 0; }
 .home.shown .stage { margin-bottom: 200px; }
+
+/* What comes next, when an island is finished */
+.goon { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 18px 9px; }
+.goon span { display: grid; line-height: 1.2; }
+.goon strong { font-size: 23px; }
+.goon small { font: 700 17px/1.2 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; opacity: .8; }
+.goon svg { flex: none; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; animation: onward 1.1s ease-in-out infinite; }
+.goon i { font: normal 28px/1 sans-serif; }
+.prize { background: linear-gradient(#ffe07a, #ffbf1f); box-shadow: 0 6px 0 #b97a00, 0 0 24px #ffd447cc; }
+@keyframes onward { 50% { transform: translateX(6px); } }
+/* The list can be long, so the button stays at the lower edge. */
+.onward { --edge: 16px; --under: 18px; position: sticky; bottom: calc(-1 * var(--under)); z-index: 2; margin: 0 calc(-1 * var(--edge)) calc(-1 * var(--under)); padding: 8px var(--edge) max(20px, env(safe-area-inset-bottom)); background: var(--paper); border-radius: 22px 22px 0 0; box-shadow: 0 -8px 24px #0b4f6b2e; text-align: center; }
+@media (min-width: 800px), (orientation: landscape) and (min-width: 640px) { .onward { --edge: clamp(12px, 1.7vw, 22px); --under: var(--edge); } }
+.onward p { margin: 0 0 6px; font: 700 20px/1.3 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; color: #1d7a47; }
+.isledone h2 { font: 700 34px/1.2 'Gemunu Libre', 'Noto Sans Sinhala', sans-serif; margin: 0; color: #a3305a; animation: pop .6s cubic-bezier(.2,1.6,.4,1) both; }
+.isledone p { margin: 2px 0 6px; font-weight: 600; }
+/* In a low window nothing shows below the button. */
+.result .goon { position: sticky; bottom: 0; z-index: 1; margin-top: 4px; box-shadow: 0 6px 0 #b97a00, 0 24px 0 var(--paper); }
+.isledone ~ .stars.big { zoom: .8; }
+.isledone ~ .message { min-height: 0; }
+.ahead { justify-self: center; width: min(400px, 100%); margin: 6px 0 max(12px, env(safe-area-inset-bottom)); }
+.shell .goon { margin-top: 12px; }
+/* On a phone the test buttons take one line, so that the map is as large as for the children. */
+@media (max-width: 620px) { .home .rehearsal { width: 100%; flex-wrap: nowrap; overflow-x: auto; } .home .rehearsal > * { flex: none; } }

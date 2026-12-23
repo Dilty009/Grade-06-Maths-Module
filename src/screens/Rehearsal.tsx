@@ -6,7 +6,7 @@ import { saveJourney } from '../journey'
 import { useApp } from '../store'
 import { ATLAS, useWorld } from '../three/world'
 import { isGolden, shellOf } from '../turtle/shell'
-import { become, finishLessons, gildTurtle, nearlyDone, played } from './rehearse'
+import { almostFinish, become, finishLessons, gildTurtle, nearlyDone, played } from './rehearse'
 
 /** Trial mode only: jumps ahead on the map, so that a person who checks the app need not play every level. */
 export default function Rehearsal({ user, standing, country, hidden, onShow }: { user: StudentUser; standing: Standing[]; /** The one on the screen. */ country: number | null; hidden: boolean; /** Shows the crowning. */ onShow(): void }) {
@@ -19,6 +19,7 @@ export default function Rehearsal({ user, standing, country, hidden, onShow }: {
       <b>Test:</b>
       {country === null && !shellOf(progress).open && <button onClick={() => finishLessons(user.id, ['place-value'])}>{L('කැස්බෑවා ගෙන්නන්න', 'Call the turtle')}</button>}
       {isle && <button onClick={() => finishLessons(user.id, [isle.id])}>{L('දූපත ඉවර කරන්න', 'Finish the island')}</button>}
+      {isle && isle.of - isle.done > 1 && <button onClick={() => almostFinish(user.id, isle.id)}>{L('එක level එකක් ඉතුරු කරන්න', 'Leave one level')}</button>}
       {now && !now.ready && <button onClick={() => finishLessons(user.id, now.country.lessons)}>{L('රටේ levels ඉවර කරන්න', 'Finish the levels of the country')}</button>}
       {now?.ready && <button onClick={() => become(user.id, [...progress, played(now.country.final, '1')])}>{L('අභියෝගය දිනන්න', 'Win the challenge')}</button>}
       {!grand.bright && <button onClick={() => { nearlyDone(user.id); useWorld.setState(ATLAS) }}>{L('අවසානයට යන්න', 'Jump to the ending')}</button>}

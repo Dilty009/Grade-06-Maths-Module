@@ -1,0 +1,25 @@
+import type { Standing } from '../countries'
+import { GRAND_LABEL } from '../grand'
+import { L } from '../lang'
+import { LESSONS } from '../practicals/catalog'
+import type { Stop } from '../way'
+
+const wordsFor = (stop: Stop, standing: Standing[]): [string, string?] => {
+  if (stop.kind === 'grand') return [L(`${GRAND_LABEL}ට යමු`, `To the ${GRAND_LABEL.toLowerCase()}`)]
+  if (stop.kind === 'final') return [L('අවසන් අභියෝගයට යමු', 'To the final challenge')]
+  if (stop.kind === 'country') return [stop.begun ? L('අනිත් රටට යමු', 'To the other country') : L('ඊළඟ රටට යමු', 'To the next country'), standing[stop.country].country.name]
+  const first = standing[stop.country].isles[0].id === stop.id
+  return [stop.begun ? L('දිගට ම කරමු', 'Carry on') : first ? L('මෙතනින් පටන් ගමු', 'Start here') : L('ඊළඟ දූපතට යමු', 'To the next island'), LESSONS.find((l) => l.id === stop.id)!.title]
+}
+
+const Arrow = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6.500L19.500 12 13 18.500" /></svg>
+
+/** The one large button that says what comes next and leads there. */
+export default function GoOn({ stop, standing, onClick }: { stop: Stop; standing: Standing[]; onClick(): void }) {
+  const [words, place] = wordsFor(stop, standing)
+  return <button className="main goon" onClick={onClick}><span><strong>{words}</strong>{place && <small>{place}</small>}</span><Arrow /></button>
+}
+/** The same button on the way to a treasure. */
+export const ToTreasure = ({ onClick }: { onClick(): void }) => (
+  <button className="main goon prize" onClick={onClick}><i aria-hidden="true">🎁</i><span><strong>{L('නිධානය ළඟට යමු', 'Go to the treasure')}</strong></span><Arrow /></button>
+)

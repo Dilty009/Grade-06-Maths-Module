@@ -1,12 +1,17 @@
 import { L } from '../lang'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { readTold, saveTold } from '../character'
 import { cheer } from '../fx/bus'
+import { countryOf } from '../countries'
+import { readJourney } from '../journey'
 import { play } from '../lib/sound'
+import { ACTIVITIES, LESSONS } from '../practicals/catalog'
 import { useApp } from '../store'
 import { starsOf } from '../turtle/shell'
 import { useWorld } from '../three/world'
 import { opened } from '../wardrobe'
+import { treasureWaits, WaysOut } from '../way'
+import { ToTreasure } from './GoOn'
 import { Face, FACES, Stars } from './ui'
 
 interface Props {
@@ -27,6 +32,16 @@ export default function Result({ title, practical, part, stars, nextLabel, onNex
   const user = useApp((s) => s.user)
   // The stars of this round are already counted.
   const total = useApp((s) => starsOf(s.progress))
+  const { toMap } = useContext(WaysOut)
+  // The last level that was missing finishes the island, whichever it is.
+  const lesson = ACTIVITIES.find((a) => a.id === practical)?.lesson
+  const finished = useApp((s) => !!lesson && !!user && treasureWaits(lesson, s.progress, readJourney(user.id).chests))
+  useEffect(() => {
+    if (!finished) return
+    // Another round of fireworks, after the stars.
+    const timer = setTimeout(() => cheer(3), 2300)
+    return () => clearTimeout(timer)
+  }, [finished])
   const [gifts] = useState(() => (user ? opened(readTold(user.id).told, total) : []))
   useEffect(() => {
     if (user) saveTold(user.id, { told: total })
@@ -44,7 +59,12 @@ export default function Result({ title, practical, part, stars, nextLabel, onNex
   }, [stars])
   return (
     <div className="result">
-      <h2>{title}</h2>
+      {finished ? (
+        <div className="isledone" role="status">
+          <h2>{L('දූපත ඉවරයි!', 'Island finished!')}</h2>
+          <p>{L(`ඔයා "${LESSONS.find((l) => l.id === lesson)!.title}" දූපතේ ක්‍රියාකාරකම් ඔක්කොම සාර්ථකව ඉවර කළා.`, `You have finished all the activities on the island “${LESSONS.find((l) => l.id === lesson)!.title}”.`)}</p>
+        </div>
+      ) : <h2>{title}</h2>}
       <Stars count={stars} big />
       {gifts.length > 0 && <p className="gift"><i aria-hidden="true">🎁</i><span>{L(<>අලුත් තෑග්ගක්! <b>{gifts.length > 2 ? `ඇඳුම් සහ දේවල් ${gifts.length}ක්` : gifts.map((g) => g.name).join(', ')}</b> දැන් ඔයාගේ. Map එකේ "මගේ චරිතය" එකෙන් අඳින්න.</>, <>A new gift! <b>{gifts.length > 2 ? `${gifts.length} clothes and other things` : gifts.map((g) => g.name).join(', ')}</b> {gifts.length > 1 ? 'are' : 'is'} yours now. Put {gifts.length > 1 ? 'them' : 'it'} on in “My character” on the map.</>)}</span></p>}
       <p>{L('මේක කරද්දී ඔයාට දැනුණේ කොහොමද?', 'How did you feel when you were doing this?')}</p>
@@ -61,8 +81,12 @@ export default function Result({ title, practical, part, stars, nextLabel, onNex
         ))}
       </div>
       <p className="message">{feeling ? FACES[feeling - 1] : ' '}</p>
-      {onNext && <button className="main" onClick={onNext}>{nextLabel}</button>}
-      <button className={onNext ? 'quiet' : 'main'} onClick={onExit}>{exitLabel}</button>
+      {finished ? <ToTreasure onClick={() => toMap(countryOf(lesson!), lesson)} /> : (
+        <>
+          {onNext && <button className="main" onClick={onNext}>{nextLabel}</button>}
+          <button className={onNext ? 'quiet' : 'main'} onClick={onExit}>{exitLabel}</button>
+        </>
+      )}
     </div>
   )
 }

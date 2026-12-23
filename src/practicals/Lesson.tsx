@@ -1,10 +1,15 @@
 import { L } from '../lang'
-import { useEffect } from 'react'
+import { useContext, useEffect } from 'react'
 import type { ReactNode } from 'react'
+import { countryOf, levelsIn, standings } from '../countries'
+import { grandOf } from '../grand'
+import { readJourney } from '../journey'
 import { play } from '../lib/sound'
+import GoOn, { ToTreasure } from '../screens/GoOn'
 import { Stars } from '../screens/ui'
 import { forgetSlips, useApp } from '../store'
 import Hole from '../three/Hole'
+import { nextStop, treasureWaits, WaysOut } from '../way'
 import { ACTIVITIES } from './catalog'
 
 export interface Section {
@@ -18,6 +23,32 @@ export interface Section {
   names?: string[]
 }
 
+/** Stays in sight below the list of a finished island: first to the treasure, and later to what comes next. */
+function Finished({ lesson }: { lesson: string }) {
+  const { user, progress, openings } = useApp()
+  const { toMap, toIsle } = useContext(WaysOut)
+  if (!user) return null
+  const here = countryOf(lesson)
+  const standing = standings(progress, openings)
+  const stop = nextStop(standing, grandOf(standing, progress), here)
+  const { chests, isles } = readJourney(user.id)
+  const waits = treasureWaits(lesson, progress, chests)
+  if (!waits && !stop) return null
+  const go = () => {
+    if (stop!.kind === 'grand') return toMap(null)
+    if (stop!.kind === 'country') return toMap(stop!.country, stop!.id)
+    // The map shows how an island opens. Once that was seen, the way is short.
+    if (isles.includes(stop!.id)) toIsle(stop!.id, here)
+    else toMap(here, lesson)
+  }
+  return (
+    <div className="onward">
+      <p>✓ {L('ඔයා මේ දූපත ඉවර කළා!', 'You have finished this island!')}</p>
+      {waits ? <ToTreasure onClick={() => toMap(here, lesson)} /> : <GoOn stop={stop!} standing={standing} onClick={go} />}
+    </div>
+  )
+}
+
 /** The list of activities of one lesson, with the stars won. */
 export default function Lesson({ title, sections, onPick, onExit }: {
   title: string; sections: Section[]; onPick(activity: string, index: number): void; onExit(): void
@@ -29,6 +60,8 @@ export default function Lesson({ title, sections, onPick, onExit }: {
   const activities = sections.map((section) => ({ ...section, parts: ACTIVITIES.find((a) => a.id === section.id)!.parts }))
   // The first level without stars is the one to try next.
   const next = activities.flatMap((a) => a.parts.map((p) => ({ id: a.id, part: p.id }))).find((l) => !stars(l.id, l.part))
+  const { lesson } = ACTIVITIES.find((a) => a.id === sections[0].id)!
+  const levels = levelsIn([lesson], progress)
   return (
     <main className="practical lesson">
       <Hole shot="lesson"><button className="back over" onClick={onExit}>{L('Map එකට', 'To the map')}</button></Hole>
@@ -53,6 +86,7 @@ export default function Lesson({ title, sections, onPick, onExit }: {
             </div>
           </section>
         ))}
+        {levels.done === levels.of && <Finished lesson={lesson} />}
       </div>
     </main>
   )

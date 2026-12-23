@@ -119,6 +119,8 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
     useWorld.setState((s) => ({ shell: { ...s.shell, chosen: puzzle.number } }))
     travel(() => setPlaying({ puzzle: puzzle.number, part }))
   }
+  // After a cell is lit: the next puzzle, or back to the islands that open more of them.
+  const following = cell.lit && !full ? shell.cells.find((c) => c.open && !c.lit) : undefined
   const suggested = puzzle.parts.find((p) => !done.includes(p.id))?.id
   return (
     <main className="practical shell">
@@ -150,6 +152,8 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
             ) : <p className="message">{L(`"${LESSONS.find((l) => l.id === puzzle.needs)!.title}" දූපත ඉවර කළාම මේක open වෙනවා`, `This opens when you finish the island “${LESSONS.find((l) => l.id === puzzle.needs)!.title}”`)}</p>}
           </div>
         )}
+        {following && !treasure && <button className="main goon" onClick={() => { play('tap'); useWorld.setState((s) => ({ shell: { ...s.shell, chosen: following.puzzle.number } })) }}><span><strong>{L('ඊළඟ puzzle එකට යමු', 'To the next puzzle')}</strong><small>{following.puzzle.title}</small></span></button>}
+        {cell.lit && !full && !following && !treasure && <button className="main goon" onClick={() => { play('whoosh'); onExit() }}><span><strong>{L('දූපත් ගවේෂණය කරමු', 'Explore the islands')}</strong><small>{L('තව දූපත් ඉවර කළාම තව puzzles open වෙනවා', 'More puzzles open when you finish more islands')}</small></span></button>}
         {full && !treasure && <button className="main secret" onClick={() => { play('boom'); travel(() => setPlaying({ puzzle: SECRET, part: '1' })) }}>{golden ? L('රහස් සංඛ්‍යාව ආයෙත්', 'The secret number again') : L('රහස් සංඛ්‍යාව ඇරුණා!', 'The secret number is open!')}</button>}
         <div className="keys">
           {LAYOUT.map((n) => <button key={n} aria-pressed={n === puzzle.number} onClick={() => useWorld.setState((s) => ({ shell: { ...s.shell, chosen: n } }))}>{n}. {PUZZLES[n - 1].title}</button>)}

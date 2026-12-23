@@ -3,7 +3,7 @@ import type { Progress } from '../backend/types'
 import { writeJson } from '../lib/storage'
 import { COUNTRIES } from '../countries'
 import { readJourney, saveJourney } from '../journey'
-import { ACTIVITIES, LESSONS } from '../practicals/catalog'
+import { ACTIVITIES, LESSONS, PLACE_VALUE_DIGITS } from '../practicals/catalog'
 import { useApp } from '../store'
 import { giftId, LAST, PUZZLES } from '../turtle/shell'
 
@@ -20,6 +20,13 @@ export function finishLessons(userId: string, lessons: string[]) {
   const { progress } = useApp.getState()
   const have = new Set(progress.map((p) => `${p.practical}/${p.part}`))
   become(userId, [...progress, ...ACTIVITIES.filter((a) => lessons.includes(a.lesson)).flatMap((a) => a.parts.map((p) => played(a.id, p.id))).filter((p) => !have.has(`${p.practical}/${p.part}`))])
+}
+/** Every level of an island but a short one, so that the end of the island can be played. */
+export function almostFinish(userId: string, lesson: string) {
+  const id = lesson === 'place-value' ? PLACE_VALUE_DIGITS : ACTIVITIES.find((a) => a.lesson === lesson)!.id
+  finishLessons(userId, [lesson])
+  const { progress } = useApp.getState()
+  become(userId, progress.filter((p) => !(p.practical === id && p.part === '1')))
 }
 /** As if the last island of the last country had just been finished: only its gate is left. All that came before has been seen. */
 export function nearlyDone(userId: string) {

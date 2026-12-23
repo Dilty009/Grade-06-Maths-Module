@@ -20,7 +20,9 @@ import { SAILING } from '../three/Voyage'
 import { labels, useWorld } from '../three/world'
 import { isGolden, sealOf, shellOf, starsOf, TITLE } from '../turtle/shell'
 import { opened, treasureIn, wear } from '../wardrobe'
+import { nextStop as nextFor } from '../way'
 import Certificate from './Certificate'
+import GoOn from './GoOn'
 import Passport from './Passport'
 import Rehearsal from './Rehearsal'
 
@@ -40,7 +42,7 @@ const pin = (id: string) => (element: HTMLElement | null) => {
 const Lead = () => <svg className="pointer" aria-hidden="true"><path /></svg>
 
 /** The map: the countries of the world, or the islands of one of them. They are 3D; their names are buttons that float in front. */
-export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCelebrate }: { user: StudentUser; onOpen(id: string): void; onCelebrate(): void; onTurtle(): void; onCharacter(): void }) {
+export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCelebrate }: { user: StudentUser; onOpen(id: string): void; onCelebrate(): void; /** Told where the child was when the turtle came. */ onTurtle(from: number | null): void; onCharacter(): void }) {
   const { progress, openings, waiting, leave } = useApp()
   const country = useWorld((s) => s.country)
   const voyage = useWorld((s) => s.voyage)
@@ -54,6 +56,8 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
   const [arrived, setArrived] = useState<number | null>(null)
   /** The turtle has just come, and introduces itself. */
   const [visitor, setVisitor] = useState(false)
+  /** The country that the turtle interrupted. */
+  const [left, setLeft] = useState<number | null>(null)
   /** The world is being lit up and joined by bridges, that is done, the palace is rising, or it stands. */
   const [show, setShow] = useState<'lights' | 'lit' | 'rising' | 'risen' | null>(null)
   const [paper, setPaper] = useState(false)
@@ -196,6 +200,8 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
     if (news < 0) {
       const greet = () => {
         if (!swims || told.turtle) return
+        // This runs again when the map of the world has come.
+        if (country !== null) setLeft(country)
         useWorld.setState({ country: null })
         setVisitor(true)
         play('horn')
@@ -266,9 +272,9 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
     play(go ? 'whoosh' : 'tap')
     saveJourney(user.id, { turtle: true })
     setVisitor(false)
-    if (!go) return
+    if (!go) return useWorld.setState({ country: left })
     // It is already here when it has just introduced itself.
-    if (visitor || still) return onTurtle()
+    if (visitor || still) return onTurtle(visitor ? left : null)
     setNote('')
     useWorld.setState({ call: 'coming' })
     // In case nothing is being drawn.
@@ -277,9 +283,16 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
   useEffect(() => {
     if (call !== 'here') return
     // A moment to see it arrive.
-    const timer = setTimeout(onTurtle, 450)
+    const timer = setTimeout(() => onTurtle(null), 450)
     return () => clearTimeout(timer)
   }, [call]) // eslint-disable-line react-hooks/exhaustive-deps
+  const stop = here && nextFor(standing, grand, country!)
+  const goOn = () => {
+    if (stop!.kind === 'country') return enter(stop!.country)
+    if (stop!.kind !== 'grand') return onOpen(stop!.id)
+    play('whoosh')
+    onOpen(GRAND)
+  }
   const swim = () => {
     if (call) return
     if (swims) return met(true)
@@ -353,7 +366,8 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
             </>
           ) : <><h2>{L('නිධන් පෙට්ටියක්!', 'A treasure chest!')}</h2><div><button className="main" onClick={openChest}>{L('අරින්න', 'Open it')}</button></div></>}
         </section>
-      ) : backend.trial && <Rehearsal user={user} standing={standing} country={country} hidden={!!voyage || !!hop || arrived !== null || visitor || !!show} onShow={onCelebrate} />}
+      ) : stop && !voyage && arrived === null && !passport && <div className="ahead" style={{ visibility: hop ? 'hidden' : undefined }}><GoOn key={`${stop.kind}${stop.id}`} stop={stop} standing={standing} onClick={goOn} /></div>}
+      {!treasure && backend.trial && <Rehearsal user={user} standing={standing} country={country} hidden={!!voyage || !!hop || arrived !== null || visitor || !!show} onShow={onCelebrate} />}
       {!voyage && !here && !visitor && !show && (
         <ol className="lessons lands" key="world">
           {standing.map((s, i) => (
