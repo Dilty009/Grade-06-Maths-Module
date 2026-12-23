@@ -3,7 +3,9 @@ import { Suspense, useMemo, useRef, useState } from 'react'
 import { readJson, writeJson } from '../lib/storage'
 import { Sea, Sky } from './Air'
 import Islands from './Islands'
-import { layOut, turtleSpot } from './places'
+import Gala from './Gala'
+import Palace from './Palace'
+import { layOut, palaceSpot, turtleSpot } from './places'
 import Rig from './Rig'
 import Sparkles from './Sparkles'
 import Table from './Table'
@@ -39,23 +41,27 @@ function Everything() {
   const tall = useThree((s) => s.size.width < s.size.height * 1.05)
   const places = useMemo(() => layOut(tall), [tall])
   const turtle = useMemo(() => turtleSpot(tall), [tall])
+  const palace = useMemo(() => palaceSpot(tall), [tall])
+  const bridge = useWorld((s) => s.bridge !== 'no')
   const country = useWorld((s) => s.country)
   const table = shot === 'lesson' || shot === 'play'
-  const shores = useMemo(() => (table ? [{ x: 0, z: 0, radius: 8.55 }] : [...places.map((p) => ({ ...p, radius: p.radius + 0.55 })), swimmer]), [table, places])
+  const shores = useMemo(() => (table ? [{ x: 0, z: 0, radius: 8.55 }] : [...places.map((p) => ({ ...p, radius: p.radius + 0.55 })), swimmer, ...(bridge ? [{ ...palace, radius: palace.radius + 0.55 }] : [])]), [table, places, bridge, palace])
   const light = useMemo(() => {
     if (table) return { centre: [0, 0] as [number, number], reach: 7.5 }
     if (shot === 'shell') return { centre: [turtle.x, turtle.z] as [number, number], reach: 6 }
-    const lit = shot === 'world' ? places : places.filter((p) => p.country === (shot === 'map' ? country ?? 0 : 0))
+    if (shot === 'palace') return { centre: [palace.x, palace.z] as [number, number], reach: 6 }
+    const lit = shot === 'world' || shot === 'gala' ? places : places.filter((p) => p.country === (shot === 'map' ? country ?? 0 : 0))
     const middle = (axis: 'x' | 'z') => (Math.min(...lit.map((p) => p[axis])) + Math.max(...lit.map((p) => p[axis]))) / 2
     const centre: [number, number] = [middle('x'), middle('z')]
     return { centre, reach: Math.max(...lit.map((p) => Math.hypot(p.x - centre[0], p.z - centre[1]))) + 4 }
-  }, [table, shot, places, turtle, country])
+  }, [table, shot, places, turtle, palace, country])
   return (
     <>
-      <Rig places={places} turtle={turtle} />
+      {shot === 'gala' && <Gala places={places} palace={palace} tall={tall} />}
+      <Rig places={places} turtle={turtle} palace={palace} />
       <Sky wide={!table} {...light} />
       <Sea shores={shores} />
-      {table ? <Table /> : <><Islands places={places} />{shot !== 'login' && <Turtle home={turtle} places={places} tall={tall} />}</>}
+      {table ? <Table /> : <><Islands places={places} />{shot !== 'login' && <Turtle home={turtle} places={places} tall={tall} />}{shot !== 'login' && bridge && <Palace places={places} spot={palace} />}</>}
       {table && <Suspense fallback={null}>{content}</Suspense>}
       <Sparkles />
     </>

@@ -1,5 +1,6 @@
 import type { Progress } from '../backend/types'
 import { finishedLessons, levelsIn } from '../countries'
+import { crownsWon } from '../grand'
 import { L } from '../lang'
 import { PARTS } from './divide'
 import { MAZES } from './maze'
@@ -106,5 +107,5 @@ export const LAST = 'turtle-secret'
 export const isGolden = (progress: Progress[]) => progress.some((p) => p.practical === LAST && p.stars > 0)
 /** Nine cells alone are not enough for the last gift: it waits behind the secret. */
 export const giftsWon = (lit: number, golden: boolean) => GIFTS.filter((n) => lit >= n && (n < 9 || golden)).map(giftId)
-/** Everything whose treasure the child has a right to: finished islands, and gifts of the turtle. */
-export const treasuresWon = (progress: Progress[]) => [...finishedLessons(progress), ...giftsWon(shellOf(progress).lit.length, isGolden(progress))]
+/** Everything whose treasure the child has a right to: finished islands, gifts of the turtle, and the crown of the champion. */
+export const treasuresWon = (progress: Progress[]) => [...finishedLessons(progress), ...giftsWon(shellOf(progress).lit.length, isGolden(progress)), ...crownsWon(progress)]

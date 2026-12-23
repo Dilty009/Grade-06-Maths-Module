@@ -50,6 +50,16 @@ The further learning module of the textbook ("Let us play with numbers") is not 
 
 Its results are saved like any other, under `turtle-1` and so on, always with one star. They are left out of every star total (`starsOf`), of the averages and of the hard levels. Its own gifts are wardrobe items with `lesson: 'shell-3'`, the number being the lit cells they take. End a puzzle with `turtle/Won.tsx`, not `Result.tsx`, and use `usePuzzle`, which does not count mistakes. Half-finished squares wait on the device.
 
+## The end of the world
+
+The whole term ends in three steps, kept apart in `src/grand.ts` and in the journey on the device (`lights`, `palace`, `crowned`), so that each is seen once:
+
+1. The last island of the last country to be finished: night falls, every island lights up in turn and golden bridges join the countries (`three/lamps.tsx`, `three/Palace.tsx`). The country's own final challenge opens as usual.
+2. All three countries won: a palace rises where the bridges meet and opens the grand challenge, saved as `final-world`. It has 12 questions, 4 from each country with every lesson in it, and 9 right at the first try win it (`GRAND_ASKED` and `GRAND_NEEDED` in `practicals/final/pool.ts`). Each sets a jewel in a crown. Children who had finished before this existed get steps 1 and 2 at their next visit.
+3. Grand challenge won: the celebration (`screens/Celebration.tsx`, `three/Gala.tsx`). The child rides the turtle past every country, their name is written in stars, and the teacher crowns them. The times are in `ACTS` in `three/parade.ts`. The crown is a wardrobe item with `lesson: 'final-world'`.
+
+The certificate (`screens/drawCertificate.ts`) is drawn on the device with the child's name, and nothing is sent anywhere. It can be opened again from the passport, and the celebration from there. In trial mode the "Test:" bar jumps to each step.
+
 ## Mediums
 
 A child or a teacher chooses Sinhala or English medium when logging in, and can change it later with the button on the map or the teacher's page. The choice stays on the device (`g6.medium`); lessons, levels and results are the same in both, so no stars are lost.

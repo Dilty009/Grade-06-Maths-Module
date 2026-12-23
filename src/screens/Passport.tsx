@@ -48,7 +48,7 @@ function Booklet() {
 }
 
 /** The child's passport. `fresh` is a stamp that falls on the page now. */
-export default function Passport({ user, standing, fresh, onClose }: { user: StudentUser; standing: Standing[]; fresh: number | null; onClose(): void }) {
+export default function Passport({ user, standing, fresh, champion, onCertificate, onClose }: { user: StudentUser; standing: Standing[]; fresh: number | null; /** The grand challenge is won, so there is a certificate to look at. */ champion: boolean; onCertificate(): void; onClose(): void }) {
   useEffect(() => {
     if (fresh === null) return
     const timer = setTimeout(() => {
@@ -76,7 +76,8 @@ export default function Passport({ user, standing, fresh, onClose }: { user: Stu
           ))}
         </ul>
         <div className="brand"><Logo /><span>{TAG}</span></div>
-        {every && <p className="notice">{L(<>රටවල් {standing.length} ම දිනුවා! ඔයා ගණිත ලෝකයේ ගවේෂකයෙක්.</>, <>You won all {standing.length} countries! You are an explorer of the World of Maths.</>)}</p>}
+        {every && <p className="notice">{champion ? L('ඔයා ගණිත ලෝකයේ ශූරයා!', 'You are the Champion of the World of Maths!') : L(<>රටවල් {standing.length} ම දිනුවා! ඔයා ගණිත ලෝකයේ ගවේෂකයෙක්.</>, <>You won all {standing.length} countries! You are an explorer of the World of Maths.</>)}</p>}
+        {champion && <button className="quiet paper" onClick={() => { play('tap'); onCertificate() }}>{L('මගේ සහතිකය', 'My certificate')}</button>}
         <button className="main" autoFocus onClick={() => { play('tap'); onClose() }}>{fresh !== null && !every ? L('ගමන දිගට ම යමු', 'Continue the journey') : 'OK'}</button>
       </section>
     </div>

@@ -8,7 +8,9 @@ import { play } from '../lib/sound'
 import { TURNS, clearance } from './turtlePath'
 import { useApp } from '../store'
 import { isGolden, LAYOUT } from '../turtle/shell'
-import type { Place } from './places'
+import { Rider } from './Gala'
+import { gala } from './parade'
+import { palaceSpot, type Place } from './places'
 import { stick } from './Islands'
 import { paint, write } from './paint'
 import { sculpt, smooth } from './sculpt'
@@ -78,6 +80,8 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
   const near = useWorld((s) => s.shot === 'shell')
   const gift = useWorld((s) => s.shell.gift)
   const golden = useApp((s) => isGolden(s.progress))
+  const riding = useWorld((s) => s.shot === 'gala')
+  const middle = useMemo(() => palaceSpot(tall), [tall])
   const path = useMemo(() => TURNS(tall, home), [tall, home])
   const length = useMemo(() => path.getLength(), [path])
   const place = useRef<THREE.Group>(null)
@@ -97,11 +101,13 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
     const t = still ? 0 : clock.elapsedTime
     const s = swim.current
     const step = Math.min(delta, 0.05)
-    const { call, shot, voyage } = useWorld.getState()
+    const { call, shot, voyage, bridge } = useWorld.getState()
+    const parading = shot === 'gala'
     const called = shot === 'shell' || call !== null
     const [oldX, oldZ] = [s.x, s.z]
     const away = Math.hypot(home.x - s.x, home.z - s.z)
-    if (still) Object.assign(s, { x: home.x, z: home.z, trip: null })
+    if (parading) Object.assign(s, { x: gala.x, z: gala.z, trip: null })
+    else if (still) Object.assign(s, { x: home.x, z: home.z, trip: null })
     else if (called) {
       if (!s.trip && away > 0.05) {
         // The last part leads towards the viewer, so that it arrives with its face to the front.
@@ -133,10 +139,10 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
       joy.current = 1.4
     }
     // It turns the shorter way round.
-    const goal = moving ? Math.atan2(s.x - oldX, s.z - oldZ) : called ? 0 : s.turn
+    const goal = parading ? gala.turn : moving ? Math.atan2(s.x - oldX, s.z - oldZ) : called ? 0 : s.turn
     s.turn += Math.atan2(Math.sin(goal - s.turn), Math.cos(goal - s.turn)) * (still ? 1 : 1 - Math.exp(-(called ? 6 : 2.2) * step))
-    s.scale += ((called || still ? 1 : SMALL) - s.scale) * (1 - Math.exp(-3 * step))
-    const under = !still && !near && (voyage !== null || clearance(s, places) < 1.75 * s.scale) ? 1 : 0
+    s.scale += ((called || still || parading ? 1 : SMALL) - s.scale) * (1 - Math.exp(-3 * step))
+    const under = !still && !near && !parading && (voyage !== null || clearance(s, bridge === 'no' ? places : [...places, middle]) < 1.75 * s.scale) ? 1 : 0
     const before = s.depth
     s.depth += (under - s.depth) * (1 - Math.exp(-(called ? 9 : 3.5) * step))
     if (place.current && (before - 0.45) * (s.depth - 0.45) < 0) sparkle(at.set(s.x, -0.9, s.z), '#ffffff', 18, 2.4)
@@ -144,7 +150,7 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
     place.current?.scale.setScalar(s.scale)
     if (place.current) place.current.rotation.y = s.turn
     Object.assign(swimmer, { x: s.x, z: s.z, radius: s.depth > 0.6 ? 0 : 2.3 * s.scale * (1 - s.depth) })
-    const rush = s.trip !== null
+    const rush = s.trip !== null || (parading && moving)
     const glad = near && !still && joy.current > 0
     if (body.current) {
       body.current.position.y = -1.02 + Math.sin(t * 1.1) * 0.06 + (glad ? Math.abs(Math.sin(t * 6)) * 0.22 : 0)
@@ -171,6 +177,7 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
         <group ref={fins}>
           {[[-1.5, 1.35], [1.5, 1.35], [-1.35, -1.6], [1.35, -1.6]].map(([x, z], i) => <group key={i} position={[x, 0, z]}><mesh geometry={i < 2 ? shapes.front : shapes.back} material={smooth} castShadow /></group>)}
         </group>
+        {riding && <Rider />}
         {LAYOUT.map((n, i) => (
           <group key={n} onClick={(e) => { if (!near) return; e.stopPropagation(); play('tap'); useWorld.setState((s) => ({ shell: { ...s.shell, chosen: n } })) }}><Cell index={i} /></group>
         ))}

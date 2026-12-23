@@ -7,7 +7,7 @@ export interface Item {
   icon: string
   /** Stars needed. Without a number it is there from the start. */
   stars?: number
-  /** Comes from the treasure chest of this lesson's island, and in no other way. `shell-3` is the gift of the turtle for three lit cells, and so on. */
+  /** Comes from the treasure chest of this lesson's island, and in no other way. `shell-3` is the gift of the turtle for three lit cells, and so on, and `final-world` the crown of the grand challenge. */
   lesson?: string
 }
 export type Slot = 'body' | 'skin' | 'hair' | 'tint' | 'outfit' | 'shoes' | 'hat' | 'glasses' | 'back' | 'friend' | 'hold' | 'wrist'
@@ -27,7 +27,7 @@ export const SLOTS: { slot: Slot; name: string; icon: string; items: Item[] }[] 
   { slot: 'hat', name: L('හිසට', 'Head'), icon: '🧢', items: [
     NONE(L('මුකුත් නැහැ', 'Nothing')), { id: 'cap', name: L('තොප්පිය', 'Cap'), icon: '🧢', stars: 5 }, { id: 'flowers', name: L('මල් වළල්ල', 'Flower crown'), icon: '🌸', stars: 25 }, { id: 'party', name: L('උත්සව තොප්පිය', 'Party hat'), icon: '🥳', stars: 60 },
     { id: 'graduate', name: L('උපාධි තොප්පිය', 'Graduation cap'), icon: '🎓', stars: 180 }, { id: 'crown', name: L('ඔටුන්න', 'Crown'), icon: '👑', stars: 280 },
-    { id: 'farmer', name: L('ගොවි තොප්පිය', 'Farmer\'s hat'), icon: '👒', lesson: 'operations' }, { id: 'bulbs', name: L('බල්බ වැල', 'String of bulbs'), icon: '💡', lesson: 'factors' },
+    { id: 'farmer', name: L('ගොවි තොප්පිය', 'Farmer\'s hat'), icon: '👒', lesson: 'operations' }, { id: 'bulbs', name: L('බල්බ වැල', 'String of bulbs'), icon: '💡', lesson: 'factors' }, { id: 'champion', name: L('ශූරයාගේ ඔටුන්න', 'Champion\'s crown'), icon: '👑', lesson: 'final-world' },
   ] },
   { slot: 'glasses', name: L('කණ්ණාඩි', 'Glasses'), icon: '👓', items: [
     NONE(L('මුකුත් නැහැ', 'Nothing')), { id: 'round', name: L('කණ්ණාඩි', 'Glasses'), icon: '👓' }, { id: 'sun', name: L('අව් කණ්ණාඩි', 'Sunglasses'), icon: '🕶️', stars: 10 }, { id: 'star', name: L('තරු කණ්ණාඩි', 'Star glasses'), icon: '🤩', stars: 75 },

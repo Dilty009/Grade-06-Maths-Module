@@ -2,6 +2,7 @@ import { count, L } from '../lang'
 import { useState } from 'react'
 import type { Opening, Progress } from '../backend/types'
 import { COUNTRIES, standings } from '../countries'
+import { GRAND_LABEL, grandOf } from '../grand'
 
 export interface OpeningsProps {
   openings: Opening[]
@@ -16,6 +17,7 @@ export const countriesOf = (studentId: string, progress: Progress[], openings: O
 
 /** How far one child has come on the map, with a button to open a country early. */
 export function ChildCountries({ studentId, name, progress, openings, busy, onOpening }: OpeningsProps & { studentId: string; name: string; progress: Progress[] }) {
+  const crown = grandOf(countriesOf(studentId, progress, openings), progress)
   return (
     <section className="card">
       <h2>{L('රටවල්', 'Countries')}</h2>
@@ -34,6 +36,7 @@ export function ChildCountries({ studentId, name, progress, openings, busy, onOp
             </li>
           )
         })}
+        {crown.open && <li><span><strong>{GRAND_LABEL}</strong><small>{crown.won ? L('දිනුවා, ඔටුන්නයි සහතිකයයි ලැබුණා', 'Won, crown and certificate received') : L('රටවල් තුන ම දිනුවා. මේක තාම ඉතුරුයි', 'All three countries are won. This one is left')}</small></span></li>}
       </ul>
       <p className="note">{L('ඔයා unlock කළාම ඒ රටේ පාඩම් දූපත් ඔක්කොම එකපාර open වෙනවා. Lock කළත් ළමයා දැනටමත් පටන් ගත්ත රටක් lock වෙන්නේ නැහැ.', 'When you open a country, all its lesson islands open at once. Locking it again does not close a country where the student has already started.')}</p>
     </section>

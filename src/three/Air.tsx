@@ -44,7 +44,7 @@ const seaFragment = /* glsl */ `
   varying vec3 at;
   uniform float night, time;
   uniform vec3 flash;
-  uniform vec3 shores[12];
+  uniform vec3 shores[13];
   uniform float clear;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.55); }
   float noise(vec2 p) {
@@ -55,7 +55,7 @@ const seaFragment = /* glsl */ `
   void main() {
     float shore = 60.0;
     float wobble = noise(at.xz * .9) * .5;
-    for (int i = 0; i < 12; i++) if (shores[i].z > 0.0) shore = min(shore, length(at.xz - shores[i].xy) - shores[i].z - wobble);
+    for (int i = 0; i < 13; i++) if (shores[i].z > 0.0) shore = min(shore, length(at.xz - shores[i].xy) - shores[i].z - wobble);
     float far = smoothstep(18.0 * clear, 85.0 * clear, length(at - cameraPosition));
     vec3 day = mix(vec3(.52,.93,.86), vec3(.13,.68,.80), smoothstep(0.0, 2.6, shore));
     day = mix(day, vec3(.07,.50,.73), smoothstep(2.0, 12.0, shore));
@@ -83,19 +83,22 @@ export function Sea({ shores }: { shores: Shore[] }) {
     uniforms: {
       night: { value: 0 }, time: { value: 0 }, flash: { value: sky.flash },
       clear: { value: 1 },
-      shores: { value: Array.from({ length: 12 }, () => new THREE.Vector3()) },
+      shores: { value: Array.from({ length: 13 }, () => new THREE.Vector3()) },
     },
   }), [])
   const uniforms = material.uniforms
-  useFrame(({ clock }) => {
+  const water = useRef<THREE.Mesh>(null)
+  useFrame(({ clock, camera }) => {
+    // The sea and the sky go with the camera, so that nobody ever sees where they end.
+    water.current?.position.set(camera.position.x, -1.15, camera.position.z)
     uniforms.night.value = sky.night
     uniforms.time.value = still ? 0 : clock.elapsedTime
     uniforms.clear.value = sky.clear
     ;(uniforms.shores.value as THREE.Vector3[]).forEach((shore, i) => shore.set(shores[i]?.x ?? 0, shores[i]?.z ?? 0, shores[i]?.radius ?? 0))
   })
   return (
-    <mesh material={material} position-y={-1.15} rotation-x={-Math.PI / 2}>
-      <planeGeometry args={[260, 260]} />
+    <mesh ref={water} material={material} position-y={-1.15} rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[520, 520]} />
     </mesh>
   )
 }
@@ -124,7 +127,9 @@ export function Sky({ wide, centre, reach }: { wide: boolean; /** What the sun l
     aboveDay: new THREE.Color('#ffffff'), aboveNight: new THREE.Color('#8fa8ff'),
     sunDay: new THREE.Color('#fff1d6'), sunNight: new THREE.Color('#a9bcff'),
   }), [])
-  useFrame(({ clock }, delta) => {
+  const dome = useRef<THREE.Mesh>(null)
+  useFrame(({ clock, camera }, delta) => {
+    dome.current?.position.copy(camera.position)
     const { finale, dusk, shot } = useWorld.getState()
     const goal = finale === null ? dusk ?? 0 : 1
     sky.night += (goal - sky.night) * (still ? 1 : 1 - Math.exp(-2.4 * Math.min(delta, 0.05)))
@@ -132,7 +137,7 @@ export function Sky({ wide, centre, reach }: { wide: boolean; /** What the sun l
     const n = sky.night
     uniforms.night.value = n
     // From high above all countries the air must be clearer, or they would be lost in haze.
-    sky.clear += ((shot === 'world' ? 2.4 : 1) - sky.clear) * (1 - Math.exp(-3 * Math.min(delta, 0.05)))
+    sky.clear += ((shot === 'world' || shot === 'gala' ? 2.4 : 1) - sky.clear) * (1 - Math.exp(-3 * Math.min(delta, 0.05)))
     const fog = scene.fog as THREE.Fog | null
     if (fog) Object.assign(fog, { near: 34 * sky.clear, far: 95 * sky.clear })
     uniforms.time.value = still ? 0 : clock.elapsedTime
@@ -154,7 +159,7 @@ export function Sky({ wide, centre, reach }: { wide: boolean; /** What the sun l
   return (
     <>
       <fog attach="fog" args={['#d6f4f7', 34, 95]} />
-      <mesh material={material}><sphereGeometry args={[120, 32, 20]} /></mesh>
+      <mesh ref={dome} material={material}><sphereGeometry args={[250, 64, 24]} /></mesh>
       <group ref={clouds} visible={!wide}>
         {CLOUDS.map(([x, y, z, size]) => <mesh key={x} geometry={cloud} material={smooth} position={[x, y, z]} scale={size} />)}
       </group>

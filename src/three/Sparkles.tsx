@@ -4,7 +4,8 @@ import * as THREE from 'three'
 import { still } from '../lib/motion'
 import { play } from '../lib/sound'
 import { Sparks } from './particles'
-import { sky, useWorld } from './world'
+import { gala } from './parade'
+import { sky, useWorld, view } from './world'
 
 let table: Sparks | null = null
 const random = (spread: number) => (Math.random() - 0.5) * 2 * spread
@@ -40,13 +41,13 @@ class Show {
     this.rockets = []
   }
 
-  update(delta: number, stars: number | null) {
+  update(delta: number, stars: number | null, over: THREE.Camera | null) {
     if (stars !== null) {
       this.wait -= delta
       if (this.wait <= 0) {
-        this.launch()
+        this.launch(over)
         // A busy opening, then one now and again while the child reads the result.
-        this.wait = this.launched < 5 + stars * 4 ? 0.22 + Math.random() * 0.3 : 1.6 + Math.random() * 1.4
+        this.wait = over ? gala.fire * (0.7 + Math.random() * 0.6) : this.launched < 5 + stars * 4 ? 0.22 + Math.random() * 0.3 : 1.6 + Math.random() * 1.4
       }
     }
     this.rockets = this.rockets.filter((rocket) => {
@@ -63,12 +64,19 @@ class Show {
     this.sparks.update(delta)
   }
 
-  private launch() {
+  /** Over the sea behind the table, or far in front of a camera that moves. */
+  private launch(over: THREE.Camera | null) {
     this.launched++
     if (this.launched % 2) play('rocket')
+    const at = new THREE.Vector3(random(8.5), -0.5, -15 - Math.random() * 7)
+    if (over) {
+      const way = over.getWorldDirection(new THREE.Vector3()).setY(0).normalize()
+      const far = 20 + Math.random() * 8, side = random(far * 0.32 * Math.min(1.4, view.width / view.height))
+      at.set(over.position.x + way.x * far - way.z * side, -0.5, over.position.z + way.z * far + way.x * side)
+    }
     this.rockets.push({
-      at: new THREE.Vector3(random(8.5), -0.5, -15 - Math.random() * 7), speed: 15 + Math.random() * 4,
-      top: 6 + Math.random() * 6, colour: new THREE.Color(FIRE[Math.floor(Math.random() * FIRE.length)]),
+      at, speed: 15 + Math.random() * 4,
+      top: (over ? 7 : 6) + Math.random() * 6, colour: new THREE.Color(FIRE[Math.floor(Math.random() * FIRE.length)]),
     })
   }
 
@@ -99,6 +107,7 @@ export default function Sparkles() {
   const show = useMemo(() => new Show(), [])
   const size = useThree((s) => s.size)
   const finale = useWorld((s) => s.finale)
+  const parade = useWorld((s) => s.shot === 'gala')
   useEffect(() => {
     table = near
     return () => {
@@ -106,13 +115,13 @@ export default function Sparkles() {
     }
   }, [near])
   useEffect(() => {
-    if (finale !== null) show.reset()
-  }, [finale, show])
+    if (finale !== null || parade) show.reset()
+  }, [finale, parade, show])
   useFrame((state, delta) => {
     const step = Math.min(delta, 0.05)
     near.material.uniforms.scale.value = show.sparks.material.uniforms.scale.value = size.height * state.viewport.dpr * 1.1
     near.update(step)
-    show.update(step, still ? null : finale)
+    show.update(step, still ? null : parade ? (gala.fire ? 3 : null) : finale, parade ? state.camera : null)
   })
   return <><primitive object={near.points} /><primitive object={show.sparks.points} /></>
 }

@@ -14,7 +14,8 @@ import Hop from './Hop'
 import type { Place } from './places'
 import Voyage from './Voyage'
 import { bush, islandParts, LANDS, rock, TOYS, TREES } from './scenery'
-import { ball, faceted, sculpt, smooth } from './sculpt'
+import { Halo, useLamps } from './lamps'
+import { ball, sculpt, smooth } from './sculpt'
 import { fitting, labels, sky, useWorld, view } from './world'
 
 function Island({ place, index }: { place: Place; index: number }) {
@@ -24,7 +25,8 @@ function Island({ place, index }: { place: Place; index: number }) {
   const size = useThree((s) => s.size)
   const open = useWorld((s) => s.open[place.country] && s.isles.includes(place.id))
   // The login and the choice of a character are always at the first island. At sea the child is on the boat.
-  const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' || s.shot === 'shell' ? s.island === place.id && s.voyage?.step !== 'sail' && s.hop?.step !== 'walk' : index === 0))
+  const here = useWorld((s) => (s.shot === 'map' || s.shot === 'world' || s.shot === 'shell' || s.shot === 'palace' ? s.island === place.id && s.voyage?.step !== 'sail' && s.hop?.step !== 'walk' : s.shot !== 'gala' && index === 0))
+  const { level, chunky, round } = useLamps(useWorld((s) => s.lit && s.lit.includes(place.id)))
   const spot = useMemo(() => new THREE.Vector3(), [])
   const [land, thing] = useMemo(() => {
     // Islands that are not open yet look pale, as if seen through mist.
@@ -60,10 +62,11 @@ function Island({ place, index }: { place: Place; index: number }) {
       onPointerOut={() => { document.body.style.cursor = '' }}
     >
       <group ref={group}>
-        <mesh geometry={land} material={faceted} castShadow receiveShadow />
-        <mesh ref={toy} geometry={thing} material={smooth} castShadow position-z={index === 0 || place.gate ? -0.35 : 0.1} />
+        <mesh geometry={land} material={chunky} castShadow receiveShadow />
+        <mesh ref={toy} geometry={thing} material={round} castShadow position-z={index === 0 || place.gate ? -0.35 : 0.1} />
         {here && <Children />}
       </group>
+      <Halo level={level} radius={place.radius} />
     </group>
   )
 }
@@ -97,7 +100,7 @@ function Children() {
   const trying = useWorld((s) => s.trying)
   const character = useCharacter((s) => s.character)
   if (shot === 'dress' && character) return <Fitting character={trying ?? character} />
-  if ((shot === 'map' || shot === 'world' || shot === 'shell') && character) return <Child key={character.body} character={character} waving position={STANDING} scale={0.74} />
+  if ((shot === 'map' || shot === 'world' || shot === 'shell' || shot === 'palace') && character) return <Child key={character.body} character={character} waving position={STANDING} scale={0.74} />
   return (
     <>
       <Child character={GIRL} waving glad={chosen === 'girl'} position={[-0.42, 0, 1.05]} scale={0.74} rotation={[0, 0.12, 0]} />

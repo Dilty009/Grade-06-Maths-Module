@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { onMoment } from '../fx/bus'
 import { still } from '../lib/motion'
 import type { Place } from './places'
+import { gala } from './parade'
 import { useWorld, view, type Shot } from './world'
 
 interface Framing { focus: THREE.Vector3; from: THREE.Vector3; keep: THREE.Vector3[]; fill: number }
@@ -15,10 +16,14 @@ const TABLE: Record<'lesson' | 'play' | 'finale', Framing> = {
   finale: { focus: v(0.15, 3.25, -4), from: v(0, -0.01, 1), keep: [v(-1.7, 0.2, -3.7), v(2.3, 0.2, -3.7), v(0, 6.7, -4), v(0, -0.2, -3)], fill: 0.98 },
 }
 
-function onMap(all: Place[], turtle: Place, shot: Shot, country: number | null, chest?: string): Framing {
+function onMap(all: Place[], turtle: Place, palace: Place, shot: Shot, country: number | null, chest?: string): Framing {
   if (shot === 'shell') {
     const { x, z } = turtle
     return { focus: v(x, -0.3, z + 0.4), from: v(0, 1.75, 1), keep: [v(x - 2.35, -0.5, z), v(x + 2.35, -0.5, z), v(x, 0, z - 2.5), v(x, -0.6, z + 3.5)], fill: 0.97 }
+  }
+  if (shot === 'palace') {
+    const { x, z } = palace
+    return { focus: v(x, 1.5, z), from: v(0.1, 0.42, 1), keep: [v(x - 2.7, 0, z + 1), v(x + 2.7, 0, z + 1), v(x, 4.6, z - 0.8), v(x, -0.8, z + 2.6)], fill: 0.95 }
   }
   const treasure = all.find((p) => p.id === chest)
   if (treasure) {
@@ -78,7 +83,7 @@ function standAt({ focus, from, keep, fill }: Framing, aspect: number) {
 }
 
 /** Flies the camera between shots and keeps each shot inside the uncovered part of the window. */
-export default function Rig({ places, turtle }: { places: Place[]; turtle: Place }) {
+export default function Rig({ places, turtle, palace }: { places: Place[]; turtle: Place; palace: Place }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const now = useRef({ at: v(0, 9, 14), look: v(0, 0, 0), x: 0, y: 0, width: 0, height: 0, table: false, kick: 0, dive: 0, key: '', goal: v(0, 9, 14), focus: v(0, 0, 0) })
   const aim = useMemo(() => v(0, 0, 0), [])
@@ -95,10 +100,15 @@ export default function Rig({ places, turtle }: { places: Place[]; turtle: Place
     const aspect = view.width / view.height
     const key = `${shot}${finale !== null}${aspect.toFixed(3)}${places.length}${places[1].x}${country}${chest?.isle}`
     if (key !== n.key) {
-      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, turtle, shot, country, chest?.isle)
+      const framing = table ? TABLE[finale !== null ? 'finale' : shot] : onMap(places, turtle, palace, shot, country, chest?.isle)
       n.key = key
       n.focus.copy(framing.focus)
       n.goal.copy(framing.focus).addScaledVector(framing.from.clone().normalize(), standAt(framing, aspect))
+    }
+    // The parade has a camera of its own, which moves all the time.
+    if (shot === 'gala') {
+      n.goal.copy(gala.eye)
+      n.focus.copy(gala.look)
     }
     const jump = still || n.width === 0 || n.table !== table
     if (jump) {
@@ -109,7 +119,7 @@ export default function Rig({ places, turtle }: { places: Place[]; turtle: Place
       n.dive = 0
     }
     const step = Math.min(delta, 0.05)
-    const ease = jump && still ? 1 : 1 - Math.exp(-(finale !== null ? 2.2 : shot === 'world' || shot === 'map' || shot === 'shell' ? 2.6 : 3.6) * step)
+    const ease = jump && still ? 1 : 1 - Math.exp(-(finale !== null ? 2.2 : shot === 'gala' ? gala.pace : shot === 'world' || shot === 'map' || shot === 'shell' ? 2.6 : 3.6) * step)
     n.at.lerp(n.goal, ease)
     n.look.lerp(n.focus, ease)
     const slide = jump ? 1 : 1 - Math.exp(-6 * step)

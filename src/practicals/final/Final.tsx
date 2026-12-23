@@ -1,6 +1,7 @@
 import { L } from '../../lang'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Country } from '../../countries'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { COUNTRIES, type Country } from '../../countries'
+import { GRAND, GRAND_LABEL } from '../../grand'
 import { cheer, oops } from '../../fx/bus'
 import { feel, play } from '../../lib/sound'
 import Result from '../../screens/Result'
@@ -10,22 +11,70 @@ import Practical from '../Practical'
 import { isRight } from '../question'
 import { Ask, Message, Next, type Round } from '../round'
 import GateScene, { type Lamp } from './GateScene'
-import { ASKED, draw, finalStars, NEEDED } from './pool'
+import type { Opening } from '../angles/angle'
+import CrownScene from './CrownScene'
+import { ASKED, draw, drawGrand, finalStars, GRAND_ASKED, GRAND_NEEDED, grandStars, NEEDED, type Trial } from './pool'
+
+/** What makes one challenge different from another. */
+interface Contest {
+  /** Where the result is saved. */
+  practical: string
+  label: string
+  trials(): Trial[]
+  needed: number
+  starsFor(lit: number): number
+  start: string
+  /** Said after the praise when the question took more than one try. */
+  missed: string
+  count(at: number, lit: number): ReactNode
+  opening(lit: number): ReactNode
+  lost(lit: number): ReactNode
+  scene(show: { lamps: Lamp[]; board?: string; angle?: Opening; open: boolean; closed: boolean }): ReactNode
+}
+const LABEL = L('අවසන් අභියෝගය', 'Final challenge')
 
 /** The final challenge of a country: a mix of its lessons. Each question answered at the first try lights a lamp, and enough lamps open the gate. */
 export default function Final({ country, onExit }: { country: Country; onExit(): void }) {
-  const [turn, setTurn] = useState(0)
-  return <Challenge key={turn} turn={turn} country={country} onExit={onExit} onAgain={() => setTurn(turn + 1)} />
+  const contest = useMemo((): Contest => ({
+    practical: country.final, label: LABEL, trials: () => draw(country.lessons), needed: NEEDED, starsFor: finalStars,
+    start: L(`ලාම්පු ${NEEDED}ක් පත්තු කරලා දොර අරිමු`, `Light ${NEEDED} lamps to open the gate`),
+    missed: L('මේ ලාම්පුව නම් පත්තු වුණේ නැහැ', 'But this lamp did not light up'),
+    count: (at, lit) => L(<>ප්‍රශ්න {at + 1}/{ASKED} · ලාම්පු {lit}/{NEEDED}</>, <>Question {at + 1}/{ASKED} · Lamps {lit}/{NEEDED}</>),
+    opening: (lit) => L(<>ලාම්පු {lit}ක් පත්තු වුණා. දොර ඇරෙනවා!</>, <>{lit} lamps are lit. The gate is opening!</>),
+    lost: (lit) => L(<>ලාම්පු {lit}ක් පත්තු වුණා. දොර අරින්න {NEEDED}ක් ඕන. අලුත් ප්‍රශ්න ටිකකින් දැන් ම ආයේ බලමු.</>, <>{lit} {lit === 1 ? 'lamp is' : 'lamps are'} lit. You need {NEEDED} to open the gate. Try again now with some new questions.</>),
+    scene: (show) => <GateScene {...show} />,
+  }), [country])
+  return <Rounds contest={contest} onExit={onExit} />
 }
 
-function Challenge({ country, turn, onExit, onAgain }: { country: Country; turn: number; onExit(): void; onAgain(): void }) {
+/** The grand challenge, with questions from all countries. Each one answered at the first try sets a jewel in the crown. */
+export function GrandFinal({ onExit, onWon }: { onExit(): void; onWon(): void }) {
+  const contest = useMemo((): Contest => ({
+    practical: GRAND, label: GRAND_LABEL, trials: () => drawGrand(COUNTRIES.map((c) => c.lessons)), needed: GRAND_NEEDED, starsFor: grandStars,
+    start: L(`මැණික් ${GRAND_NEEDED}ක් දාලා ඔටුන්න හදමු`, `Set ${GRAND_NEEDED} jewels to make the crown`),
+    missed: L('මේ මැණික නම් ලැබුණේ නැහැ', 'But this jewel was not won'),
+    count: (at, set) => L(<>ප්‍රශ්න {at + 1}/{GRAND_ASKED} · මැණික් {set}/{GRAND_NEEDED}</>, <>Question {at + 1}/{GRAND_ASKED} · Jewels {set}/{GRAND_NEEDED}</>),
+    opening: (set) => L(<>මැණික් {set}යි. ඔටුන්න ඔයාට!</>, <>{set} jewels. The crown is yours!</>),
+    lost: (set) => L(<>මැණික් {set}ක් ලැබුණා. ඔටුන්නට {GRAND_NEEDED}ක් ඕන. අලුත් ප්‍රශ්න ටිකකින් දැන් ම ආයේ බලමු.</>, <>You won {set} {set === 1 ? 'jewel' : 'jewels'}. The crown needs {GRAND_NEEDED}. Try again now with some new questions.</>),
+    scene: (show) => <CrownScene {...show} />,
+  }), [])
+  return <Rounds contest={contest} onExit={onExit} onWon={onWon} />
+}
+
+interface RoundsProps { contest: Contest; onExit(): void; /** Takes the place of the usual result. */ onWon?: () => void }
+function Rounds(props: RoundsProps) {
+  const [turn, setTurn] = useState(0)
+  return <Challenge key={turn} turn={turn} {...props} onAgain={() => setTurn(turn + 1)} />
+}
+
+function Challenge({ contest, turn, onExit, onWon, onAgain }: RoundsProps & { turn: number; onAgain(): void }) {
   const record = useApp((s) => s.record)
-  const trials = useMemo(() => draw(country.lessons), [country])
+  const trials = useMemo(() => contest.trials(), [contest])
   const [at, setAt] = useState(0)
   const [lamps, setLamps] = useState<Lamp[]>([])
   const [slipped, setSlipped] = useState(false)
   const [solved, setSolved] = useState(false)
-  const [message, setMessage] = useState(L(`ලාම්පු ${NEEDED}ක් පත්තු කරලා දොර අරිමු`, `Light ${NEEDED} lamps to open the gate`))
+  const [message, setMessage] = useState(contest.start)
   const [stage, setStage] = useState<'asking' | 'opening' | 'won' | 'lost'>('asking')
   const timer = useRef(0)
   useEffect(() => {
@@ -34,7 +83,7 @@ function Challenge({ country, turn, onExit, onAgain }: { country: Country; turn:
   }, [])
 
   const lit = lamps.filter((l) => l === 'lit').length
-  const stars = finalStars(lit)
+  const stars = contest.starsFor(lit)
   const round: Round = {
     message, praised: false, stars, done: stage === 'won', say: setMessage, finish: () => {},
     slip(hint) {
@@ -46,13 +95,13 @@ function Challenge({ country, turn, onExit, onAgain }: { country: Country; turn:
     hit(text, size = 2, from) {
       play(size === 2 ? 'right' : 'found')
       cheer(slipped ? 1 : 2, from)
-      setMessage(slipped ? L(`${text} මේ ලාම්පුව නම් පත්තු වුණේ නැහැ`, `${text.replace(/[^!.]$/, '$&.')} But this lamp did not light up`) : text)
+      setMessage(slipped ? `${text.replace(/[^!.]$/, '$&.')} ${contest.missed}` : text)
       setSolved(true)
       setLamps([...lamps, slipped ? 'out' : 'lit'])
     },
   }
   const next = () => {
-    if (at + 1 < ASKED) {
+    if (at + 1 < trials.length) {
       setAt(at + 1)
       setSlipped(false)
       setSolved(false)
@@ -63,34 +112,34 @@ function Challenge({ country, turn, onExit, onAgain }: { country: Country; turn:
       return setStage('lost')
     }
     // Saved before the gate has swung open, so that closing the app now loses nothing.
-    void record({ practical: country.final, part: '1', stars, feeling: 0 })
+    void record({ practical: contest.practical, part: '1', stars, feeling: 0 })
     setStage('opening')
     play('horn')
     feel('unlock')
     cheer(2)
-    timer.current = window.setTimeout(() => setStage('won'), 2600)
+    timer.current = window.setTimeout(() => (onWon ? onWon() : setStage('won')), onWon ? 3400 : 2600)
   }
   const { step, page, board, angle } = trials[at]
   return (
     <Practical
-      label={L("අවසන් අභියෝගය", 'Final challenge')} page={stage === 'asking' ? page : undefined} onExit={onExit}
-      scene={<GateScene key={`final-${country.number}-${turn}`} lamps={lamps} board={stage === 'asking' ? board : undefined} angle={stage === 'asking' ? angle : undefined} open={stage === 'opening'} closed={stage === 'won'} />}
+      label={contest.label} page={stage === 'asking' ? page : undefined} onExit={onExit}
+      scene={<Fragment key={`${contest.practical}-${turn}`}>{contest.scene({ lamps, board: stage === 'asking' ? board : undefined, angle: stage === 'asking' ? angle : undefined, open: stage === 'opening', closed: stage === 'won' })}</Fragment>}
     >
-      {stage === 'won' ? <Result title={L(`${country.name} රට දිනුවා!`, `You won ${country.name}!`)} practical={country.final} part="1" stars={stars} nextLabel="" onExit={onExit} exitLabel={L("Map එකට යමු", 'Go to the map')} />
-        : stage === 'opening' ? <div className="quiz farm"><h2>{L(<>ලාම්පු {lit}ක් පත්තු වුණා. දොර ඇරෙනවා!</>, <>{lit} lamps are lit. The gate is opening!</>)}</h2></div>
+      {stage === 'won' ? <Result title={L(`${COUNTRIES.find((c) => c.final === contest.practical)?.name} රට දිනුවා!`, `You won ${COUNTRIES.find((c) => c.final === contest.practical)?.name}!`)} practical={contest.practical} part="1" stars={stars} nextLabel="" onExit={onExit} exitLabel={L("Map එකට යමු", 'Go to the map')} />
+        : stage === 'opening' ? <div className="quiz farm"><h2>{contest.opening(lit)}</h2></div>
         : stage === 'lost' ? (
           <div className="quiz farm">
             <h2>{L('තව පොඩ්ඩයි!', 'Almost there!')}</h2>
-            <p className="message">{L(<>ලාම්පු {lit}ක් පත්තු වුණා. දොර අරින්න {NEEDED}ක් ඕන. අලුත් ප්‍රශ්න ටිකකින් දැන් ම ආයේ බලමු.</>, <>{lit} {lit === 1 ? 'lamp is' : 'lamps are'} lit. You need {NEEDED} to open the gate. Try again now with some new questions.</>)}</p>
+            <p className="message">{contest.lost(lit)}</p>
             <button className="main" onClick={() => { play('tap'); onAgain() }}>{L('ආයේ try කරමු', 'Try again')}</button>
             <button className="quiet" onClick={onExit}>{L('පාඩම් ටිකක් බලලා එන්නම්', 'I will look at the lessons first')}</button>
           </div>
         ) : (
           <div className="quiz farm" key={at}>
-            <p className="step">{L(<>ප්‍රශ්න {at + 1}/{ASKED} · ලාම්පු {lit}/{NEEDED}</>, <>Question {at + 1}/{ASKED} · Lamps {lit}/{NEEDED}</>)}</p>
+            <p className="step">{contest.count(at, lit)}</p>
             <h2>{step.ask}</h2>
             <Message round={round} />
-            {solved ? <Next last={at + 1 === ASKED} onClick={next} />
+            {solved ? <Next last={at + 1 === trials.length} onClick={next} />
               : step.options ? <Ask options={step.options} right={step.right!} hint={step.hint} praise={step.praise} round={round} onRight={() => {}} wide={step.options.some((o) => o.length > 34)} />
               : <Pad before={step.before} after={step.after} onEnter={(n, button) => (isRight(step, n) ? round.hit(step.praise, 2, button) : round.slip(step.hint))} />}
           </div>

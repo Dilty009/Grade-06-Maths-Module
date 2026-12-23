@@ -133,7 +133,14 @@ export const NEEDED = 6
 export const finalStars = (lit: number) => (lit < NEEDED ? 0 : lit === ASKED ? 3 : lit === ASKED - 1 ? 2 : 1)
 
 /** A new mix each time, with every lesson in it and no question twice. */
-export function draw(lessons: string[], random: () => number = Math.random): Trial[] {
-  const share = lessons.map((_, i) => Math.floor(ASKED / lessons.length) + (i < ASKED % lessons.length ? 1 : 0))
+export function draw(lessons: string[], random: () => number = Math.random, asked = ASKED): Trial[] {
+  const share = lessons.map((_, i) => Math.floor(asked / lessons.length) + (i < asked % lessons.length ? 1 : 0))
   return shuffle(shuffle(lessons, random).flatMap((lesson, i) => shuffle(POOL.filter((t) => t.lesson === lesson), random).slice(0, share[i])), random)
 }
+
+/** The grand challenge: as many questions from each country, one country after the other. */
+export const GRAND_ASKED = 12
+/** Jewels that make the crown. As in a country, three quarters of the questions. */
+export const GRAND_NEEDED = 9
+export const grandStars = (set: number) => (set < GRAND_NEEDED ? 0 : set === GRAND_ASKED ? 3 : set > GRAND_NEEDED ? 2 : 1)
+export const drawGrand = (countries: string[][], random: () => number = Math.random) => countries.flatMap((lessons) => draw(lessons, random, GRAND_ASKED / countries.length))

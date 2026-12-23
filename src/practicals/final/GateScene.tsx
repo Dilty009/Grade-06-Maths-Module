@@ -26,6 +26,27 @@ const leaf = sculpt([
 const arm = sculpt([{ shape: box, colour: '#e5484d', at: [1.05, 0, 0], size: [2.1, 0.12, 0.13] }, { shape: ball, colour: '#e5484d', at: [2.1, 0, 0], size: 0.1 }])
 const spot = new THREE.Vector3()
 
+/** What a question of a challenge is about: figures on a board, or an angle on the table. */
+export function Exhibit({ board, angle }: { board?: string; angle?: Opening }) {
+  const wedge = useMemo(() => {
+    if (!angle) return null
+    // A ring sector on the table, opening anticlockwise as seen from above.
+    return new THREE.RingGeometry(0.55, 0.68, 48, 1, (angle.from * Math.PI) / 180, (angle.sweep * Math.PI) / 180)
+  }, [angle])
+  useEffect(() => () => wedge?.dispose(), [wedge])
+  return (
+    <>
+      {board && <Plate key={board} text={board} colour="#26406b" ink="#fff" width={Math.min(7, 1.2 + board.length * 0.36)} height={1.1} position={[0, 0.55, 1.7]} rotation-x={-0.7} />}
+      {angle && wedge && (
+        <group position={[-direction(angle.from + angle.sweep / 2)[0] * 0.6, 0.12, 2 - direction(angle.from + angle.sweep / 2)[1] * 0.6]}>
+          {[angle.from, angle.from + angle.sweep].map((deg, i) => <mesh key={i} geometry={arm} material={smooth} rotation-y={(deg * Math.PI) / 180} castShadow />)}
+          <mesh geometry={wedge} rotation-x={-Math.PI / 2} position-y={0.03}><meshBasicMaterial color="#2f73d0" side={THREE.DoubleSide} /></mesh>
+        </group>
+      )}
+    </>
+  )
+}
+
 /** The gate to the next country, with one lamp for each question. */
 export default function GateScene({ lamps, board, angle, open, closed }: { lamps: Lamp[]; board?: string; angle?: Opening; open: boolean; closed: boolean }) {
   const leaves = useRef<(THREE.Group | null)[]>([])
@@ -40,12 +61,6 @@ export default function GateScene({ lamps, board, angle, open, closed }: { lamps
     leaves.current.forEach((g, i) => { if (g) g.rotation.y = (i ? 1 : -1) * swing.current * -1.75 + (i ? Math.PI : 0) })
     if (glow.current) glow.current.opacity = 0.15 + swing.current * 0.85
   })
-  const wedge = useMemo(() => {
-    if (!angle) return null
-    // A ring sector on the table, opening anticlockwise as seen from above.
-    return new THREE.RingGeometry(0.55, 0.68, 48, 1, (angle.from * Math.PI) / 180, (angle.sweep * Math.PI) / 180)
-  }, [angle])
-  useEffect(() => () => wedge?.dispose(), [wedge])
   if (closed) return null
   return (
     <>
@@ -61,13 +76,7 @@ export default function GateScene({ lamps, board, angle, open, closed }: { lamps
           <meshLambertMaterial color={lamps[i] === 'lit' ? '#ffd21f' : lamps[i] === 'out' ? '#7d6f6a' : '#f7f3ea'} emissive={lamps[i] === 'lit' ? '#ff9d00' : '#000000'} emissiveIntensity={0.7} />
         </mesh>
       ))}
-      {board && <Plate key={board} text={board} colour="#26406b" ink="#fff" width={Math.min(7, 1.2 + board.length * 0.36)} height={1.1} position={[0, 0.55, 1.7]} rotation-x={-0.7} />}
-      {angle && wedge && (
-        <group position={[-direction(angle.from + angle.sweep / 2)[0] * 0.6, 0.12, 2 - direction(angle.from + angle.sweep / 2)[1] * 0.6]}>
-          {[angle.from, angle.from + angle.sweep].map((deg, i) => <mesh key={i} geometry={arm} material={smooth} rotation-y={(deg * Math.PI) / 180} castShadow />)}
-          <mesh geometry={wedge} rotation-x={-Math.PI / 2} position-y={0.03}><meshBasicMaterial color="#2f73d0" side={THREE.DoubleSide} /></mesh>
-        </group>
-      )}
+      <Exhibit board={board} angle={angle} />
     </>
   )
 }

@@ -13,5 +13,14 @@ const WIDE: [number, number][] = [
 export const TURNS = (tall: boolean, home: Round) =>
   new THREE.CatmullRomCurve3([[home.x, home.z] as [number, number], ...(tall ? TALL : WIDE)].map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal')
 
+/** The way of the great parade: past every country, on the outside. It never touches an island. */
+const PARADE_TALL: [number, number][] = [
+  [4.7, 2], [2.6, 7], [-3, 8.6], [-8.8, 6.6], [-9.9, 0], [-9.9, -7], [-10, -15], [-9.7, -23], [-7.6, -29.4], [-1.5, -32.6], [3.2, -29.5], [4.4, -24.5], [6.4, -20.2], [9.4, -15.5], [9.3, -10.5], [8, -5.5],
+]
+const PARADE_WIDE: [number, number][] = [
+  [-0.6, 5.4], [-5.5, 8.6], [-12.5, 8.6], [-19, 8], [-21.4, 4], [-18.6, 0], [-13.6, -4], [-9.6, -9], [-5.4, -14.6], [1, -16.4], [7, -15], [11, -10.4], [14.4, -5.4], [20, -2.6], [22.6, 1.8], [19.6, 7.2], [13, 9], [6.4, 8.6], [2.6, 5], [4.8, -0.2],
+]
+export const PARADE_WAY = (tall: boolean) => new THREE.CatmullRomCurve3((tall ? PARADE_TALL : PARADE_WIDE).map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal')
+
 /** How much water there is between a place and the nearest island. */
 export const clearance = (at: { x: number; z: number }, islands: Round[]) => Math.min(...islands.map((i) => Math.hypot(i.x - at.x, i.z - at.z) - i.radius))

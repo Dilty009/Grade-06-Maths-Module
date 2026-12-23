@@ -217,7 +217,26 @@ const HATS: Record<string, () => Part[]> = {
     ...Array.from({ length: 9 }, (_, i): Part[] => { const a = (i / 9) * Math.PI * 2; const at = (r: number, y: number): Triple => [Math.sin(a) * r, y, Math.cos(a) * r * 0.94]; return [{ shape: cone, colour: '#ffc52e', at: at(0.395, 0.67), size: [0.085, 0.2, 0.085] }, { shape: ball, colour: '#fff3c9', at: at(0.395, 0.78), size: 0.034 }, { shape: ball, colour: ['#e0403f', '#35d0ff', '#2fae62'][i % 3], at: at(0.4, 0.51), size: 0.036 }] }).flat(),
   ],
 }
+/** The place of a jewel on the champion's crown, counted from the front. There is one for each question of the grand challenge. */
+export const jewelAt = (i: number, r = 0.425): Triple => { const a = (i / 12) * Math.PI * 2; return [Math.sin(a) * r, 0.44, Math.cos(a) * r * 0.94 - 0.05] }
+/** Ruby, sapphire and emerald: one for each country. */
+export const JEWELS = ['#f0324b', '#2f86ff', '#1fc46b']
+/** The crown of the World of Maths: twelve jewels, tall points and two arches with a star where they meet. */
+export const championParts = (jewels = true): Part[] => [
+  { shape: turned([[0.385, 0.34], [0.425, 0.54]], 0.94), colour: '#ffc52e', at: [0, 0, -0.05] }, { shape: turned([[0.41, 0.54], [0.37, 0.34]], 0.94), colour: '#b87400', at: [0, 0, -0.05] },
+  ...[0.345, 0.54].map((y, i): Part => ({ shape: new THREE.TorusGeometry(i ? 0.42 : 0.39, 0.024, 8, 40), colour: '#ffe08a', at: [0, y, -0.05], turn: [Math.PI / 2, 0, 0], size: [1, 0.94, 1] })),
+  { shape: dome, colour: '#b3203a', at: [0, 0.46, -0.05], size: [0.36, 0.3, 0.34] },
+  ...Array.from({ length: 8 }, (_, i): Part[] => {
+    const a = ((i + 0.5) / 8) * Math.PI * 2
+    const at = (r: number, y: number): Triple => [Math.sin(a) * r, y, Math.cos(a) * r * 0.94 - 0.05]
+    return [{ shape: cone, colour: '#ffc52e', at: at(0.425, 0.66), size: [0.085, 0.26, 0.085] }, { shape: ball, colour: '#fffaf0', at: at(0.425, 0.8), size: 0.042 }]
+  }).flat(),
+  ...[0, Math.PI / 2].map((a): Part => ({ shape: new THREE.TorusGeometry(0.4, 0.034, 8, 36, Math.PI), colour: '#ffd04a', at: [0, 0.52, -0.05], turn: [0, a, 0], size: [1, 0.95, 1] })),
+  { shape: ball, colour: '#ffd04a', at: [0, 0.94, -0.05], size: 0.075 }, { shape: star, colour: '#fff3b0', at: [0, 1.09, -0.075], size: [0.13, 0.13, 0.16] },
+  ...(jewels ? Array.from({ length: 12 }, (_, i): Part => ({ shape: ball, colour: JEWELS[Math.floor(i / 4)], at: jewelAt(i), size: 0.055 })) : []),
+]
 Object.assign(HATS, {
+  champion: () => championParts(),
   farmer: () => [
     { shape: rod, colour: '#e8bf62', at: [0, 0.27, -0.06], turn: [-0.08, 0, 0], size: [0.82, 0.035, 0.78] }, { shape: rod, colour: '#d3a344', at: [0, 0.255, -0.06], turn: [-0.08, 0, 0], size: [0.84, 0.02, 0.8] },
     { shape: dome, colour: '#f2cf7a', at: [0, 0.27, -0.08], turn: [-0.08, 0, 0], size: [0.5, 0.42, 0.48] }, { shape: turned([[0.505, 0.29], [0.48, 0.4]], 0.96), colour: '#c43d3d', at: [0, 0, -0.08] },

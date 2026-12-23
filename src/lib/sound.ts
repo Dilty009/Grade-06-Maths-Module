@@ -87,6 +87,14 @@ const SOUNDS = {
     ;[523, 523, 523, 698, 880, 1047].forEach((f, i) => tone(f, { type: 'sawtooth', volume: 0.06, length: i > 2 ? 0.5 : 0.13, at: [0, 0.14, 0.28, 0.42, 0.6, 0.78][i] }))
     ;[349, 440, 523, 698].forEach((f) => bell(f, 0.78, 0.08))
   },
+  /** The crown: a long call of trumpets, and bells. */
+  crown: () => {
+    ;[[523, 0, 0.2], [523, 0.22, 0.2], [659, 0.44, 0.2], [784, 0.66, 0.55], [659, 1.22, 0.2], [784, 1.44, 0.2], [1047, 1.66, 1.8]].forEach(([f, at, length]) => { tone(f, { type: 'sawtooth', volume: 0.055, length, at }); tone(f * 0.75, { type: 'sawtooth', volume: 0.03, length, at }) })
+    ;[262, 392, 523, 659, 784].forEach((f) => tone(f, { volume: 0.06, length: 2, at: 1.66 }))
+    ;[1047, 1319, 1568, 2093].forEach((f, i) => bell(f, 1.75 + i * 0.09, 0.09))
+  },
+  /** Something great comes up out of the sea. */
+  rumble: () => { hiss(140, 700, 0.35, 2.6); tone(48, { type: 'sine', to: 96, volume: 0.3, length: 2.6 }) },
   star: () => { bell(1175, 0, 0.12); bell(1760, 0.06, 0.12) },
   whoosh: () => hiss(300, 2600, 0.1, 0.55),
   rocket: () => tone(500, { type: 'sine', to: 1700, volume: 0.025, length: 0.65 }),
@@ -98,6 +106,45 @@ const SOUNDS = {
     for (let i = 0; i < 9; i++) hiss(1400, 300, 0.1, 0.1, 0.3 + i * 0.19 + i * i * 0.006)
   },
   clap: () => [0, 1, 2].forEach(() => hiss(3800, 1200, 0.07, 0.05, Math.random() * 0.12)),
+}
+
+/** One note of a rising scale, for things that light up one after the other. */
+export function chime(step: number) {
+  if (muted) return
+  try {
+    begin()
+    const scale = [0, 2, 4, 7, 9]
+    bell(392 * 2 ** ((scale[step % 5] + 12 * Math.floor(step / 5)) / 12), 0, 0.14)
+  } catch { /* As in `play`. */ }
+}
+
+/** Seconds of one part of the march. */
+export const BAR = 2
+const MARCH: [tune: [number, number][], bass: number][] = [
+  [[[67, 0], [67, 0.75], [67, 1], [72, 1.5], [76, 2.5], [74, 3], [72, 3.5]], 48], [[[74, 0], [74, 0.75], [76, 1], [77, 1.5], [74, 2.5], [71, 3], [67, 3.5]], 43],
+  [[[76, 0], [76, 0.75], [77, 1], [79, 1.5], [84, 2.5], [79, 3], [76, 3.5]], 48], [[[77, 0], [76, 0.75], [74, 1], [79, 1.5], [71, 2.5], [72, 3]], 43],
+  [[[81, 0], [81, 0.75], [79, 1], [77, 1.5], [81, 2.5], [79, 3], [77, 3.5]], 41], [[[79, 0], [77, 0.75], [76, 1], [84, 1.5], [79, 2.5], [76, 3], [72, 3.5]], 48],
+  [[[74, 0], [76, 0.75], [77, 1], [79, 1.5], [81, 2.5], [83, 3], [86, 3.5]], 43], [[[84, 0], [79, 0.75], [79, 1], [84, 1.5], [88, 2.5]], 48],
+]
+/** The music of the parade, written for the app: brass, a bass drum and a snare. Call it once for each part. */
+export function march(part: number) {
+  if (muted) return
+  try {
+    begin()
+    const [tune, bass] = MARCH[part % MARCH.length]
+    const beat = BAR / 4, pitch = (key: number) => 440 * 2 ** ((key - 69) / 12)
+    tune.forEach(([key, at], i) => {
+      const length = ((tune[i + 1]?.[1] ?? 4) - at) * beat * 0.92
+      tone(pitch(key), { type: 'sawtooth', volume: 0.045, length, at: at * beat })
+      tone(pitch(key) * 1.004, { type: 'square', volume: 0.016, length, at: at * beat })
+      tone(pitch(key - 12), { type: 'triangle', volume: 0.05, length, at: at * beat })
+    })
+    for (let i = 0; i < 4; i++) {
+      tone(pitch(bass - (i % 2 ? 5 : 0)), { volume: 0.12, length: 0.3, at: i * beat })
+      if (i % 2 === 0) tone(95, { type: 'sine', to: 42, volume: 0.24, length: 0.22, at: i * beat })
+      else for (const at of [0, 0.25, 0.5]) hiss(5200, 2400, at ? 0.03 : 0.06, 0.07, (i + at) * beat)
+    }
+  } catch { /* As in `play`. */ }
 }
 
 /** For a moment that is felt more than, or without, its sound. Call it after `play`, whose feeling it replaces. */

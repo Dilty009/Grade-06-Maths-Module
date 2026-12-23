@@ -12,7 +12,7 @@ import { ceremony, LAST_PICTURE, STEPS } from './ceremony'
 import Child from './Child'
 import Figure, { type Pose } from './Figure'
 
-const star = (() => {
+export const star = (() => {
   const outline = new THREE.Shape()
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * Math.PI * 2 + Math.PI / 2
@@ -25,7 +25,7 @@ const star = (() => {
 const lathe = (points: [number, number][]) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 36)
 /** Gold for three stars, silver for two, bronze for one. */
 const METAL = [['#cf7f43', '#8a4a22'], ['#cf7f43', '#8a4a22'], ['#dfe7ee', '#8796a6'], ['#ffc52e', '#b87400']]
-const prizes = METAL.map(([bright, dark]) => ({
+export const prizes = METAL.map(([bright, dark]) => ({
   trophy: sculpt([
     { shape: lathe([[0.001, 0.34], [0.07, 0.34], [0.05, 0.42], [0.06, 0.5], [0.2, 0.62], [0.3, 0.82], [0.33, 1.06], [0.36, 1.08], [0.35, 1.11], [0.31, 1.1], [0.27, 0.85], [0.001, 0.62]]), colour: bright },
     { shape: rod, colour: dark, at: [0, 0.3, 0], size: [0.15, 0.09, 0.15] },
@@ -43,15 +43,15 @@ const prizes = METAL.map(([bright, dark]) => ({
   ]),
 }))
 /** Shines a little even at night. */
-const metal = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: '#8a7a55', emissive: '#4a3310', side: THREE.DoubleSide })
+export const metal = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: '#8a7a55', emissive: '#4a3310', side: THREE.DoubleSide })
 
-const podium = sculpt([
+export const podium = sculpt([
   { shape: new THREE.CylinderGeometry(0.72, 0.8, 0.5, 40), colour: '#e0403f', at: [0, 0.25, 0] },
   { shape: new THREE.CylinderGeometry(0.76, 0.76, 0.07, 40), colour: '#ffc93c', at: [0, 0.52, 0] },
   { shape: new THREE.CylinderGeometry(0.84, 0.84, 0.07, 40), colour: '#ffc93c', at: [0, 0.035, 0] },
   { shape: star, colour: '#ffc93c', at: [0, 0.27, 0.74], turn: [-0.16, 0, 0], size: [0.15, 0.15, 0.1] },
 ])
-const PODIUM = 0.56
+export const PODIUM = 0.56
 const NOBODY = { body: 'girl' as const }
 const smoothly = (from: number, to: number, now: number) => THREE.MathUtils.smoothstep(now, from, to)
 const CHEST = new THREE.Vector3(0, 0.79, 0.3)

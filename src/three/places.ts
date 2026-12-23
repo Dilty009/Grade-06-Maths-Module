@@ -30,5 +30,8 @@ export function layOut(tall: boolean): Place[] {
   })
 }
 
+/** In the middle of the world, where the golden bridges meet and the palace of the grand challenge stands. */
+export const palaceSpot = (tall: boolean): Place => ({ id: 'palace', country: -1, gate: false, radius: 2.4, x: tall ? -5.2 : 1, z: tall ? -12.6 : -3.4 })
+
 /** Where the turtle comes when it is called: above its button, in the sea between the countries. */
 export const turtleSpot = (tall: boolean): Place => ({ id: 'turtle', country: -1, gate: false, radius: 1.75, x: tall ? 4.7 : 1, z: tall ? 1 : 3.2 })

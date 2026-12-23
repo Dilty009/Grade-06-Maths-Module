@@ -78,6 +78,9 @@ export default function CountryMark({ index, places }: { index: number; places: 
       puffs: mine.flatMap((p, i) => [[p.x - 1.2, 0.5 + (i % 2) * 0.3, p.z + 1.1, 0.85], [p.x + 1.3, 0.9, p.z - 0.3, 0.7]]),
     }
   }, [places, index])
+  // The palace stands between the countries, and its name needs room too.
+  const crowded = useWorld((s) => s.palace === 'yes')
+  const [right, down] = !crowded ? [0, 0] : size.width < size.height * 1.05 ? [[0, 0], [3.2, 1.2], [1.4, -3.6]][index] : [[0, 0], [0, -3.4], [0, 0]][index]
   useFrame(({ clock }, delta) => {
     broken.current = open ? (still ? 1 : Math.min(1, broken.current + Math.min(delta, 0.05) / 1.5)) : 0
     const b = broken.current
@@ -93,7 +96,7 @@ export default function CountryMark({ index, places }: { index: number; places: 
       })
     }
     const label = labels.get(COUNTRIES[index].id)
-    if (label) stick(label, spot.set(x, -0.5, front + 0.5), camera, size)
+    if (label) stick(label, spot.set(x + right, -0.5, front + 0.5 + down), camera, size)
   })
   return (
     <>

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { COUNTRIES } from '../../countries'
-import { ASKED, draw, finalStars, POOL } from './pool'
+import { ASKED, draw, drawGrand, finalStars, GRAND_ASKED, grandStars, POOL } from './pool'
 
 it('has a sound answer to every question', () => {
   for (const { step } of POOL) {
@@ -22,3 +22,13 @@ it('mixes every lesson of the country', () => {
   }
 })
 it('opens the gate with six lamps', () => expect([5, 6, 7, 8].map(finalStars)).toEqual([0, 1, 2, 3]))
+it('asks as much from every country in the grand challenge, and from every lesson', () => {
+  for (let i = 0; i < 40; i++) {
+    const trials = drawGrand(COUNTRIES.map((c) => c.lessons))
+    expect(trials).toHaveLength(GRAND_ASKED)
+    expect(new Set(trials).size).toBe(GRAND_ASKED)
+    expect(new Set(trials.map((t) => t.lesson)).size).toBe(8)
+    trials.forEach((t, k) => expect(COUNTRIES[Math.floor(k / 4)].lessons).toContain(t.lesson))
+  }
+})
+it('makes the crown with nine jewels', () => expect([8, 9, 10, 11, 12].map(grandStars)).toEqual([0, 1, 2, 2, 3]))
