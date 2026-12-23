@@ -5,6 +5,7 @@ import { COUNTRIES } from '../countries'
 import { saveJourney } from '../journey'
 import { ACTIVITIES, LESSONS } from '../practicals/catalog'
 import { useApp } from '../store'
+import { LAST, PUZZLES } from '../turtle/shell'
 
 /** Trial mode only: replaces everything the child has done. */
 export function become(userId: string, rows: Progress[]) {
@@ -28,4 +29,11 @@ export function nearlyDone(userId: string) {
   const finals = COUNTRIES.slice(0, 2).filter((c) => !progress.some((p) => p.practical === c.final)).map((c) => played(c.final, '1'))
   become(userId, [...progress.filter((p) => p.practical !== COUNTRIES[2].final), ...finals])
   finishLessons(userId, LESSONS.map((l) => l.id))
+}
+/** As if every puzzle of the turtle and its last secret had been solved and celebrated, so that its shell is gold. */
+export function gildTurtle(userId: string) {
+  saveJourney(userId, { turtle: true, cells: PUZZLES.map((p) => p.number) })
+  const { progress } = useApp.getState()
+  const rest = progress.filter((p) => p.practical !== LAST && !PUZZLES.some((z) => z.id === p.practical))
+  become(userId, [...rest, ...PUZZLES.flatMap((z) => z.parts.map((part) => played(z.id, part.id, 1))), played(LAST, '1', 1)])
 }

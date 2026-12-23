@@ -65,6 +65,12 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
   const state = standing.map((s) => `${+s.open}${+s.ready}${+!!s.won}${s.isles.map((i) => +i.open)}`).join() + [grand.bright, grand.open, !!grand.won]
   const swims = shell.open
   const here = country === null ? null : standing[country]
+  const cells = shell.lit.join()
+  // The turtle on the map carries the lit cells too. New ones wait until they are celebrated on the shell.
+  useEffect(() => {
+    const told = readJourney(user.id).cells
+    useWorld.setState((s) => ({ shell: { ...s.shell, lit: cells ? cells.split(',').map(Number).filter((n) => told.includes(n)) : [] } }))
+  }, [cells, user.id])
 
   const sail = useCallback((to: number) => {
     const from = Math.max(0, Math.min(countryOf(useWorld.getState().island), to - 1))

@@ -5,8 +5,8 @@ import { GRAND, grandOf } from '../grand'
 import { saveJourney } from '../journey'
 import { useApp } from '../store'
 import { ATLAS, useWorld } from '../three/world'
-import { shellOf } from '../turtle/shell'
-import { become, finishLessons, nearlyDone, played } from './rehearse'
+import { isGolden, shellOf } from '../turtle/shell'
+import { become, finishLessons, gildTurtle, nearlyDone, played } from './rehearse'
 
 /** Trial mode only: jumps ahead on the map, so that a person who checks the app need not play every level. */
 export default function Rehearsal({ user, standing, country, hidden, onShow }: { user: StudentUser; standing: Standing[]; /** The one on the screen. */ country: number | null; hidden: boolean; /** Shows the crowning. */ onShow(): void }) {
@@ -22,6 +22,7 @@ export default function Rehearsal({ user, standing, country, hidden, onShow }: {
       {now && !now.ready && <button onClick={() => finishLessons(user.id, now.country.lessons)}>{L('රටේ levels ඉවර කරන්න', 'Finish the levels of the country')}</button>}
       {now?.ready && <button onClick={() => become(user.id, [...progress, played(now.country.final, '1')])}>{L('අභියෝගය දිනන්න', 'Win the challenge')}</button>}
       {!grand.bright && <button onClick={() => { nearlyDone(user.id); useWorld.setState(ATLAS) }}>{L('අවසානයට යන්න', 'Jump to the ending')}</button>}
+      {country === null && grand.open && !isGolden(progress) && <button onClick={() => gildTurtle(user.id)}>{L('රන් කැස්බෑවා ගන්න', 'Get the golden turtle')}</button>}
       {country === null && grand.open && !grand.won && <button onClick={() => become(user.id, [...progress, played(GRAND, '1')])}>{L('මහා අභියෝගය දිනන්න', 'Win the grand challenge')}</button>}
       {country === null && grand.won && <button onClick={onShow}>{L('උත්සවය ආයේ', 'Celebrate again')}</button>}
       <button onClick={() => { saveJourney(user.id, { opened: [1], stamps: [], isles: [], chests: [], turtle: false, cells: [], lights: false, palace: false, crowned: false }); become(user.id, []); useWorld.setState(ATLAS) }}>{L('මුල ඉඳන්', 'From the start')}</button>

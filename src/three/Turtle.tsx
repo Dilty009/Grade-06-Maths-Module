@@ -10,8 +10,10 @@ import { useApp } from '../store'
 import { isGolden, LAYOUT } from '../turtle/shell'
 import { Rider } from './Gala'
 import { gala } from './parade'
+import { metal } from './people/Ceremony'
 import { palaceSpot, type Place } from './places'
 import { stick } from './Islands'
+import { Halo } from './lamps'
 import { paint, write } from './paint'
 import { sculpt, smooth } from './sculpt'
 import { sparkle } from './Sparkles'
@@ -69,6 +71,7 @@ function Cell({ index }: { index: number }) {
   )
 }
 
+const GLOWING = { current: 1 }
 const ROAMING = 1.9, FAST = 9.5
 /** On its way round it is a little smaller than when it comes close. */
 const SMALL = 0.82
@@ -150,6 +153,11 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
     place.current?.scale.setScalar(s.scale)
     if (place.current) place.current.rotation.y = s.turn
     Object.assign(swimmer, { x: s.x, z: s.z, radius: s.depth > 0.6 ? 0 : 2.3 * s.scale * (1 - s.depth) })
+    // On the great parade the golden shell leaves a trail of sparks.
+    if (parading && golden && moving && Math.floor(gala.time * 5) !== Math.floor((gala.time - step) * 5)) {
+      const back = Math.random() * 2 - 1
+      sparkle(at.set(s.x - Math.sin(s.turn + back) * 2.3, -0.5, s.z - Math.cos(s.turn + back) * 2.3), '#ffd447', 7, 1.5)
+    }
     const rush = s.trip !== null || (parading && moving)
     const glad = near && !still && joy.current > 0
     if (body.current) {
@@ -172,7 +180,7 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
         ref={body} onClick={press}
         onPointerOver={() => { if (near || labels.get(home.id)) document.body.style.cursor = 'pointer' }} onPointerOut={() => { document.body.style.cursor = '' }}
       >
-        <mesh geometry={shapes.shell} material={smooth} castShadow receiveShadow />
+        <mesh geometry={shapes.shell} material={golden ? metal : smooth} castShadow receiveShadow />
         <group ref={head} position={[0, 0.42, 2.75]}><mesh geometry={shapes.head} material={smooth} castShadow /></group>
         <group ref={fins}>
           {[[-1.5, 1.35], [1.5, 1.35], [-1.35, -1.6], [1.35, -1.6]].map(([x, z], i) => <group key={i} position={[x, 0, z]}><mesh geometry={i < 2 ? shapes.front : shapes.back} material={smooth} castShadow /></group>)}
@@ -182,6 +190,7 @@ export default function Turtle({ home, places, tall }: { home: Place; places: Pl
           <group key={n} onClick={(e) => { if (!near) return; e.stopPropagation(); play('tap'); useWorld.setState((s) => ({ shell: { ...s.shell, chosen: n } })) }}><Cell index={i} /></group>
         ))}
       </group>
+      {riding && golden && <Halo level={GLOWING} radius={2.7} />}
       {gift && <group position={[1.6, -1, 3]} rotation-y={-0.3} scale={1.7}><Baby /></group>}
     </group>
   )

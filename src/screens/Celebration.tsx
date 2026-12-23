@@ -13,6 +13,7 @@ import { ACTS, actAt, gala, type Act } from '../three/parade'
 import { layOut } from '../three/places'
 import { clearance } from '../three/turtlePath'
 import { useWorld } from '../three/world'
+import { isGolden, shellOf } from '../turtle/shell'
 import { wear } from '../wardrobe'
 import Certificate from './Certificate'
 
@@ -22,11 +23,13 @@ export default function Celebration({ user, onExit }: { user: StudentUser; onExi
   const [land, setLand] = useState<number | null>(null)
   const [paper, setPaper] = useState(false)
   const won = useApp((s) => s.progress.find((p) => p.practical === GRAND)?.updatedAt)
+  const golden = useApp((s) => isGolden(s.progress))
   const kept = useRef(false)
   const places = useMemo(() => layOut(innerWidth < innerHeight * 1.05), [])
 
   useLayoutEffect(() => {
-    useWorld.setState({ country: null, dusk: 0.92, lit: places.map((p) => p.id), bridge: 'yes', palace: 'yes' })
+    const { lit } = shellOf(useApp.getState().progress)
+    useWorld.setState((s) => ({ country: null, dusk: 0.92, lit: places.map((p) => p.id), bridge: 'yes', palace: 'yes', shell: { ...s.shell, lit } }))
     return () => useWorld.setState({ dusk: null })
   }, [places])
   useEffect(() => {
@@ -63,7 +66,7 @@ export default function Celebration({ user, onExit }: { user: StudentUser; onExi
       <Hole shot="gala">
         {act !== 'end' && <button className="back skip" onClick={skip}>Skip</button>}
         {act === 'parade' && land !== null && <p className="passing" key={land}><strong>✓ {COUNTRIES[land].name}</strong></p>}
-        <p className="keys" role="status">{act === 'parade' ? L('ඔයා කැස්බෑවාගේ පිටේ නැගලා රටවල් තුන වටේ යනවා', 'You ride on the turtle past the three countries') : L(`අහසේ තරු වලින් ${user.name} කියලා ලියවෙනවා. සර් ඔයාට ඔටුන්න පළඳවනවා.`, `The stars write ${user.name} in the sky. Your teacher crowns you.`)}</p>
+        <p className="keys" role="status">{act === 'parade' ? golden ? L('ඔයා රන් කැස්බෑවාගේ පිටේ නැගලා රටවල් තුන වටේ යනවා', 'You ride on the golden turtle past the three countries') : L('ඔයා කැස්බෑවාගේ පිටේ නැගලා රටවල් තුන වටේ යනවා', 'You ride on the turtle past the three countries') : L(`අහසේ තරු වලින් ${user.name} කියලා ලියවෙනවා. සර් ඔයාට ඔටුන්න පළඳවනවා.`, `The stars write ${user.name} in the sky. Your teacher crowns you.`)}</p>
       </Hole>
       {act === 'end' && (
         <section className="champion">
