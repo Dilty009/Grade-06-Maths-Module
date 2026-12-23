@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { cheer } from '../fx/bus'
 import { L } from '../lang'
+import { useNumberKeys } from '../lib/numberKeys'
 import { play } from '../lib/sound'
 import { spaced } from '../practicals/place-value/zones'
 import Practical from '../practicals/Practical'
@@ -53,6 +54,7 @@ export default function SecretPuzzle({ part, onExit }: PuzzleProps) {
     setHeld(held === digit ? null : digit)
     round.say(L(`${digit} තියන තැන ඔබන්න`, `Now tap the place for ${digit}`))
   }
+  useNumberKeys({ onDigit: (n) => { if (n && !done) tap(n) } })
   const ask = () => {
     play('found')
     if (advice < ADVICE.length) {

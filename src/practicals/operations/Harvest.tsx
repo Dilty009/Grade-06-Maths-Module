@@ -1,6 +1,7 @@
 import { L } from '../../lang'
 import { lazy, useState } from 'react'
 import { cheer, oops } from '../../fx/bus'
+import { useNumberKeys } from '../../lib/numberKeys'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { useApp } from '../../store'
@@ -85,6 +86,8 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
     setDone(true)
     void record({ practical, part: job.id, stars, feeling: 0 })
   }
+
+  useNumberKeys({ onDigit: solved ? undefined : put })
 
   const columns = Array.from({ length: farm.columns }, (_, i) => farm.columns - 1 - i)
   const row = (n: number) => {

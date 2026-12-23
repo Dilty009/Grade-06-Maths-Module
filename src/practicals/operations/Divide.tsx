@@ -1,6 +1,7 @@
 import { L, one as unit } from '../../lang'
 import { lazy, useState } from 'react'
 import { cheer, oops } from '../../fx/bus'
+import { useNumberKeys } from '../../lib/numberKeys'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { useApp } from '../../store'
@@ -65,6 +66,8 @@ export default function Divide({ sharing, practical, onExit, onNext }: { sharing
     cheer(finished ? 2 : 1)
     setMessage(finished ? L(`නියමයි! ${sharing.meaning(quotient(sharing))}${left ? `, ඉතිරි ${left}යි` : ''}`, `Excellent! ${sharing.meaning(quotient(sharing)).replace(/^e/, 'E')}${left ? `, and ${left} left over` : ''}`) : prompt(move.share))
   }
+
+  useNumberKeys({ onDigit: solved ? undefined : put })
 
   const length = String(total).length
   const column = (place: number) => length - place + 1

@@ -91,6 +91,7 @@ The English side follows the English medium textbook, not a translation: its ter
   The sound button on the map turns both off. iPhones do not let a web page vibrate.
 - `src/turtle/`: the shell (`TurtleHome.tsx`), magic squares (`magic.ts`, `MagicPuzzle.tsx`, `FindPuzzle.tsx`, `MagicScene.tsx`) and the palindrome machine (`palindrome.ts`, `PalindromePuzzle.tsx`, `PalindromeScene.tsx`); tested in `turtle.test.ts`. The turtle itself is in `src/three/turtle.ts` and `Turtle.tsx`.
 - `src/practicals/Practical.tsx`: the layout to use for each new practical. End it with `screens/Result.tsx` to get the night-time finale
+- `src/lib/numberKeys.ts`: typing on a computer's keyboard. `Pad` and `Next` have it already; any other number keys on the screen need it too
 - `src/practicals/round.tsx`: the message, the mistakes and the buttons of a level. Put a question that is followed by another one without a Next button inside `Asking`, so that the praise stays with the answered question and never stands under the next one
   with the medal and the trophy.
 - `src/three/people/`: the girl, the boy and the teacher, who is drawn after the owner of The Maths Class (`bodies.ts`), how they move (`Figure.tsx`) and the prize-giving (`Ceremony.tsx`).

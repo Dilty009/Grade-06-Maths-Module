@@ -1,6 +1,7 @@
 import { L } from '../lang'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { cheer, oops } from '../fx/bus'
+import { useNumberKeys } from '../lib/numberKeys'
 import { play } from '../lib/sound'
 import { useApp } from '../store'
 import { farmStars } from './operations/harvest'
@@ -76,8 +77,14 @@ export function Asking({ of, round, children }: { of: string | number; round: Pi
     const timer = setTimeout(() => goOn.current(), readingTime(round.message))
     // A tap on the 3D table may be an answer, so it does not skip a question that was not seen yet.
     const tap = (e: Event) => { if (performance.now() - began > TAP && !(e.target instanceof HTMLCanvasElement)) goOn.current() }
+    const key = (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.repeat) tap(e) }
     window.addEventListener('pointerdown', tap)
-    return () => { clearTimeout(timer); window.removeEventListener('pointerdown', tap) }
+    window.addEventListener('keydown', key)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('pointerdown', tap)
+      window.removeEventListener('keydown', key)
+    }
   }, [held, round.message])
   return (
     <Praise value={held ? round.message : null}>
@@ -133,6 +140,12 @@ export function Choose({ items, right, hint, praise, round, onChange, onRight }:
     </>
   )
 }
-export const Next = ({ last, onClick }: { last: boolean; onClick(): void }) => (
-  <button className="main" onClick={() => { play('tap'); onClick() }}>{last ? L('Result එක බලමු', 'See the result') : 'Next'}</button>
-)
+/** Leads on to the next question. Whoever answered on the keyboard presses Enter once more. */
+export function Next({ last, onClick }: { last: boolean; onClick(): void }) {
+  const go = () => {
+    play('tap')
+    onClick()
+  }
+  useNumberKeys({ onEnter: go })
+  return <button className="main" onClick={go}>{last ? L('Result එක බලමු', 'See the result') : 'Next'}</button>
+}
