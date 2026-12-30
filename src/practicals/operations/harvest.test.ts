@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import {
-  ADDITIONS, countIn, fromRight, pack, resultOf, startFarm, SUBTRACTIONS, take, touch, toTake, unpack, writeDigit, type Farm, type Move,
+  ADDITIONS, countIn, fromRight, pack, resultOf, startFarm, stepOf, SUBTRACTIONS, take, touch, toTake, unpack, writeDigit, type Farm, type Move,
 } from './harvest'
 
 const done = (move: Move): Farm => {
@@ -62,4 +62,14 @@ it('opens crates across noughts, nearest first', () => {
   const twice = done(touch(once, 1))
   expect([countIn(twice, 0), countIn(twice, 1), countIn(twice, 2)]).toEqual([10, 9, 2])
   expect(touch(twice, 1)).toEqual({ no: 'enough' })
+})
+
+it('always names a step that can be done', () => {
+  for (const job of [...ADDITIONS, ...SUBTRACTIONS]) {
+    let farm = startFarm(job)
+    for (let step = stepOf(farm); step; step = stepOf(farm)) {
+      farm = done(step.act === 'write' ? writeDigit(farm, countIn(farm, farm.column)) : touch(farm, step.place))
+    }
+    expect(farm.digits).toEqual(fromRight(resultOf(job), farm.columns))
+  }
 })

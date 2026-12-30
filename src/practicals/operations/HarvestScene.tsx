@@ -5,10 +5,12 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { still } from '../../lib/motion'
 import DigitTile from '../../three/DigitTile'
 import { paint, write } from '../../three/paint'
+import Plate from '../../three/Plate'
 import Swarm, { type Item } from '../../three/Swarm'
+import TapHere from '../../three/TapHere'
 import { handTip } from '../../three/world'
 import { GOODS, MONEY } from './goods'
-import { CARRIED, countIn, type Farm, type Piece } from './harvest'
+import { CARRIED, countIn, type Farm, type Piece, type Step } from './harvest'
 import { COLUMN_COLOUR } from './text'
 
 const WIDTH = 7.5
@@ -46,9 +48,8 @@ function itemsOf(farm: Farm, layout: Plan): Item[] {
   }))
 }
 
-function Tray({ place, layout, active, onTouch }: { place: number; layout: Plan; active: boolean; onTouch(): void }) {
+function Tray({ place, layout, active, press, onTouch }: { place: number; layout: Plan; /** Worked on now. */ active: boolean; /** To be pressed now. */ press: boolean; onTouch(): void }) {
   const group = useRef<THREE.Group>(null)
-  const arrow = useRef<THREE.Mesh>(null)
   const inside = useRef<THREE.MeshLambertMaterial>(null)
   const wide = layout.pitch - 0.1
   const colour = COLUMN_COLOUR[place]
@@ -61,10 +62,12 @@ function Tray({ place, layout, active, onTouch }: { place: number; layout: Plan;
   useEffect(() => () => label.dispose(), [label])
   const shape = useMemo(() => new RoundedBoxGeometry(wide, 0.08, TRAY.to - TRAY.from, 2, 0.04), [wide])
   useEffect(() => () => shape.dispose(), [shape])
-  const lit = useMemo(() => ({ on: new THREE.Color('#fff0b3'), off: new THREE.Color('#fff9ea') }), [])
+  const lit = useMemo(() => ({ on: new THREE.Color('#fff0b3'), off: new THREE.Color('#fff9ea'), press: new THREE.Color('#ffc21f') }), [])
+  const now = useMemo(() => new THREE.Color(), [])
   useFrame(({ clock }) => {
-    inside.current?.color.lerp(active ? lit.on : lit.off, 0.15)
-    if (arrow.current) arrow.current.position.z = TRAY.to + 0.55 + (still ? 0 : Math.abs(Math.sin(clock.elapsedTime * 4)) * 0.25)
+    // The one to press breathes. The one that is only worked on is lit and still.
+    const beat = still ? 1 : 0.5 + Math.sin(clock.elapsedTime * 4.2) * 0.5
+    inside.current?.color.lerp(press ? now.copy(lit.on).lerp(lit.press, beat) : active ? lit.on : lit.off, 0.15)
   })
   return (
     <group
@@ -80,20 +83,33 @@ function Tray({ place, layout, active, onTouch }: { place: number; layout: Plan;
       <mesh position={[0, 0.24, TRAY.from - 0.22]} rotation-x={-0.95}>
         <planeGeometry args={[Math.min(wide, 1.35), Math.min(wide, 1.35) / 3]} /><meshLambertMaterial map={label} />
       </mesh>
-      {active && <mesh ref={arrow} position={[0, 0.3, TRAY.to + 0.55]} rotation-x={-Math.PI / 2}><coneGeometry args={[0.26, 0.5, 4]} /><meshBasicMaterial color="#ff8a1f" /></mesh>}
     </group>
   )
 }
 
-export default function HarvestScene({ farm, onTouch }: { farm: Farm; onTouch(place: number): void }) {
+/** Where the digit of the current column will stand, while it is asked for. */
+function Asked({ x, size, colour }: { x: number; size: number; colour: string }) {
+  const group = useRef<THREE.Group>(null)
+  useFrame(({ clock }) => { group.current?.scale.setScalar(size * (still ? 1 : 1 + Math.sin(clock.elapsedTime * 4.2) * 0.06)) })
+  return (
+    <group ref={group} position={[x, 0.03, ANSWER_Z]}>
+      <Plate text="" colour={colour} width={1} height={1} rotation-x={-Math.PI / 2} />
+      <Plate text="?" colour="#fffdf6" ink={colour} width={0.86} height={0.86} position-y={0.01} rotation-x={-Math.PI / 2} />
+    </group>
+  )
+}
+
+export default function HarvestScene({ farm, step, hand, onTouch }: { farm: Farm; step: Step | null; /** Show how it is done. */ hand: boolean; onTouch(place: number): void }) {
   const layout = useMemo(() => plan(farm.columns), [farm.columns])
   const items = useMemo(() => itemsOf(farm, layout), [farm, layout])
   return (
     <>
       {Array.from({ length: farm.columns }, (_, place) => (
-        <Tray key={place} place={place} layout={layout} active={place === farm.column} onTouch={() => onTouch(place)} />
+        <Tray key={place} place={place} layout={layout} active={place === farm.column} press={!!step && step.act !== 'write' && step.place === place} onTouch={() => onTouch(place)} />
       ))}
       <Swarm shapes={farm.job.money ? MONEY : GOODS} items={items} most={MOST} />
+      {step?.act === 'write' && <Asked key={step.place} x={layout.x(step.place)} size={Math.min(0.95, layout.pitch * 0.8)} colour={COLUMN_COLOUR[step.place]} />}
+      {hand && step && step.act !== 'write' && <TapHere key={`${step.act}${step.place}`} at={[layout.x(step.place), 0.6, 2.2]} />}
       {farm.digits.map((digit, place) => (
         <DigitTile
           key={place} digit={digit} colour={COLUMN_COLOUR[place]} size={Math.min(0.95, layout.pitch * 0.8)}

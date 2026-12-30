@@ -172,6 +172,46 @@ body:has(.page) .universe { display: none; }
 .working .now { background: #ffe9a6; }
 .working .answer { border-top: 3px solid #c2304f; border-bottom: 3px double #c2304f; border-radius: 0; min-height: 1.2em; }
 .working i { display: inline-block; font-style: normal; animation: pop .4s cubic-bezier(.2,1.8,.4,1) both; }
+.working .asked i { color: #c2304f; animation: asking .75s ease-in-out infinite alternate; }
+/* The one thing to do now. */
+.todo { display: grid; align-content: center; min-height: 86px; margin: 8px 0 10px; padding: 6px 12px; border-radius: 18px; background: #fff0b8; box-shadow: inset 0 0 0 2px var(--sun); text-wrap: balance; }
+.todo small { font-size: 14px; line-height: 1.4; font-weight: 600; color: #17693a; animation: pop .35s cubic-bezier(.2,1.5,.4,1) both; }
+.todo b { font-size: 18px; line-height: 1.4; animation: pop .4s cubic-bezier(.2,1.5,.4,1) both; }
+/* What to do and where to do it stay in sight, whatever the length of the question. */
+.panel:has(.doing) { display: grid; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.panel:has(.doing) .quiz { display: flex; flex-direction: column; min-height: 0; }
+.given { overflow-y: auto; min-height: 0; }
+.doing { flex: none; }
+.farm h2.long { font-size: 16px; line-height: 1.45; margin: 2px 0; }
+@media (max-width: 639px) and (max-height: 780px) {
+  .panel:has(.doing) { max-height: 70dvh; padding: 8px 16px 12px; }
+  .panel:has(.doing) .working { font-size: 27px; }
+}
+/* A phone on its side: the step and its keys first, the question above them can be scrolled. */
+@media (min-width: 640px) and (max-height: 480px) {
+  .panel:has(.doing) { padding: 8px 12px; }
+  .panel:has(.doing) .working { font-size: 22px; }
+  .panel:has(.doing) .small { font-size: 14px; }
+  .farm h2.long.begun { display: none; }
+  .doing .todo { min-height: 64px; margin: 4px 0 6px; padding: 3px 8px; }
+  .doing .todo b { font-size: 15px; }
+  .doing .todo small { font-size: 12px; }
+  .doing .pad button { min-height: 44px; }
+}
+/* On a short phone a long story makes room for the sum after the first step. */
+@media (max-width: 639px) and (max-height: 700px) {
+  .farm h2.long.begun { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .doing .todo { min-height: 80px; margin: 4px 0 6px; padding: 3px 10px; }
+  .doing .todo b { font-size: 17px; line-height: 1.35; }
+  .doing .pad { margin-top: 0; }
+}
+/* The number keys and the big button take turns in one place, so nothing else on the screen moves. */
+.keysor { display: grid; }
+.keysor > * { grid-area: 1 / 1; }
+.keysor .waits { visibility: hidden; }
+.keysor .act { align-self: center; margin: 0; min-height: 76px; font-size: 22px; animation: pop .4s cubic-bezier(.2,1.6,.4,1) both, calls 1.5s .5s ease-in-out infinite; }
+@keyframes calls { 0%, 100% { scale: 1; } 50% { scale: 1.035; } }
+@keyframes asking { from { transform: scale(.85); } to { transform: scale(1.15); } }
 .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 6px; }
 .pad button { font: 700 28px/1 'Gemunu Libre', sans-serif; min-height: 48px; padding: 0; border-radius: 14px; background: #d5eef2; color: var(--ink); box-shadow: 0 4px 0 #9ccbd4; transition: transform .1s, box-shadow .1s; }
 .pad button:active { transform: translateY(3px); box-shadow: 0 1px 0 #9ccbd4; }

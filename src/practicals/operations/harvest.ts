@@ -93,13 +93,29 @@ export function pack(farm: Farm): Move {
   return { farm: { ...farm, pieces, notes: farm.notes.map((n, i) => (i === farm.column + 1 ? 1 : n)) } }
 }
 
+/** The first tray on the left of the current one that has something to open. */
+function nearest(farm: Farm) {
+  let place = farm.column + 1
+  while (!countIn(farm, place)) place++
+  return place
+}
+
+/** The one thing to do now, and the tray to press for it. `write` is done with the number keys. */
+export interface Step { act: 'pack' | 'open' | 'take' | 'write'; place: number }
+export function stepOf(farm: Farm): Step | null {
+  const { column, columns, job } = farm
+  if (column >= columns) return null
+  const count = countIn(farm, column)
+  if (job.sign === '+') return { act: count > 9 ? 'pack' : 'write', place: column }
+  if (count < toTake(farm)) return { act: 'open', place: nearest(farm) }
+  return { act: toTake(farm) ? 'take' : 'write', place: column }
+}
+
 /** One in a tray becomes ten in the tray on its right, when the current column has too few. */
 export function unpack(farm: Farm, place: number): Move {
   if (place < farm.column) return { no: 'other' }
   if (countIn(farm, farm.column) >= toTake(farm)) return { no: 'enough' }
-  let nearest = farm.column + 1
-  while (!countIn(farm, nearest)) nearest++
-  if (place !== nearest) return { no: 'nearer' }
+  if (place !== nearest(farm)) return { no: 'nearer' }
   const gone = pieceIn(farm, place).sort((a, b) => b.slot - a.slot)[0]
   const pieces = farm.pieces.map((p): Piece => (p === gone ? { ...p, state: 'packed', tray: place - 1 } : p))
   for (let i = 0; i < 10; i++) pieces.push({ id: pieces.length, place: place - 1, slot: 9 + i, state: 'here', tray: place - 1 })
