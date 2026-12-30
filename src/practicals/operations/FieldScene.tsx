@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { still } from '../../lib/motion'
 import Plate from '../../three/Plate'
+import TapHere from '../../three/TapHere'
 import { ball, box, sculpt, smooth } from '../../three/sculpt'
 import { tensOf, type Field } from './field'
 
@@ -10,6 +11,8 @@ const WIDTH = 7.1
 const DEPTH = 6.5
 const BACK = -2.4
 const GAP = 0.36
+/** Where the plank waits, in front of the piles, until it is taken. */
+const WAITING = BACK + DEPTH + 0.5
 
 /** The widest line of olives. Longer piles go on in the next line. */
 const MOST = 46
@@ -68,8 +71,7 @@ export default function FieldScene({ field, cut, signs, solved, onAim, onCut }: 
     }
     if (post.current) {
       const n = cut ?? aim
-      post.current.visible = n !== null
-      if (n !== null) post.current.position.set(0, cut === null ? 0.12 : 0, lineZ(n))
+      post.current.position.set(0, n !== null && cut === null ? 0.12 : 0, n === null ? WAITING : lineZ(n))
     }
     // There may be thousands of them, so they rest once nothing changes.
     if (s.time > s.busy) return
@@ -101,7 +103,8 @@ export default function FieldScene({ field, cut, signs, solved, onAim, onCut }: 
     }
   })
 
-  const pointed = (e: ThreeEvent<PointerEvent>) => THREE.MathUtils.clamp(Math.round((e.point.z - BACK) / dz), 1, rows - 1)
+  const held = useRef(false)
+  const pointed = (e: ThreeEvent<PointerEvent>) => e.point.z > BACK + DEPTH + 0.15 ? null : THREE.MathUtils.clamp(Math.round((e.point.z - BACK) / dz), 1, rows - 1)
   const point = (n: number | null) => {
     if (n === aim) return
     setAim(n)
@@ -114,21 +117,29 @@ export default function FieldScene({ field, cut, signs, solved, onAim, onCut }: 
       <instancedMesh ref={olives} args={[olive, undefined, across * rows]} frustumCulled={false} castShadow raycast={() => null}>
         <meshLambertMaterial />
       </instancedMesh>
-      <group ref={post} visible={false}><mesh geometry={plank} material={smooth} castShadow raycast={() => null} /></group>
+      <group ref={post} position-z={WAITING}><mesh geometry={plank} material={smooth} castShadow raycast={() => null} /></group>
       {cut === null && (
         <mesh
-          position={[0, 0.25, BACK + DEPTH / 2]} rotation-x={-Math.PI / 2}
-          onPointerDown={(e) => point(pointed(e))}
-          onPointerMove={(e) => { if (aim !== null) point(pointed(e)) }}
+          position={[0, 0.25, BACK + DEPTH / 2 + 0.45]} rotation-x={-Math.PI / 2}
+          onPointerDown={(e) => {
+            held.current = true
+            point(pointed(e))
+          }}
+          onPointerMove={(e) => { if (held.current) point(pointed(e)) }}
           onPointerUp={() => {
-            if (aim !== null) onCut(aim)
+            if (held.current && aim !== null) onCut(aim)
+            held.current = false
             point(null)
           }}
-          onPointerOut={() => point(null)}
+          onPointerOut={() => {
+            held.current = false
+            point(null)
+          }}
         >
-          <planeGeometry args={[8, DEPTH + 0.6]} /><meshBasicMaterial colorWrite={false} depthWrite={false} />
+          <planeGeometry args={[8, DEPTH + 1.5]} /><meshBasicMaterial colorWrite={false} depthWrite={false} />
         </mesh>
       )}
+      {cut === null && <TapHere at={[1.6, 0.5, WAITING]} to={[1.6, 0.5, BACK + DEPTH * 0.35]} sway />}
       {cut !== null && signs && signs.map((text, i) => {
         const first = (i === 0) === tensFirst
         return <Plate key={i} text={text} colour={i ? '#6f2f96' : '#17693a'} width={2.9} height={0.72} position={[0, 0.85, middle(first)]} rotation-x={-0.85} />

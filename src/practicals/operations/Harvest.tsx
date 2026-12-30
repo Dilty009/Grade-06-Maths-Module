@@ -6,7 +6,7 @@ import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { useApp } from '../../store'
 import { AT_PLACES, spaced } from '../place-value/zones'
-import { KeysOr, Todo, useHand } from '../guide'
+import { KeysOr, learnt, Todo } from '../guide'
 import Practical from '../Practical'
 import {
   countIn, farmStars, fromRight, resultOf, startFarm, stepOf, touch, writeDigit, type Farm, type Job, type Move, type Reason, type Step,
@@ -67,13 +67,11 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
   const step = stepOf(farm)
   const begun = message !== ''
   const todo = step && todoOf(farm, step)
-  const guide = useHand(`${job.id} ${farm.column} ${farm.pieces.length} ${farm.taken}`, step && step.act)
 
   const refuse = (reason: Reason) => {
     if (SLIPS.includes(reason)) setMistakes(mistakes + 1)
     play('wrong')
     oops()
-    guide.help()
     // Where only the order was wrong, the line about the step says it all.
     setMessage(ORDER.includes(reason) ? ' ' : why(farm, reason))
   }
@@ -82,7 +80,7 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
     const move: Move = touch(farm, place)
     if ('no' in move) return refuse(move.no)
     const next = move.farm
-    guide.learnt(step!.act)
+    learnt(step!.act)
     play(job.sign === '+' || place !== farm.column ? 'found' : 'whoosh')
     cheer(1)
     setFarm(next)
@@ -93,7 +91,6 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
   const put = (digit: number) => {
     const move = writeDigit(farm, digit)
     if ('no' in move) return refuse(move.no)
-    guide.learnt('write')
     setFarm(move.farm)
     if (move.farm.column < farm.columns) {
       play('place')
@@ -130,7 +127,8 @@ export default function Harvest({ job, practical, onExit, onNext }: { job: Job; 
   return (
     <Practical
       label={job.sign === '+' ? L('එකතු කිරීම', 'Addition') : L('අඩු කිරීම', 'Subtraction')} page={job.page} onExit={onExit}
-      scene={<HarvestScene key={job.id} farm={farm} step={step} hand={guide.hand} onTouch={press} />}
+      scene={<HarvestScene key={job.id} farm={farm} step={step} onTouch={press} />}
+      guide={step && step.act !== 'write' ? { id: `${farm.column} ${farm.pieces.length}`, kind: step.act } : null}
     >
       {done ? (
         <Result

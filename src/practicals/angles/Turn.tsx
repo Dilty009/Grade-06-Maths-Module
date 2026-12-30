@@ -2,6 +2,7 @@ import { L } from '../../lang'
 import { lazy, useState } from 'react'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
+import { learnt } from '../guide'
 import Practical from '../Practical'
 import { DOOR_OPEN, DOORS, TIMES } from './figures'
 import { Ask, Message, Next, useRound, type LevelProps } from '../round'
@@ -30,7 +31,9 @@ export default function Turn({ kind, practical, onExit, onNext }: { kind: 'clock
   const clock = kind === 'clock'
   const part = clock ? '1' : '2'
   const { start, asks } = TURNS[kind]
-  const round = useRound(practical, part, start)
+  const round = useRound(practical, part, ' ')
+  /** It has been turned for this question. */
+  const [moved, setMoved] = useState(false)
   const [at, setAt] = useState(0)
   const [value, setValue] = useState(clock ? 12 : 0)
   const [right, setRight] = useState(false)
@@ -40,6 +43,7 @@ export default function Turn({ kind, practical, onExit, onNext }: { kind: 'clock
   const turn = (next: number) => {
     if (next === value) return
     play('tap')
+    setMoved(true)
     setValue(next)
   }
   const check = (button: Element) => {
@@ -52,28 +56,30 @@ export default function Turn({ kind, practical, onExit, onNext }: { kind: 'clock
       if (!test(value)) return round.slip(high && value > 40 ? high : low)
       round.hit(L('නිවැරදියි! දොරේ දාරය සහ උළුවස්සේ දාරය අතර ඇති කෝණය බලන්න', 'Correct! Look at the angle between the edge of the door and the edge of the door frame'), 2, button)
     }
+    learnt(kind)
     setRight(true)
   }
   const next = () => {
     if (at + 1 === total) return round.finish()
     setAt(at + 1)
     setRight(false)
+    setMoved(false)
     round.say(' ')
   }
   const nudge = (by: number) => turn(clock ? ((value + by + 11) % 12) + 1 : Math.max(0, Math.min(DOOR_OPEN, value + by * 5)))
   return (
-    <Practical label={clock ? L('ඔරලෝසුව', 'Clock') : L('දොර', 'Door')} page={clock ? 73 : '74-77'} onExit={onExit} scene={<TurnScene key={kind} kind={kind} value={value} mark={right || !!ask || !clock} closed={round.done} onTurn={right || ask ? undefined : turn} />}>
+    <Practical label={clock ? L('ඔරලෝසුව', 'Clock') : L('දොර', 'Door')} page={clock ? 73 : '74-77'} onExit={onExit} scene={<TurnScene key={kind} kind={kind} value={value} mark={right || !!ask || !clock} closed={round.done} onTurn={right || ask ? undefined : turn} />} guide={right || ask ? null : { id: at, kind }}>
       {round.done ? (
         <Result title={clock ? L('ඔරලෝසුවේ ක්‍රියාකාරකම නිම කර ඇත!', 'You finished the clock!') : L('දොරේ ක්‍රියාකාරකම නිම කර ඇත!', 'You finished the door!')} practical={practical} part={part} stars={round.stars} nextLabel={L("මීළඟට දොර", 'Next, the door')} onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm gauge" key={at}>
           <p className="step">{L(<>ප්‍රශ්න {at + 1}/{total}</>, <>Question {at + 1}/{total}</>)}</p>
           <h2>{ask ? ask.text : clock ? L(`⏰ පැය කටුව කරකවා, ${TIMES[at].text} වේලාව දක්වන්න`, `⏰ Set the clock to ${TIMES[at].text}`) : `🚪 ${DOORS[at].text}`}</h2>
-          <Message round={round} />
+          <Message round={round} todo={right || ask ? undefined : moved ? L('නිවැරදි නම්, පිළිතුර පරීක්ෂා කරන්න', 'When it is right, check your answer') : start} />
           {right ? <Next last={at + 1 === total} onClick={next} /> : ask ? <Ask {...ask} round={round} onRight={() => setRight(true)} /> : (
             <div className="nudge">
               <button aria-label={L("ආපස්සට", 'Back')} onClick={() => nudge(-1)}>{clock ? '↺' : '−'}</button>
-              <button className="main" onClick={(e) => check(e.currentTarget)}>{L('පිළිතුර පරීක්ෂා කරන්න', 'Check my answer')}</button>
+              <button className={moved ? 'main' : 'main early'} onClick={(e) => check(e.currentTarget)}>{L('පිළිතුර පරීක්ෂා කරන්න', 'Check my answer')}</button>
               <button aria-label={L("ඉදිරියට", 'Forward')} onClick={() => nudge(1)}>{clock ? '↻' : '+'}</button>
             </div>
           )}

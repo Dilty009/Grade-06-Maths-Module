@@ -2,8 +2,9 @@ import { an, L } from '../../lang'
 import { lazy, useEffect, useMemo, useState } from 'react'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
+import { learnt } from '../guide'
 import Practical from '../Practical'
-import { bearing, distance, KIND_LIST, KINDS, turnOf, type Kind } from './angle'
+import { along, bearing, distance, KIND_LIST, KINDS, turnOf, type Kind } from './angle'
 import { ANGLES_WANTED, sectorsOf, TAPES } from './figures'
 import { Message, Next, useRound, type LevelProps } from '../round'
 
@@ -13,7 +14,7 @@ const MINUTES = 10
 
 /** Every angle between the tapes is painted in the colour of its kind. */
 export default function Tape({ practical, onExit, onNext }: LevelProps) {
-  const round = useRound(practical, '1', L('පාටක් තෝරා, පටි හමු වන ස්ථානයක ඇති එම වර්ගයේ කෝණයක් ඔබන්න', 'Choose a colour, and tap an angle of that type where the tapes meet'))
+  const round = useRound(practical, '1', ' ')
   const [kind, setKind] = useState<Kind>('acute')
   const [painted, setPainted] = useState<number[]>([])
   const [left, setLeft] = useState(MINUTES * 60)
@@ -29,6 +30,7 @@ export default function Tape({ practical, onExit, onNext }: LevelProps) {
     if (full || painted.includes(i)) return
     const { kind: real } = SECTORS[i]
     if (real !== kind) return round.slip(L(`එය ${KINDS[kind].name}ක් නොවේ. නැවත බලන්න`, `That is not ${an(KINDS[kind].name)}. Look again`))
+    learnt('tape')
     setPainted([...painted, i])
     if (painted.length + 1 === ANGLES_WANTED) return round.hit(L(`ඉතා හොඳයි! කෝණ ${ANGLES_WANTED} ම පාට කර ඇත`, `Excellent! You coloured all ${ANGLES_WANTED} angles`))
     play('found')
@@ -38,10 +40,10 @@ export default function Tape({ practical, onExit, onNext }: LevelProps) {
   const waiting = SECTORS.findIndex((s, i) => s.kind === kind && !painted.includes(i))
   return (
     <Practical
-      label={L("පටි ක්‍රීඩාව", 'The masking tape game')} page={87} onExit={onExit}
+      label={L("පටි ක්‍රීඩාව", 'The masking tape game')} page={87} onExit={onExit} guide={full || waiting < 0 ? null : { id: `${kind} ${painted.length}`, kind: 'tape', times: 1, once: true }}
       scene={(
         <TapeScene
-          key="tape" marks={marks} closed={round.done}
+          key="tape" marks={marks} tip={full || waiting < 0 ? undefined : along(SECTORS[waiting].at, SECTORS[waiting].from + SECTORS[waiting].sweep / 2, 0.45)} closed={round.done}
           onTouch={(phase, at) => {
             if (phase !== 'down') return
             const near = Math.min(...SECTORS.map((s) => distance(s.at, at)))
@@ -57,7 +59,7 @@ export default function Tape({ practical, onExit, onNext }: LevelProps) {
       ) : (
         <div className="quiz farm">
           <p className="step">{L(<>කෝණ {painted.length}/{ANGLES_WANTED} · {left ? `⏳ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'ලැබුණු කාලය අවසන් ය. එහෙත් දිගට ම කරන්න'}</>, <>Angles {painted.length}/{ANGLES_WANTED} · {left ? `⏳ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Time is up, but keep going'}</>)}</p>
-          <Message round={round} />
+          <Message round={round} todo={full ? undefined : waiting < 0 ? L('මෙම වර්ගයේ කෝණ සියල්ල පාට කර ඇත. වෙනත් පාටක් තෝරන්න', 'All angles of this type are coloured. Choose another colour') : L(`පටි හමු වන ස්ථානයක ඇති ${KINDS[kind].name}ක් ඔබන්න`, `Tap ${an(KINDS[kind].name)} where the tapes meet`)} />
           {full ? <Next last onClick={round.finish} /> : (
             <div className="paints">
               {KIND_LIST.map((k) => <button key={k} aria-pressed={kind === k} style={{ '--paint': KINDS[k].colour } as React.CSSProperties} onClick={() => { play('tap'); setKind(k) }}>{KINDS[k].name}</button>)}

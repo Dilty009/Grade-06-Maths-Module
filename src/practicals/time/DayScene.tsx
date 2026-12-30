@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../../lib/motion'
+import TapHere from '../../three/TapHere'
 import Plate from '../../three/Plate'
 import { ball, box, cone, pebble, sculpt, smooth, type Part } from '../../three/sculpt'
 import { useWorld } from '../../three/world'
@@ -58,6 +59,7 @@ export default function DayScene({ time, screen, closed, onTurn }: { time: numbe
       <mesh ref={moon} geometry={moonShape} raycast={() => null}><meshBasicMaterial color="#f3f0dc" /></mesh>
       {stars.map((s, i) => <mesh key={i} geometry={pebble} material={star} position={s} scale={0.04 + (i % 3) * 0.015} raycast={() => null} />)}
       <Plate text={screen} colour="#c9e6c4" ink="#17331f" width={2.6} height={0.85} position={[0, 0.5, 4.2]} rotation-x={-0.8} />
+      {onTurn && <TapHere at={[THREE.MathUtils.clamp((time / DAY) * 7.2 - 3.6, -3.2, 3.2), 0.3, 2.6]} to={[time < DAY / 2 ? 3 : -3, 0.3, 2.6]} sway />}
       <Board onTouch={onTurn && ((phase, [x]) => { if (phase !== 'up') onTurn(THREE.MathUtils.clamp((x + 3.6) / 7.2, 0, 1) * DAY) })} />
     </>
   )

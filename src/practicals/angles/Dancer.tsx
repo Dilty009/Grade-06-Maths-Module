@@ -2,6 +2,8 @@ import { an, L } from '../../lang'
 import { lazy, useMemo, useState, type FormEvent } from 'react'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
+import TapHere from '../../three/TapHere'
+import { learnt } from '../guide'
 import Practical from '../Practical'
 import { distance, hat, KIND_LIST, KINDS, kindOf, outer, type Spot } from './angle'
 import { CHAINS, DANCER, DANCER_ANGLES, dancerAngle } from './figures'
@@ -15,7 +17,7 @@ const SPOTS = Object.entries(DANCER)
 
 /** Points are joined in the order of their letters, and the figure's angles are sorted. */
 export default function Dancer({ practical, onExit, onNext }: LevelProps) {
-  const round = useRound(practical, '1', L('A තිත ඔබා ආරම්භ කරන්න', 'Tap point A to start'))
+  const round = useRound(practical, '1', ' ')
   const [joined, setJoined] = useState(0)
   const [typed, setTyped] = useState('')
   /** The name on the tag beside the dancer. It stays in this level and is saved nowhere. */
@@ -27,13 +29,14 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
 
   const tap = (letter: string) => {
     if (whole || ORDER.slice(0, joined).includes(letter)) return
-    if (letter !== ORDER[joined]) return round.slip(L(`එය ${letter} තිත යි. දැන් ඔබ යා කළ යුත්තේ ${ORDER[joined]} තිත යි`, `That is ${letter}. Now you need ${ORDER[joined]}`))
+    if (letter !== ORDER[joined]) return round.slip(L(`එය ${letter} තිත යි`, `That is ${letter}`))
     const count = joined + 1
+    learnt('join')
     setJoined(count)
     if (count === ORDER.length) return round.hit(L('ලැබී ඇත්තේ නටන රූපයකි! එයට නමක් දෙන්න', 'Look, a dancer! Give it a name'))
-    if (count === CHAINS[0].length) return round.hit(L('අත් දෙක ඇඳ ඇත! දැන් H සිට N දක්වා යා කරන්න', 'The arms are ready! Now from H up to N'))
+    if (count === CHAINS[0].length) return round.hit(L('අත් දෙක ඇඳ ඇත! දැන් කකුල් දෙක අඳිමු', 'The arms are ready! Now the legs'))
     play('place')
-    round.say(L(`නිවැරදියි! මීළඟට ${ORDER[count]}`, `Correct! Now ${ORDER[count]}`))
+    round.say(L('නිවැරදියි!', 'Correct!'))
   }
   const lines = useMemo(() => CHAINS.flatMap((chain) => [...chain].slice(1).flatMap((letter, i) => (ORDER.indexOf(letter) < joined ? [{ a: DANCER[chain[i]], b: DANCER[letter] }] : []))), [joined])
   const angle = at >= 0 ? DANCER_ANGLES[at] : undefined
@@ -58,7 +61,7 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
   }
   return (
     <Practical
-      label={L("නටන රූපය", 'The funny figure')} page="92-93" onExit={onExit}
+      label={L("නටන රූපය", 'The funny figure')} page="92-93" onExit={onExit} guide={whole ? null : { id: joined, kind: 'join' }}
       scene={(
         <DancerScene
           key="dancer" name={name} lines={lines} marks={marks} closed={round.done} dancing={whole && at < 0}
@@ -69,7 +72,7 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
             const near = SPOTS.reduce((a, b) => (distance(b[1], spot) < distance(a[1], spot) ? b : a))
             if (distance(near[1], spot) < 0.65) tap(near[0])
           }}
-        />
+        >{!whole && <TapHere key={joined} at={[DANCER[ORDER[joined]][0], 0.3, DANCER[ORDER[joined]][1]]} />}</DancerScene>
       )}
     >
       {round.done ? (
@@ -77,7 +80,7 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
       ) : !whole ? (
         <div className="quiz farm">
           <h2>{L('අකුරු පිළිවෙළට තිත් යා කරන්න', 'Join the points in the order of the letters')}</h2>
-          <Message round={round} />
+          <Message round={round} todo={joined ? L(`දැන් ${ORDER[joined]} තිත ඔබන්න`, `Now tap point ${ORDER[joined]}`) : L('A තිත ඔබා ආරම්භ කරන්න', 'Tap point A to start')} />
           <div className="keys">{SPOTS.map(([letter]) => <button key={letter} onClick={() => tap(letter)}>{letter}</button>)}</div>
         </div>
       ) : !angle && !name ? (

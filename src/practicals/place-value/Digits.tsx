@@ -5,9 +5,10 @@ import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { useApp } from '../../store'
 import { PLACE_VALUE_DIGITS } from '../catalog'
+import { learnt, Todo } from '../guide'
 import Practical from '../Practical'
 import { starsFor } from './logic'
-import { DIGITS, problemWith, toNumber, type Mission } from './missions'
+import { answerTo, DIGITS, problemWith, toNumber, type Mission } from './missions'
 
 const DigitsScene = lazy(() => import('./DigitsScene'))
 const spaced = (n: number) => String(n).replace(/(\d)(?=(\d{3})+$)/g, '$1 ')
@@ -18,7 +19,7 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
   const [phase, setPhase] = useState<'build' | 'built' | 'then' | 'answered' | 'done'>('build')
   const [mistakes, setMistakes] = useState(0)
   const [wrong, setWrong] = useState<string[]>([])
-  const [message, setMessage] = useState(L('ඉලක්කම් පඩිපෙළට ඇද දමන්න', 'Drag the digits onto the stairs'))
+  const [message, setMessage] = useState(' ')
   const full = !slots.includes(null)
   const stars = starsFor(3 - mistakes, 3)
 
@@ -34,8 +35,9 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
       next[slot] = tile
     }
     play('place')
+    if (slot !== null) learnt('digit')
     setSlots(next)
-    setMessage(next.includes(null) ? L(`තවත් ඉලක්කම් ${next.filter((t) => t === null).length}ක් යෙදිය යුතු ය`, `You need ${next.filter((t) => t === null).length} more`) : L('දැන් පිළිතුර පරීක්ෂා කරන්න', 'Now check your answer'))
+    setMessage(next.includes(null) ? L(`තවත් ඉලක්කම් ${next.filter((t) => t === null).length}ක් යෙදිය යුතු ය`, `You need ${next.filter((t) => t === null).length} more`) : ' ')
   }
   const tap = (tile: number) => {
     if (slots.includes(tile)) return move(tile, null)
@@ -85,10 +87,14 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
 
   const digits = slots.map((tile) => (tile === null ? null : DIGITS[tile]))
   const shown = full && digits[0] !== 0 ? spaced(toNumber(digits as number[])) : digits.map((d) => d ?? '_').join(' ')
+  /** The first digits are put on the stairs together with the hand, on the steps where they belong. */
+  const free = slots.indexOf(null)
+  const wanted = free < 0 ? -1 : DIGITS.indexOf(Number(String(answerTo(mission))[free]))
+  const show = phase === 'build' && wanted >= 0 && !slots.includes(wanted) ? { tile: wanted, slot: free } : null
   return (
     <Practical
-      label={L(`අභියෝගය ${mission.id}`, `Challenge ${mission.id}`)} page={8} onExit={onExit}
-      scene={<DigitsScene key={mission.id} slots={slots} onTap={tap} onMove={move} />}
+      label={L(`අභියෝගය ${mission.id}`, `Challenge ${mission.id}`)} page={8} onExit={onExit} guide={show ? { id: free, kind: 'digit', once: true } : null}
+      scene={<DigitsScene key={mission.id} slots={slots} show={show} onTap={tap} onMove={move} />}
     >
         {phase === 'done' ? (
           <Result
@@ -110,7 +116,9 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
                 ))}
               </div>
             )}
-            <p className="message" role="status"><span key={message}>{message}</span></p>
+            {phase !== 'build' ? <p className="message" role="status"><span key={message}>{message}</span></p> : (
+              <Todo said={message}>{full ? L('දැන් පිළිතුර පරීක්ෂා කරන්න', 'Now check your answer') : L('ඉලක්කමක් ඇද, පඩිපෙළට දමන්න', 'Drag a digit onto the stairs')}</Todo>
+            )}
             {phase === 'build' && <button className="main" disabled={!full} onClick={check}>{L('පිළිතුර පරීක්ෂා කරන්න', 'Check my answer')}</button>}
             {phase === 'built' && (mission.then
               ? <button className="main" onClick={() => { setPhase('then'); setMessage(' ') }}>{L('තවත් එක් ප්‍රශ්නයක්', 'One more question')}</button>

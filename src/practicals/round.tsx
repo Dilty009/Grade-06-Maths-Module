@@ -4,6 +4,7 @@ import { cheer, oops } from '../fx/bus'
 import { useNumberKeys } from '../lib/numberKeys'
 import { play } from '../lib/sound'
 import { useApp } from '../store'
+import { Todo } from './guide'
 import { farmStars } from './operations/harvest'
 
 export interface LevelProps { practical: string; onExit(): void; onNext?: () => void }
@@ -46,8 +47,11 @@ export type Round = ReturnType<typeof useRound>
 const Praise = createContext<string | null>(null)
 export const usePraise = () => useContext(Praise)
 
-export function Message({ round }: { round: Pick<Round, 'message'> }) {
-  const text = usePraise() ?? round.message
+/** What was just said. With `todo`, the one thing to do now stands below it. */
+export function Message({ round, todo }: { round: Pick<Round, 'message'>; todo?: string }) {
+  const praise = usePraise()
+  const text = praise ?? round.message
+  if (todo) return <Todo said={praise ? undefined : text}>{praise ?? todo}</Todo>
   return <p className="message" role="status"><span key={text}>{text}</span></p>
 }
 

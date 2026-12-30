@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../../lib/motion'
 import { ball, box, rod, sculpt, smooth, type Part } from '../../three/sculpt'
+import TapHere from '../../three/TapHere'
 import Swarm, { type Item } from '../../three/Swarm'
 import { CROPS } from './goods'
 import { pileOf, quotient, type Share, type Sharing } from './share'
@@ -90,6 +91,7 @@ export default function ShareScene({ share, ready, onOpen }: { share: Share; rea
         <boxGeometry args={[7.6, 0.06, 2.35]} /><meshLambertMaterial ref={glow} color="#fff6df" />
       </mesh>
       {Array.from({ length: sharing.friends }, (_, i) => <Basket key={i} at={layout.basket(i)} wide={layout.wide} deep={layout.deep} colour={RIMS[i % RIMS.length]} />)}
+      {ready && <TapHere at={[0, 0.5, -1.1]} />}
       <Swarm shapes={CROPS[sharing.crop]} items={items} most={100} />
     </>
   )

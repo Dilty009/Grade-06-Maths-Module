@@ -6,6 +6,7 @@ import { onMoment } from '../../fx/bus'
 import { still } from '../../lib/motion'
 import { play } from '../../lib/sound'
 import { useDrag } from '../../three/motion'
+import TapHere from '../../three/TapHere'
 import { paint, write } from '../../three/paint'
 import { ball, box, rod, sculpt, smooth, type Part } from '../../three/sculpt'
 import { ZONES } from './zones'
@@ -153,6 +154,7 @@ function Gaps({ count, cuts, layout, onCut }: { count: number; cuts: number[]; l
           </mesh>
         ))}
       </group>
+      <TapHere at={[gapX(open[0]), 0.4, ROW_Z + layout.step * 0.5 + 0.1]} to={[gapX(open.at(-1)!), 0.4, ROW_Z + layout.step * 0.5 + 0.1]} sway />
       {aim !== null && (
         <group position={[gapX(aim), 0, ROW_Z]}>
           <mesh position-y={0.55}><boxGeometry args={[0.09, 1.1, 1.05]} /><meshBasicMaterial color="#ff8a1f" transparent opacity={0.8} /></mesh>

@@ -2,6 +2,8 @@ import { an, L } from '../../lang'
 import { lazy, useMemo, useState } from 'react'
 import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
+import TapHere from '../../three/TapHere'
+import { learnt } from '../guide'
 import Practical from '../Practical'
 import { along, KIND_LIST, KINDS, kindOf, turnOf, type Spot } from './angle'
 import type { Line, Mark } from './Board'
@@ -13,7 +15,7 @@ const FlakeScene = lazy(() => import('./FlakeScene'))
 const NAMES = KIND_LIST.map((k) => KINDS[k].name)
 const CENTRE: Spot = [0, 1]
 const ARM = 3.25
-const STICKS = L('දිලිසෙන ස්ථානය ඔබන්න. ඉරටු කැබලි හිම පියල්ල වටා ම තැබේ', 'Tap the shining place. The pieces of ekel will go all around')
+const STICKS = L('දිලිසෙන ස්ථානය ඔබා, එතැන ඉරටු කැබලි තබන්න', 'Tap the shining place to put the pieces of ekel there')
 
 const put = (deg: number, u: number, v: number) => along(along(CENTRE, deg, u * ARM), deg + 90, v * ARM)
 /** The sticks of one layer on one arm. */
@@ -24,7 +26,7 @@ const sticksOf = ({ lines, mirror }: Layer, deg: number, wait: number): Line[] =
 /** A snowflake is built from sticks, and every layer makes a new angle. */
 export default function Flake({ flake, practical, onExit, onNext }: { flake: (typeof FLAKES)[number] } & LevelProps) {
   const { arms, layers } = flake
-  const round = useRound(practical, flake.id, STICKS)
+  const round = useRound(practical, flake.id, ' ')
   const [at, setAt] = useState(0)
   const [laid, setLaid] = useState(false)
   const [right, setRight] = useState(false)
@@ -38,21 +40,24 @@ export default function Flake({ flake, practical, onExit, onNext }: { flake: (ty
   const lay = () => {
     if (laid) return
     play('whoosh')
+    learnt('flake')
     setLaid(true)
     round.say(L('කහ පාට කෝණය බලන්න', 'Look at the yellow angle'))
   }
+  const [u, v, u2, v2] = layer.lines[0]
+  const [x, z] = put(first, (u + u2) / 2, (v + v2) / 2)
   const kind = KINDS[kindOf(layer.angle.sweep)].name
   return (
-    <Practical label={L("හිම පියලි", 'Snowflakes')} page="88-89" onExit={onExit} scene={<FlakeScene key={flake.id} lines={lines} marks={marks} closed={round.done} onTouch={laid ? undefined : (phase) => { if (phase === 'down') lay() }} />}>
+    <Practical label={L("හිම පියලි", 'Snowflakes')} page="88-89" onExit={onExit} guide={laid ? null : { id: at, kind: 'flake' }} scene={<FlakeScene key={flake.id} lines={lines} marks={marks} closed={round.done} onTouch={laid ? undefined : (phase) => { if (phase === 'down') lay() }}>{!laid && <TapHere key={at} at={[x, 0.3, z]} />}</FlakeScene>}>
       {round.done ? (
         <Result title={L("හිම පියල්ල සාදා ඇත!", 'You made the snowflake!')} practical={practical} part={flake.id} stars={round.stars} nextLabel={L("මීළඟ හිම පියල්ල", 'Next snowflake')} onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm" key={at}>
           <p className="step">{L(<>පියවර {at + 1}/{layers.length}</>, <>Step {at + 1}/{layers.length}</>)}</p>
           <h2>{laid ? layer.ask : L('ඉරටුවලින් හිම පියල්ලක් සාදමු', 'Let us make a snowflake with ekels')}</h2>
-          <Message round={round} />
+          <Message round={round} todo={laid ? undefined : STICKS} />
           {!laid ? <button className="main" onClick={lay}>{L('ඉරටු තබන්න', 'Put the ekels')}</button>
-            : right ? <Next last={last} onClick={() => { if (last) return round.finish(); setAt(at + 1); setLaid(false); setRight(false); round.say(STICKS) }} />
+            : right ? <Next last={last} onClick={() => { if (last) return round.finish(); setAt(at + 1); setLaid(false); setRight(false); round.say(' ') }} />
               : <Ask options={NAMES} right={kind} hint={KIND_HINT} praise={L(`නිවැරදියි! එය ${kind}කි`, `Correct! It is ${an(kind)}`)} round={round} onRight={() => setRight(true)} />}
         </div>
       )}

@@ -5,6 +5,7 @@ import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { useApp } from '../../store'
 import { spaced } from '../place-value/zones'
+import { learnt } from '../guide'
 import Practical from '../Practical'
 import { Asking, Message, useMessage } from '../round'
 import { goodCut, sumsOf, tensOf, type Field } from './field'
@@ -22,7 +23,7 @@ export default function Multiply({ field, practical, onExit, onNext }: { field: 
   const [aim, setAim] = useState<number | null>(null)
   const [at, setAt] = useState(0)
   const [mistakes, setMistakes] = useState(0)
-  const talk = useMessage(L('ලෑල්ල ඔබාගෙන ඇද, එය තැබිය යුතු ස්ථානයේ දී අතහරින්න', 'Press where the plank should go, slide it, and let go at the right place'))
+  const talk = useMessage(' ')
   const [done, setDone] = useState(false)
   const { across, rows } = field
   const tens = tensOf(rows)
@@ -39,6 +40,7 @@ export default function Multiply({ field, practical, onExit, onNext }: { field: 
     if (!goodCut(field, n)) return slip(L(`දැන් වෙන් වී ඇත්තේ ගොඩවල් ${n}ක් සහ ${rows - n}ක් ලෙස ය. ගොඩවල් ${tens}ක් එක පසකට ලැබෙන සේ ලෑල්ල තබන්න`, `${n} lots and ${rows - n} lots. Put the plank so that ${tens} lots are on one side`))
     play('place')
     cheer(1)
+    learnt('plank')
     setCut(n)
     talk.say(L(`නිවැරදියි! ${rows} = ${tens} + ${rows - tens}`, `Correct! ${rows} is ${tens} + ${rows - tens}`), true)
   }
@@ -53,7 +55,7 @@ export default function Multiply({ field, practical, onExit, onNext }: { field: 
   const sign = (i: number) => (at > i ? spaced(sums[i].answer) : sums[i].ask)
   return (
     <Practical
-      label={`${across} × ${rows}`} page={field.page} onExit={onExit}
+      label={`${across} × ${rows}`} page={field.page} onExit={onExit} guide={cut === null ? { id: 'cut', kind: 'plank' } : null}
       scene={(
         <FieldScene
           key={field.id} field={field} cut={cut} solved={at} onCut={fence} onAim={setAim}
@@ -75,7 +77,7 @@ export default function Multiply({ field, practical, onExit, onNext }: { field: 
             )}
           </p>
           <Asking of={cut === null ? 'cut' : Math.min(at, sums.length - 1)} round={talk}>
-          <Message round={talk} />
+          <Message round={talk} todo={cut === null ? L(`ලෑල්ල ඇද, ගොඩවල් ${tens}ක් එක් පසකට ලැබෙන සේ තබන්න`, `Drag the plank so that ${tens} lots are on one side of it`) : undefined} />
           {cut !== null && !solved && <Pad key={at} before={`${sums[at].ask} =`} onEnter={answer} />}
           {solved && <button className="main" onClick={() => { play('tap'); setDone(true); void record({ practical, part: field.id, stars, feeling: 0 }) }}>{L('ප්‍රතිඵලය බලන්න', 'See the result')}</button>}
           {cut === null && (

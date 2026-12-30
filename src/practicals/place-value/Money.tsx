@@ -5,6 +5,7 @@ import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { useApp } from '../../store'
 import { PLACE_VALUE_MONEY } from '../catalog'
+import { learnt, Todo } from '../guide'
 import Practical from '../Practical'
 import { shuffle, starsFor } from './logic'
 import {
@@ -20,7 +21,7 @@ export default function Money({ purse, onExit, onNext }: { purse: Purse; onExit(
   const money = useMemo(() => shuffle(purse.money), [purse])
   const [trays, setTrays] = useState<(MoneyPlace | null)[]>(() => money.map(() => null))
   const [selected, setSelected] = useState<number | null>(null)
-  const [message, setMessage] = useState(L('මුදල් නිවැරදි තැටිවලට දමන්න', 'Put the money on the right trays'))
+  const [message, setMessage] = useState(' ')
   const [asking, setAsking] = useState(false)
   const left = trays.filter((t) => t === null).length
 
@@ -36,6 +37,7 @@ export default function Money({ purse, onExit, onNext }: { purse: Purse; onExit(
     }
     setTrays(trays.map((t, i) => (i === index ? place : t)))
     setSelected(null)
+    learnt('money')
     play(left === 1 ? 'right' : 'place')
     if (left === 1) cheer(2)
     setMessage(left === 1 ? L('නිවැරදියි! දැන් එකතුව සොයමු', 'Correct! Now let us find the total') : L(`තවත් ${left - 1}ක් ඇත`, `${left - 1} more to go`))
@@ -44,7 +46,7 @@ export default function Money({ purse, onExit, onNext }: { purse: Purse; onExit(
 
   return (
     <Practical
-      label={L(`${purse.owner}ගේ මුදල්`, `${purse.owner}'s money`)} page={purse.page} onExit={onExit}
+      label={L(`${purse.owner}ගේ මුදල්`, `${purse.owner}'s money`)} page={purse.page} onExit={onExit} guide={left && selected === null ? { id: left, kind: 'money', once: true } : null}
       scene={(
         <MoneyScene
           key={purse.id} money={money} trays={trays} selected={selected} onPut={put}
@@ -56,8 +58,9 @@ export default function Money({ purse, onExit, onNext }: { purse: Purse; onExit(
         {asking ? <Questions purse={purse} onExit={onExit} onNext={onNext} /> : (
           <>
             <h2>{L(<>{purse.owner}සතු මුළු මුදල කීය ද?</>, <>How much money does {purse.owner} have?</>)}</h2>
-            <p className="note">{L('නෝට්ටුව හෝ කාසිය, ගැළපෙන තැටියට ඇද දමන්න. නැතහොත් එය ඔබා, ඉන්පසු තැටිය ඔබන්න.', 'Drag the note or the coin to a tray. Or tap it, and then tap the tray.')}</p>
-            <p className="message" role="status"><span key={message}>{message}</span></p>
+            {left === 0 ? <p className="message" role="status"><span key={message}>{message}</span></p> : (
+              <Todo said={message}>{selected === null ? L('නෝට්ටුවක් හෝ කාසියක් ඇද, එයට ගැළපෙන තැටියට දමන්න', 'Drag a note or a coin to the tray where it belongs') : L('දැන් එය දැමිය යුතු තැටිය ඔබන්න', 'Now tap the tray where it belongs')}</Todo>
+            )}
             {left === 0 && <button className="main" onClick={() => setAsking(true)}>{L('එකතුව සොයමු', 'Find the total')}</button>}
             {nextItem >= 0 && (
               <div className="keys">

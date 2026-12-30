@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../../lib/motion'
 import NameTag from '../../three/NameTag'
+import TapHere from '../../three/TapHere'
 import Plate from '../../three/Plate'
 import { paint, write } from '../../three/paint'
 import { ball, box, cone, faceted, rod, sculpt, smooth, type Part } from '../../three/sculpt'
@@ -257,6 +258,7 @@ export default function GaugeScene({ gauge, level, found, closed, onSlide }: Pro
       </group>
       {heat ? <Village level={shown} /> : gauge.scene === 'sea' ? <Sea z={z} found={found} /> : <Canal z={z} level={shown} />}
       {gauge.tasks.map((t) => t.kind !== 'ask' && t.name && found.includes(t.to) && <NameTag key={t.name} front lines={[t.name]} width={t.name.length > 9 ? 2.9 : 1.9} height={0.72} position={[TUBE + (t.name.length > 9 ? 2.6 : 2.1) + (fine ? 2.55 : 0), 0.14, z(t.to)]} rotation-x={-Math.PI / 2} />)}
+      {onSlide && <TapHere at={[TUBE + 0.58, 0.3, z(level)]} to={[TUBE + 0.58, 0.3, z(level) + (z(level) - 1.6 > TOP ? -1.6 : 1.6)]} sway />}
       {onSlide && (
         <mesh
           position={[0, LOW, 0.8]} rotation-x={-Math.PI / 2}

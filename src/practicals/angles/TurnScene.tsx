@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../../lib/motion'
+import TapHere from '../../three/TapHere'
 import Plate from '../../three/Plate'
 import { box, rod, sculpt, smooth, type Part } from '../../three/sculpt'
 import { along, bearing, turnOf, type Spot } from './angle'
@@ -89,6 +90,12 @@ export default function TurnScene({ kind, value, mark, closed, onTurn }: Props) 
     const open = turnOf(-bearing(HINGE, [x, z]))
     onTurn?.(open > 240 ? 0 : Math.min(DOOR_OPEN, Math.round(open / 5) * 5))
   }
+  /** A place on the hand of the clock or on the edge of the door, once it is turned that far. */
+  const grip = (n: number): [number, number, number] => {
+    const [x, z] = isClock ? along(CENTRE, 90 - n * 30, 1.4) : along(HINGE, -n, WIDE * 0.9)
+    return [x, isClock ? 0.4 : HIGH + 0.1, z]
+  }
+  const way = isClock ? 1.5 : value > 60 ? -45 : 45
   if (closed) return null
   return (
     <>
@@ -109,6 +116,7 @@ export default function TurnScene({ kind, value, mark, closed, onTurn }: Props) 
         </>
       )}
       <group position-y={isClock ? 0.145 : 0}><Board marks={marks} /></group>
+      {onTurn && <TapHere at={grip(value)} to={grip(value + way)} sway />}
       <Board onTouch={onTurn && ((phase, at) => { if (phase !== 'up') touch(at) })} />
     </>
   )

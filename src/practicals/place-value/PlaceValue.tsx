@@ -6,6 +6,7 @@ import Result from '../../screens/Result'
 import { useApp } from '../../store'
 import { ACTIVITIES, PLACE_VALUE_CARDS, PLACE_VALUE_DIGITS, PLACE_VALUE_GRID, PLACE_VALUE_MONEY, PLACE_VALUE_ZONES } from '../catalog'
 import Lesson, { type Section } from '../Lesson'
+import { learnt, Todo } from '../guide'
 import Practical from '../Practical'
 import {
   allNumbers, CARD_SETS, digitsOf, EMPTY_SLOTS, makeQuestions, numberFrom, PLACES, PLACE_VALUE, shuffle, starsFor,
@@ -77,7 +78,7 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
   const [slots, setSlots] = useState<Slots>(EMPTY_SLOTS)
   const [found, setFound] = useState<number[]>([])
   const [hint, setHint] = useState<Slots | null>(null)
-  const [message, setMessage] = useState(L('කාඩ්පත් තුනක් මේසයේ ඇති කොටු තුනට දමන්න', 'Put three cards in the three places on the table'))
+  const [message, setMessage] = useState(' ')
   const [questions, setQuestions] = useState<Question[] | null>(null)
   const number = numberFrom(slots)
   const total = allNumbers(set).length
@@ -97,20 +98,21 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
     if (slots[card.place] === card.digit) return
     const next = { ...slots, [card.place]: card.digit }
     setSlots(next)
+    learnt('card')
     const made = numberFrom(next)
     if (made === null) {
       play('place')
-      setMessage(L('තවත් කාඩ්පත් දමන්න', 'Put more cards'))
+      setMessage(L('හරි!', 'Good!'))
     } else if (found.includes(made)) {
       play('place')
-      setMessage(found.length === total ? ALL_FOUND : L(`${made} ඔබ කලින් සොයා ගත් සංඛ්‍යාවකි. එක් කාඩ්පතක් මාරු කර බලන්න`, `You already found ${made}. Try changing a card`))
+      setMessage(found.length === total ? ALL_FOUND : L(`${made} ඔබ කලින් සොයා ගත් සංඛ්‍යාවකි`, `You already found ${made}`))
     } else {
       const last = found.length + 1 === total
       play(last ? 'right' : 'found')
       cheer(last ? 2 : 1)
       setFound([...found, made])
       setHint(null)
-      setMessage(found.length + 1 === total ? ALL_FOUND : L(`අලුත් සංඛ්‍යාවක්: ${made}. දැන් එක් කාඩ්පතක් මාරු කරන්න`, `A new one: ${made}. Now change a card`))
+      setMessage(found.length + 1 === total ? ALL_FOUND : L(`අලුත් සංඛ්‍යාවක්: ${made}!`, `A new one: ${made}!`))
     }
   }, [slots, found, total])
 
@@ -124,6 +126,7 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
   return (
     <Practical
       label={L(`${set.id} කට්ටලය`, `Group ${set.id}`)} page="3-4" onExit={onExit}
+      guide={!questions && number === null ? { id: PLACES.filter((p) => slots[p] !== null).length, kind: 'card', once: true } : null}
       scene={<Scene key={set.id} cards={cards} slots={slots} hint={hint} onPlace={place} />}
     >
         {questions ? (
@@ -141,7 +144,9 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
             <p className="sum">
               {number === null ? ' ' : `${PLACES.map((p) => slots[p]! * PLACE_VALUE[p]).join(' + ')} = ${number}`}
             </p>
-            <p className="message" role="status"><span key={message}>{message}</span></p>
+            {found.length === total ? <p className="message" role="status"><span key={message}>{message}</span></p> : (
+              <Todo said={message}>{number === null ? L('කාඩ්පතක් ඇද, එම පාටින් ම ඇති කොටුවට දමන්න', 'Drag a card to the place of the same colour') : L('එක් කාඩ්පතක් මාරු කර, තවත් අලුත් සංඛ්‍යාවක් සාදන්න', 'Change one card to make another new number')}</Todo>
+            )}
             <h2>{L(<>සොයා ගත් සංඛ්‍යා {found.length}/{total}</>, <>Numbers found {found.length}/{total}</>)}</h2>
             <ol className="found">
               {Array.from({ length: total }, (_, i) => <li key={i} className={found[i] ? 'on' : ''}>{found[i] ?? ''}</li>)}

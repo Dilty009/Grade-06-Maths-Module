@@ -2,6 +2,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { still } from '../../lib/motion'
+import TapHere from '../../three/TapHere'
 import Plate from '../../three/Plate'
 import { frogParts } from '../../three/scenery'
 import { ball, box, cone, faceted, pebble, rod, sculpt, smooth, type Part } from '../../three/sculpt'
@@ -171,6 +172,7 @@ export default function PondScene({ line, path, found = [], picked = [], ends, o
         <mesh position-z={-1.85} raycast={() => null}><sphereGeometry args={[0.16, 14, 10]} /><meshBasicMaterial color="#ffc93c" /></mesh>
       </group>
       <Frog path={path} size={Math.max(0.6, Math.min(1.25, pad * 3.4))} spot={(n) => new THREE.Vector3(x(n), 0.17, LINE_Z)} />
+      {onPick && <TapHere at={[-LENGTH * 0.4, 0.3, LINE_Z + 0.1]} to={[LENGTH * 0.4, 0.3, LINE_Z + 0.1]} sway />}
       {onPick && (
         <mesh
           position={[0, 0.2, 0.9]} rotation-x={-Math.PI / 2}

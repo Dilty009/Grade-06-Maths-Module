@@ -5,6 +5,7 @@ import { play } from '../../lib/sound'
 import Result from '../../screens/Result'
 import { useApp } from '../../store'
 import { PLACE_VALUE_ZONES } from '../catalog'
+import { learnt, Todo } from '../guide'
 import Practical from '../Practical'
 import { shuffle, starsFor } from './logic'
 import {
@@ -43,6 +44,7 @@ export default function Train({ cargo, onExit, onNext }: { cargo: Cargo; onExit(
     if (!needed.includes(place)) return slip(L(`එම ස්ථානය නිවැරදි නොවේ. ${COUNT_FROM_ONES}`, `Not there. ${COUNT_FROM_ONES}`))
     const next = [...cuts, place].sort((a, b) => a - b)
     setCuts(next)
+    learnt('cut')
     play(next.length === needed.length ? 'right' : 'place')
     if (next.length === needed.length) cheer(2)
     setMessage(next.length === needed.length ? L('නිවැරදියි! දැන් සෑම කලාපයක් ම තම මැදිරියට ගොඩ වෙයි', 'Correct! Now each zone gets into its own carriage') : L(`නිවැරදියි! තවත් ස්ථාන ${needed.length - next.length}කින් වෙන් කරන්න`, `Correct! Separate it at ${needed.length - next.length} more ${needed.length - next.length === 1 ? 'place' : 'places'}`))
@@ -91,7 +93,7 @@ export default function Train({ cargo, onExit, onNext }: { cargo: Cargo; onExit(
   const written = digits.map((d, i) => d + (cuts.includes(digits.length - 1 - i) ? ' ' : '')).join('')
   return (
     <Practical
-      label={L(`දුම්රිය ${cargo.id}`, `Train ${cargo.id}`)} page={cargo.page} onExit={onExit}
+      label={L(`දුම්රිය ${cargo.id}`, `Train ${cargo.id}`)} page={cargo.page} onExit={onExit} guide={loaded ? null : { id: cuts.length, kind: 'cut' }}
       scene={(
         <TrainScene
           key={cargo.id} digits={digits} cuts={cuts} trip={done ? 'gone' : loaded ? 'here' : 'coming'} onCut={cut}
@@ -112,7 +114,7 @@ export default function Train({ cargo, onExit, onNext }: { cargo: Cargo; onExit(
               ? groups.map((group, i) => <b key={i} style={{ background: ZONES[groups.length - 1 - i].colour }}>{group}</b>)
               : <i key={written}>{written}</i>}
           </p>
-          <h2>{step ? question[step].ask : loaded ? L('සංඛ්‍යාව සම්මත ආකාරයට ලියා ඇත. කලාප අතර කුඩා ඉඩක් තබා ඇත', 'This is the standard form. There is a small space between the zones') : L('සංඛ්‍යාව කලාපවලට වෙන් කරන්න. ඉලක්කම් දෙකක් අතර ඔබාගෙන සිට, නිවැරදි ස්ථානයේ දී අතහරින්න', 'Separate the number into zones. Press between two digits, and let go if it is the right place')}</h2>
+          <h2>{step ? question[step].ask : loaded ? L('සංඛ්‍යාව සම්මත ආකාරයට ලියා ඇත. කලාප අතර කුඩා ඉඩක් තබා ඇත', 'This is the standard form. There is a small space between the zones') : L('සංඛ්‍යාව කලාපවලට වෙන් කරන්න', 'Separate the number into zones')}</h2>
           {step && (
             <div className={step === 'zone' ? 'options words' : step === 'name' ? 'options words one' : 'options numbers'}>
               {question[step].options.filter((o) => !right || o === question[step].answer).map((o) => (
@@ -123,7 +125,8 @@ export default function Train({ cargo, onExit, onNext }: { cargo: Cargo; onExit(
               ))}
             </div>
           )}
-          <p className="message" role="status"><span key={message}>{message}</span></p>
+          {loaded ? <p className="message" role="status"><span key={message}>{message}</span></p>
+            : <Todo said={message}>{L('ඉලක්කම් පේළිය ඔබාගෙන, ඇඟිල්ල නිවැරදි ස්ථානයට ගෙන ගොස් අතහරින්න', 'Press on the row of digits, slide to the right place and let go')}</Todo>}
           {step ? right && <button className="main" onClick={next}>{at === STEPS.length ? L('දුම්‍රිය පිටත් කරමු', 'Send off the train') : L('මීළඟ ප්‍රශ්නය', 'Next question')}</button>
             : loaded && <button className="main" onClick={next}>{L('ප්‍රශ්න තුනට පිළිතුරු දෙමු', 'Go to the three questions')}</button>}
           {!loaded && (

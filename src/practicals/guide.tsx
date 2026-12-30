@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { onMoment } from '../fx/bus'
 import { readJson, writeJson } from '../lib/storage'
 import { useApp } from '../store'
 
@@ -7,32 +8,64 @@ const LESSONS = 2
 /** Milliseconds without a move, after which the hand comes back to help. */
 const PATIENCE = 6000
 
+/** A step that is done on the table, and that the hand of `TapHere` can show. */
+export interface Guide {
+  /** Changes with every step. */
+  id: string | number
+  /** What is to be done, such as `pack`. A child learns it once for all levels. */
+  kind: string
+  /** How often it is shown, where that is not twice. */
+  times?: number
+  /** Not shown any more to a child who knows how, because the hand would give the answer away. */
+  once?: boolean
+}
+
+const store = () => `g6.shown.${useApp.getState().user?.id ?? ''}`
+const shown = () => readJson<Record<string, number>>(store(), {})
+const isNew = ({ kind, times = LESSONS }: Guide) => (shown()[kind] ?? 0) < times
+/** The child has done a step of this kind. */
+export function learnt(kind: string) {
+  const all = shown()
+  if ((all[kind] ?? 0) < LESSONS) writeJson(store(), { ...all, [kind]: (all[kind] ?? 0) + 1 })
+}
+
 /**
- * When the hand shows where to press. The first times a child meets a kind of step it is there at once; later only after a
- * while without a move, or after a press in the wrong place, so that it does not nag a child who knows how.
- * `step` changes with every step, `kind` is what is to be done in it.
+ * Whether the hand shows how it is done. The first times a child meets a kind of step it is there at once; later only after a
+ * while without a move, or after a mistake, so that it does not nag a child who knows how. It goes away while a finger is down.
  */
-export function useHand(step: string, kind: string | null) {
-  const user = useApp((s) => s.user?.id ?? '')
-  const key = `g6.shown.${user}`
-  const known = (k: string) => (readJson<Record<string, number>>(key, {})[k] ?? 0) >= LESSONS
-  const [now, setNow] = useState({ step, hand: kind !== null && !known(kind) })
-  if (now.step !== step) setNow({ step, hand: kind !== null && !known(kind) })
+export function useHand(guide: Guide | null | undefined) {
+  const id = guide ? `${guide.kind} ${guide.id}` : ''
+  const fresh = !!guide && isNew(guide)
+  const helps = !!guide && (fresh || !guide.once)
+  const [now, setNow] = useState({ id, hand: fresh })
+  if (now.id !== id) setNow({ id, hand: fresh })
   useEffect(() => {
-    if (!kind) return
-    const timer = setTimeout(() => setNow({ step, hand: true }), PATIENCE)
-    return () => clearTimeout(timer)
-  }, [step, kind])
-  return {
-    hand: now.hand && kind !== null,
-    /** A press in the wrong place: shows it again at once. */
-    help: () => setNow({ step, hand: true }),
-    /** The child has done such a step. */
-    learnt(k: string) {
-      const shown = readJson<Record<string, number>>(key, {})
-      if ((shown[k] ?? 0) < LESSONS) writeJson(key, { ...shown, [k]: (shown[k] ?? 0) + 1 })
-    },
-  }
+    if (!helps) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const show = (hand: boolean) => setNow({ id, hand })
+    const wait = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => show(true), PATIENCE)
+    }
+    const hide = () => {
+      clearTimeout(timer)
+      show(false)
+    }
+    wait()
+    const stop = onMoment((m) => { if (m.kind === 'oops') show(true) })
+    // Before the table hears of it, so that a wrong tap brings the hand back.
+    addEventListener('pointerdown', hide, true)
+    addEventListener('pointerup', wait)
+    addEventListener('pointercancel', wait)
+    return () => {
+      clearTimeout(timer)
+      stop()
+      removeEventListener('pointerdown', hide, true)
+      removeEventListener('pointerup', wait)
+      removeEventListener('pointercancel', wait)
+    }
+  }, [id, helps])
+  return now.hand && now.id === id && helps
 }
 
 /** The one thing to do now, in the same place for every step, below what was just said about the last one. */

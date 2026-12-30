@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useDrag } from '../../three/motion'
+import TapHere from '../../three/TapHere'
 import { paint, write } from '../../three/paint'
-import { isCoin, MONEY_PLACES, MONEY_VALUE, type MoneyPlace } from './money'
+import { isCoin, MONEY_PLACES, MONEY_VALUE, placeOf, type MoneyPlace } from './money'
 import { MONEY_COLOUR } from './text'
 
 const PITCH = 1.86
@@ -149,8 +150,10 @@ export default function MoneyScene({ money, trays, selected, onSelect, onPut, on
       return new THREE.Vector3((i % perRow - (inRow - 1) / 2) * 1.5, 0.06, 1.72 + row * 1.2)
     })
   }, [money, trays])
+  const next = trays.indexOf(null)
   return (
     <>
+      {next >= 0 && <TapHere key={next} at={[homes[next].x, 0.3, homes[next].z + 0.1]} to={[trayX(placeOf(money[next])), 0.3, TRAY_Z + 0.4]} />}
       {MONEY_PLACES.map((place) => <Tray key={place} place={place} onTap={() => onTray(place)} />)}
       {money.map((value, i) => (
         <Item

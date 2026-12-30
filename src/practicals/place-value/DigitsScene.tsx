@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { useDrag } from '../../three/motion'
+import TapHere from '../../three/TapHere'
 import { paint, write } from '../../three/paint'
 import { DIGITS } from './missions'
 
@@ -95,11 +96,13 @@ function Step({ slot, length }: { slot: number; length: number }) {
 interface SceneProps {
   /** The tile in each slot, by its position in DIGITS. */
   slots: (number | null)[]
+  /** The digit and the step that the hand shows. */
+  show: { tile: number; slot: number } | null
   onTap(tile: number): void
   onMove(tile: number, slot: number | null): void
 }
 
-export default function DigitsScene({ slots, onTap, onMove }: SceneProps) {
+export default function DigitsScene({ slots, show, onTap, onMove }: SceneProps) {
   const length = slots.length
   const homes = useMemo(
     () => DIGITS.map((_, tile) => {
@@ -112,6 +115,7 @@ export default function DigitsScene({ slots, onTap, onMove }: SceneProps) {
   )
   return (
     <>
+      {show && <TapHere key={show.tile} at={[homes[show.tile].x, 0.5, homes[show.tile].z + 0.15]} to={[slotX(show.slot, length), 0.8, STEP_Z]} />}
       {slots.map((_, slot) => <Step key={slot} slot={slot} length={length} />)}
       {DIGITS.map((digit, tile) => (
         <Tile

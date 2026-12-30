@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { onMoment } from '../../fx/bus'
 import { still } from '../../lib/motion'
 import { spring, useDrag } from '../../three/motion'
+import TapHere from '../../three/TapHere'
 import { paint, write } from '../../three/paint'
 import { PLACES, type Place, type Slots } from './logic'
 import { PLACE_COLOUR } from './text'
@@ -203,8 +204,10 @@ export default function Scene({ cards, slots, hint, onPlace }: SceneProps) {
     })
   }, [cards])
 
+  const next = cards.findIndex((c) => slots[c.place] === null)
   return (
     <>
+      {next >= 0 && <TapHere key={next} at={[homes[next].x, 0.4, homes[next].z + 0.2]} to={[COLUMN[cards[next].place], 0.4, SLOT_Z + 0.2]} />}
       {PLACES.map((place) => <Slot key={place} place={place} empty={slots[place] === null} />)}
       {PLACES.map((place) => <Blocks key={place} place={place} count={slots[place] ?? 0} />)}
       {cards.map((card, i) => (

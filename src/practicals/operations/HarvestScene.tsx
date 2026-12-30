@@ -99,7 +99,7 @@ function Asked({ x, size, colour }: { x: number; size: number; colour: string })
   )
 }
 
-export default function HarvestScene({ farm, step, hand, onTouch }: { farm: Farm; step: Step | null; /** Show how it is done. */ hand: boolean; onTouch(place: number): void }) {
+export default function HarvestScene({ farm, step, onTouch }: { farm: Farm; step: Step | null; onTouch(place: number): void }) {
   const layout = useMemo(() => plan(farm.columns), [farm.columns])
   const items = useMemo(() => itemsOf(farm, layout), [farm, layout])
   return (
@@ -109,7 +109,7 @@ export default function HarvestScene({ farm, step, hand, onTouch }: { farm: Farm
       ))}
       <Swarm shapes={farm.job.money ? MONEY : GOODS} items={items} most={MOST} />
       {step?.act === 'write' && <Asked key={step.place} x={layout.x(step.place)} size={Math.min(0.95, layout.pitch * 0.8)} colour={COLUMN_COLOUR[step.place]} />}
-      {hand && step && step.act !== 'write' && <TapHere key={`${step.act}${step.place}`} at={[layout.x(step.place), 0.6, 2.2]} />}
+      {step && step.act !== 'write' && <TapHere key={`${step.act}${step.place}`} at={[layout.x(step.place), 0.6, 2.2]} />}
       {farm.digits.map((digit, place) => (
         <DigitTile
           key={place} digit={digit} colour={COLUMN_COLOUR[place]} size={Math.min(0.95, layout.pitch * 0.8)}
