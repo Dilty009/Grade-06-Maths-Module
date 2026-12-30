@@ -13,6 +13,12 @@ export interface Line {
 /** Writes a number as children read it: a real minus sign, which never parts from its digits. */
 export const num = (n: number) => (n < 0 ? `\u2212${-n}` : String(n))
 
+/**
+ * The table is seen at a slant, so what lies nearer to the child is drawn further from the middle. This is the place, `nearer`
+ * than a mark, that seems to be straight below it.
+ */
+export const below = (x: number, nearer: number) => x * (1 - nearer * 0.042)
+
 /** What is written at a mark. */
 export const nameOn = (line: Line, n: number) => line.names?.[(n - line.from) / line.step] ?? num(n)
 

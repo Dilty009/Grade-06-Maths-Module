@@ -14,20 +14,33 @@ const WIDE = 3.3
 const HIGH = 1.25
 const RAD = Math.PI / 180
 
+/** Distance from the middle at which the minute marks begin. */
+const MARKS_FROM = 2.72
+/** How far out the numbers 1 to 12 stand. */
+export const NUMBERS_AT = 2.3
+/** The top of the face, and the height of each hand over it. The clock is seen at a slant, so a hand that stands higher seems to point at another mark. */
+export const HANDS_AT = [0.285, 0.31, 0.335]
 export const clock = sculpt([
   { shape: new THREE.CylinderGeometry(1, 1, 1, 60), colour: '#d8343c', at: [0, 0.12, 0], size: [3.45, 0.24, 3.45] },
   { shape: new THREE.CylinderGeometry(1, 1, 1, 60), colour: '#fffaf0', at: [0, 0.14, 0], size: [3.1, 0.24, 3.1] },
   ...Array.from({ length: 60 }, (_, i): Part => {
-    const [x, z] = along([0, 0], i * 6, 2.92)
-    return { shape: box, colour: '#12343b', at: [x, 0.265, z], turn: [0, i * 6 * RAD, 0], size: [i % 5 ? 0.12 : 0.24, 0.02, i % 5 ? 0.03 : 0.07] }
+    // Every mark starts where the long hands end, so that a hand points at its mark and never lies on it.
+    const long = i % 5 ? 0.24 : 0.32
+    const [x, z] = along([0, 0], i * 6, MARKS_FROM + long / 2)
+    return { shape: box, colour: '#12343b', at: [x, 0.262, z], turn: [0, i * 6 * RAD, 0], size: [long, 0.02, i % 5 ? 0.045 : 0.1] }
   }),
 ])
-export const hand = (length: number, wide: number, colour: string) => sculpt([
-  { shape: box, colour, at: [length / 2 - 0.15, 0, 0], size: [length + 0.3, 0.09, wide] }, { shape: rod, colour, at: [0, 0, 0], size: [wide * 1.2, 0.12, wide * 1.2] },
-  { shape: new THREE.ConeGeometry(1, 1, 4), colour, at: [length + 0.12, 0, 0], turn: [0, 0, -Math.PI / 2], size: [wide * 1.1, 0.4, wide * 1.1] },
-])
-const hourHand = hand(1.45, 0.22, '#2f73d0')
-const minuteHand = hand(2.25, 0.14, '#12343b')
+/** A flat hand whose point ends exactly at `length`. */
+export function hand(length: number, wide: number, colour: string, point = 0.5, tail = 0.35) {
+  const [half, neck] = [wide / 2, length - point]
+  const outline = new THREE.Shape([[-tail, -half], [neck, -half], [neck, -half - 0.07], [length, 0], [neck, half + 0.07], [neck, half], [-tail, half]].map(([x, y]) => new THREE.Vector2(x, y)))
+  return sculpt([
+    { shape: new THREE.ExtrudeGeometry(outline, { depth: 0.02, bevelEnabled: false }), colour, at: [0, -0.01, 0], turn: [-Math.PI / 2, 0, 0] },
+    { shape: rod, colour, at: [0, 0, 0], size: [wide * 1.1, 0.02, wide * 1.1] },
+  ])
+}
+const hourHand = hand(1.75, 0.22, '#2f73d0')
+const minuteHand = hand(MARKS_FROM, 0.13, '#12343b')
 
 const frame = sculpt([
   { shape: box, colour: '#ffe9a8', at: [HINGE[0] - 1, HIGH / 2, HINGE[1]], size: [1.8, HIGH, 0.26] }, { shape: box, colour: '#ffe9a8', at: [HINGE[0] + WIDE + 0.95, HIGH / 2, HINGE[1]], size: [1.7, HIGH, 0.26] },
@@ -83,11 +96,11 @@ export default function TurnScene({ kind, value, mark, closed, onTurn }: Props) 
         <group position={[CENTRE[0], 0, CENTRE[1]]}>
           <mesh geometry={clock} material={smooth} castShadow receiveShadow />
           {Array.from({ length: 12 }, (_, i) => {
-            const [x, z] = along([0, 0], 60 - i * 30, 2.4)
+            const [x, z] = along([0, 0], 60 - i * 30, NUMBERS_AT)
             return <Plate key={i} text={String(i + 1)} colour="#fffaf0" ink="#12343b" width={0.62} height={0.56} position={[x, 0.275, z]} rotation-x={-Math.PI / 2} />
           })}
-          <group rotation-y={90 * RAD} position-y={0.44}><mesh geometry={minuteHand} material={smooth} castShadow /></group>
-          <group ref={arm} rotation-y={90 * RAD} position-y={0.56}><mesh geometry={hourHand} material={smooth} castShadow /></group>
+          <group rotation-y={90 * RAD} position-y={HANDS_AT[0]}><mesh geometry={minuteHand} material={smooth} /></group>
+          <group ref={arm} rotation-y={90 * RAD} position-y={HANDS_AT[1]}><mesh geometry={hourHand} material={smooth} /></group>
         </group>
       ) : (
         <>
@@ -95,7 +108,7 @@ export default function TurnScene({ kind, value, mark, closed, onTurn }: Props) 
           <group ref={arm} position={[HINGE[0], 0.05, HINGE[1]]}><mesh geometry={door} material={smooth} castShadow /></group>
         </>
       )}
-      <group position-y={isClock ? 0.22 : 0}><Board marks={marks} /></group>
+      <group position-y={isClock ? 0.145 : 0}><Board marks={marks} /></group>
       <Board onTouch={onTurn && ((phase, at) => { if (phase !== 'up') touch(at) })} />
     </>
   )

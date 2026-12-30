@@ -6,7 +6,8 @@ import Plate from '../../three/Plate'
 import { frogParts } from '../../three/scenery'
 import { ball, box, cone, faceted, pebble, rod, sculpt, smooth, type Part } from '../../three/sculpt'
 import { sparkle } from '../../three/Sparkles'
-import { marksOf, nameOn, num, type Line } from './line'
+import { below, marksOf, nameOn, num, type Line } from './line'
+import { drop } from './marks'
 
 const LENGTH = 6.9
 const LINE_Z = 0.7
@@ -115,9 +116,10 @@ interface Props {
 export default function PondScene({ line, path, found = [], picked = [], ends, onPick }: Props) {
   const marks = useMemo(() => marksOf(line), [line])
   const [aim, setAim] = useState<number | null>(null)
-  const ring = useRef<THREE.Mesh>(null)
+  const ring = useRef<THREE.Group>(null)
   const pitch = LENGTH / (marks.length - 1)
-  const pad = Math.min(0.36, pitch * 0.46)
+  // The leaves leave water between them, so that they can be counted.
+  const pad = Math.min(0.34, pitch * 0.42)
   const x = (n: number) => ((n - line.from) / (line.to - line.from) - 0.5) * LENGTH
   const row = useMemo(() => {
     const at = (n: number) => ((n - line.from) / (line.to - line.from) - 0.5) * LENGTH
@@ -129,7 +131,8 @@ export default function PondScene({ line, path, found = [], picked = [], ends, o
         const written = line.shown.includes(n)
         return [
           { shape: leaf, colour: n === 0 ? '#ffd65a' : written ? '#2f9e4f' : '#54bb63', at: [at(n), 0.13, LINE_Z], turn: [0, n, 0], size: [pad, 0.8, pad] },
-          { shape: box, colour: '#fff3dc', at: [at(n), 0.1, LINE_Z + 0.42], size: [0.045, 0.04, written ? 0.34 : 0.18] },
+          // The mark itself, over the leaf. A written one reaches down to its number.
+          drop(at(n), LINE_Z, written ? -0.36 : -0.22, written ? 0.68 : 0.32, 0.175, written ? 0.075 : 0.05, written ? '#12343b' : '#ffffff'),
         ]
       }),
     ])
@@ -151,20 +154,23 @@ export default function PondScene({ line, path, found = [], picked = [], ends, o
       <mesh geometry={row} material={smooth} castShadow receiveShadow raycast={() => null} />
       {[0, 2.1, 4.4].map((offset) => <Fish key={offset} offset={offset} />)}
       {line.shown.map((n) => (
-        <Plate key={n} text={nameOn(line, n)} colour={n < 0 ? '#1d5fb8' : n === 0 ? '#c77700' : '#17693a'} width={wide} height={0.52} position={[x(n), 0.24, LINE_Z + 0.95]} rotation-x={-0.95} />
+        <Plate key={n} text={nameOn(line, n)} colour={n < 0 ? '#1d5fb8' : n === 0 ? '#c77700' : '#17693a'} width={wide} height={0.52} position={[below(x(n), 0.95), 0.24, LINE_Z + 0.95]} rotation-x={-0.95} />
       ))}
       {found.map((n) => (
         <group key={n}>
-          <Lotus at={[x(n), 0.1, LINE_Z - 0.62]} size={0.95} />
-          <Plate text={num(n)} colour="#b0266e" width={Math.min(0.85, pitch * 1.9)} height={0.52} position={[x(n), 0.3, LINE_Z - 1.2]} rotation-x={-0.95} />
+          <Lotus at={[below(x(n), -0.62), 0.1, LINE_Z - 0.62]} size={0.95} />
+          <Plate text={num(n)} colour="#b0266e" width={Math.min(0.85, pitch * 1.9)} height={0.52} position={[below(x(n), -1.2), 0.3, LINE_Z - 1.2]} rotation-x={-0.95} />
         </group>
       ))}
       {picked.map((n) => <Lotus key={n} at={[x(n), 0.14, LINE_Z]} size={Math.min(1.15, pitch * 2.1)} />)}
       {ends?.map((n) => <mesh key={n} geometry={flag} material={smooth} position={[x(n), 0.12, LINE_Z - 0.12]} castShadow raycast={() => null} />)}
-      <mesh ref={ring} position={[0, 0.2, LINE_Z]} rotation-x={-Math.PI / 2} visible={false} raycast={() => null}>
-        <torusGeometry args={[Math.max(pad, 0.24) + 0.08, 0.055, 8, 28]} /><meshBasicMaterial color="#ffc93c" />
-      </mesh>
-      <Frog path={path} size={Math.max(0.8, Math.min(1.25, pad * 3.4))} spot={(n) => new THREE.Vector3(x(n), 0.17, LINE_Z)} />
+      <group ref={ring} position={[0, 0.2, LINE_Z]} visible={false}>
+        <mesh rotation-x={-Math.PI / 2} raycast={() => null}><torusGeometry args={[pad + 0.06, 0.045, 8, 28]} /><meshBasicMaterial color="#ffc93c" /></mesh>
+        {/* Shows above the finger which mark is meant. */}
+        <mesh position-z={-1.1} raycast={() => null}><boxGeometry args={[0.06, 0.03, 1.4]} /><meshBasicMaterial color="#ffc93c" /></mesh>
+        <mesh position-z={-1.85} raycast={() => null}><sphereGeometry args={[0.16, 14, 10]} /><meshBasicMaterial color="#ffc93c" /></mesh>
+      </group>
+      <Frog path={path} size={Math.max(0.6, Math.min(1.25, pad * 3.4))} spot={(n) => new THREE.Vector3(x(n), 0.17, LINE_Z)} />
       {onPick && (
         <mesh
           position={[0, 0.2, 0.9]} rotation-x={-Math.PI / 2}

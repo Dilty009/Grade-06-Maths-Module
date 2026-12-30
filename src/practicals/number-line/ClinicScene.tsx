@@ -6,7 +6,8 @@ import Plate from '../../three/Plate'
 import { ball, box, cone, orb, rod, sculpt, smooth, type Part } from '../../three/sculpt'
 import { sparkle } from '../../three/Sparkles'
 import { PEOPLE, SCALE, signed } from './bmi'
-import { marksOf } from './line'
+import { below, marksOf } from './line'
+import { drop } from './marks'
 
 const LENGTH = 7
 const LINE_Z = 1.9
@@ -34,7 +35,7 @@ const row = sculpt([
   { shape: cone, colour: '#fffaf0', at: [-LENGTH / 2 - 0.32, 0.05, LINE_Z], turn: [0, 0, Math.PI / 2], size: [0.16, 0.28, 0.16] },
   ...MARKS.flatMap((n, i): Part[] => [
     { shape: rod, colour: n < 0 ? '#8fbdf0' : n === 0 ? '#ffd65a' : '#9ad8a4', at: [x(n), 0.07, LINE_Z], size: [PITCH * 0.44, 0.08, PITCH * 0.44] },
-    { shape: box, colour: '#fffaf0', at: [x(n), 0.03, LINE_Z + (i % 2 ? 0.62 : 0.34)], size: [0.035, 0.03, i % 2 ? 0.85 : 0.3] },
+    drop(x(n), LINE_Z, 0, i % 2 ? 1.3 : 0.7, 0.03, 0.055, '#12343b'),
   ]),
 ])
 
@@ -46,7 +47,7 @@ function Person({ index, placed, next, lit }: { index: number; placed: boolean; 
   // Two with the same value stand one behind the other.
   const behind = PEOPLE.slice(0, index).some((p) => p.value === value)
   const home = useMemo(() => new THREE.Vector3((index - 3.5) * 0.92, 0, -1.1), [index])
-  const goal = useMemo(() => new THREE.Vector3(x(value), 0.1, LINE_Z - (behind ? 1.25 : 0)), [value, behind])
+  const goal = useMemo(() => new THREE.Vector3(behind ? below(x(value), -1.25) : x(value), 0.1, LINE_Z - (behind ? 1.25 : 0)), [value, behind])
   const s = useRef({ t: placed ? 1 : 0, landed: placed })
   useFrame(({ clock }, delta) => {
     const g = group.current
@@ -87,12 +88,15 @@ export default function ClinicScene({ placed, lit = [], onPick }: Props) {
   return (
     <>
       <mesh geometry={row} material={smooth} castShadow receiveShadow raycast={() => null} />
-      {MARKS.map((n, i) => <Plate key={n} text={signed(n)} colour={colourOf(n)} width={0.76} height={0.52} position={[x(n), 0.14, LINE_Z + (i % 2 ? 1.35 : 0.75)]} rotation-x={-0.95} />)}
+      {MARKS.map((n, i) => <Plate key={n} text={signed(n)} colour={colourOf(n)} width={0.68} height={0.5} position={[below(x(n), i % 2 ? 1.4 : 0.78), 0.14, LINE_Z + (i % 2 ? 1.4 : 0.78)]} rotation-x={-0.95} />)}
       {PEOPLE.map((p, i) => <Person key={p.name} index={i} placed={i < placed} next={i === placed && !!onPick} lit={lit.includes(p.name)} />)}
       {aim !== null && (
-        <mesh position={[x(aim), 0.16, LINE_Z]} rotation-x={-Math.PI / 2} raycast={() => null}>
-          <torusGeometry args={[0.32, 0.055, 8, 28]} /><meshBasicMaterial color="#ffc93c" />
-        </mesh>
+        <group position={[x(aim), 0.16, LINE_Z]}>
+          <mesh rotation-x={-Math.PI / 2} raycast={() => null}><torusGeometry args={[0.25, 0.05, 8, 28]} /><meshBasicMaterial color="#ffc93c" /></mesh>
+          {/* Shows above the finger which mark is meant. */}
+          <mesh position-z={-0.95} raycast={() => null}><boxGeometry args={[0.06, 0.03, 1.4]} /><meshBasicMaterial color="#ffc93c" /></mesh>
+          <mesh position-z={-1.7} raycast={() => null}><sphereGeometry args={[0.16, 14, 10]} /><meshBasicMaterial color="#ffc93c" /></mesh>
+        </group>
       )}
       {onPick && (
         <mesh

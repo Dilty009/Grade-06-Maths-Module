@@ -1,9 +1,10 @@
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { still } from '../../lib/motion'
 import NameTag from '../../three/NameTag'
 import Plate from '../../three/Plate'
+import { paint, write } from '../../three/paint'
 import { ball, box, cone, faceted, rod, sculpt, smooth, type Part } from '../../three/sculpt'
 import { levelsOf, type Gauge } from './heat'
 import { num } from './line'
@@ -12,6 +13,10 @@ const TOP = -2.35
 const BOTTOM = 3.55
 const TUBE = -1.75
 const FLAKES = 130
+/** The table is seen at a slant, so whatever shows the level lies as low as the marks. Higher up it would seem to be at another number. */
+const LOW = 0.125
+/** The right end of the marks, which the pointer touches. */
+const MARKS_TO = TUBE - 0.3
 
 const house = sculpt([
   { shape: box, colour: '#fff0d2', at: [1.9, 0.55, 0.6], size: [1.5, 0.9, 1.2] }, { shape: box, colour: '#8a5a33', at: [1.9, 0.4, 1.21], size: [0.36, 0.6, 0.04] },
@@ -116,11 +121,11 @@ function Sea({ z, found }: { z(n: number): number; found: number[] }) {
 }
 
 const bank = (side: number): Part[] => [
-  { shape: box, colour: '#a9794b', at: [1.4 + side * 1.95, 0.25, 1.2], size: [0.85, 0.5, 6.9] },
-  { shape: box, colour: '#6fbf52', at: [1.4 + side * 1.95, 0.55, 1.2], size: [0.95, 0.12, 6.9] },
-  ...[-1.6, 0.2, 2.1, 3.8].map((z, i): Part => ({ shape: ball, colour: i % 2 ? '#4fae4a' : '#83cc5c', at: [1.4 + side * 1.95, 0.68, z], size: [0.3, 0.24, 0.3] })),
+  { shape: box, colour: '#a9794b', at: [1.4 + side * 1.95, 0.03, 1.2], size: [0.85, 0.06, 6.9] },
+  { shape: box, colour: '#6fbf52', at: [1.4 + side * 1.95, 0.07, 1.2], size: [0.95, 0.04, 6.9] },
+  ...[-1.55, 0.33, 2.2, 4.05].map((z, i): Part => ({ shape: ball, colour: i % 2 ? '#4fae4a' : '#83cc5c', at: [1.4 + side * 2.1, 0.09, z], size: [0.24, 0.12, 0.24] })),
 ]
-const banks = sculpt([...bank(-1), ...bank(1), { shape: box, colour: '#d8f1fb', at: [1.4, 0.03, 0.85], size: [3.2, 0.06, 7.5] }])
+const banks = sculpt([...bank(-1), ...bank(1), { shape: box, colour: '#d8f1fb', at: [1.4, 0.03, 1.2], size: [3.2, 0.06, 6.9] }])
 
 /** A spill canal seen against its measuring board: the water stands as high as the level. */
 function Canal({ z, level }: { z(n: number): number; level: { current: number } }) {
@@ -134,15 +139,56 @@ function Canal({ z, level }: { z(n: number): number; level: { current: number } 
       water.current.scale.y = base - top
       water.current.position.z = (base + top) / 2
     }
-    waves.current?.children.forEach((c, i) => c.position.set(0.15 + i * 0.42, 0.13, top + Math.sin(t * 2.4 + i * 1.3) * 0.05))
+    waves.current?.children.forEach((c, i) => c.position.set(0.15 + i * 0.42, 0.1, top + 0.2 + Math.sin(t * 2.4 + i * 1.3) * 0.05))
   })
   return (
     <>
       <mesh geometry={banks} material={faceted} castShadow receiveShadow />
       <mesh ref={water} position={[1.4, 0.1, 0]} rotation-x={-Math.PI / 2}><planeGeometry args={[3.05, 1]} /><meshLambertMaterial color="#2f95d8" /></mesh>
-      <group ref={waves}>{Array.from({ length: 7 }, (_, i) => <mesh key={i} geometry={ball} scale={[0.26, 0.05, 0.11]}><meshLambertMaterial color="#e9f9ff" /></mesh>)}</group>
+      <group ref={waves}>{Array.from({ length: 7 }, (_, i) => <mesh key={i} geometry={ball} scale={[0.26, 0.02, 0.07]}><meshLambertMaterial color="#e9f9ff" /></mesh>)}</group>
     </>
   )
+}
+
+/** Its point touches the marks, and its middle line runs across the tube. */
+const pointer = (() => {
+  const shape = new THREE.Shape([[MARKS_TO - TUBE + 0.02, 0], [-0.02, 0.15], [-0.02, 0.025], [0.42, 0.025], [0.42, -0.025], [-0.02, -0.025], [-0.02, -0.15]].map(([x, y]) => new THREE.Vector2(x, y)))
+  return new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2)
+})()
+
+const LENS = 2.2
+/** A magnifying glass over the marks beside the level, for a scale with narrow steps. It shows the marks and no more than the numbers of the scale. */
+function Lens({ gauge: { from, to, step, every }, level }: { gauge: Gauge; level: number }) {
+  const texture = useMemo(() => paint(420, 420, (g) => {
+    const gap = 54
+    g.fillStyle = '#5b3a22'
+    g.beginPath()
+    g.roundRect(2, 2, 416, 416, 80)
+    g.fill()
+    g.fillStyle = '#fffaf0'
+    g.beginPath()
+    g.roundRect(18, 18, 384, 384, 64)
+    g.fill()
+    // Three steps each way: whole numbers fit, so that no minus sign is cut off.
+    for (let n = level - 3 * step; n <= level + 3 * step; n += step) {
+      if (n < from || n > to) continue
+      const y = 210 - ((n - level) / step) * gap
+      const big = n % every === 0
+      g.fillStyle = n === 0 ? '#e0a100' : '#12343b'
+      g.fillRect(big ? 170 : 210, y - (big ? 5 : 3), big ? 100 : 60, big ? 10 : 6)
+      g.fillStyle = n < 0 ? '#1d5fb8' : n === 0 ? '#c77700' : '#b3261e'
+      if (big) write(g, num(n), 102, y, 72)
+    }
+    g.fillStyle = '#e08a00'
+    g.beginPath()
+    g.moveTo(276, 210)
+    g.lineTo(330, 184)
+    g.lineTo(330, 236)
+    g.fill()
+    g.fillRect(326, 205, 70, 10)
+  }), [from, to, step, every, level])
+  useEffect(() => () => texture.dispose(), [texture])
+  return <mesh position={[2.35, 0.02, 0]} rotation-x={-Math.PI / 2} renderOrder={6}><planeGeometry args={[LENS, LENS]} /><meshBasicMaterial map={texture} transparent depthTest={false} /></mesh>
 }
 
 interface Props {
@@ -160,6 +206,8 @@ interface Props {
 export default function GaugeScene({ gauge, level, found, closed, onSlide }: Props) {
   const { from, to, step, every } = gauge
   const heat = gauge.scene === 'heat'
+  /** The steps are too narrow to tell apart on a phone. */
+  const fine = (step / (to - from)) * (BOTTOM - TOP) < 0.2
   const z = useMemo(() => (n: number) => BOTTOM - ((n - from) / (to - from)) * (BOTTOM - TOP), [from, to])
   const shown = useRef(gauge.start)
   const liquid = useRef<THREE.Mesh>(null)
@@ -171,7 +219,7 @@ export default function GaugeScene({ gauge, level, found, closed, onSlide }: Pro
     { shape: box, colour: '#fffaf0', at: [-2.45, 0.05, 0.85], size: [2.6, 0.1, 7.5] },
     ...marks.map((n): Part => {
       const big = n % every === 0
-      return { shape: box, colour: n === 0 ? '#e0a100' : '#12343b', at: [TUBE - (big ? 0.5 : 0.42), 0.11, z(n)], size: [big ? 0.38 : 0.2, 0.02, n === 0 ? 0.08 : 0.035] }
+      return { shape: box, colour: n === 0 ? '#e0a100' : '#12343b', at: [MARKS_TO - (big ? 0.2 : 0.11), 0.11, z(n)], size: [big ? 0.4 : 0.22, 0.02, n === 0 ? 0.08 : big ? 0.055 : 0.035] }
     }),
   ]), [marks, every, z])
   useFrame((_, delta) => {
@@ -197,19 +245,21 @@ export default function GaugeScene({ gauge, level, found, closed, onSlide }: Pro
       {marks.filter((n) => n % every === 0).map((n) => (
         <Plate key={n} text={num(n)} colour={n < 0 ? '#1d5fb8' : n === 0 ? '#c77700' : '#b3261e'} width={0.95} height={Math.min(0.5, size * 0.86)} position={[-3.1, 0.13, z(n)]} rotation-x={-Math.PI / 2} />
       ))}
-      <mesh position={[TUBE, 0.2, 0.85]} rotation-x={Math.PI / 2}><capsuleGeometry args={[0.24, 6.5, 6, 18]} /><meshLambertMaterial color="#dff1f5" transparent opacity={0.3} /></mesh>
-      <mesh ref={liquid} position={[TUBE, 0.24, 0]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.15, 0.15, 1, 18]} /><meshLambertMaterial ref={paintwork} /></mesh>
-      {heat && <mesh position={[TUBE, 0.26, BOTTOM + 0.6]}><sphereGeometry args={[0.42, 24, 16]} /><meshLambertMaterial color="#e2332b" /></mesh>}
-      <group ref={knob} position={[TUBE, 0.36, 0]}>
-        <mesh castShadow><boxGeometry args={[0.8, 0.16, 0.09]} /><meshLambertMaterial color="#ffc93c" /></mesh>
+      <mesh position={[TUBE, 0.1, 0.85]} rotation-x={Math.PI / 2} scale={[1, 1, 0.03]}><capsuleGeometry args={[0.24, 6.5, 6, 18]} /><meshLambertMaterial color="#cfe6ec" /></mesh>
+      <mesh ref={liquid} position={[TUBE, 0.115, 0]} rotation-x={-Math.PI / 2}><planeGeometry args={[0.3, 1]} /><meshLambertMaterial ref={paintwork} /></mesh>
+      <mesh position={[TUBE + 0.08, 0.12, 0.85]} rotation-x={-Math.PI / 2}><planeGeometry args={[0.05, 6.5]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.45} /></mesh>
+      {heat && <mesh position={[TUBE, 0.1, BOTTOM + 0.62]} scale={[1, 0.25, 1]}><sphereGeometry args={[0.42, 24, 16]} /><meshLambertMaterial color="#e2332b" /></mesh>}
+      <group ref={knob} position={[TUBE, LOW, 0]}>
+        <mesh geometry={pointer} position-y={0.008}><meshBasicMaterial color="#e08a00" /></mesh>
         {onSlide && <mesh position-x={0.58} castShadow><sphereGeometry args={[0.24, 20, 14]} /><meshLambertMaterial color="#ffc93c" /></mesh>}
-        {!heat && <mesh position-x={3.2}><boxGeometry args={[4.6, 0.03, 0.05]} /><meshBasicMaterial color="#ffc93c" /></mesh>}
+        {!heat && <mesh position={[3, 0, 0]} rotation-x={-Math.PI / 2}><planeGeometry args={[5.4, 0.05]} /><meshBasicMaterial color="#ffc93c" /></mesh>}
+        {fine && <Lens gauge={gauge} level={level} />}
       </group>
       {heat ? <Village level={shown} /> : gauge.scene === 'sea' ? <Sea z={z} found={found} /> : <Canal z={z} level={shown} />}
-      {gauge.tasks.map((t) => t.kind !== 'ask' && t.name && found.includes(t.to) && <NameTag key={t.name} front lines={[t.name]} width={t.name.length > 9 ? 2.9 : 1.9} height={0.72} position={[TUBE + (t.name.length > 9 ? 2.6 : 2.1), 0.14, z(t.to)]} rotation-x={-Math.PI / 2} />)}
+      {gauge.tasks.map((t) => t.kind !== 'ask' && t.name && found.includes(t.to) && <NameTag key={t.name} front lines={[t.name]} width={t.name.length > 9 ? 2.9 : 1.9} height={0.72} position={[TUBE + (t.name.length > 9 ? 2.6 : 2.1) + (fine ? 2.55 : 0), 0.14, z(t.to)]} rotation-x={-Math.PI / 2} />)}
       {onSlide && (
         <mesh
-          position={[0, 0.4, 0.8]} rotation-x={-Math.PI / 2}
+          position={[0, LOW, 0.8]} rotation-x={-Math.PI / 2}
           onPointerDown={(e) => { held.current = true; slide(e) }}
           onPointerMove={(e) => { if (held.current) slide(e) }}
           onPointerUp={() => { held.current = false }}
