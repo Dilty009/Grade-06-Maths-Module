@@ -12,9 +12,9 @@ import { num } from './line'
 const GaugeScene = lazy(() => import('./GaugeScene'))
 
 const WORDS = {
-  heat: { label: L('උෂ්ණත්වමානය', 'Thermometer'), win: L('උෂ්ණත්වමානය දිනුවා!', 'You mastered the thermometer!') },
-  sea: { label: L('අයිස් කන්ද', 'Iceberg'), win: L('අයිස් කන්දේ රහස හොයාගත්තා!', 'You found the secret of the iceberg!') },
-  canal: { label: L('වාන් ඇළ', 'Spillway'), win: L('ජල මට්ටම් ඔක්කොම කියෙව්වා!', 'You read all the water levels!') },
+  heat: { label: L('උෂ්ණත්වමානය', 'Thermometer'), win: L('උෂ්ණත්වමානය ජය ගෙන ඇත!', 'You mastered the thermometer!') },
+  sea: { label: L('අයිස් කන්ද', 'Iceberg'), win: L('අයිස් කන්දේ රහස සොයා ගෙන ඇත!', 'You found the secret of the iceberg!') },
+  canal: { label: L('වාන් ඇළ', 'Spillway'), win: L('ජල මට්ටම් සියල්ල කියවා ඇත!', 'You read all the water levels!') },
 }
 
 /** A thermometer, or the depth of the sea, to set and to read. */
@@ -28,7 +28,7 @@ export default function GaugeRoom({ gauge, practical, onExit, onNext }: { gauge:
   const [right, setRight] = useState(false)
   const [wrong, setWrong] = useState<string[]>([])
   const [mistakes, setMistakes] = useState(0)
-  const [message, setMessage] = useState(first.kind === 'set' ? L('කහ පාට බෝලය ඇදලා මට්ටම හදන්න', 'Drag the yellow ball to set the level') : L('කහ පාට ඉර ළඟ සංඛ්‍යාව කියවන්න', 'Read the number near the yellow line'))
+  const [message, setMessage] = useState(first.kind === 'set' ? L('කහ පාට බෝලය ඇද මට්ටම සකස් කරන්න', 'Drag the yellow ball to set the level') : L('කහ පාට ඉර අසල ඇති සංඛ්‍යාව කියවන්න', 'Read the number near the yellow line'))
   const task = gauge.tasks[at] as Reading | undefined
   const stars = farmStars(mistakes)
   const movable = task?.kind === 'set' && !right
@@ -48,21 +48,21 @@ export default function GaugeRoom({ gauge, practical, onExit, onNext }: { gauge:
   const check = (button: Element) => {
     if (task?.kind !== 'set') return
     if (level !== task.to) {
-      if (task.to < 0 && level === -task.to) return slip(L('අගය බිංදුවට පහළින් වෙන්න ඕන, උඩින් නෙවෙයි', 'The value has to be below zero, not above it'))
-      return slip(level < task.to ? L('තව උඩට', 'Further up') : L('තව පහළට', 'Further down'))
+      if (task.to < 0 && level === -task.to) return slip(L('අගය තිබිය යුත්තේ බිංදුවට පහළින් ය, ඉහළින් නොවේ', 'The value has to be below zero, not above it'))
+      return slip(level < task.to ? L('තවත් ඉහළට ගෙන යන්න', 'Further up') : L('තවත් පහළට ගෙන යන්න', 'Further down'))
     }
     setFound([...found, level])
-    win(L(`හරි! ${task.done}`, `Correct! ${task.done}`), button)
+    win(L(`නිවැරදියි! ${task.done}`, `Correct! ${task.done}`), button)
   }
   const answer = (option: string, button: Element) => {
     if (task?.kind === 'read') {
       if (option === num(task.to)) {
         setFound([...found, task.to])
-        return win(L(`හරි! ${task.done}`, `Correct! ${task.done}`), button)
+        return win(L(`නිවැරදියි! ${task.done}`, `Correct! ${task.done}`), button)
       }
-      slip(L('බිංදුවේ ඉඳන් ගණන් කරන්න. පහළට නම් සෘණයි', 'Count from zero. Below zero is negative'))
+      slip(L('බිංදුවේ සිට ගණන් කරන්න. බිංදුවට පහළ අගයන් සෘණ වේ', 'Count from zero. Below zero is negative'))
     } else if (task?.kind === 'ask') {
-      if (option === task.right) return win(L('හරි!', 'Correct!'), button)
+      if (option === task.right) return win(L('නිවැරදියි!', 'Correct!'), button)
       slip(task.hint)
     }
     setWrong([...wrong, option])
@@ -91,15 +91,15 @@ export default function GaugeRoom({ gauge, practical, onExit, onNext }: { gauge:
           <p className="step">{L(<>ප්‍රශ්න {at + 1}/{gauge.tasks.length}</>, <>Question {at + 1}/{gauge.tasks.length}</>)}</p>
           <h2>{task.kind === 'set' ? `${task.icon} ${task.text}` : task.text}</h2>
           <p className="message" role="status"><span key={message}>{message}</span></p>
-          {right ? <button className="main" onClick={next}>{at + 1 === gauge.tasks.length ? L('Result එක බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button> : options ? (
+          {right ? <button className="main" onClick={next}>{at + 1 === gauge.tasks.length ? L('ප්‍රතිඵලය බලන්න', 'See the result') : L('මීළඟ ප්‍රශ්නය', 'Next question')}</button> : options ? (
             <div className="options">
               {options.map((o) => <button key={o} className={wrong.includes(o) ? 'wrong' : ''} disabled={wrong.includes(o)} onClick={(e) => answer(o, e.currentTarget)}>{o}</button>)}
             </div>
           ) : (
             <div className="nudge">
               <button aria-label={L("එකක් පහළට", 'One down')} onClick={() => nudge(-1)}>▼</button>
-              <button className="main" onClick={(e) => check(e.currentTarget)}>{L('හරිද බලමු', 'Check my answer')}</button>
-              <button aria-label={L("එකක් උඩට", 'One up')} onClick={() => nudge(1)}>▲</button>
+              <button className="main" onClick={(e) => check(e.currentTarget)}>{L('පිළිතුර පරීක්ෂා කරන්න', 'Check my answer')}</button>
+              <button aria-label={L("එකක් ඉහළට", 'One up')} onClick={() => nudge(1)}>▲</button>
             </div>
           )}
         </div>

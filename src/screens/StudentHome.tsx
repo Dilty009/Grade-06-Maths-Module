@@ -263,7 +263,7 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
       play('wrong')
       const before = standing[i - 1]
       const left = before.of - before.done
-      return setNote(L(`තාම lock. ${before.country.name} රටේ ${left ? `තව levels ${left}කුයි අවසන් අභියෝගයයි` : 'අවසන් අභියෝගය'} ඉතුරුයි.`, `Still locked. In ${before.country.name}, ${left ? `${count(left, 'levels')} and the final challenge are` : 'the final challenge is'} left.`))
+      return setNote(L(`තවමත් lock. ${before.country.name} රටේ ${left ? `තව levels ${left}ක් සහ අවසන් අභියෝගය` : 'අවසන් අභියෝගය'} ඉතිරි ය.`, `Still locked. In ${before.country.name}, ${left ? `${count(left, 'levels')} and the final challenge are` : 'the final challenge is'} left.`))
     }
     play('whoosh')
     setNote('')
@@ -305,14 +305,14 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
     if (call) return
     if (swims) return met(true)
     play('wrong')
-    setNote(L(`"${titleOf(LESSONS[0].id)}" දූපත ඉවර කළාම කැස්බෑවා ඔයාට කතා කරනවා`, `The turtle will talk to you when you finish the island “${titleOf(LESSONS[0].id)}”`))
+    setNote(L(`"${titleOf(LESSONS[0].id)}" දූපත නිම කළ විට කැස්බෑවා ඔබට කතා කරයි`, `The turtle will talk to you when you finish the island “${titleOf(LESSONS[0].id)}”`))
   }
   const visit = (index: number) => {
     const { isles } = here!
     if (isles[index].open) return onOpen(isles[index].id)
     play('wrong')
     const left = isles.slice(0, index).findLast((i) => i.done < i.of)!
-    setNote(index === isles.length - 1 ? L(`තාම lock. මේ රටේ තව levels ${here!.of - here!.done}ක් ඉතුරුයි.`, `Still locked. ${count(here!.of - here!.done, 'levels')} left in this country.`) : L(`තාම lock. "${titleOf(left.id)}" දූපතේ තව levels ${left.of - left.done}ක් ඉතුරුයි.`, `Still locked. ${count(left.of - left.done, 'levels')} left on the island “${titleOf(left.id)}”.`))
+    setNote(index === isles.length - 1 ? L(`තවමත් lock. මෙම රටේ තව levels ${here!.of - here!.done}ක් ඉතිරි ය.`, `Still locked. ${count(here!.of - here!.done, 'levels')} left in this country.`) : L(`තවමත් lock. "${titleOf(left.id)}" දූපතේ තව levels ${left.of - left.done}ක් ඉතිරි ය.`, `Still locked. ${count(left.of - left.done, 'levels')} left on the island “${titleOf(left.id)}”.`))
   }
   const starsIn = (lesson: string) => {
     const activities = ACTIVITIES.filter((a) => a.lesson === lesson)
@@ -327,16 +327,16 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
           <>
             <button className="toworld" disabled={!!hop || !!chest || !!voyage} onClick={() => { play('whoosh'); setNote(''); setArrived(null); useWorld.setState({ country: null }) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>World map</button>
             <h1>{here.country.name}</h1>
-            <p role="status">{voyage ? L('දොර ඇරෙනවා! බෝට්ටුවට යමු', 'The gate is opening! To the boat') : chest ? L(`"${titleOf(chest.isle)}" දූපත ඉවරයි!`, `You finished the island “${titleOf(chest.isle)}”!`) : hop ? (hop.step === 'lock' ? L('බලන්න…', 'Look…') : L(`අලුත් දූපතක් ඇරුණා: ${titleOf(hop.to)}`, `A new island is open: ${titleOf(hop.to)}`)) : note || (here.won ? L('මේ රට ඉවරයි! තරු වැඩි කරගන්න ආයේ යන්න පුළුවන්', 'You finished this country! You can go back for more stars') : here.ready ? L('දොර ළඟට යමු. අවසන් අභියෝගය බලාගෙන ඉන්නවා!', 'Go to the gate. The final challenge is waiting!') : L('අද මොන දූපතටද යන්නේ?', 'Which island shall we visit today?'))}</p>
+            <p role="status">{voyage ? L('දොර විවෘත වේ! බෝට්ටුවට යමු', 'The gate is opening! To the boat') : chest ? L(`"${titleOf(chest.isle)}" දූපත නිම කර ඇත!`, `You finished the island “${titleOf(chest.isle)}”!`) : hop ? (hop.step === 'lock' ? L('බලන්න…', 'Look…') : L(`අලුත් දූපතක් විවෘත විය: ${titleOf(hop.to)}`, `A new island is open: ${titleOf(hop.to)}`)) : note || (here.won ? L('මෙම රට නිම කර ඇත! තරු වැඩි කර ගැනීමට නැවත යා හැකි ය', 'You finished this country! You can go back for more stars') : here.ready ? L('දොර වෙත යමු. අවසන් අභියෝගය ඔබ එන තෙක් බලා සිටී!', 'Go to the gate. The final challenge is waiting!') : L('අද යන්නේ කුමන දූපතට ද?', 'Which island shall we visit today?'))}</p>
           </>
         ) : (
           <>
             <button className="toworld" disabled={!!voyage} onClick={() => travel(() => useWorld.setState({ planet: null, call: null }))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>{L('ග්‍රහලෝක', 'Planets')}</button>
             <h1>{voyage ? (arrived === null ? L('බලන්න…', 'Look…') : L('යමු!', 'Let us go!')) : WORLDS[0].name}</h1>
-            <p role="status">{voyage ? '' : note || (grand.won ? L('ඔයා ගණිත ලෝකයේ ශූරයා!', 'You are the Champion of the World of Maths!') : grand.open ? L('මාලිගාවේ මහා අභියෝගය බලාගෙන ඉන්නවා!', 'The grand challenge is waiting in the palace!') : L('අද මොන රටටද යන්නේ?', 'Which country shall we visit today?'))}</p>
+            <p role="status">{voyage ? '' : note || (grand.won ? L('ඔබ ගණිත ලෝකයේ ශූරයා ය!', 'You are the Champion of the World of Maths!') : grand.open ? L('මාලිගාවේ මහා අභියෝගය ඔබ එන තෙක් බලා සිටී!', 'The grand challenge is waiting in the palace!') : L('අද යන්නේ කුමන රටට ද?', 'Which country shall we visit today?'))}</p>
           </>
         )}
-        {waiting > 0 && <p className="note">{L(<>Internet ආවාම results {waiting}ක් ගුරුවරයාට යනවා. ඒවා මේ device එකේ safe.</>, <>{count(waiting, 'results')} will go to your teacher when there is internet. They are safe on this device.</>)}</p>}
+        {waiting > 0 && <p className="note">{L(<>Internet ලැබුණු විට results {waiting}ක් ගුරුවරයා වෙත යැවේ. ඒවා මෙම device එකේ සුරක්ෂිත ය.</>, <>{count(waiting, 'results')} will go to your teacher when there is internet. They are safe on this device.</>)}</p>}
       </div>
       <Hole shot={visitor ? 'shell' : show === 'rising' || show === 'risen' || show === 'visit' ? 'palace' : country === null ? 'world' : 'map'} />
       {treasure ? (
@@ -344,10 +344,10 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
           {chest.open ? (
             <>
               <h2>{treasure.item.name}!</h2>
-              <p>{L('මේක දිනාගන්න පුළුවන් මේ දූපත ඉවර කරලා විතරයි.', 'The only way to win this is to finish this island.')}</p>
-              <div><button className="main" onClick={() => keep(true)}>{L('දැන් ම දාගන්න', 'Put it on now')}</button><button className="quiet" onClick={() => keep(false)}>{L('පස්සේ', 'Later')}</button></div>
+              <p>{L('මෙය දිනා ගත හැක්කේ මෙම දූපත නිම කිරීමෙන් පමණි.', 'The only way to win this is to finish this island.')}</p>
+              <div><button className="main" onClick={() => keep(true)}>{L('දැන් ම අන්දවන්න', 'Put it on now')}</button><button className="quiet" onClick={() => keep(false)}>{L('පසුව', 'Later')}</button></div>
             </>
-          ) : <><h2>{L('නිධන් පෙට්ටියක්!', 'A treasure chest!')}</h2><div><button className="main" onClick={openChest}>{L('අරින්න', 'Open it')}</button></div></>}
+          ) : <><h2>{L('නිධන් පෙට්ටියක්!', 'A treasure chest!')}</h2><div><button className="main" onClick={openChest}>{L('විවෘත කරන්න', 'Open it')}</button></div></>}
         </section>
       ) : backend.trial && <Rehearsal user={user} standing={standing} country={country} hidden={!!voyage || !!hop || arrived !== null || visitor || !!show} onShow={onCelebrate} />}
       {!voyage && !here && !visitor && !show && (
@@ -356,7 +356,7 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
             <li key={s.country.id} ref={pin(s.country.id)}>
               <Lead />
               <button className={s.open ? '' : 'locked'} onClick={() => enter(i)}>
-                <small>{L(<>රට {s.country.number}</>, <>Country {s.country.number}</>)}{s.won && L(' · ✓ ඉවරයි', ' · ✓ Finished')}</small>
+                <small>{L(<>රට {s.country.number}</>, <>Country {s.country.number}</>)}{s.won && L(' · ✓ නිමයි', ' · ✓ Finished')}</small>
                 <strong>{!s.open && <Lock />}{s.country.name}</strong>
                 {s.open && (!s.won || s.isles.some((i) => i.done === i.of && treasureIn(i.id) && !readJourney(user.id).chests.includes(i.id))) && <>{!s.won && <span className="meter"><i style={{ width: `${(s.done / s.of) * 100}%` }} /></span>}<span>{!s.won && `Levels ${s.done}/${s.of}`}{s.isles.some((i) => i.done === i.of && treasureIn(i.id) && !readJourney(user.id).chests.includes(i.id)) && ' 🎁'}</span></>}
               </button>
@@ -399,39 +399,39 @@ export default function StudentHome({ user, onOpen, onTurtle, onCharacter, onCel
       )}
       {arrived !== null && (
         <section className="arrival" role="status">
-          <h2>{L('අලුත් රටක් ඇරුණා!', 'A new country is open!')}</h2>
-          <p><b>{standing[arrived].country.name}</b>{!standing[arrived - 1]?.won && openings.includes(arrived + 1) && <>{L(<><br />ගුරුවරයා ඔයාට මේ රට ඇරලා දුන්නා</>, <><br />Your teacher opened this country for you</>)}</>}</p>
-          {!voyage && <button className="main" onClick={() => { play('tap'); setArrived(null) }}>{L('ගවේෂණය පටන් ගමු', 'Start exploring')}</button>}
+          <h2>{L('අලුත් රටක් විවෘත විය!', 'A new country is open!')}</h2>
+          <p><b>{standing[arrived].country.name}</b>{!standing[arrived - 1]?.won && openings.includes(arrived + 1) && <>{L(<><br />ගුරුවරයා ඔබට මෙම රට විවෘත කර ඇත</>, <><br />Your teacher opened this country for you</>)}</>}</p>
+          {!voyage && <button className="main" onClick={() => { play('tap'); setArrived(null) }}>{L('ගවේෂණය ආරම්භ කරමු', 'Start exploring')}</button>}
         </section>
       )}
       {visitor && !here && (
         <section className="arrival" role="status">
-          <h2>{L('කැස්බෑවෙක් ඇවිත්!', 'A turtle is here!')}</h2>
-          <p>{L('පිටේ puzzle 9ක් තියෙනවා. කැමති වෙලාවක ඇවිත් සෙල්ලම් කරන්න.', 'There are 9 puzzles on its shell. Come and play whenever you like.')}</p>
+          <h2>{L('කැස්බෑවෙක් පැමිණ ඇත!', 'A turtle is here!')}</h2>
+          <p>{L('එහි පිටේ puzzles 9ක් ඇත. කැමති වේලාවක පැමිණ සෙල්ලම් කරන්න.', 'There are 9 puzzles on its shell. Come and play whenever you like.')}</p>
           <button className="main" onClick={() => met(true)}>{L('යමු!', 'Let us go!')}</button>
-          <button className="quiet" onClick={() => met(false)}>{L('පස්සේ', 'Later')}</button>
+          <button className="quiet" onClick={() => met(false)}>{L('පසුව', 'Later')}</button>
         </section>
       )}
       {show === 'lit' && (
         <section className="arrival" role="status">
-          <h2>{L('ගණිත ලෝකය එළිය වුණා!', 'The World of Maths is bright!')}</h2>
-          <p>{grand.open ? L(`දූපත් ${ISLANDS} ම ඉවරයි. රටවල් තුන ම දිනුවා!`, `All ${ISLANDS} islands are finished. You won all three countries!`) : L(`දූපත් ${ISLANDS} ම ඉවරයි. තව ${gates === 1 ? 'එක දොරක් විතරයි' : `දොරවල් ${gates}යි`}.`, `All ${ISLANDS} islands are finished. Only ${gates === 1 ? 'one gate is' : `${gates} gates are`} left.`)}</p>
+          <h2>{L('ගණිත ලෝකය ආලෝකමත් විය!', 'The World of Maths is bright!')}</h2>
+          <p>{grand.open ? L(`දූපත් ${ISLANDS} ම නිම කර ඇත. රටවල් තුන ම ජය ගෙන ඇත!`, `All ${ISLANDS} islands are finished. You won all three countries!`) : L(`දූපත් ${ISLANDS} ම නිම කර ඇත. ඉතිරි ව ඇත්තේ ${gates === 1 ? 'එක් දොරක් පමණි' : `දොරවල් ${gates}කි`}.`, `All ${ISLANDS} islands are finished. Only ${gates === 1 ? 'one gate is' : `${gates} gates are`} left.`)}</p>
           <button className="main" onClick={() => {
             play('whoosh')
             if (grand.open) return raise()
             endShow()
             const i = standing.findIndex((s) => !s.won)
             useWorld.setState({ country: i, island: standing[i].isles.at(-2)!.id })
-          }}>{grand.open ? 'Next' : L('දොර ළඟට යමු', 'To the gate')}</button>
+          }}>{grand.open ? 'Next' : L('දොර වෙත යමු', 'To the gate')}</button>
         </section>
       )}
       {white && <div className="dazzle" />}
       {(show === 'risen' || show === 'visit') && (
         <section className="arrival" role="status">
-          <h2>{show === 'visit' ? GRAND_LABEL : L(`${GRAND_LABEL} ඇරුණා!`, `The ${GRAND_LABEL.toLowerCase()} is open!`)}</h2>
-          <p>{grand.won ? L('ඔයා මේක දිනුවා! තරු වැඩි කරගන්න ආයෙත් කරන්න පුළුවන්.', 'You have won this! You can play it again for more stars.') : L('රටවල් තුනෙන් ම ප්‍රශ්න. දිනුවොත් රන් ඔටුන්න ඔයාට!', 'Questions from all three countries. Win, and the golden crown is yours!')}</p>
-          <button className="main" onClick={() => { play('whoosh'); onOpen(GRAND) }}>{L('අභියෝගය පටන් ගමු', 'Start the challenge')}</button>
-          <button className="quiet" onClick={() => { play('tap'); endShow() }}>{show === 'visit' ? L('Map එකට', 'To the map') : L('පස්සේ', 'Later')}</button>
+          <h2>{show === 'visit' ? GRAND_LABEL : L(`${GRAND_LABEL} විවෘත විය!`, `The ${GRAND_LABEL.toLowerCase()} is open!`)}</h2>
+          <p>{grand.won ? L('ඔබ මෙය ජය ගෙන ඇත! තරු වැඩි කර ගැනීමට නැවත කළ හැකි ය.', 'You have won this! You can play it again for more stars.') : L('රටවල් තුනෙන් ම ප්‍රශ්න ඇත. ජය ගතහොත් රන් ඔටුන්න ඔබට හිමි ය!', 'Questions from all three countries. Win, and the golden crown is yours!')}</p>
+          <button className="main" onClick={() => { play('whoosh'); onOpen(GRAND) }}>{L('අභියෝගය ආරම්භ කරමු', 'Start the challenge')}</button>
+          <button className="quiet" onClick={() => { play('tap'); endShow() }}>{show === 'visit' ? L('Map එක වෙත', 'To the map') : L('පසුව', 'Later')}</button>
         </section>
       )}
       {paper && grand.won && <Certificate name={user.name} character={useCharacter.getState().character ?? GIRL} won={grand.won.updatedAt} onClose={() => setPaper(false)} onAgain={onCelebrate} />}

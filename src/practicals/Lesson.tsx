@@ -36,7 +36,7 @@ function Finished({ lesson }: { lesson: string }) {
   if (!waits && !stop) return null
   return (
     <div className="onward">
-      <p>✓ {L('ඔයා මේ දූපත ඉවර කළා!', 'You have finished this island!')}</p>
+      <p>✓ {L('ඔබ මෙම දූපත නිම කර ඇත!', 'You have finished this island!')}</p>
       {waits ? <ToTreasure onClick={() => ways.toMap(here, lesson)} /> : <GoOn stop={stop!} standing={standing} onClick={() => follow(stop, standing, journey, ways, lesson)} />}
     </div>
   )
@@ -57,7 +57,7 @@ export default function Lesson({ title, sections, onPick, onExit }: {
   const levels = levelsIn([lesson], progress)
   return (
     <main className="practical lesson">
-      <Hole shot="lesson"><button className="back over" onClick={onExit}>{L('Map එකට', 'To the map')}</button></Hole>
+      <Hole shot="lesson"><button className="back over" onClick={onExit}>{L('Map එක වෙත', 'To the map')}</button></Hole>
       <div className="panel">
         <h1>{title}</h1>
         {activities.map((a) => (

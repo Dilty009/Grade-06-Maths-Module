@@ -10,7 +10,7 @@ import { signOf, type Feast, type Meal, type Sign } from './croc'
 import { num } from './line'
 
 const CrocScene = lazy(() => import('./CrocScene'))
-const START = L('කිඹුලාගේ කට හැම වෙලේම ඇරෙන්නේ විශාල සංඛ්‍යාවට', 'The crocodile always opens its mouth towards the larger number')
+const START = L('කිඹුලාගේ කට සෑම විට ම විවෘත වන්නේ විශාල සංඛ්‍යාව දෙසට ය', 'The crocodile always opens its mouth towards the larger number')
 
 /** A hungry crocodile whose mouth is the sign: it always opens to the larger number. */
 export default function CrocRiver({ feast, practical, onExit, onNext }: { feast: Feast; practical: string; onExit(): void; onNext?: () => void }) {
@@ -39,15 +39,15 @@ export default function CrocRiver({ feast, practical, onExit, onNext }: { feast:
     play('right')
     cheer(2, button)
     setFed(true)
-    setMessage(truth === '=' ? L(`හරි! ${num(left)} සහ ${num(right)} සමානයි`, `Correct! ${num(left)} and ${num(right)} are equal`) : L(`හරි! ${num(left)} ${truth === '>' ? 'විශාලයි' : 'කුඩායි'}, ${num(right)}ට වඩා`, `Correct! ${num(left)} is ${truth === '>' ? 'greater' : 'smaller'} than ${num(right)}`))
+    setMessage(truth === '=' ? L(`නිවැරදියි! ${num(left)} සහ ${num(right)} සමාන වේ`, `Correct! ${num(left)} and ${num(right)} are equal`) : L(`නිවැරදියි! ${num(left)}, ${num(right)}ට වඩා ${truth === '>' ? 'විශාල ය' : 'කුඩා ය'}`, `Correct! ${num(left)} is ${truth === '>' ? 'greater' : 'smaller'} than ${num(right)}`))
   }
   const choose = (sign: Sign, button: Element) => {
     setChoice(sign)
-    judge(sign === truth, button, L('රේඛාව බලන්න. දකුණු පැත්තේ තියෙන එක තමයි විශාල', 'Look at the number line. The one further to the right is larger'))
+    judge(sign === truth, button, L('සංඛ්‍යා රේඛාව බලන්න. වඩාත් දකුණු පසින් ඇති සංඛ්‍යාව විශාල ය', 'Look at the number line. The one further to the right is larger'))
   }
   const offer = (n: number, button: Element) => {
     setNumber(n)
-    judge(n === right, button, truth === '=' ? L('සමාන වෙන්න නම් දෙපැත්තේ ම එක ම සංඛ්‍යාව', 'To be equal, both sides need the same number') : L(`${num(left)}ට වඩා ${truth === '<' ? 'විශාල එකක්, ඒ කියන්නේ දකුණු පැත්තේ' : 'කුඩා එකක්, ඒ කියන්නේ වම් පැත්තේ'}`, `Look for one ${truth === '<' ? 'greater' : 'smaller'} than ${num(left)}, further to the ${truth === '<' ? 'right' : 'left'}`))
+    judge(n === right, button, truth === '=' ? L('සමාන වීමට නම් දෙපස ම එක ම සංඛ්‍යාව තිබිය යුතු ය', 'To be equal, both sides need the same number') : L(`${num(left)}ට වඩා ${truth === '<' ? 'විශාල සංඛ්‍යාවක් තෝරන්න. එය ඇත්තේ දකුණු පසින් ය' : 'කුඩා සංඛ්‍යාවක් තෝරන්න. එය ඇත්තේ වම් පසින් ය'}`, `Look for one ${truth === '<' ? 'greater' : 'smaller'} than ${num(left)}, further to the ${truth === '<' ? 'right' : 'left'}`))
   }
   const next = () => {
     play('tap')
@@ -63,17 +63,17 @@ export default function CrocRiver({ feast, practical, onExit, onNext }: { feast:
   const ruler: [number, number] | null = !fed && !slipped ? null : options ? (number === null ? null : [left, number]) : [left, right]
   return (
     <Practical
-      label={L("බඩගිනි කිඹුලා", 'The hungry crocodile')} page={feast.page} onExit={onExit}
+      label={L("කුසගිනි කිඹුලා", 'The hungry crocodile')} page={feast.page} onExit={onExit}
       scene={<CrocScene key={feast.id} left={left} right={options ? number : right} sign={options ? truth : choice} fed={fed} ruler={meal ? ruler : null} />}
     >
       {!meal ? (
-        <Result title={L("කිඹුලාගේ බඩ පිරුණා!", 'The crocodile is full!')} practical={practical} part={feast.id} stars={stars} nextLabel={L("ඊළඟ කෑම වේලට", 'To the next meal')} onNext={onNext} onExit={onExit} />
+        <Result title={L("කිඹුලාගේ කුසගින්න නිවී ඇත!", 'The crocodile is full!')} practical={practical} part={feast.id} stars={stars} nextLabel={L("මීළඟ ආහාර වේලට", 'To the next meal')} onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm" key={at}>
           <p className="step">{L(<>ප්‍රශ්න {at + 1}/{feast.meals.length}</>, <>Question {at + 1}/{feast.meals.length}</>)}</p>
           <p className="bignumber sumline">{num(left)} <i key={choice}>{options ? truth : choice ?? '□'}</i> {options ? (number === null ? '□' : num(number)) : num(right)}</p>
           <p className="message" role="status"><span key={message}>{message}</span></p>
-          {fed ? <button className="main" onClick={next}>{at + 1 === feast.meals.length ? L('Result එක බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button> : (
+          {fed ? <button className="main" onClick={next}>{at + 1 === feast.meals.length ? L('ප්‍රතිඵලය බලන්න', 'See the result') : L('මීළඟ ප්‍රශ්නය', 'Next question')}</button> : (
             <div className="options">
               {options ? options.map((n) => <button key={n} onClick={(e) => offer(n, e.currentTarget)}>{num(n)}</button>)
                 : (['<', '=', '>'] as const).map((s) => <button key={s} onClick={(e) => choose(s, e.currentTarget)}>{s}</button>)}

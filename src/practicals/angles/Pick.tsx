@@ -27,7 +27,7 @@ const CURVES = laid.flatMap((f) => f.curves)
 
 /** Which drawings show an angle? */
 export function PickAngles({ practical, onExit, onNext }: LevelProps) {
-  const round = useRound(practical, '1', L('කෝණයක් පේන රූප ඔක්කොම ඔබන්න', 'Tap all the figures where you see an angle'))
+  const round = useRound(practical, '1', L('කෝණයක් දැකිය හැකි රූප සියල්ල ඔබන්න', 'Tap all the figures where you see an angle'))
   const [picked, setPicked] = useState<number[]>([])
   const [right, setRight] = useState(false)
   const toggle = (i: number) => {
@@ -36,15 +36,15 @@ export function PickAngles({ practical, onExit, onNext }: LevelProps) {
     setPicked(picked.includes(i) ? picked.filter((p) => p !== i) : [...picked, i])
   }
   const check = (button: Element) => {
-    if (picked.some((i) => !DRAWINGS[i].angle)) return round.slip(L('වක්‍ර රේඛාවකින් කෝණයක් හැදෙන්නේ නැහැ. සරල රේඛා දෙකක් හමු වෙන්න ඕන', 'A curved line does not form an angle. Two straight lines have to meet'))
-    if (DRAWINGS.some((d, i) => d.angle && !picked.includes(i))) return round.slip(L('තව තියෙනවා. සරල රේඛා දෙකක් හමු වෙන තැන් හොයන්න', 'There are more. Find where two straight lines meet'))
-    round.hit(L('හරි! සරල රේඛා දෙකක් හමු වුණාම කෝණයක් හැදෙනවා. ඒ රේඛා දෙක බාහු, හමු වෙන තැන ශීර්ෂය', 'Correct! An angle is formed when two straight lines meet. The lines are the arms, and the point where they meet is the vertex'), 2, button)
+    if (picked.some((i) => !DRAWINGS[i].angle)) return round.slip(L('වක්‍ර රේඛාවකින් කෝණයක් නොසෑදේ. ඒ සඳහා සරල රේඛා දෙකක් හමු විය යුතු ය', 'A curved line does not form an angle. Two straight lines have to meet'))
+    if (DRAWINGS.some((d, i) => d.angle && !picked.includes(i))) return round.slip(L('තවත් රූප ඇත. සරල රේඛා දෙකක් හමු වන ස්ථාන සොයන්න', 'There are more. Find where two straight lines meet'))
+    round.hit(L('නිවැරදියි! සරල රේඛා දෙකක් හමු වූ විට කෝණයක් සෑදේ. එම රේඛා දෙක බාහු ලෙස ද, හමු වන ස්ථානය ශීර්ෂය ලෙස ද හැඳින්වේ', 'Correct! An angle is formed when two straight lines meet. The lines are the arms, and the point where they meet is the vertex'), 2, button)
     setRight(true)
   }
   const pads = CELLS.map((at, i): Pad => ({ at, size: CELL, colour: picked.includes(i) ? (right ? '#a9e5b0' : '#ffd65a') : '#fffaf0' }))
   return (
     <Practical
-      label={L("කෝණද?", 'Is it an angle?')} page={76} onExit={onExit}
+      label={L("කෝණයක් ද?", 'Is it an angle?')} page={76} onExit={onExit}
       scene={(
         <Board
           key="pick" pads={pads} lines={LINES} curves={CURVES} closed={round.done}
@@ -57,12 +57,12 @@ export function PickAngles({ practical, onExit, onNext }: LevelProps) {
       )}
     >
       {round.done ? (
-        <Result title={L("කෝණ අඳුනගත්තා!", 'You know the angles!')} practical={practical} part="1" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
+        <Result title={L("කෝණ හඳුනා ගෙන ඇත!", 'You know the angles!')} practical={practical} part="1" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm">
-          <h2>{L('කෝණ තියෙන්නේ කොයි රූපවලද?', 'Which figures are angles?')}</h2>
+          <h2>{L('කෝණයක් ඇත්තේ කුමන රූපවල ද?', 'Which figures are angles?')}</h2>
           <Message round={round} />
-          {right ? <Next last onClick={round.finish} /> : <button className="main" onClick={(e) => check(e.currentTarget)}>{L('හරිද බලමු', 'Check my answer')}</button>}
+          {right ? <Next last onClick={round.finish} /> : <button className="main" onClick={(e) => check(e.currentTarget)}>{L('පිළිතුර පරීක්ෂා කරන්න', 'Check my answer')}</button>}
           <div className="keys">{CELLS.map((_, i) => <button key={i} aria-pressed={picked.includes(i)} onClick={() => toggle(i)}>{L(<>රූපය {i + 1}</>, <>Figure {i + 1}</>)}</button>)}</div>
         </div>
       )}
@@ -71,11 +71,11 @@ export function PickAngles({ practical, onExit, onNext }: LevelProps) {
 }
 
 const SIDES: Spot[] = [[-1.92, 1], [1.92, 1]]
-const NAMES = [L('වම් පැත්තේ එක', 'The left one'), L('දෙක ම සමානයි', 'Both are equal'), L('දකුණු පැත්තේ එක', 'The right one')]
+const NAMES = [L('වම් පස කෝණය', 'The left one'), L('කෝණ දෙක සමාන ය', 'Both are equal'), L('දකුණු පස කෝණය', 'The right one')]
 
 /** Two angles side by side. */
 export function Bigger({ practical, onExit, onNext }: LevelProps) {
-  const round = useRound(practical, '2', L('බාහු දිග ගණන් ගන්න එපා, ඇරිලා තියෙන ප්‍රමාණය බලන්න', 'Do not look at how long the arms are, but at how wide they open'))
+  const round = useRound(practical, '2', L('බාහුවල දිග නොසලකා, බාහු දෙක අතර විවෘත වී ඇති ප්‍රමාණය බලන්න', 'Do not look at how long the arms are, but at how wide they open'))
   const [at, setAt] = useState(0)
   const [right, setRight] = useState(false)
   const pair = PAIRS[at]
@@ -100,14 +100,14 @@ export function Bigger({ practical, onExit, onNext }: LevelProps) {
       scene={<Board key="pairs" lines={lines} marks={marks} closed={round.done} pads={SIDES.map((spot, i) => ({ at: spot, size: [3.6, 6], colour: right && (answer === NAMES[1] || answer === NAMES[i * 2]) ? '#a9e5b0' : '#fffaf0' }))} />}
     >
       {round.done ? (
-        <Result title={L("කෝණ සැසඳුවා!", 'You compared the angles!')} practical={practical} part="2" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
+        <Result title={L("කෝණ සසඳා ඇත!", 'You compared the angles!')} practical={practical} part="2" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm" key={at}>
           <p className="step">{L(<>ප්‍රශ්න {at + 1}/{PAIRS.length}</>, <>Question {at + 1}/{PAIRS.length}</>)}</p>
-          <h2>{L('පාට කරලා තියෙන කෝණ දෙකෙන් විශාල එක මොකක්ද?', 'Which is the larger angle out of the two coloured ones?')}</h2>
+          <h2>{L('පාට කර ඇති කෝණ දෙකෙන් විශාල කෝණය කුමක් ද?', 'Which is the larger angle out of the two coloured ones?')}</h2>
           <Message round={round} />
           {right ? <Next last={last} onClick={() => { if (last) return round.finish(); setAt(at + 1); setRight(false); round.say(' ') }} />
-            : <Ask wide options={NAMES} right={answer} hint={L("පාට කරපු කොටස වැඩියෙන් ඇරිලා තියෙන්නේ කොයි එකේද?", 'In which one is the coloured part open wider?')} praise={answer === NAMES[1] ? L('හරි! බාහු කොට වුණත් කෝණය සමානයි', 'Correct! The arms are shorter, but the angles are equal') : L('හරි! ඒක වැඩියෙන් ඇරිලා', 'Correct! That one opens wider')} round={round} onRight={() => setRight(true)} />}
+            : <Ask wide options={NAMES} right={answer} hint={L("පාට කර ඇති කොටස වැඩියෙන් විවෘත වී ඇත්තේ කුමන කෝණයේ ද?", 'In which one is the coloured part open wider?')} praise={answer === NAMES[1] ? L('නිවැරදියි! බාහු කෙටි වුවත් කෝණ දෙක සමාන ය', 'Correct! The arms are shorter, but the angles are equal') : L('නිවැරදියි! එම කෝණය වැඩියෙන් විවෘත වී ඇත', 'Correct! That one opens wider')} round={round} onRight={() => setRight(true)} />}
         </div>
       )}
     </Practical>

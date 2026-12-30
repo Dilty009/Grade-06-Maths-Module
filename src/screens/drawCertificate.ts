@@ -72,7 +72,7 @@ export async function drawCertificate(name: string, when: string, character: Cha
   g.fillStyle = GOLD
   g.fillRect(x - 330, 790, 660, 6)
   const plain = '600 {}px "Noto Sans Sinhala", sans-serif'
-  const lines = L(['6 ශ්‍රේණියේ ගණිතය, පළමු වාරයේ', 'මොඩියුල තුන ම ඉවර කරලා මහා අභියෝගය දිනුවා'], ['Finished all three modules of the first term', 'of Grade 6 Mathematics and won the grand challenge'])
+  const lines = L(['6 ශ්‍රේණියේ ගණිතය, පළමු වාරයේ', 'මොඩියුල තුන ම නිම කර, මහා අභියෝගය ජය ගැනීම වෙනුවෙනි'], ['Finished all three modules of the first term', 'of Grade 6 Mathematics and won the grand challenge'])
   lines.forEach((line, i) => text(line, x, 880 + i * 62, 40, INK, most, plain))
 
   COUNTRIES.forEach((country, i) => {

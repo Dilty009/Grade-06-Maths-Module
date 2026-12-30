@@ -15,10 +15,10 @@ const WordScene = lazy(() => import('./WordScene'))
 
 const art = (a: ReactNode, b: ReactNode, c: ReactNode) => <span className="fan tiles" aria-hidden="true"><i>{a}</i><i>{b}</i><i>{c}</i></span>
 const SECTIONS: Section[] = [
-  { id: KIND_ODD, tone: 'blue', title: L('ඔත්තේ ද, ඉරට්ට ද?', 'Odd or even?'), about: L('තිත් යුගල කරලා, පාරේ පුවරු කියවලා, මැකුණු ඉලක්කම හොයන්න.', 'Pair the dots, read the road signs and find the deleted digit.'), art: art(1, '🚗', 2) },
-  { id: KIND_PRIME, tone: 'gold', title: L('ප්‍රථමක සහ සංයුත', 'Prime and composite'), about: L('බිත්තර ඇසුරුම් හදලා, කොටුවකට හදන්න බැරි සංඛ්‍යා දඩයම් කරන්න.', 'Pack eggs, and hunt for the numbers that cannot be packed in a rectangle.'), art: art('🥚', 7, '🔍') },
-  { id: KIND_SHAPE, tone: 'rose', title: L('හැඩ හදන සංඛ්‍යා', 'Numbers that make shapes'), about: L('උද්‍යානේ ගල් අතුරලා, සමචතුරස්‍ර සහ ත්‍රිකෝණ සංඛ්‍යා හොයාගන්න.', 'Lay paving blocks in the garden and discover square and triangular numbers.'), art: art('◼', 9, '▲') },
-  { id: PATTERN, tone: 'violet', title: L('සංඛ්‍යා රටා', 'Number patterns'), about: L('සලිතාගේ කැටය, සාරියේ පබළු, PVC බට, රහස් වචන තුනක්.', 'Salitha\'s till, beads on a saree, PVC pipes and three secret words.'), art: art('📿', '…', '🔤') },
+  { id: KIND_ODD, tone: 'blue', title: L('ඔත්තේ ද, ඉරට්ට ද?', 'Odd or even?'), about: L('තිත් යුගල කර, මාර්ග පුවරු කියවා, මැකී ගිය ඉලක්කම සොයන්න.', 'Pair the dots, read the road signs and find the deleted digit.'), art: art(1, '🚗', 2) },
+  { id: KIND_PRIME, tone: 'gold', title: L('ප්‍රථමක සහ සංයුත', 'Prime and composite'), about: L('බිත්තර ඇසුරුම් සාදා, සෘජුකෝණාස්‍රයකට සකස් කළ නොහැකි සංඛ්‍යා සොයන්න.', 'Pack eggs, and hunt for the numbers that cannot be packed in a rectangle.'), art: art('🥚', 7, '🔍') },
+  { id: KIND_SHAPE, tone: 'rose', title: L('හැඩ සාදන සංඛ්‍යා', 'Numbers that make shapes'), about: L('උද්‍යානයේ ගල් අතුරා, සමචතුරස්‍ර සහ ත්‍රිකෝණ සංඛ්‍යා සොයන්න.', 'Lay paving blocks in the garden and discover square and triangular numbers.'), art: art('◼', 9, '▲') },
+  { id: PATTERN, tone: 'violet', title: L('සංඛ්‍යා රටා', 'Number patterns'), about: L('සලිතාගේ කැටය, සාරියේ පබළු, PVC බට සහ රහස් වචන තුනක්.', 'Salitha\'s till, beads on a saree, PVC pipes and three secret words.'), art: art('📿', '…', '🔤') },
 ]
 
 function draw(show: Show, turn: string, closed: boolean) {

@@ -108,6 +108,8 @@ Both versions are written where they are used: `L('සිංහල', 'English')`
 
 The Sinhala side keeps the English words people use for apps: Login, Logout, Password, Account, Class code, Back, Next, Map, Level, Add, Delete, Lock. Sentences around them, and everything about maths, stay in Sinhala as in the textbook.
 
+What a child reads in Sinhala is written Sinhala (ලිඛිත භාෂාව), with subject and verb agreeing, worded as an exam paper asks it: what is given first, then exactly what to find (`… ගණන කීය ද?`, `… කුමක් ද?`, `… සියල්ල තෝරන්න`). The child is ඔබ. The teacher's page and the test buttons of the trial copy still use everyday Sinhala.
+
 The English side follows the English medium textbook, not a translation: its terms ("ones place", "digital index", "round off"), names and page numbers. Where the books differ:
 
 - Module 3 up to p. 186: the English book is one page earlier (`pageBefore`).

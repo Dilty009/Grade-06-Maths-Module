@@ -14,7 +14,7 @@ const SumScene = lazy(() => import('./SumScene'))
 export default function Sums({ level, practical, onExit, onNext }: { level: SumLevel } & LevelProps) {
   const { sign, big, small, per, sums } = level
   const plus = sign === '+'
-  const round = useRound(practical, level.id, L(`වම් පැත්තේ ${big}, දකුණු පැත්තේ ${small}. ${small} තීරයෙන් පටන් ගමු`, `${big} are on the left, ${small} on the right. First let us work in the ${small} column`.replace(/^./, (c) => c.toUpperCase())))
+  const round = useRound(practical, level.id, L(`වම් පස ${big} තීරය ද, දකුණු පස ${small} තීරය ද ඇත. ${small} තීරයෙන් ආරම්භ කරමු`, `${big} are on the left, ${small} on the right. First let us work in the ${small} column`.replace(/^./, (c) => c.toUpperCase())))
   const [at, setAt] = useState(0)
   const [step, setStep] = useState(0)
   const sum = sums[at]
@@ -29,21 +29,21 @@ export default function Sums({ level, practical, onExit, onNext }: { level: SumL
   const top = a[0] + (past('move') ? (plus ? 1 : -1) : 0)
   const opened = a[1] + (!plus && move ? per : 0)
   const pads = {
-    join: { before: `${a[1]} + ${b[1]} =`, answer: a[1] + b[1], hint: L(`${small} දෙක එකතු කරන්න`, `Add the ${small}`), praise: L(`${small} ${a[1] + b[1]}ක්! ඒකේ සම්පූර්ණ ${big} 1ක් තියෙනවා`, `${a[1] + b[1]} ${small}! That has 1 full ${one(big)} in it`) },
+    join: { before: `${a[1]} + ${b[1]} =`, answer: a[1] + b[1], hint: L(`${small} තීරයේ සංඛ්‍යා දෙක එකතු කරන්න`, `Add the ${small}`), praise: L(`${small} ${a[1] + b[1]}කි! එහි සම්පූර්ණ ${big} 1ක් ඇත`, `${a[1] + b[1]} ${small}! That has 1 full ${one(big)} in it`) },
     small: {
       before: plus ? (move ? `${a[1] + b[1]} − ${per} =` : `${a[1]} + ${b[1]} =`) : `${opened} − ${b[1]} =`, answer: answer[1],
-      hint: plus ? (move ? L(`${big} 1කට ගිය ${small} ${per} අඩු කරන්න`, `Take away the ${per} ${small} that went into 1 ${one(big)}`) : L(`${small} දෙක එකතු කරන්න`, `Add the ${small}`)) : L('උඩ එකෙන් යට එක අඩු කරන්න', 'Subtract the lower one from the upper one'), praise: L(`හරි! ${small} තීරයේ ${two(answer[1])} ලියමු`, `Correct! Let us write ${two(answer[1])} in the ${small} column`),
+      hint: plus ? (move ? L(`${big} 1ක් සෑදීමට ගත් ${small} ${per} අඩු කරන්න`, `Take away the ${per} ${small} that went into 1 ${one(big)}`) : L(`${small} තීරයේ සංඛ්‍යා දෙක එකතු කරන්න`, `Add the ${small}`)) : L('ඉහළ සංඛ්‍යාවෙන් පහළ සංඛ්‍යාව අඩු කරන්න', 'Subtract the lower one from the upper one'), praise: L(`නිවැරදියි! ${small} තීරයේ ${two(answer[1])} ලියමු`, `Correct! Let us write ${two(answer[1])} in the ${small} column`),
     },
     big: {
       before: plus ? `${past('move') ? '1 + ' : ''}${a[0]} + ${b[0]} =` : `${top} − ${b[0]} =`, answer: answer[0],
-      hint: plus ? (move ? L(`ගෙනාපු ${big} 1ත් එකතු කරන්න`, `Add the 1 ${one(big)} that was carried too`) : L(`${big} දෙක එකතු කරන්න`, `Add the ${big}`)) : (move ? L(`${big} 1ක් කැඩුව නිසා දැන් තියෙන්නේ ${top}යි`, `1 ${one(big)} was carried away, so now there are ${top}`) : L(`${big} අඩු කරන්න`, `Subtract the ${big}`)), praise: L(`නියමයි! උත්තරය ${big} ${answer[0]}යි ${small} ${answer[1]}යි`, `Excellent! The answer is ${count(answer[0], big)} and ${count(answer[1], small)}`),
+      hint: plus ? (move ? L(`ගෙන ගිය ${big} 1 ද එකතු කරන්න`, `Add the 1 ${one(big)} that was carried too`) : L(`${big} තීරයේ සංඛ්‍යා දෙක එකතු කරන්න`, `Add the ${big}`)) : (move ? L(`${big} 1ක් ගත් බැවින් දැන් ඉතිරි ව ඇත්තේ ${top}කි`, `1 ${one(big)} was carried away, so now there are ${top}`) : L(`${big} තීරයේ සංඛ්‍යා අඩු කරන්න`, `Subtract the ${big}`)), praise: L(`ඉතා හොඳයි! පිළිතුර ${big} ${answer[0]}යි ${small} ${answer[1]}යි`, `Excellent! The answer is ${count(answer[0], big)} and ${count(answer[1], small)}`),
     },
   }
   const pad = stage === 'join' || stage === 'small' || stage === 'big' ? pads[stage] : undefined
   const carry = () => {
     play('whoosh')
     setStep(step + 1)
-    round.say(plus ? L(`හරි! ${small} ${per}ක් ${big} 1ක් වුණා`, `Correct! ${per} ${small} became 1 ${one(big)}`) : L(`හරි! ${big} 1ක් කඩලා ${small} ${per}ක් ගත්තා`, `Correct! 1 ${one(big)} was opened into ${per} ${small}`), true)
+    round.say(plus ? L(`නිවැරදියි! ${small} ${per}ක්, ${big} 1ක් විය`, `Correct! ${per} ${small} became 1 ${one(big)}`) : L(`නිවැරදියි! ${big} 1ක් ගෙන ${small} ${per}ක් කළෙමු`, `Correct! 1 ${one(big)} was opened into ${per} ${small}`), true)
   }
   return (
     <Practical
@@ -51,7 +51,7 @@ export default function Sums({ level, practical, onExit, onNext }: { level: SumL
       scene={<SumScene key={`${sign}${level.id}${at}`} big={glasses} small={beads} first={plus ? a[1] : a[1]} per={per} closed={round.done} />}
     >
       {round.done ? (
-        <Result title={plus ? L('කාලය එකතු කළා!', 'You added the times!') : L('කාලය අඩු කළා!', 'You subtracted the times!')} practical={practical} part={level.id} stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
+        <Result title={plus ? L('කාලය එකතු කර ඇත!', 'You added the times!') : L('කාලය අඩු කර ඇත!', 'You subtracted the times!')} practical={practical} part={level.id} stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm" key={at}>
           <p className="step">{at + 1}/{sums.length}</p>
@@ -73,8 +73,8 @@ export default function Sums({ level, practical, onExit, onNext }: { level: SumL
               }}
             />
           )}
-          {stage === 'move' && <button className="main" onClick={carry}>{plus ? L(`${small} ${per}න් ${big} 1ක් හදමු`, `Make 1 ${one(big)} from ${per} ${small}`) : L(`${small} ${a[1]}න් ${b[1]}ක් ගන්න බැහැ. ${big} 1ක් කඩමු`, `${b[1]} ${small} cannot be subtracted from ${a[1]} ${small}. Let us carry 1 ${one(big)}`)}</button>}
-          {stage === 'done' && <Next last={last} onClick={() => { if (last) return round.finish(); setAt(at + 1); setStep(0); round.say(L(`${small} තීරයෙන් පටන් ගමු`, `Start with the ${small} column`)) }} />}
+          {stage === 'move' && <button className="main" onClick={carry}>{plus ? L(`${small} ${per}කින් ${big} 1ක් සාදමු`, `Make 1 ${one(big)} from ${per} ${small}`) : L(`${small} ${a[1]}න් ${b[1]}ක් අඩු කළ නොහැකි ය. ${big} 1ක් ගනිමු`, `${b[1]} ${small} cannot be subtracted from ${a[1]} ${small}. Let us carry 1 ${one(big)}`)}</button>}
+          {stage === 'done' && <Next last={last} onClick={() => { if (last) return round.finish(); setAt(at + 1); setStep(0); round.say(L(`${small} තීරයෙන් ආරම්භ කරමු`, `Start with the ${small} column`)) }} />}
           </Asking>
         </div>
       )}

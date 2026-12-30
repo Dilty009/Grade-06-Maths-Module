@@ -17,21 +17,21 @@ export interface Sharing {
 }
 
 const plain = (id: string, page: string, total: number, friends: number): Sharing =>
-  ({ id, page, total, friends, crop: 'tomato', story: L(`${total} ÷ ${friends} බෙදන්න`, `Divide ${total} ÷ ${friends}`), each: L('එක තැටියකට', 'each tray'), meaning: (n) => L(`එක තැටියකට ${n}යි`, `${n} on each tray`) })
+  ({ id, page, total, friends, crop: 'tomato', story: L(`බෙදන්න: ${total} ÷ ${friends}`, `Divide ${total} ÷ ${friends}`), each: L('එක් තැටියකට', 'each tray'), meaning: (n) => L(`එක් තැටියකට ${n}කි`, `${n} on each tray`) })
 export const SHARINGS: Sharing[] = [
   {
-    id: '1', page: '38', total: 27, friends: 3, crop: 'okra', each: L('එක් කෙනෙකුට', 'each person'), meaning: (n) => L(`එක් කෙනෙකුට ${n}යි`, `each person gets ${n}`),
-    story: L('බණ්ඩක්කා කරල් 27ක් නදීරා, යස්මින් සහ ගනේෂ්ට සමව බෙදන්න', 'Divide 27 lady\'s fingers equally among Nadeera, Yasmin and Ganesh'),
+    id: '1', page: '38', total: 27, friends: 3, crop: 'okra', each: L('එක් කෙනෙකුට', 'each person'), meaning: (n) => L(`එක් කෙනෙකුට ${n}ක් ලැබේ`, `each person gets ${n}`),
+    story: L('බණ්ඩක්කා කරල් 27ක් නදීරා, යස්මින් සහ ගනේෂ් අතර සමව බෙදන්න. එක් කෙනෙකුට ලැබෙන කරල් ගණන කීය ද?', 'Divide 27 lady\'s fingers equally among Nadeera, Yasmin and Ganesh'),
   },
   plain('2', '26', 96, 8),
   {
     // Rows of three: everyone takes one from each tray.
-    id: '3', page: '26', total: 64, friends: 3, crop: 'olive', each: L('එක තැටියකට', 'each tray'), meaning: (n) => L(`${n} දෙනෙකුට දෙන්න පුළුවන්`, `${n} friends can get veralu`),
-    story: L('වෙරළු ගෙඩි 64ක් එක් අයෙකුට 3 බැගින්. තැටි 3න් එක ගානේ දුන්නොත් කී දෙනෙකුටද?', '64 veralu fruits are divided within a group of friends. Each one receives 3. If one comes from each of 3 trays, how many friends get veralu?'),
+    id: '3', page: '26', total: 64, friends: 3, crop: 'olive', each: L('එක් තැටියකට', 'each tray'), meaning: (n) => L(`${n} දෙනෙකුට ලබා දිය හැකි ය`, `${n} friends can get veralu`),
+    story: L('වෙරළු ගෙඩි 64ක් එක් අයෙකුට 3 බැගින් බෙදනු ලැබේ. වෙරළු ලැබෙන මිතුරන් ගණන කීය ද? (තැටි 3න් එක බැගින් දෙන්න)', '64 veralu fruits are divided within a group of friends. Each one receives 3. If one comes from each of 3 trays, how many friends get veralu?'),
   },
   {
-    id: '4', page: '38', total: 195, friends: 15, crop: 'tomato', each: L('එක තැටියකට', 'each tray'), meaning: (n) => L(`පැකට් ${n}යි`, `${n} packets`),
-    story: L('තක්කාලි 195ක් 15 බැගින් පැකට් කරමු. තැටි 15න් එක ගානේ ගත්තොත් පැකට් කීයද?', '195 tomatoes are made into packets of 15. If one comes from each of 15 trays, how many packets can be made?'),
+    id: '4', page: '38', total: 195, friends: 15, crop: 'tomato', each: L('එක් තැටියකට', 'each tray'), meaning: (n) => L(`පැකට් ${n}ක් සෑදිය හැකි ය`, `${n} packets`),
+    story: L('තක්කාලි 195ක් 15 බැගින් පැකට්වලට දමනු ලැබේ. සෑදිය හැකි පැකට් ගණන කීය ද? (තැටි 15න් එක බැගින් ගන්න)', '195 tomatoes are made into packets of 15. If one comes from each of 15 trays, how many packets can be made?'),
   },
   plain('5', '40', 308, 11),
 ]

@@ -23,9 +23,9 @@ export default function Won({ puzzle, title, onExit, onNext, children }: { puzzl
       <h2>{title}</h2>
       {children}
       <p className="cellmeter" aria-hidden="true">{Array.from({ length: light }, (_, i) => <i key={i} className={i < cell.done.length ? 'on' : ''} />)}</p>
-      <p className="message">{cell.lit ? L('කැස්බෑවාගේ පිටේ කොටුව එළිය වුණා!', "The cell on the turtle's shell is lit!") : L(`පිටේ කොටුව එළිය වෙන්න තව ${left}යි`, `${left} more to light up the cell on the shell`)}</p>
-      <button className="main" onClick={onExit}>{L('කැස්බෑවා ළඟට', 'To the turtle')}</button>
-      {onNext && <button className="quiet" onClick={onNext}>{L('ඊළඟ එක', 'The next one')}</button>}
+      <p className="message">{cell.lit ? L('කැස්බෑවාගේ පිටේ කොටුව දැල්වී ඇත!', "The cell on the turtle's shell is lit!") : L(`පිටේ කොටුව දැල්වීමට තව ${left}කි`, `${left} more to light up the cell on the shell`)}</p>
+      <button className="main" onClick={onExit}>{L('කැස්බෑවා වෙත', 'To the turtle')}</button>
+      {onNext && <button className="quiet" onClick={onNext}>{L('මීළඟ එක', 'The next one')}</button>}
     </div>
   )
 }

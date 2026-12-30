@@ -18,7 +18,7 @@ const TOTAL = SUNS.length + HALF_DAYS.length
 
 /** The sun is moved across the sky to find morning, noon, evening and midnight. */
 export default function Day({ practical, onExit, onNext }: LevelProps) {
-  const round = useRound(practical, '1', L('ඇඟිල්ලෙන් ඇදලා ඉර ළං කරගන්න. මිනිත්තුවෙන් මිනිත්තුව යන්න − + ඔබන්න', 'Slide your finger to bring the sun close. Press − or + to go minute by minute'))
+  const round = useRound(practical, '1', L('හිරු ඇඟිල්ලෙන් ඇද වේලාවට ළං කරන්න. මිනිත්තුව බැගින් ගෙන යාමට − හෝ + ඔබන්න', 'Slide your finger to bring the sun close. Press − or + to go minute by minute'))
   const [at, setAt] = useState(0)
   const [time, setTime] = useState(0)
   const [right, setRight] = useState(false)
@@ -37,10 +37,10 @@ export default function Day({ practical, onExit, onNext }: LevelProps) {
   const check = (button: Element) => {
     const gap = Math.abs(time - sun!.time)
     // Nearly there is not a mistake: only the last minutes are missing.
-    if (sun!.exact && gap && gap <= NEAR) return round.say(time < sun!.time ? L(`ළඟටම ආවා! දැන් ${screen}. තව + ඔබන්න`, `Very close! Now it is ${screen}. Press + a little more`) : L(`ළඟටම ආවා! දැන් ${screen}. තව − ඔබන්න`, `Very close! Now it is ${screen}. Press − a little more`))
-    if (gap > NEAR) return round.slip(time < sun!.time ? L('තව ඉස්සරහට ගෙනියන්න ඕන', 'Move it further on') : L('ටිකක් වැඩියි. ආපස්සට ගන්න', 'A little too far. Move it back'))
+    if (sun!.exact && gap && gap <= NEAR) return round.say(time < sun!.time ? L(`වේලාවට ඉතා ළං වී ඇත! දැන් වේලාව ${screen} වේ. තවත් + ඔබන්න`, `Very close! Now it is ${screen}. Press + a little more`) : L(`වේලාවට ඉතා ළං වී ඇත! දැන් වේලාව ${screen} වේ. තවත් − ඔබන්න`, `Very close! Now it is ${screen}. Press − a little more`))
+    if (gap > NEAR) return round.slip(time < sun!.time ? L('තවත් ඉදිරියට ගෙන යන්න', 'Move it further on') : L('මඳක් වැඩි ය. ආපස්සට ගෙන එන්න', 'A little too far. Move it back'))
     setTime(sun!.time)
-    round.hit(L(`හරි! ${sun!.said}`, `Correct! ${sun!.said}`), 2, button)
+    round.hit(L(`නිවැරදියි! ${sun!.said}`, `Correct! ${sun!.said}`), 2, button)
     setRight(true)
   }
   const next = () => {
@@ -52,9 +52,9 @@ export default function Day({ practical, onExit, onNext }: LevelProps) {
     if (at + 1 === SUNS.length) setTime(DAY * 0.375)
   }
   return (
-    <Practical label={L("ඉර සහ හඳ", 'The sun and the moon')} page="111-114" onExit={onExit} scene={<DayScene key="day" time={time} screen={screen} closed={round.done} onTurn={sun && !right ? (to) => move(dragged(to)) : undefined} />}>
+    <Practical label={L("හිරු සහ සඳ", 'The sun and the moon')} page="111-114" onExit={onExit} scene={<DayScene key="day" time={time} screen={screen} closed={round.done} onTurn={sun && !right ? (to) => move(dragged(to)) : undefined} />}>
       {round.done ? (
-        <Result title={L("දවසේ වරු දෙක හොයාගත්තා!", 'You found the two periods of the day!')} practical={practical} part="1" stars={round.stars} nextLabel={L("ඊළඟට පැය 24 ඔරලෝසුව", 'Next, the 24 - hour clock')} onNext={onNext} onExit={onExit} />
+        <Result title={L("දවසේ වරු දෙක හඳුනා ගෙන ඇත!", 'You found the two periods of the day!')} practical={practical} part="1" stars={round.stars} nextLabel={L("මීළඟට පැය 24 ඔරලෝසුව", 'Next, the 24 - hour clock')} onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm gauge" key={at}>
           <p className="step">{L(<>ප්‍රශ්න {at + 1}/{TOTAL}</>, <>Question {at + 1}/{TOTAL}</>)}</p>
@@ -64,8 +64,8 @@ export default function Day({ practical, onExit, onNext }: LevelProps) {
           {right ? <Next last={last} onClick={next} /> : sun ? (
             <div className="nudge">
               <HoldButton label={L("ආපස්සට", 'Back')} onStep={(big) => move(nudged(time, -1, big))}>−</HoldButton>
-              <button className="main" onClick={(e) => check(e.currentTarget)}>{L('හරිද බලමු', 'Check my answer')}</button>
-              <HoldButton label={L("ඉස්සරහට", 'Forward')} onStep={(big) => move(nudged(time, 1, big))}>+</HoldButton>
+              <button className="main" onClick={(e) => check(e.currentTarget)}>{L('පිළිතුර පරීක්ෂා කරන්න', 'Check my answer')}</button>
+              <HoldButton label={L("ඉදිරියට", 'Forward')} onStep={(big) => move(nudged(time, 1, big))}>+</HoldButton>
             </div>
           ) : step!.options ? <Ask wide options={step!.options} right={step!.right!} hint={step!.hint} praise={step!.praise} round={round} onRight={() => setRight(true)} />
             : <Pad before={step!.before} after={step!.after} onEnter={(n, button) => { if (!isRight(step!, n)) return round.slip(step!.hint); round.hit(step!.praise, 2, button); setRight(true) }} />}

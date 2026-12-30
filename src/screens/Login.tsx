@@ -10,14 +10,14 @@ import { useWorld } from '../three/world'
 import TeacherLogin from './TeacherLogin'
 
 const MESSAGES: Record<BackendError['code'], string> = {
-  'bad-login': L('විස්තර ගැළපෙන්නේ නැහැ. ආයේ බලලා දාන්න.', 'These details do not match. Check them and try again.'),
-  offline: L('මුලින් ම login වෙන්න internet ඕන. ඊට පස්සේ නැතුවත් පුළුවන්.', 'You need internet to log in the first time. After that you can go without it.'),
-  'confirm-email': L('ඔයාගේ email එකට link එකක් යැව්වා.', 'A link was sent to your email.'),
-  'not-confirmed': L('Account එක තාම confirm කරලා නැහැ. Email එකට ආපු link එක click කරන්න.', 'The account is not confirmed yet. Press the link in the email you received.'),
-  registered: L('මේ email එකෙන් account එකක් දැනටමත් තියෙනවා. මුලින් දාපු password එකෙන් login වෙන්න.', 'There is already an account with this email. Log in with the password you chose before.'),
-  'too-many': L('වාර ගොඩක් try කළා. පැයකින් විතර ආයේ try කරන්න.', 'Too many tries. Try again in about an hour.'),
-  'weak-password': L('මේ password එක ලේසියි වැඩියි. දිග, අමාරු එකක් දාන්න.', 'This password is too easy. Choose a longer, harder one.'),
-  failed: L('වැඩේ වුණේ නැහැ. ටිකකින් ආයේ try කරන්න.', 'That did not work. Try again in a little while.'),
+  'bad-login': L('විස්තර නොගැළපේ. නැවත බලා ඇතුළත් කරන්න.', 'These details do not match. Check them and try again.'),
+  offline: L('පළමු වරට login වීමට internet අවශ්‍ය ය. ඉන් පසු internet නොමැති ව ද login විය හැකි ය.', 'You need internet to log in the first time. After that you can go without it.'),
+  'confirm-email': L('ඔබේ email එකට link එකක් යවා ඇත.', 'A link was sent to your email.'),
+  'not-confirmed': L('Account එක තවමත් confirm කර නැත. Email එකට ලැබුණු link එක click කරන්න.', 'The account is not confirmed yet. Press the link in the email you received.'),
+  registered: L('මෙම email එකෙන් account එකක් දැනටමත් ඇත. මුලින් යෙදූ password එකෙන් login වන්න.', 'There is already an account with this email. Log in with the password you chose before.'),
+  'too-many': L('උත්සාහ කළ වාර ගණන වැඩි ය. පැයකින් පමණ නැවත උත්සාහ කරන්න.', 'Too many tries. Try again in about an hour.'),
+  'weak-password': L('මෙම password එක ඉතා පහසු ය. වඩා දිග, අපහසු එකක් යොදන්න.', 'This password is too easy. Choose a longer, harder one.'),
+  failed: L('එය සිදු නොවිණි. මඳ වේලාවකින් නැවත උත්සාහ කරන්න.', 'That did not work. Try again in a little while.'),
 }
 export const messageFor = (error: unknown) => MESSAGES[error instanceof BackendError ? error.code : 'failed']
 
@@ -85,13 +85,13 @@ export default function Login() {
             <button className="main" disabled={busy}>{L('Login', 'Log in')}</button>
           </form>
         ) : backend.trial ? (
-          <button className="main" disabled={busy} onClick={() => run(() => backend.loginTeacher('', ''))}>{L('Sample ගුරුවරයා විදියට login වෙන්න', 'Go in as a sample teacher')}</button>
+          <button className="main" disabled={busy} onClick={() => run(() => backend.loginTeacher('', ''))}>{L('Sample ගුරුවරයකු ලෙස login වන්න', 'Go in as a sample teacher')}</button>
         ) : <TeacherLogin expired={expired} />}
         <p className="error" role="alert">{error}</p>
         <p className="note">{backend.trial
-          ? L('මේක trial copy එකක්. ළමයින්ගේ ඇත්ත නම් දාන්න එපා.', 'This is a trial copy. Do not enter the real names of children.')
-          : who === 'student' && L('මේ තුන ම දෙන්නේ ඔයාගේ ගුරුවරයා.', 'Your teacher will give you all three.')}</p>
-        <button className="link" onClick={() => choose(who === 'student' ? 'teacher' : 'student')}>{who === 'student' ? L('මම ගුරුවරයෙක්', 'I am a teacher') : L('මම ළමයෙක්', 'I am a student')}</button>
+          ? L('මෙය trial copy එකකි. ළමයින්ගේ සැබෑ නම් ඇතුළත් නොකරන්න.', 'This is a trial copy. Do not enter the real names of children.')
+          : who === 'student' && L('මේ තුන ම ඔබට දෙන්නේ ඔබේ ගුරුවරයා ය.', 'Your teacher will give you all three.')}</p>
+        <button className="link" onClick={() => choose(who === 'student' ? 'teacher' : 'student')}>{who === 'student' ? L('මම ගුරුවරයෙක්මි', 'I am a teacher') : L('මම ළමයෙක්මි', 'I am a student')}</button>
       </div>
     </main>
   )

@@ -6,7 +6,7 @@ import { view } from '../three/world'
 import { onMoment } from './bus'
 
 const COLOURS = ['#ff4d6d', '#ffc93c', '#2fbf71', '#2f8bff', '#ff8a3c', '#c86bff', '#19c9c9']
-const PRAISE = [L('නියමයි!', 'Excellent!'), L('සුපිරි!', 'Superb!'), L('හරියට ම හරි!', 'Exactly right!'), L('ඔයා දක්ෂයි!', 'You are clever!'), L('මරු!', 'Wow!')]
+const PRAISE = [L('ඉතා හොඳයි!', 'Excellent!'), L('විශිෂ්ටයි!', 'Superb!'), L('හරියට ම නිවැරදියි!', 'Exactly right!'), L('ඔබ දක්ෂ ය!', 'You are clever!'), L('අපූරු ය!', 'Wow!')]
 const pick = <T,>(from: T[]) => from[Math.floor(Math.random() * from.length)]
 const around = (spread: number) => (Math.random() - 0.5) * 2 * spread
 

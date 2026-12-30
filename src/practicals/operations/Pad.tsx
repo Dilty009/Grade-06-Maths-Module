@@ -34,7 +34,7 @@ export default function Pad({ before = '', after = '', zeros = false, onEnter }:
         {[1, 2, 3, 4, 5].map((n) => <button key={n} onClick={() => press(String(n))}>{n}</button>)}
         <button className="wipe" aria-label={L("මකන්න", 'Delete')} onClick={wipe}>⌫</button>
         {[6, 7, 8, 9, 0].map((n) => <button key={n} onClick={() => press(String(n))}>{n}</button>)}
-        <button ref={check} className="enter" disabled={!typed} aria-label={L("හරිද බලන්න", 'Check my answer')} onClick={enter}>✓</button>
+        <button ref={check} className="enter" disabled={!typed} aria-label={L("පිළිතුර පරීක්ෂා කරන්න", 'Check my answer')} onClick={enter}>✓</button>
       </div>
     </>
   )

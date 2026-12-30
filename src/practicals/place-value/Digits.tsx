@@ -18,7 +18,7 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
   const [phase, setPhase] = useState<'build' | 'built' | 'then' | 'answered' | 'done'>('build')
   const [mistakes, setMistakes] = useState(0)
   const [wrong, setWrong] = useState<string[]>([])
-  const [message, setMessage] = useState(L('ඉලක්කම් පඩිපෙළට අදින්න', 'Drag the digits onto the stairs'))
+  const [message, setMessage] = useState(L('ඉලක්කම් පඩිපෙළට ඇද දමන්න', 'Drag the digits onto the stairs'))
   const full = !slots.includes(null)
   const stars = starsFor(3 - mistakes, 3)
 
@@ -35,7 +35,7 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
     }
     play('place')
     setSlots(next)
-    setMessage(next.includes(null) ? L(`තව ඉලක්කම් ${next.filter((t) => t === null).length}ක් ඕන`, `You need ${next.filter((t) => t === null).length} more`) : L('හරිද කියලා බලන්න', 'Now check your answer'))
+    setMessage(next.includes(null) ? L(`තවත් ඉලක්කම් ${next.filter((t) => t === null).length}ක් යෙදිය යුතු ය`, `You need ${next.filter((t) => t === null).length} more`) : L('දැන් පිළිතුර පරීක්ෂා කරන්න', 'Now check your answer'))
   }
   const tap = (tile: number) => {
     if (slots.includes(tile)) return move(tile, null)
@@ -53,18 +53,18 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
       play('right')
       cheer(2)
       setPhase('built')
-      setMessage(L('නියමයි, හරි!', 'Excellent, that is correct!'))
+      setMessage(L('ඉතා හොඳයි, නිවැරදියි!', 'Excellent, that is correct!'))
       return
     }
     play('wrong')
     oops()
     setMistakes(mistakes + 1)
     setMessage({
-      'leading-zero': L(`0 මුලට දැම්මොත් ඒක ඉලක්කම් ${mission.length}ක සංඛ්‍යාවක් වෙන්නේ නැහැ`, `With 0 at the start, it is not a ${mission.length} digit number`),
+      'leading-zero': L(`මුලට 0 යෙදූ විට ලැබෙන්නේ ඉලක්කම් ${mission.length}ක සංඛ්‍යාවක් නොවේ`, `With 0 at the start, it is not a ${mission.length} digit number`),
       rule: mission.rule?.reminder ?? '',
       'not-best': mission.want === 'largest'
-        ? L('මීටත් වඩා ලොකු එකක් තියෙනවා. උඩ ම පඩියෙන් පටන් ගෙන බලන්න', 'There is one that is even larger. Start again from the highest step')
-        : L('මීටත් වඩා කුඩා එකක් තියෙනවා. උඩ ම පඩියෙන් පටන් ගෙන බලන්න', 'There is one that is even smaller. Start again from the highest step'),
+        ? L('මීටත් වඩා විශාල සංඛ්‍යාවක් සෑදිය හැකි ය. ඉහළ ම පඩියෙන් ආරම්භ කර බලන්න', 'There is one that is even larger. Start again from the highest step')
+        : L('මීටත් වඩා කුඩා සංඛ්‍යාවක් සෑදිය හැකි ය. ඉහළ ම පඩියෙන් ආරම්භ කර බලන්න', 'There is one that is even smaller. Start again from the highest step'),
     }[problem])
   }
   const choose = (option: string) => {
@@ -73,14 +73,14 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
       play('right')
       cheer(2)
       setPhase('answered')
-      setMessage(L('හරි!', 'Correct!'))
+      setMessage(L('නිවැරදියි!', 'Correct!'))
       return
     }
     play('wrong')
     oops()
     setWrong([...wrong, option])
     setMistakes(mistakes + 1)
-    setMessage(L('පඩිපෙළේ අගයන් ආයේ බලන්න', 'Look again at the values on the stairs'))
+    setMessage(L('පඩිපෙළේ ඇති අගයන් නැවත බලන්න', 'Look again at the values on the stairs'))
   }
 
   const digits = slots.map((tile) => (tile === null ? null : DIGITS[tile]))
@@ -92,8 +92,8 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
     >
         {phase === 'done' ? (
           <Result
-            title={L(`අභියෝගය ${mission.id} දිනුවා!`, `You won challenge ${mission.id}!`)} practical={PLACE_VALUE_DIGITS} part={mission.id} stars={stars}
-            nextLabel={L("ඊළඟ අභියෝගයට", 'To the next challenge')} onNext={onNext} onExit={onExit}
+            title={L(`${mission.id} වන අභියෝගය ජය ගෙන ඇත!`, `You won challenge ${mission.id}!`)} practical={PLACE_VALUE_DIGITS} part={mission.id} stars={stars}
+            nextLabel={L("මීළඟ අභියෝගයට", 'To the next challenge')} onNext={onNext} onExit={onExit}
           />
         ) : (
           <div className="quiz">
@@ -111,15 +111,15 @@ export default function Digits({ mission, onExit, onNext }: { mission: Mission; 
               </div>
             )}
             <p className="message" role="status"><span key={message}>{message}</span></p>
-            {phase === 'build' && <button className="main" disabled={!full} onClick={check}>{L('හරිද බලමු', 'Check my answer')}</button>}
+            {phase === 'build' && <button className="main" disabled={!full} onClick={check}>{L('පිළිතුර පරීක්ෂා කරන්න', 'Check my answer')}</button>}
             {phase === 'built' && (mission.then
-              ? <button className="main" onClick={() => { setPhase('then'); setMessage(' ') }}>{L('තව එක ප්‍රශ්නයක්', 'One more question')}</button>
-              : <button className="main" onClick={finish}>{L('Result එක බලමු', 'See the result')}</button>)}
-            {phase === 'answered' && <button className="main" onClick={finish}>{L('Result එක බලමු', 'See the result')}</button>}
+              ? <button className="main" onClick={() => { setPhase('then'); setMessage(' ') }}>{L('තවත් එක් ප්‍රශ්නයක්', 'One more question')}</button>
+              : <button className="main" onClick={finish}>{L('ප්‍රතිඵලය බලන්න', 'See the result')}</button>)}
+            {phase === 'answered' && <button className="main" onClick={finish}>{L('ප්‍රතිඵලය බලන්න', 'See the result')}</button>}
             {phase === 'build' && (
               <div className="keys">
                 {DIGITS.map((digit, tile) => (
-                  <button key={digit} onClick={() => tap(tile)}>{slots.includes(tile) ? L(`${digit} ආපහු ගන්න`, `Take back ${digit}`) : L(`${digit} දාන්න`, `Put ${digit}`)}</button>
+                  <button key={digit} onClick={() => tap(tile)}>{slots.includes(tile) ? L(`${digit} ආපසු ගන්න`, `Take back ${digit}`) : L(`${digit} යොදන්න`, `Put ${digit}`)}</button>
                 ))}
               </div>
             )}

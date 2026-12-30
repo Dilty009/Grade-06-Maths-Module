@@ -8,7 +8,7 @@ import TarsiaScene from './TarsiaScene'
 import { ASK, useKept, usePuzzle, type PuzzleProps } from './usePuzzle'
 import Won from './Won'
 
-const START = L('ත්‍රිකෝණයක් අදින්න. කරකවන්න ඕන නම් ඒක ඔබන්න', 'Drag a triangle. Tap it to turn it')
+const START = L('ත්‍රිකෝණයක් අදින්න. එය කරකැවීමට ඔබන්න', 'Drag a triangle. Tap it to turn it')
 
 /** Laying triangles so that every subtraction meets its answer. */
 export default function TarsiaPuzzle({ part, onExit, onNext }: PuzzleProps) {
@@ -31,12 +31,12 @@ export default function TarsiaPuzzle({ part, onExit, onNext }: PuzzleProps) {
     if (right.length === joints.length) {
       setSolved(true)
       setHeld(null)
-      return round.hit(L('හැම පාදයක් ම ගැළපෙනවා!', 'Every side fits!'))
+      return round.hit(L('සෑම පාදයක් ම ගැළපේ!', 'Every side fits!'))
     }
     const fresh = right.find((j) => stateOf(figure, laid, j) !== 'right' || j.slots.some((s) => next.at[s] !== laid.at[s]))
-    if (fresh && right.length > count(laid, 'right').length) return round.hit(L(`${bondAt(figure, next, fresh)} හරි! දැන් ${right.length}/${joints.length}`, `${bondAt(figure, next, fresh)} fits! Now ${right.length} of ${joints.length}`), 1)
+    if (fresh && right.length > count(laid, 'right').length) return round.hit(L(`${bondAt(figure, next, fresh)} නිවැරදියි! දැන් ${right.length}/${joints.length}`, `${bondAt(figure, next, fresh)} fits! Now ${right.length} of ${joints.length}`), 1)
     play('place')
-    if (!helped) round.say(count(next, 'wrong').length ? L('රතු පාදය ගැළපෙන්නේ නැහැ. ඔබලා කරකවන්න, නැත්නම් වෙන එකක් බලන්න', 'The red side does not fit. Tap to turn it, or try another') : START)
+    if (!helped) round.say(count(next, 'wrong').length ? L('රතු පාදය නොගැළපේ. ත්‍රිකෝණය ඔබා කරකවන්න, නැතහොත් වෙනත් ත්‍රිකෝණයක් බලන්න', 'The red side does not fit. Tap to turn it, or try another') : START)
   }
   const place = (piece: number, slot: number | null) => {
     if (solved || piece === first || slot === first) return
@@ -46,7 +46,7 @@ export default function TarsiaPuzzle({ part, onExit, onNext }: PuzzleProps) {
   const turn = (piece: number) => {
     if (solved) return
     setHeld(piece)
-    if (piece === first) return round.say(L('අපි පටන් ගන්නේ මේකෙන්. ඒක එතන ම තියෙනවා', 'We start from this one. It stays there'))
+    if (piece === first) return round.say(L('අප ආරම්භ කරන්නේ මෙම ත්‍රිකෝණයෙනි. එය ගෙන යා නොහැකි ය', 'We start from this one. It stays there'))
     change(turnTo(laid, piece, laid.turns[piece] + 1))
   }
   const ask = () => {
@@ -59,9 +59,9 @@ export default function TarsiaPuzzle({ part, onExit, onNext }: PuzzleProps) {
     play('found')
     setThought(true)
     setGlow(hint.slot)
-    if (hint.kind === 'turn') return round.say(L('මේ ත්‍රිකෝණය හරි තැන. ඒක ඔබලා කරකවන්න', 'This triangle is in the right place. Tap to turn it'))
-    round.say(isSum(hint.side) ? L(`${shown(hint.side)} කීයද? ඒ පිළිතුර තියෙන ත්‍රිකෝණය හොයන්න`, `What is ${shown(hint.side)}? Find the triangle with that answer`)
-      : L(`පිළිතුර ${valueOf(hint.side)} වෙන අඩු කිරීම හොයන්න`, `Find the subtraction with the answer ${valueOf(hint.side)}`))
+    if (hint.kind === 'turn') return round.say(L('මෙම ත්‍රිකෝණය නිවැරදි ස්ථානයේ ඇත. එය ඔබා කරකවන්න', 'This triangle is in the right place. Tap to turn it'))
+    round.say(isSum(hint.side) ? L(`${shown(hint.side)} කීය ද? එම පිළිතුර ඇති ත්‍රිකෝණය සොයන්න`, `What is ${shown(hint.side)}? Find the triangle with that answer`)
+      : L(`පිළිතුර ${valueOf(hint.side)} වන අඩු කිරීම සොයන්න`, `Find the subtraction with the answer ${valueOf(hint.side)}`))
   }
   const again = () => {
     play('whoosh')
@@ -76,24 +76,24 @@ export default function TarsiaPuzzle({ part, onExit, onNext }: PuzzleProps) {
   return (
     <Practical label={name} page="14" onExit={onExit} scene={<TarsiaScene key={part} figure={figure} laid={laid} held={held} glow={glow} solved={solved} onTurn={turn} onDrop={place} />}>
       {round.done ? (
-        <Won puzzle="turtle-4" title={L(`${name} හැදුවා!`, `You made it: ${name.toLowerCase()}!`)} onExit={onExit} onNext={onNext}>
-          <p>{L('මේ වගේ එකකට ටාසියා ප්‍රහේලිකාවක් කියනවා. ඔයා හොයාගත්ත අඩු කිරීමේ බන්ධන:', 'This is called a Tarsia puzzle. The subtraction bonds you found:')}</p>
+        <Won puzzle="turtle-4" title={L(`${name} සාදා ඇත!`, `You made it: ${name.toLowerCase()}!`)} onExit={onExit} onNext={onNext}>
+          <p>{L('මෙවැනි ප්‍රහේලිකාවක් ටාසියා ප්‍රහේලිකාවක් ලෙස හැඳින්වේ. ඔබ සොයා ගත් අඩු කිරීමේ බන්ධන:', 'This is called a Tarsia puzzle. The subtraction bonds you found:')}</p>
           <p className="pairs bonds">{joints.map((j) => <b key={j.slots.join()}>{bondAt(figure, laid, j)}</b>)}</p>
         </Won>
       ) : (
         <div className="quiz magic">
           <h2>{name}</h2>
-          {held === null ? <p className="intro">{L('අඩු කිරීම ළඟින් ඒකේ පිළිතුර තියන්න', 'Lay each answer beside its subtraction')}</p>
+          {held === null ? <p className="intro">{L('අඩු කිරීම සහ එහි පිළිතුර එක ළඟ සිටින සේ ත්‍රිකෝණ තබන්න', 'Lay each answer beside its subtraction')}</p>
             : <p className="pairs inhand">{sides(held).map((s) => <b key={s}>{s}</b>)}</p>}
           <Message round={round} />
-          {solved ? <button className="main" onClick={round.finish}>{L('කැස්බෑවාට පෙන්නමු', 'Show the turtle')}</button> : (
-            <div className="helpers"><button className="ask" onClick={ask}><i aria-hidden="true">🐢</i> {ASK}</button><button className="quiet" onClick={again}>{L('මුල ඉඳන්', 'Start again')}</button></div>
+          {solved ? <button className="main" onClick={round.finish}>{L('කැස්බෑවාට පෙන්වමු', 'Show the turtle')}</button> : (
+            <div className="helpers"><button className="ask" onClick={ask}><i aria-hidden="true">🐢</i> {ASK}</button><button className="quiet" onClick={again}>{L('මුල සිට', 'Start again')}</button></div>
           )}
           {!solved && (
             <div className="keys">
               {pieces.map((_, i) => i !== first && (laid.at.includes(i) || laid.hand.includes(i)) && <button key={i} aria-pressed={held === i} onClick={() => setHeld(i)}>{sides(i).join(', ')}</button>)}
               {held !== null && held !== first && <button onClick={() => turn(held)}>{L('කරකවන්න', 'Turn')}</button>}
-              {held !== null && held !== first && slots.map((_, i) => i !== first && <button key={`s${i}`} onClick={() => place(held, i)}>{L(`${i + 1} වෙනි තැන`, `Place ${i + 1}`)}</button>)}
+              {held !== null && held !== first && slots.map((_, i) => i !== first && <button key={`s${i}`} onClick={() => place(held, i)}>{L(`${i + 1} වන ස්ථානය`, `Place ${i + 1}`)}</button>)}
             </div>
           )}
         </div>

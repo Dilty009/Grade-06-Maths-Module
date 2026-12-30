@@ -10,7 +10,7 @@ import { Message, Next, useRound, type LevelProps } from '../round'
 
 const Board = lazy(() => import('./Board'))
 const WANTED = 3
-const START = L('තිත් 3ක් පිළිවෙළට ඔබන්න: බාහුවක කෙළවර, ශීර්ෂය, අනිත් බාහුවේ කෙළවර', 'Tap 3 dots in order: the end of one arm, the vertex, the end of the other arm')
+const START = L('තිත් 3ක් පිළිවෙළට ඔබන්න: එක් බාහුවක කෙළවර, ශීර්ෂය, අනෙක් බාහුවේ කෙළවර', 'Tap 3 dots in order: the end of one arm, the vertex, the end of the other arm')
 const sameDots = (a: number[], b: number[]) => a[1] === b[1] && a.includes(b[0]) && a.includes(b[2])
 
 /** Nine dots are joined to draw three different angles of one kind. */
@@ -35,19 +35,19 @@ export default function Dots({ game, practical, onExit, onNext }: { game: { id: 
     play('tap')
     const next = [...path, i]
     setPath(next)
-    if (next.length < 3) return round.say(next.length === 1 ? L('දැන් ශීර්ෂය ඔබන්න', 'Now tap the vertex') : L('දැන් අනිත් බාහුවේ කෙළවර ඔබන්න', 'Now tap the end of the other arm'))
+    if (next.length < 3) return round.say(next.length === 1 ? L('දැන් ශීර්ෂය ඔබන්න', 'Now tap the vertex') : L('දැන් අනෙක් බාහුවේ කෙළවර ඔබන්න', 'Now tap the end of the other arm'))
     const small = inner(DOTS[next[1]], DOTS[next[0]], DOTS[next[2]])
     const made = kindOf(kind === 'reflex' ? outer(small).sweep : small.sweep)
     if (made !== kind) {
       setPath([])
-      return round.slip(L(`ඒ ${KINDS[made].name}ක්. අපිට ඕන ${name}ක්`, `That is ${an(KINDS[made].name)}. We need ${an(name)}`))
+      return round.slip(L(`එය ${KINDS[made].name}කි. ඇඳිය යුත්තේ ${name}කි`, `That is ${an(KINDS[made].name)}. We need ${an(name)}`))
     }
     if (found.some((f) => sameDots(f, next))) {
       setPath([])
-      return round.say(L('ඒක කලින් ඇන්දා. වෙනස් එකක් හොයන්න', 'You already drew that one. Find a different one'))
+      return round.say(L('එම කෝණය ඔබ කලින් ඇඳ ඇත. වෙනත් කෝණයක් සොයන්න', 'You already drew that one. Find a different one'))
     }
     setFound([...found, next])
-    round.hit(found.length + 1 === WANTED ? L(`නියමයි! ${many} 3 ම ඇන්දා`, `Excellent! You drew all 3 ${many}`) : L(`හරි! තව ${WANTED - found.length - 1}ක් අඳින්න. ඊළඟ එකේ මුල් තිත ඔබන්න`, `Correct! Draw ${WANTED - found.length - 1} more. Tap the first dot of the next one`))
+    round.hit(found.length + 1 === WANTED ? L(`ඉතා හොඳයි! ${many} 3 ම ඇඳ ඇත`, `Excellent! You drew all 3 ${many}`) : L(`නිවැරදියි! තවත් ${WANTED - found.length - 1}ක් අඳින්න. මීළඟ කෝණයේ පළමු තිත ඔබන්න`, `Correct! Draw ${WANTED - found.length - 1} more. Tap the first dot of the next one`))
   }
   const { lines, marks } = useMemo(() => {
     const lines: Line[] = path.slice(1).map((p, i) => ({ a: DOTS[path[i]], b: DOTS[p], colour }))
@@ -71,10 +71,10 @@ export default function Dots({ game, practical, onExit, onNext }: { game: { id: 
       )}
     >
       {round.done ? (
-        <Result title={L(`${many} ඇන්දා!`, `You drew the ${many}!`)} practical={practical} part={game.id} stars={round.stars} nextLabel={L("ඊළඟ වර්ගයට", 'To the next type')} onNext={onNext} onExit={onExit} />
+        <Result title={L(`${many} ඇඳ ඇත!`, `You drew the ${many}!`)} practical={practical} part={game.id} stars={round.stars} nextLabel={L("මීළඟ වර්ගයට", 'To the next type')} onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm">
-          <h2>{L(<>වෙනස් {many} 3ක් අඳින්න</>, <>Draw 3 different {many}</>)}</h2>
+          <h2>{L(<>එකිනෙකට වෙනස් {many} 3ක් අඳින්න</>, <>Draw 3 different {many}</>)}</h2>
           <div className="drawn" aria-label={`${found.length}/${WANTED}`}>
             {Array.from({ length: WANTED }, (_, i) => (
               <svg key={i} viewBox="-3 -2 6 6" className={found[i] ? 'on' : ''} aria-hidden="true">

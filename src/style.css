@@ -267,7 +267,7 @@ body:has(.page) .universe { display: none; }
 .over { position: absolute; top: 12px; left: 12px; border-radius: 99px; padding: 8px 18px; box-shadow: 0 4px 0 #0b4f6b33; }
 .panel { position: relative; background: var(--paper); padding: 14px 16px 18px; overflow-y: auto; max-height: 62dvh; border-radius: 28px 28px 0 0; box-shadow: 0 -8px 40px #0b4f6b40; animation: rise .65s cubic-bezier(.2,1.15,.4,1) both; }
 .panel h2 { font: 600 16px/1.5 'Noto Sans Sinhala', sans-serif; margin: 6px 0; }
-.quiz h2, .result h2 { font-size: 20px; }
+.quiz h2, .result h2 { font-size: 20px; text-wrap: balance; }
 .readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .digit { color: #fff; border-radius: 12px; text-align: center; padding: 2px 0 6px; line-height: 1.2; }
 .digit b { font-size: 38px; display: block; animation: pop .4s cubic-bezier(.2,1.8,.4,1) both; }

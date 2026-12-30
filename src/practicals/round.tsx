@@ -128,15 +128,15 @@ export function Choose({ items, right, hint, praise, round, onChange, onRight }:
   }
   const check = (button: Element) => {
     const extra = chosen.find((c) => !right.includes(c))
-    if (extra) return round.slip(L(`${extra} ගැළපෙන්නේ නැහැ. ${hint}`, `${extra} does not fit. ${hint}`))
-    if (chosen.length < right.length) return round.slip(L(`තව ${right.length - chosen.length}ක් හොයන්න තියෙනවා. ${hint}`, `There are ${right.length - chosen.length} more to find. ${hint}`))
+    if (extra) return round.slip(L(`${extra} නොගැළපේ. ${hint}`, `${extra} does not fit. ${hint}`))
+    if (chosen.length < right.length) return round.slip(L(`තවත් ${right.length - chosen.length}ක් සොයා ගත යුතු ය. ${hint}`, `There are ${right.length - chosen.length} more to find. ${hint}`))
     round.hit(praise, 2, button)
     onRight()
   }
   return (
     <>
       <div className={items.length > 20 ? 'picks many' : 'picks'}>{items.map((i) => <button key={i} aria-pressed={chosen.includes(i)} onClick={() => toggle(i)}>{i}</button>)}</div>
-      <button className="main" disabled={!chosen.length} onClick={(e) => check(e.currentTarget)}>{L('හරිද බලමු', 'Check my answer')}</button>
+      <button className="main" disabled={!chosen.length} onClick={(e) => check(e.currentTarget)}>{L('පිළිතුර පරීක්ෂා කරන්න', 'Check my answer')}</button>
     </>
   )
 }
@@ -147,5 +147,5 @@ export function Next({ last, label, onClick }: { last?: boolean; label?: string;
     onClick()
   }
   useNumberKeys({ onEnter: go })
-  return <button className="main" onClick={go}>{label ?? (last ? L('Result එක බලමු', 'See the result') : 'Next')}</button>
+  return <button className="main" onClick={go}>{label ?? (last ? L('ප්‍රතිඵලය බලන්න', 'See the result') : 'Next')}</button>
 }

@@ -11,8 +11,8 @@ import { begin, fill, isDone, MANY, OWN, pairAt, squares, STARTS, type Row, type
 import ZeroScene, { type Shown } from './ZeroScene'
 
 const NAME = L('බිංදුවට යන කොටු', 'Squares down to zero')
-const show = L('කැස්බෑවාට පෙන්නමු', 'Show the turtle')
-const start = L('එක ළඟ සංඛ්‍යා දෙකේ වෙනස හොයන්න', 'Find the difference of the two neighbours')
+const show = L('කැස්බෑවාට පෙන්වමු', 'Show the turtle')
+const start = L('එක ළඟ ඇති සංඛ්‍යා දෙකේ වෙනස සොයන්න', 'Find the difference of the two neighbours')
 interface GameProps { round: Round; onShow(shown: Shown): void }
 
 export default function ZeroPuzzle({ part, onExit, onNext }: PuzzleProps) {
@@ -25,8 +25,8 @@ export default function ZeroPuzzle({ part, onExit, onNext }: PuzzleProps) {
   return (
     <Practical label={NAME} page={given?.page ?? '16'} onExit={onExit} scene={<ZeroScene key={part} {...shown} done={isDone(shown.rows)} />}>
       {round.done ? (
-        <Won puzzle="turtle-5" title={L(`කොටු ${many}කින් බිංදුවට ගියා!`, `Down to zero in ${many} squares!`)} onExit={onExit} onNext={onNext}>
-          {twin && <p>{L(`${twin.numbers.join(', ')} ගත්තාම කොටු ${squares(twin.numbers).length}යි. සංඛ්‍යා හතර ම එකයි! තැන් මාරු කළාම කොටු ගාණත් වෙනස් වෙනවා.`, `With ${twin.numbers.join(', ')} it takes ${squares(twin.numbers).length} squares. The four numbers are the same! When they change places, the number of squares changes too.`)}</p>}
+        <Won puzzle="turtle-5" title={L(`කොටු ${many}කින් බිංදුවට ළඟා වී ඇත!`, `Down to zero in ${many} squares!`)} onExit={onExit} onNext={onNext}>
+          {twin && <p>{L(`${twin.numbers.join(', ')} ගත් විට කොටු ගණන ${squares(twin.numbers).length}කි. සංඛ්‍යා හතර ම සමාන ය! ඒවායේ ස්ථාන මාරු කළ විට කොටු ගණන ද වෙනස් වේ.`, `With ${twin.numbers.join(', ')} it takes ${squares(twin.numbers).length} squares. The four numbers are the same! When they change places, the number of squares changes too.`)}</p>}
         </Won>
       ) : <div className="quiz magic zero">{given ? <Climb given={given} round={round} onShow={setShown} /> : <Own round={round} onShow={setShown} />}</div>}
     </Practical>
@@ -42,10 +42,10 @@ function Climb({ given, round, onShow }: GameProps & { given: Start }) {
   if (done) {
     return (
       <>
-        <h2>{L('හතර ම බිංදුව!', 'All four are zero!')}</h2>
+        <h2>{L('හතර ම බිංදුව වේ!', 'All four are zero!')}</h2>
         <Message round={round} />
         <button className="main" onClick={round.finish}>{show}</button>
-        <button className="quiet" onClick={() => { play('whoosh'); setRows(begin(given)); round.say(start) }}>{L('මුල ඉඳන්', 'Start again')}</button>
+        <button className="quiet" onClick={() => { play('whoosh'); setRows(begin(given)); round.say(start) }}>{L('මුල සිට', 'Start again')}</button>
       </>
     )
   }
@@ -53,20 +53,20 @@ function Climb({ given, round, onShow }: GameProps & { given: Start }) {
   const enter = (n: number, button: Element) => {
     if (n !== a - b) {
       const tens = Math.floor(b / 10) * 10
-      return round.slip(tens && b % 10 ? L(`මුලින් ${a} − ${tens} = ${a - tens}. දැන් ඒකෙන් තව ${b % 10}ක් අඩු කරන්න`, `First ${a} − ${tens} = ${a - tens}. Now take away ${b % 10} more`) : L(`${a}න් ${b}ක් අඩු කරලා ආයේ බලන්න`, `Take ${b} away from ${a} and look again`))
+      return round.slip(tens && b % 10 ? L(`පළමු ව ${a} − ${tens} = ${a - tens}. දැන් එයින් තවත් ${b % 10}ක් අඩු කරන්න`, `First ${a} − ${tens} = ${a - tens}. Now take away ${b % 10} more`) : L(`${a}න් ${b}ක් අඩු කර, නැවත බලන්න`, `Take ${b} away from ${a} and look again`))
     }
     const next = fill(rows, corner)
     setRows(next)
     const right = `${a} − ${b} = ${n}`
     if (isDone(next)) return round.hit(L(`${right}. කොටු ${next.length}කින් බිංදුවට!`, `${right}. Down to zero in ${next.length} squares!`), 2, button)
-    if (next.length > rows.length) return round.hit(L(`${right}. කොටුව සම්පූර්ණයි, ඊළඟ එක!`, `${right}. The square is full, now the next one!`), 1, button)
+    if (next.length > rows.length) return round.hit(L(`${right}. කොටුව සම්පූර්ණ ය. මීළඟ කොටුව බලමු!`, `${right}. The square is full, now the next one!`), 1, button)
     play('found')
     const filled = (all: Row[]) => all.at(-1)!.filter((x) => x !== null).length
-    round.say(filled(next) - filled(rows) > 1 ? L(`${right}. එක ම සංඛ්‍යා දෙක තියෙන අනිත් තැනත් ${n}`, `${right}. The other place between the same numbers is ${n} too`) : right, true)
+    round.say(filled(next) - filled(rows) > 1 ? L(`${right}. එම සංඛ්‍යා දෙක ම ඇති අනෙක් ස්ථානයේ ද ${n} වේ`, `${right}. The other place between the same numbers is ${n} too`) : right, true)
   }
   return (
     <Asking of={`${rows.length}.${corner}`} round={round}>
-      <p className="step">{L(`${rows.length} වෙනි කොටුව`, `Square ${rows.length}`)}</p>
+      <p className="step">{L(`${rows.length} වන කොටුව`, `Square ${rows.length}`)}</p>
       <Message round={round} />
       <Pad key={`${rows.length}.${corner}`} before={`${a} − ${b} =`} onEnter={enter} />
     </Asking>
@@ -89,14 +89,14 @@ function Own({ round, onShow }: GameProps) {
       setStep(step + 1)
       if (step + 2 < all.length) return play('place')
       const many = all.length
-      if (many > MANY) round.hit(L(`කොටු ${many}ක් ආවා! ${MANY}කට වඩා වැඩියි`, `${many} squares! That is more than ${MANY}`))
-      else round.slip(L(`කොටු ${many}යි. ${MANY}කට වඩා ඕන. වෙන සංඛ්‍යා 4ක් හිතමු`, `Only ${many} squares. We need more than ${MANY}, so think of other numbers`))
+      if (many > MANY) round.hit(L(`කොටු ${many}ක් ලැබුණි! එය ${MANY}ට වඩා වැඩි ය`, `${many} squares! That is more than ${MANY}`))
+      else round.slip(L(`කොටු ${many}කි. ${MANY}ට වඩා ලැබිය යුතු ය. වෙනත් සංඛ්‍යා 4ක් සිතමු`, `Only ${many} squares. We need more than ${MANY}, so think of other numbers`))
     }, still ? 60 : 1100)
     return () => clearTimeout(timer)
   }, [mine, step]) // eslint-disable-line react-hooks/exhaustive-deps
   const enter = (n: number) => {
-    if (n > 99) return round.slip(L('100ට අඩු සංඛ්‍යාවක් ගන්න', 'Take a number below 100'))
-    if (mine.length === 3 && [...mine, n].every((m) => m === 0)) return round.slip(L('හතර ම 0 වෙන්න බැහැ', 'They cannot all be 0'))
+    if (n > 99) return round.slip(L('100ට අඩු සංඛ්‍යාවක් ලියන්න', 'Take a number below 100'))
+    if (mine.length === 3 && [...mine, n].every((m) => m === 0)) return round.slip(L('හතර ම 0 විය නොහැකි ය', 'They cannot all be 0'))
     play('place')
     round.say(' ')
     setMine([...mine, n])
@@ -116,17 +116,17 @@ function Own({ round, onShow }: GameProps) {
         <p className="bignumber word">{mine.join(', ')}</p>
         <Message round={round} />
         {over && all.length > MANY && <button className="main" onClick={round.finish}>{show}</button>}
-        {over && <button className={all.length > MANY ? 'quiet' : 'main'} onClick={again}>{L('වෙන සංඛ්‍යා 4ක්', 'Four other numbers')}</button>}
+        {over && <button className={all.length > MANY ? 'quiet' : 'main'} onClick={again}>{L('වෙනත් සංඛ්‍යා 4ක්', 'Four other numbers')}</button>}
       </>
     )
   }
   return (
     <>
-      <h2>{L(`කොටු ${MANY}කට වඩා යන සංඛ්‍යා 4ක් හොයන්න`, `Find 4 numbers that need more than ${MANY} squares`)}</h2>
-      {list || <p>{L('100ට අඩු සංඛ්‍යා 4ක් දෙන්න. කොටු ටික ඉබේ ම හැදෙනවා', 'Give 4 numbers below 100. The squares build themselves')}</p>}
+      <h2>{L(`කොටු ${MANY}කට වඩා ලැබෙන සංඛ්‍යා 4ක් සොයන්න`, `Find 4 numbers that need more than ${MANY} squares`)}</h2>
+      {list || <p>{L('100ට අඩු සංඛ්‍යා 4ක් ලියන්න. එවිට කොටු ඉබේ ම සෑදේ', 'Give 4 numbers below 100. The squares build themselves')}</p>}
       <Message round={round} />
-      <Pad key={mine.length} before={L(`${mine.length + 1} වෙනි සංඛ්‍යාව:`, `Number ${mine.length + 1}:`)} onEnter={enter} />
-      {tried.length > 1 && <div className="helpers"><button className="ask" onClick={() => { play('found'); round.say(L('හැම සංඛ්‍යාවක් ම කලින් එක වගේ දෙගුණයක් විතර ගන්න. 3න් හරි ඊට වැඩි එකකින් හරි පටන් ගන්න', 'Make each number about twice the one before. Start with 3 or more')) }}><i aria-hidden="true">🐢</i> {ASK}</button></div>}
+      <Pad key={mine.length} before={L(`${mine.length + 1} වන සංඛ්‍යාව:`, `Number ${mine.length + 1}:`)} onEnter={enter} />
+      {tried.length > 1 && <div className="helpers"><button className="ask" onClick={() => { play('found'); round.say(L('සෑම සංඛ්‍යාවක් ම, පෙර සංඛ්‍යාව මෙන් දෙගුණයක් පමණ ගන්න. 3න් හෝ ඊට වැඩි සංඛ්‍යාවකින් ආරම්භ කරන්න', 'Make each number about twice the one before. Start with 3 or more')) }}><i aria-hidden="true">🐢</i> {ASK}</button></div>}
     </>
   )
 }

@@ -26,7 +26,7 @@ interface Props {
 }
 
 /** The last step of every practical: night falls, the fireworks start, the stars land, and the child says how it felt. */
-export default function Result({ title, practical, part, stars, nextLabel, onNext, onExit, exitLabel = L('List එකට', 'To the list') }: Props) {
+export default function Result({ title, practical, part, stars, nextLabel, onNext, onExit, exitLabel = L('List එක වෙත', 'To the list') }: Props) {
   const record = useApp((s) => s.record)
   const [feeling, setFeeling] = useState(0)
   const user = useApp((s) => s.user)
@@ -61,13 +61,13 @@ export default function Result({ title, practical, part, stars, nextLabel, onNex
     <div className="result">
       {finished ? (
         <div className="isledone" role="status">
-          <h2>{L('දූපත ඉවරයි!', 'Island finished!')}</h2>
-          <p>{L(`ඔයා "${LESSONS.find((l) => l.id === lesson)!.title}" දූපතේ ක්‍රියාකාරකම් ඔක්කොම සාර්ථකව ඉවර කළා.`, `You have finished all the activities on the island “${LESSONS.find((l) => l.id === lesson)!.title}”.`)}</p>
+          <h2>{L('දූපත නිම කර ඇත!', 'Island finished!')}</h2>
+          <p>{L(`ඔබ "${LESSONS.find((l) => l.id === lesson)!.title}" දූපතේ සියලු ක්‍රියාකාරකම් සාර්ථක ව නිම කර ඇත.`, `You have finished all the activities on the island “${LESSONS.find((l) => l.id === lesson)!.title}”.`)}</p>
         </div>
       ) : <h2>{title}</h2>}
       <Stars count={stars} big />
-      {gifts.length > 0 && <p className="gift"><i aria-hidden="true">🎁</i><span>{L(<>අලුත් තෑග්ගක්! <b>{gifts.length > 2 ? `ඇඳුම් සහ දේවල් ${gifts.length}ක්` : gifts.map((g) => g.name).join(', ')}</b> දැන් ඔයාගේ. Map එකේ "මගේ චරිතය" එකෙන් අඳින්න.</>, <>A new gift! <b>{gifts.length > 2 ? `${gifts.length} clothes and other things` : gifts.map((g) => g.name).join(', ')}</b> {gifts.length > 1 ? 'are' : 'is'} yours now. Put {gifts.length > 1 ? 'them' : 'it'} on in “My character” on the map.</>)}</span></p>}
-      <p>{L('මේක කරද්දී ඔයාට දැනුණේ කොහොමද?', 'How did you feel when you were doing this?')}</p>
+      {gifts.length > 0 && <p className="gift"><i aria-hidden="true">🎁</i><span>{L(<>අලුත් තෑග්ගක්! <b>{gifts.length > 2 ? `ඇඳුම් සහ දේවල් ${gifts.length}ක්` : gifts.map((g) => g.name).join(', ')}</b> දැන් ඔබට හිමි ය. Map එකේ "මගේ චරිතය" තුළින් අන්දවන්න.</>, <>A new gift! <b>{gifts.length > 2 ? `${gifts.length} clothes and other things` : gifts.map((g) => g.name).join(', ')}</b> {gifts.length > 1 ? 'are' : 'is'} yours now. Put {gifts.length > 1 ? 'them' : 'it'} on in “My character” on the map.</>)}</span></p>}
+      <p>{L('මෙම ක්‍රියාකාරකම කරන විට ඔබට දැනුණේ කෙසේ ද?', 'How did you feel when you were doing this?')}</p>
       <div className="faces">
         {FACES.map((label, i) => (
           <button

@@ -134,20 +134,20 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
   return (
     <main className="practical shell">
       <Hole shot="shell">
-        <button className="back over" onClick={() => { play('whoosh'); onExit() }}>{L('Map එකට', 'To the map')}</button>
+        <button className="back over" onClick={() => { play('whoosh'); onExit() }}>{L('Map එක වෙත', 'To the map')}</button>
         <p className="bookpage">🐢 {shell.lit.length}/9</p>
       </Hole>
       <section className="panel" aria-label={TITLE}>
         {treasure ? (
           <div className="result" role="status">
             <h2>{treasure.item.name}!</h2>
-            <p>{gift === giftId(3) ? L('පිටේ කොටු 3ක් එළිය කළ නිසා මේ පොඩි කැස්බෑවා දැන් ඔයාගේ යාළුවා.', 'You lit up 3 cells, so this baby turtle is your friend now.')  : L('පිටේ කොටු 6ක් එළිය කළ නිසා මේ බෑග් එක දැන් ඔයාගේ.', 'You lit up 6 cells, so this bag is yours now.')}</p>
-            <button className="main" onClick={() => keep(true)}>{L('දැන් ම එක්ක යමු', 'Take it along now')}</button>
-            <button className="quiet" onClick={() => keep(false)}>{L('පස්සේ', 'Later')}</button>
+            <p>{gift === giftId(3) ? L('පිටේ කොටු 3ක් දැල්වූ නිසා, මෙම කුඩා කැස්බෑවා දැන් ඔබේ මිතුරෙකි.', 'You lit up 3 cells, so this baby turtle is your friend now.')  : L('පිටේ කොටු 6ක් දැල්වූ නිසා, මෙම බෑගය දැන් ඔබට හිමි ය.', 'You lit up 6 cells, so this bag is yours now.')}</p>
+            <button className="main" onClick={() => keep(true)}>{L('දැන් ම රැගෙන යමු', 'Take it along now')}</button>
+            <button className="quiet" onClick={() => keep(false)}>{L('පසුව', 'Later')}</button>
           </div>
         ) : golden && listed ? (
           <div className="again">
-            <h1>{L('මොකක්ද ආයෙත් කරන්නේ?', 'Which one shall we play again?')}</h1>
+            <h1>{L('නැවත කරන්නේ කුමක් ද?', 'Which one shall we play again?')}</h1>
             <div>
               {PUZZLES.map((p) => <button key={p.id} onClick={() => { play('tap'); useWorld.setState((s) => ({ shell: { ...s.shell, chosen: p.number } })); setListed(false) }}><i aria-hidden="true">{p.number}</i>{p.title}</button>)}
               <button onClick={openSecret}><i aria-hidden="true">★</i>{L('රහස් සංඛ්‍යාව', 'The secret number')}</button>
@@ -164,24 +164,24 @@ export default function TurtleHome({ user, onExit }: { user: StudentUser; onExit
                     <button key={p.id} className={`level ${done.includes(p.id) ? 'won' : ''} ${p.id === suggested && !cell.lit ? 'next' : ''}`} onClick={() => pick(p.id)}><strong>{done.includes(p.id) && '✓ '}{p.label}</strong></button>
                   ))}
                 </div>
-                <p className="note">{cell.lit ? L('කොටුව එළියයි! ඉතුරු ඒවාත් කැමති නම් කරන්න.', 'The cell is lit! Do the others too, if you like.') : L(`${puzzle.light}ක් කළාම කොටුව එළිය වෙනවා`, `Do ${puzzle.light} to light up the cell`)}</p>
+                <p className="note">{cell.lit ? L('කොටුව දැල්වී ඇත! කැමති නම් ඉතිරි ඒවා ද කරන්න.', 'The cell is lit! Do the others too, if you like.') : L(`${puzzle.light}ක් කළ විට කොටුව දැල්වේ`, `Do ${puzzle.light} to light up the cell`)}</p>
               </>
-            ) : <p className="message">{L(`"${LESSONS.find((l) => l.id === puzzle.needs)!.title}" දූපත ඉවර කළාම මේක open වෙනවා`, `This opens when you finish the island “${LESSONS.find((l) => l.id === puzzle.needs)!.title}”`)}</p>}
+            ) : <p className="message">{L(`"${LESSONS.find((l) => l.id === puzzle.needs)!.title}" දූපත නිම කළ විට මෙය open වේ`, `This opens when you finish the island “${LESSONS.find((l) => l.id === puzzle.needs)!.title}”`)}</p>}
           </div>
         )}
-        {following && !treasure && <button className="main goon" onClick={() => { play('tap'); useWorld.setState((s) => ({ shell: { ...s.shell, chosen: following.puzzle.number } })) }}><span><strong>{L('ඊළඟ puzzle එකට යමු', 'To the next puzzle')}</strong><small>{following.puzzle.title}</small></span></button>}
-        {cell.lit && !full && !following && !treasure && <button className="main goon" onClick={() => { play('whoosh'); onExit() }}><span><strong>{L('දූපත් ගවේෂණය කරමු', 'Explore the islands')}</strong><small>{L('තව දූපත් ඉවර කළාම තව puzzles open වෙනවා', 'More puzzles open when you finish more islands')}</small></span></button>}
-        {full && !golden && !treasure && <button className="main secret" onClick={openSecret}>{L('රහස් සංඛ්‍යාව ඇරුණා!', 'The secret number is open!')}</button>}
-        {golden && !listed && !treasure && <button className="main goon" onClick={() => { play('tap'); setListed(true) }}><span><strong>{L('කැස්බෑවාගේ puzzles ආයෙත් කරමු', "Play the turtle's puzzles again")}</strong></span></button>}
+        {following && !treasure && <button className="main goon" onClick={() => { play('tap'); useWorld.setState((s) => ({ shell: { ...s.shell, chosen: following.puzzle.number } })) }}><span><strong>{L('මීළඟ puzzle එකට යමු', 'To the next puzzle')}</strong><small>{following.puzzle.title}</small></span></button>}
+        {cell.lit && !full && !following && !treasure && <button className="main goon" onClick={() => { play('whoosh'); onExit() }}><span><strong>{L('දූපත් ගවේෂණය කරමු', 'Explore the islands')}</strong><small>{L('තවත් දූපත් නිම කළ විට තවත් puzzles open වේ', 'More puzzles open when you finish more islands')}</small></span></button>}
+        {full && !golden && !treasure && <button className="main secret" onClick={openSecret}>{L('රහස් සංඛ්‍යාව විවෘත විය!', 'The secret number is open!')}</button>}
+        {golden && !listed && !treasure && <button className="main goon" onClick={() => { play('tap'); setListed(true) }}><span><strong>{L('කැස්බෑවාගේ puzzles නැවත කරමු', "Play the turtle's puzzles again")}</strong></span></button>}
         <div className="keys">
           {LAYOUT.map((n) => <button key={n} aria-pressed={n === puzzle.number} onClick={() => useWorld.setState((s) => ({ shell: { ...s.shell, chosen: n } }))}>{n}. {PUZZLES[n - 1].title}</button>)}
         </div>
-        {backend.trial && !treasure && golden && <div className="rehearsal"><b>Test:</b><button onClick={() => { saveJourney(user.id, { golden: false, chests: readJourney(user.id).chests.filter((c) => c !== giftId(9)) }); travel(() => setReward(true)) }}>{L('තෑග්ග ආයේ', 'The gift again')}</button></div>}
+        {backend.trial && !treasure && golden && <div className="rehearsal"><b>Test:</b><button onClick={() => { saveJourney(user.id, { golden: false, chests: readJourney(user.id).chests.filter((c) => c !== giftId(9)) }); travel(() => setReward(true)) }}>{L('තෑග්ග නැවත බලමු', 'The gift again')}</button></div>}
         {backend.trial && !treasure && !cell.open && (
-          <div className="rehearsal"><b>Test:</b><button onClick={() => finishLessons(user.id, [puzzle.needs])}>{L('මේක open කරන්න', 'Open this one')}</button></div>
+          <div className="rehearsal"><b>Test:</b><button onClick={() => finishLessons(user.id, [puzzle.needs])}>{L('මෙය open කරන්න', 'Open this one')}</button></div>
         )}
         {backend.trial && !treasure && cell.open && !cell.lit && (
-          <div className="rehearsal"><b>Test:</b><button onClick={() => become(user.id, [...progress, ...puzzle.parts.filter((p) => !done.includes(p.id)).slice(0, puzzle.light - done.length).map((p) => played(puzzle.id, p.id, 1))])}>{L('කොටුව එළිය කරන්න', 'Light up the cell')}</button></div>
+          <div className="rehearsal"><b>Test:</b><button onClick={() => become(user.id, [...progress, ...puzzle.parts.filter((p) => !done.includes(p.id)).slice(0, puzzle.light - done.length).map((p) => played(puzzle.id, p.id, 1))])}>{L('කොටුව දල්වන්න', 'Light up the cell')}</button></div>
         )}
       </section>
     </main>

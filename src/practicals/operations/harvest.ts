@@ -13,14 +13,14 @@ export interface Job {
 
 // Stories and sums of the pupils' textbook, column by column from the ones.
 export const ADDITIONS: Job[] = [
-  { id: '1', page: '27-28', sign: '+', a: 1850, b: 1400, money: true, story: L('සිතුම්ගේ තාත්තා ගොම පොහොර ට්‍රැක්ටරයකට රු. 1 850ක්, කොම්පෝස්ට් මලු දෙකකට රු. 1 400ක් වියදම් කළා. ඔක්කොම කීයද?', 'Sithum\'s father spent Rs. 1 850 on a tractor full of cow dung and Rs. 1 400 on two bags of compost. How much is that in total?') },
+  { id: '1', page: '27-28', sign: '+', a: 1850, b: 1400, money: true, story: L('සිතුම්ගේ පියා ගොම පොහොර ට්‍රැක්ටරයකට රු. 1 850ක් ද, කොම්පෝස්ට් මලු දෙකකට රු. 1 400ක් ද වැය කළේ ය. මුළු වියදම කීය ද?', 'Sithum\'s father spent Rs. 1 850 on a tractor full of cow dung and Rs. 1 400 on two bags of compost. How much is that in total?') },
   { id: '2', page: '28', sign: '+', a: 65589, b: 14503, story: L('එකතු කරන්න: 65 589 + 14 503', 'Add: 65 589 + 14 503') },
   { id: '3', page: '29', sign: '+', a: 7305, b: 1897, story: L('එකතු කරන්න: 7 305 + 1 897', 'Add: 7 305 + 1 897') },
   { id: '4', page: '29', sign: '+', a: 321009, b: 103117, story: L('එකතු කරන්න: 321 009 + 103 117', 'Add: 321 009 + 103 117') },
-  { id: '5', page: '29', sign: '+', a: 122448, b: 77553, story: L('ශ්‍රී ලංකාවේ තේ ඉඩම්: කුඩා වතු හිමියන්ට හෙක්ටයාර 122 448යි, තේ වතු 77 553යි. ඔක්කොම කීයද?', 'Tea plantations in Sri Lanka: small holders have 122 448 hectares, and the government has 77 553 hectares. What is the total area?') },
+  { id: '5', page: '29', sign: '+', a: 122448, b: 77553, story: L('ශ්‍රී ලංකාවේ කුඩා වතු හිමියන්ට තේ හෙක්ටයාර 122 448ක් ද, තේ වතුවලට හෙක්ටයාර 77 553ක් ද අයත් ය. මුළු හෙක්ටයාර ගණන කීය ද?', 'Tea plantations in Sri Lanka: small holders have 122 448 hectares, and the government has 77 553 hectares. What is the total area?') },
 ]
 export const SUBTRACTIONS: Job[] = [
-  { id: '1', page: '30-31', sign: '-', a: 32483, b: 12268, money: true, story: L('සිතුම්ලාගේ එළවළු වියදම ගෙවත්තට කලින් රු. 32 483යි, පස්සේ රු. 12 268යි. කීයක් අඩු වුණාද?', 'Sithum\'s family spent Rs. 32 483 on vegetables in the year before growing their home garden, and Rs. 12 268 in the year after. How much less is that?') },
+  { id: '1', page: '30-31', sign: '-', a: 32483, b: 12268, money: true, story: L('සිතුම්ගේ පවුලේ අය එළවළු සඳහා, ගෙවත්ත වගා කිරීමට පෙර වර්ෂයේ රු. 32 483ක් ද, පසු වර්ෂයේ රු. 12 268ක් ද වැය කළහ. වියදම කොපමණ අඩු වී තිබේ ද?', 'Sithum\'s family spent Rs. 32 483 on vegetables in the year before growing their home garden, and Rs. 12 268 in the year after. How much less is that?') },
   { id: '2', page: '32', sign: '-', a: 4508, b: 1265, story: L('අඩු කරන්න: 4 508 - 1 265', 'Subtract: 4 508 - 1 265') },
   { id: '3', page: '32', sign: '-', a: 61033, b: 7286, story: L('අඩු කරන්න: 61 033 - 7 286', 'Subtract: 61 033 - 7 286') },
   { id: '4', page: '32', sign: '-', a: 23100, b: 12708, story: L('අඩු කරන්න: 23 100 - 12 708', 'Subtract: 23 100 - 12 708') },

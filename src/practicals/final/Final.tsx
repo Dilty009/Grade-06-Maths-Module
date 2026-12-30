@@ -37,11 +37,11 @@ const LABEL = L('අවසන් අභියෝගය', 'Final challenge')
 export default function Final({ country, onExit }: { country: Country; onExit(): void }) {
   const contest = useMemo((): Contest => ({
     practical: country.final, label: LABEL, trials: () => draw(country.lessons), needed: NEEDED, starsFor: finalStars,
-    start: L(`ලාම්පු ${NEEDED}ක් පත්තු කරලා දොර අරිමු`, `Light ${NEEDED} lamps to open the gate`),
-    missed: L('මේ ලාම්පුව නම් පත්තු වුණේ නැහැ', 'But this lamp did not light up'),
+    start: L(`ලාම්පු ${NEEDED}ක් දල්වා දොර විවෘත කරමු`, `Light ${NEEDED} lamps to open the gate`),
+    missed: L('එබැවින් මෙම ලාම්පුව නොදැල්විණි', 'But this lamp did not light up'),
     count: (at, lit) => L(<>ප්‍රශ්න {at + 1}/{ASKED} · ලාම්පු {lit}/{NEEDED}</>, <>Question {at + 1}/{ASKED} · Lamps {lit}/{NEEDED}</>),
-    opening: (lit) => L(<>ලාම්පු {lit}ක් පත්තු වුණා. දොර ඇරෙනවා!</>, <>{lit} lamps are lit. The gate is opening!</>),
-    lost: (lit) => L(<>ලාම්පු {lit}ක් පත්තු වුණා. දොර අරින්න {NEEDED}ක් ඕන. අලුත් ප්‍රශ්න ටිකකින් දැන් ම ආයේ බලමු.</>, <>{lit} {lit === 1 ? 'lamp is' : 'lamps are'} lit. You need {NEEDED} to open the gate. Try again now with some new questions.</>),
+    opening: (lit) => L(<>ලාම්පු {lit}ක් දැල්වී ඇත. දොර විවෘත වේ!</>, <>{lit} lamps are lit. The gate is opening!</>),
+    lost: (lit) => L(<>ලාම්පු {lit}ක් දැල්වී ඇත. දොර විවෘත කිරීමට ලාම්පු {NEEDED}ක් දැල්විය යුතු ය. අලුත් ප්‍රශ්න කිහිපයකින් දැන් ම නැවත උත්සාහ කරමු.</>, <>{lit} {lit === 1 ? 'lamp is' : 'lamps are'} lit. You need {NEEDED} to open the gate. Try again now with some new questions.</>),
     scene: (show) => <GateScene {...show} />,
   }), [country])
   return <Rounds contest={contest} onExit={onExit} />
@@ -51,11 +51,11 @@ export default function Final({ country, onExit }: { country: Country; onExit():
 export function GrandFinal({ onExit, onWon }: { onExit(): void; onWon(): void }) {
   const contest = useMemo((): Contest => ({
     practical: GRAND, label: GRAND_LABEL, trials: () => drawGrand(COUNTRIES.map((c) => c.lessons)), needed: GRAND_NEEDED, starsFor: grandStars,
-    start: L(`මැණික් ${GRAND_NEEDED}ක් දාලා ඔටුන්න හදමු`, `Set ${GRAND_NEEDED} jewels to make the crown`),
-    missed: L('මේ මැණික නම් ලැබුණේ නැහැ', 'But this jewel was not won'),
+    start: L(`මැණික් ${GRAND_NEEDED}ක් දිනා ඔටුන්න සාදමු`, `Set ${GRAND_NEEDED} jewels to make the crown`),
+    missed: L('එබැවින් මෙම මැණික නොලැබිණි', 'But this jewel was not won'),
     count: (at, set) => L(<>ප්‍රශ්න {at + 1}/{GRAND_ASKED} · මැණික් {set}/{GRAND_NEEDED}</>, <>Question {at + 1}/{GRAND_ASKED} · Jewels {set}/{GRAND_NEEDED}</>),
-    opening: (set) => L(<>මැණික් {set}යි. ඔටුන්න ඔයාට!</>, <>{set} jewels. The crown is yours!</>),
-    lost: (set) => L(<>මැණික් {set}ක් ලැබුණා. ඔටුන්නට {GRAND_NEEDED}ක් ඕන. අලුත් ප්‍රශ්න ටිකකින් දැන් ම ආයේ බලමු.</>, <>You won {set} {set === 1 ? 'jewel' : 'jewels'}. The crown needs {GRAND_NEEDED}. Try again now with some new questions.</>),
+    opening: (set) => L(<>මැණික් {set}ක් ලැබී ඇත. ඔටුන්න ඔබට හිමි ය!</>, <>{set} jewels. The crown is yours!</>),
+    lost: (set) => L(<>මැණික් {set}ක් ලැබී ඇත. ඔටුන්න සඳහා මැණික් {GRAND_NEEDED}ක් අවශ්‍ය ය. අලුත් ප්‍රශ්න කිහිපයකින් දැන් ම නැවත උත්සාහ කරමු.</>, <>You won {set} {set === 1 ? 'jewel' : 'jewels'}. The crown needs {GRAND_NEEDED}. Try again now with some new questions.</>),
     scene: (show) => <CrownScene {...show} />,
   }), [])
   return <Rounds contest={contest} onExit={onExit} onWon={onWon} />
@@ -125,14 +125,14 @@ function Challenge({ contest, turn, onExit, onWon, onAgain }: RoundsProps & { tu
       label={contest.label} page={stage === 'asking' ? page : undefined} onExit={onExit}
       scene={<Fragment key={`${contest.practical}-${turn}`}>{contest.scene({ lamps, board: stage === 'asking' ? board : undefined, angle: stage === 'asking' ? angle : undefined, open: stage === 'opening', closed: stage === 'won' })}</Fragment>}
     >
-      {stage === 'won' ? <Result title={L(`${COUNTRIES.find((c) => c.final === contest.practical)?.name} රට දිනුවා!`, `You won ${COUNTRIES.find((c) => c.final === contest.practical)?.name}!`)} practical={contest.practical} part="1" stars={stars} nextLabel="" onExit={onExit} exitLabel={L("Map එකට යමු", 'Go to the map')} />
+      {stage === 'won' ? <Result title={L(`${COUNTRIES.find((c) => c.final === contest.practical)?.name} රට ජය ගෙන ඇත!`, `You won ${COUNTRIES.find((c) => c.final === contest.practical)?.name}!`)} practical={contest.practical} part="1" stars={stars} nextLabel="" onExit={onExit} exitLabel={L("Map එක වෙත යන්න", 'Go to the map')} />
         : stage === 'opening' ? <div className="quiz farm"><h2>{contest.opening(lit)}</h2></div>
         : stage === 'lost' ? (
           <div className="quiz farm">
-            <h2>{L('තව පොඩ්ඩයි!', 'Almost there!')}</h2>
+            <h2>{L('ජයග්‍රහණයට ඉතා ළං වී ඇත!', 'Almost there!')}</h2>
             <p className="message">{contest.lost(lit)}</p>
-            <button className="main" onClick={() => { play('tap'); onAgain() }}>{L('ආයේ try කරමු', 'Try again')}</button>
-            <button className="quiet" onClick={onExit}>{L('පාඩම් ටිකක් බලලා එන්නම්', 'I will look at the lessons first')}</button>
+            <button className="main" onClick={() => { play('tap'); onAgain() }}>{L('නැවත උත්සාහ කරන්න', 'Try again')}</button>
+            <button className="quiet" onClick={onExit}>{L('පළමුව පාඩම් නැවත බලන්න', 'I will look at the lessons first')}</button>
           </div>
         ) : (
           <div className="quiz farm" key={at}>

@@ -17,13 +17,13 @@ export const PLACE_COLOUR: Record<Place, string> = {
   ones: '#2f73d0',
 }
 export const WRONG_PLACE: Record<Place, string> = {
-  hundreds: L('කොළ කාඩ්පත යන්නේ සියස්ථානයට', 'The green card goes in the hundreds place'),
-  tens: L('රතු කාඩ්පත යන්නේ දහයස්ථානයට', 'The red card goes in the tens place'),
-  ones: L('නිල් කාඩ්පත යන්නේ එකස්ථානයට', 'The blue card goes in the ones place'),
+  hundreds: L('කොළ කාඩ්පත තැබිය යුත්තේ සියස්ථානයේ ය', 'The green card goes in the hundreds place'),
+  tens: L('රතු කාඩ්පත තැබිය යුත්තේ දහයස්ථානයේ ය', 'The red card goes in the tens place'),
+  ones: L('නිල් කාඩ්පත තැබිය යුත්තේ එකස්ථානයේ ය', 'The blue card goes in the ones place'),
 }
 
 export const MONEY_NAME = { thousands: L('දහස්ථානය', 'thousands place'), ...PLACE_NAME }
 export const MONEY_COLOUR = { thousands: '#7a4fb5', ...PLACE_COLOUR }
 /** "3 tens", as in: Rs. 20 is 2 tens. */
-export const PARTS_OF = { thousands: L('දාහේ', 'thousands'), hundreds: L('සීයේ', 'hundreds'), tens: L('දහයේ', 'tens'), ones: L('එකේ', 'ones') }
+export const PARTS_OF = { thousands: L('දහසේ', 'thousands'), hundreds: L('සියයේ', 'hundreds'), tens: L('දහයේ', 'tens'), ones: L('එකේ', 'ones') }
 export const MONEY_AT = { thousands: L('දහස්ථානයේ', 'thousands place'), ...AT_PLACE }

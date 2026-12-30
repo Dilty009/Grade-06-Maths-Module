@@ -48,13 +48,13 @@ export default function Reward({ user, onExit }: { user: StudentUser; onExit(): 
     <main className="gala">
       <Hole shot="award">
         {!over && <button className="back skip" onClick={skip}>Skip</button>}
-        <p className="keys" role="status">{L('කැස්බෑවාගේ කටුව රන් වෙනවා. ඊට පස්සේ කැස්බෑවා ඔයාටත් රන් කටුවක් දෙනවා.', 'The shell of the turtle turns to gold. Then the turtle gives you a golden shell too.')}</p>
+        <p className="keys" role="status">{L('කැස්බෑවාගේ කටුව රන් පාට වේ. ඉන් පසු කැස්බෑවා ඔබට ද රන් කටුවක් දෙයි.', 'The shell of the turtle turns to gold. Then the turtle gives you a golden shell too.')}</p>
       </Hole>
       {over && (
         <section className="champion golden">
-          <h2>{L('රන් කටුව ඔයාට!', 'A golden shell for you!')}</h2>
-          <p>{L('ඔයා කැස්බෑවාගේ puzzle 9 ම කරලා රහස් සංඛ්‍යාවත් හොයාගත්තා. ඒකට කැස්බෑවා දෙන තෑග්ග මේක.', 'You solved all 9 puzzles of the turtle and found its secret number. This is its gift to you.')}</p>
-          <button className="main" onClick={() => { play('tap'); setPassport(true) }}>{L('Passport stamp එකත් ගමු', 'Get a stamp in the passport')}</button>
+          <h2>{L('රන් කටුව ඔබට!', 'A golden shell for you!')}</h2>
+          <p>{L('ඔබ කැස්බෑවාගේ puzzles 9 ම විසඳා, රහස් සංඛ්‍යාව ද සොයා ගෙන ඇත. මෙය ඒ වෙනුවෙන් කැස්බෑවා ඔබට දෙන තෑග්ග යි.', 'You solved all 9 puzzles of the turtle and found its secret number. This is its gift to you.')}</p>
+          <button className="main" onClick={() => { play('tap'); setPassport(true) }}>{L('Passport stamp එක ද ලබා ගනිමු', 'Get a stamp in the passport')}</button>
         </section>
       )}
       {passport && <Passport user={user} standing={standings(progress, openings)} seal={sealOf(progress, openings)} fresh="turtle" champion={false} onClose={() => travel(onExit)} />}

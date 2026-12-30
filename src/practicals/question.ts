@@ -25,7 +25,7 @@ export interface Question { text: string; steps: Step[] }
 export const isRight = (step: Step, given: number | string) => (typeof given === 'string' ? !!step.right?.includes(given) : step.fits ? step.fits(given) : given === step.answer)
 
 /** Said when the number is right but its 0 in front is missing. That is not a mistake in the number, so it costs no star. */
-export const missingZero = (step: Step, typed: string) => (step.zeros === 'must' && typed.length < 2 ? L('ගණන හරි! ඒත් මෙතන ඉලක්කම් දෙකකින් ලියන්න ඕන. මුලට 0ක් දාලා ලියන්න', 'The number is right! But here it is written with two digits. Put a 0 in front') : undefined)
+export const missingZero = (step: Step, typed: string) => (step.zeros === 'must' && typed.length < 2 ? L('ගණන නිවැරදියි! එහෙත් මෙහි දී ඉලක්කම් දෙකකින් ලිවිය යුතු ය. මුලට 0ක් යොදා ලියන්න', 'The number is right! But here it is written with two digits. Put a 0 in front') : undefined)
 
 /** A number to type. */
 export const pad = (ask: string, before: string, answer: number, hint: string, praise: string, after?: string): Step => ({ ask, before, answer, hint, praise, after })

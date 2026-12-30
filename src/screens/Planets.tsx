@@ -75,7 +75,7 @@ export default function Planets({ user, onCharacter }: { user: StudentUser; onCh
       useWorld.setState({ knocked: i })
       after(0.6, () => useWorld.setState({ knocked: null }))
       const before = WORLDS[i - 1].name
-      return setNote(states[i].soon ? L(`${WORLDS[i].name} ළඟදීම එනවා!`, `The ${WORLDS[i].name.toLowerCase()} is coming soon!`) : L(`තාම lock. මුලින් ම ${before} ඉවර කරන්න.`, `Still locked. Finish the ${before.toLowerCase()} first.`))
+      return setNote(states[i].soon ? L(`${WORLDS[i].name} ළඟදී ම පැමිණේ!`, `The ${WORLDS[i].name.toLowerCase()} is coming soon!`) : L(`තවමත් lock. පළමු ව ${before} නිම කරන්න.`, `Still locked. Finish the ${before.toLowerCase()} first.`))
     }
     setNote('')
     play('whoosh')
@@ -89,8 +89,8 @@ export default function Planets({ user, onCharacter }: { user: StudentUser; onCh
       <div className="greeting" style={{ visibility: landing !== null || flight ? 'hidden' : undefined }}>
         <Logo />
         <h1>{L(`ආයුබෝවන් ${user.name}!`, `Hello ${user.name}!`)}</h1>
-        <p role="status">{note || L('ග්‍රහලෝකයක් තෝරගන්න', 'Choose a planet')}</p>
-        {waiting > 0 && <p className="note">{L(<>Internet ආවාම results {waiting}ක් ගුරුවරයාට යනවා. ඒවා මේ device එකේ safe.</>, <>{count(waiting, 'results')} will go to your teacher when there is internet. They are safe on this device.</>)}</p>}
+        <p role="status">{note || L('ග්‍රහලෝකයක් තෝරන්න', 'Choose a planet')}</p>
+        {waiting > 0 && <p className="note">{L(<>Internet ලැබුණු විට results {waiting}ක් ගුරුවරයා වෙත යැවේ. ඒවා මෙම device එකේ සුරක්ෂිත ය.</>, <>{count(waiting, 'results')} will go to your teacher when there is internet. They are safe on this device.</>)}</p>}
       </div>
       <Hole shot="space" />
       {backend.trial && (
@@ -105,7 +105,7 @@ export default function Planets({ user, onCharacter }: { user: StudentUser; onCh
             <li key={world.name} ref={pin(i)}>
               <button className={states[i].open ? '' : 'locked'} onClick={() => press(i)}>
                 <strong>{!states[i].open && <Lock />}{world.name}</strong>
-                {states[i].won ? <span>{L('✓ ඉවරයි', '✓ Finished')}</span> : states[i].open ? <><span className="meter"><i style={{ width: `${(done / of) * 100}%` }} /></span><span>Levels {done}/{of}</span></> : states[i].soon && <span>{L('ළඟදීම!', 'Coming soon!')}</span>}
+                {states[i].won ? <span>{L('✓ නිමයි', '✓ Finished')}</span> : states[i].open ? <><span className="meter"><i style={{ width: `${(done / of) * 100}%` }} /></span><span>Levels {done}/{of}</span></> : states[i].soon && <span>{L('ළඟදී ම!', 'Coming soon!')}</span>}
               </button>
             </li>
           ))}
@@ -113,9 +113,9 @@ export default function Planets({ user, onCharacter }: { user: StudentUser; onCh
       )}
       {there !== null && (
         <section className="arrival" role="status">
-          <h2>{L(`${WORLDS[there].name}ට ආවා!`, `You reached the ${WORLDS[there].name.toLowerCase()}!`)}</h2>
-          <p>{states[there].open ? L('මේ ග්‍රහලෝකයේ අලුත් රටවල් ඔයා එනකම් බලාගෙන ඉන්නවා.', 'New countries are waiting for you on this planet.') : L('මේ ග්‍රහලෝකය තාම වලාකුළුවලින් වැහිලා. ළඟදීම අපි එතනට බහිමු!', 'This planet is still hidden in clouds. Soon we will land there!')}</p>
-          <button className="main" onClick={() => { play('tap'); useWorld.setState({ flight: null }) }}>{L('හරි', 'OK')}</button>
+          <h2>{L(`${WORLDS[there].name}ට පැමිණ ඇත!`, `You reached the ${WORLDS[there].name.toLowerCase()}!`)}</h2>
+          <p>{states[there].open ? L('මෙම ග්‍රහලෝකයේ අලුත් රටවල් ඔබ එන තෙක් බලා සිටී.', 'New countries are waiting for you on this planet.') : L('මෙම ග්‍රහලෝකය තවමත් වලාකුළුවලින් වැසී ඇත. ළඟදී ම අපි එහි බසිමු!', 'This planet is still hidden in clouds. Soon we will land there!')}</p>
+          <button className="main" onClick={() => { play('tap'); useWorld.setState({ flight: null }) }}>{L('OK', 'OK')}</button>
         </section>
       )}
     </main>

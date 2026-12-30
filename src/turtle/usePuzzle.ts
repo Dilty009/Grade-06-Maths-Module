@@ -39,4 +39,4 @@ export function useKept<T>(name: string, start: T) {
   useEffect(() => writeJson(key, value), [key, value])
   return [value, setValue] as const
 }
-export const ASK = L('කැස්බෑවාගෙන් අහන්න', 'Ask the turtle')
+export const ASK = L('කැස්බෑවාගෙන් අසන්න', 'Ask the turtle')

@@ -37,7 +37,7 @@ export interface Family {
 }
 const threeDigits = Array.from({ length: 900 }, (_, i) => i + 100)
 const family = (id: string, numbers: number[], middle: number, sum: number, wrong: string[], strangers: number[], extra: string[] = []): Family => {
-  const right = [L('ඉලක්කම් 3යි', '3 digits'), L(`මැද ඉලක්කම ${middle}`, `Middle digit ${middle}`), L(`ඉලක්කම්වල එකතුව ${sum}`, `Sum of digits ${sum}`), ...extra]
+  const right = [L('ඉලක්කම් 3කි', '3 digits'), L(`මැද ඉලක්කම ${middle} වේ`, `Middle digit ${middle}`), L(`ඉලක්කම්වල එකතුව ${sum} වේ`, `Sum of digits ${sum}`), ...extra]
   return {
     id, numbers, meet: addMirror(numbers[0]), strangers,
     features: { right, all: [wrong[0], right[1], right[0], wrong[1], ...right.slice(2)] },
@@ -48,6 +48,6 @@ const family = (id: string, numbers: number[], middle: number, sum: number, wron
   }
 }
 export const FAMILIES = [
-  family('4', [168, 762, 366, 465, 960], 6, 15, [L('ඔක්කොම ඉරට්ටයි', 'All are even'), L('මුල් ඉලක්කම 1', 'First digit 1')], [276, 369, 546, 681]),
-  family('5', [880, 286, 781, 583, 484], 8, 16, [L('ඔක්කොම ඔත්තේ', 'All are odd'), L('අන්තිම ඉලක්කම 0', 'Last digit 0')], [178, 586, 673], [L('දෙපැත්තේ දෙකේ එකතුව = මැද ඉලක්කම', 'The two outer digits add up to the middle one')]),
+  family('4', [168, 762, 366, 465, 960], 6, 15, [L('සියලු ඉලක්කම් ඉරට්ට ය', 'All are even'), L('මුල් ඉලක්කම 1 වේ', 'First digit 1')], [276, 369, 546, 681]),
+  family('5', [880, 286, 781, 583, 484], 8, 16, [L('සියලු ඉලක්කම් ඔත්තේ ය', 'All are odd'), L('අවසන් ඉලක්කම 0 වේ', 'Last digit 0')], [178, 586, 673], [L('දෙපැත්තේ ඉලක්කම් දෙකේ එකතුව = මැද ඉලක්කම', 'The two outer digits add up to the middle one')]),
 ]

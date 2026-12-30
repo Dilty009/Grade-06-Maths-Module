@@ -7,9 +7,9 @@ import type { Stop } from '../way'
 const wordsFor = (stop: Stop, standing: Standing[]): [string, string?] => {
   if (stop.kind === 'grand') return [L(`${GRAND_LABEL}ට යමු`, `To the ${GRAND_LABEL.toLowerCase()}`)]
   if (stop.kind === 'final') return [L('අවසන් අභියෝගයට යමු', 'To the final challenge')]
-  if (stop.kind === 'country') return [stop.begun ? L('අනිත් රටට යමු', 'To the other country') : L('ඊළඟ රටට යමු', 'To the next country'), standing[stop.country].country.name]
+  if (stop.kind === 'country') return [stop.begun ? L('අනෙක් රටට යමු', 'To the other country') : L('මීළඟ රටට යමු', 'To the next country'), standing[stop.country].country.name]
   const first = standing[stop.country].isles[0].id === stop.id
-  return [stop.begun ? L('දිගට ම කරමු', 'Carry on') : first ? L('මෙතනින් පටන් ගමු', 'Start here') : L('ඊළඟ දූපතට යමු', 'To the next island'), LESSONS.find((l) => l.id === stop.id)!.title]
+  return [stop.begun ? L('දිගට ම කරමු', 'Carry on') : first ? L('මෙතැනින් ආරම්භ කරමු', 'Start here') : L('මීළඟ දූපතට යමු', 'To the next island'), LESSONS.find((l) => l.id === stop.id)!.title]
 }
 
 const Arrow = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6.500L19.500 12 13 18.500" /></svg>
@@ -22,9 +22,9 @@ export default function GoOn({ stop, standing, onClick }: { stop: Stop; standing
 /** Out of the fitting room: to the activities where the child left them, or, before the first one, to the planets. */
 export const ToTasks = ({ stop, fresh, onClick }: { stop: Stop | null; fresh: boolean; onClick(): void }) => {
   const isle = stop?.kind === 'isle' && !fresh ? LESSONS.find((l) => l.id === stop.id)!.title : stop?.kind === 'final' ? L('අවසන් අභියෝගය', 'Final challenge') : null
-  return <button className="main goon" onClick={onClick}><span><strong>{fresh ? L('ගවේෂණය පටන් ගමු', 'Start exploring') : isle ? L('ක්‍රියාකාරකම් වලට යමු', 'To the activities') : L('Map එකට යමු', 'To the map')}</strong>{isle && <small>{isle}</small>}</span><Arrow /></button>
+  return <button className="main goon" onClick={onClick}><span><strong>{fresh ? L('ගවේෂණය ආරම්භ කරමු', 'Start exploring') : isle ? L('ක්‍රියාකාරකම් වෙත යමු', 'To the activities') : L('Map එක වෙත යමු', 'To the map')}</strong>{isle && <small>{isle}</small>}</span><Arrow /></button>
 }
 /** The same button on the way to a treasure. */
 export const ToTreasure = ({ onClick }: { onClick(): void }) => (
-  <button className="main goon prize" onClick={onClick}><i aria-hidden="true">🎁</i><span><strong>{L('නිධානය ළඟට යමු', 'Go to the treasure')}</strong></span><Arrow /></button>
+  <button className="main goon prize" onClick={onClick}><i aria-hidden="true">🎁</i><span><strong>{L('නිධානය වෙත යමු', 'Go to the treasure')}</strong></span><Arrow /></button>
 )

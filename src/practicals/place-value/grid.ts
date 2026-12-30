@@ -83,32 +83,32 @@ function byWords(run: Run, words: string): Task {
   const length = lengthOf(run)
   const first = [L('ඒකක', 'units'), L('දහස්', 'thousands'), L('මිලියන', 'millions'), L('බිලියන', 'billions')][Math.ceil(length / 3) - 1]
   return {
-    ask: L(`"${words}" හොයන්න`, `Find "${words}"`), answers: [run],
-    hint: (r) => lengthOf(r) === length ? L('කලාප වෙන වෙන ම කියවලා බලන්න', 'Try reading the zones one by one') : L(`මේකට ඉලක්කම් ${length}ක් තියෙනවා. ${first} කලාපයෙන් පටන් ගන්න`, `This number has ${length} digits. Start from the ${first} zone`),
+    ask: L(`"${words}" යන සංඛ්‍යාව සොයන්න`, `Find "${words}"`), answers: [run],
+    hint: (r) => lengthOf(r) === length ? L('එක් එක් කලාපය වෙන වෙන ම කියවා බලන්න', 'Try reading the zones one by one') : L(`මෙම සංඛ්‍යාවේ ඉලක්කම් ${length}ක් ඇත. ${first} කලාපයෙන් ආරම්භ කරන්න`, `This number has ${length} digits. Start from the ${first} zone`),
   }
 }
 const byDigit = (runs: Run[], place: number, digit: number): Task => ({
-  ask: L(`${AT_PLACES[place]} ${digit} ඉලක්කම තියෙන සංඛ්‍යාවක් හොයන්න`, `Find a number that has ${digit} in the ${AT_PLACES[place]}`),
+  ask: L(`${AT_PLACES[place]} ${digit} ඉලක්කම ඇති සංඛ්‍යාවක් සොයන්න`, `Find a number that has ${digit} in the ${AT_PLACES[place]}`),
   answers: runs.filter((r) => lengthOf(r) > place && digitAt(r.number, place) === digit),
   hint: (run) => lengthOf(run) > place
-    ? L(`ඔයාගේ සංඛ්‍යාවේ ${AT_PLACES[place]} තියෙන්නේ ${digitAt(run.number, place)}`, `Your number has ${digitAt(run.number, place)} in the ${AT_PLACES[place]}`)
-    : L(`ඔයාගේ සංඛ්‍යාව ${placeName(place)} වෙනකල් යන්නේ නැහැ`, `Your number does not reach the ${placeName(place)}`),
+    ? L(`ඔබ තේරූ සංඛ්‍යාවේ ${AT_PLACES[place]} ඇත්තේ ${digitAt(run.number, place)} ය`, `Your number has ${digitAt(run.number, place)} in the ${AT_PLACES[place]}`)
+    : L(`ඔබ තේරූ සංඛ්‍යාවේ ${placeName(place)} දක්වා ඉලක්කම් නැත`, `Your number does not reach the ${placeName(place)}`),
 })
 const byLength = (runs: Run[], length: number): Task => ({
-  ask: L(`${placeName(length - 1)} තෙක් ඉලක්කම් තියෙන සංඛ්‍යාවක් හොයන්න`, `Find a number that has digits only up to the ${placeName(length - 1)}`), answers: ofLength(runs, length),
+  ask: L(`${placeName(length - 1)} තෙක් ඉලක්කම් ඇති සංඛ්‍යාවක් සොයන්න`, `Find a number that has digits only up to the ${placeName(length - 1)}`), answers: ofLength(runs, length),
   hint: (run) => lengthOf(run) < length
-    ? L(`ඔයාගේ සංඛ්‍යාව යන්නේ ${placeName(lengthOf(run) - 1)} තෙක් විතරයි`, `Your number goes only up to the ${placeName(lengthOf(run) - 1)}`)
-    : L(`ඔයාගේ සංඛ්‍යාව ${placeName(lengthOf(run) - 1)} තෙක් යනවා, ඒක වැඩියි`, `Your number goes up to the ${placeName(lengthOf(run) - 1)}, and that is too far`),
+    ? L(`ඔබ තේරූ සංඛ්‍යාවේ ඉලක්කම් ඇත්තේ ${placeName(lengthOf(run) - 1)} තෙක් පමණි`, `Your number goes only up to the ${placeName(lengthOf(run) - 1)}`)
+    : L(`ඔබ තේරූ සංඛ්‍යාවේ ${placeName(lengthOf(run) - 1)} තෙක් ඉලක්කම් ඇත. එය අවශ්‍ය ප්‍රමාණයට වඩා වැඩි ය`, `Your number goes up to the ${placeName(lengthOf(run) - 1)}, and that is too far`),
 })
 function byRank(runs: Run[], length: number, want: 'largest' | 'smallest'): Task {
   const numbers = ofLength(runs, length).map((r) => r.number)
   const best = want === 'largest' ? Math.max(...numbers) : Math.min(...numbers)
   return {
-    ask: L(`${placeName(length - 1)} තෙක් ඉලක්කම් තියෙන ${want === 'largest' ? 'විශාල ම' : 'කුඩා ම'} සංඛ්‍යාව හොයන්න`, `Find the ${want} number that has digits only up to the ${placeName(length - 1)}`),
+    ask: L(`${placeName(length - 1)} තෙක් ඉලක්කම් ඇති ${want === 'largest' ? 'විශාල ම' : 'කුඩා ම'} සංඛ්‍යාව සොයන්න`, `Find the ${want} number that has digits only up to the ${placeName(length - 1)}`),
     answers: runs.filter((r) => r.number === best && lengthOf(r) === length),
     hint: (run) => lengthOf(run) === length
-      ? L(`මීටත් වඩා ${want === 'largest' ? 'විශාල' : 'කුඩා'} එකක් තියෙනවා`, `There is one that is even ${want === 'largest' ? 'larger' : 'smaller'}`)
-      : L(`ඉලක්කම් ${length}ක් තියෙන සංඛ්‍යා විතරක් බලන්න`, `Look only at numbers with ${length} digits`),
+      ? L(`මීටත් වඩා ${want === 'largest' ? 'විශාල' : 'කුඩා'} සංඛ්‍යාවක් ඇත`, `There is one that is even ${want === 'largest' ? 'larger' : 'smaller'}`)
+      : L(`ඉලක්කම් ${length}ක් ඇති සංඛ්‍යා පමණක් බලන්න`, `Look only at numbers with ${length} digits`),
   }
 }
 

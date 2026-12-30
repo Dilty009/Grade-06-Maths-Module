@@ -8,7 +8,7 @@ import { spaced } from '../practicals/place-value/zones'
 export type Divisor = 7 | 8 | 11 | 13
 export interface Hunt { id: string; label: string; divisor: Divisor; page: string; numbers: number[]; /** So many have to be tested. Without it every multiple has to be found. */ tests?: number }
 const secret = (divisor: Divisor, page: string, numbers: number[]): Hunt => ({ id: `secret-${divisor}`, label: L(`${divisor}හි රහස`, `Secret of ${divisor}`), divisor, page, numbers, tests: 3 })
-const hunt = (divisor: Divisor, page: string, numbers: number[]): Hunt => ({ id: `hunt-${divisor}`, label: L(`${divisor} හොයමු`, `Find the ${divisor}s`), divisor, page, numbers })
+const hunt = (divisor: Divisor, page: string, numbers: number[]): Hunt => ({ id: `hunt-${divisor}`, label: L(`${divisor}න් බෙදෙන සංඛ්‍යා`, `Find the ${divisor}s`), divisor, page, numbers })
 /** The first number of every secret is the one that the book works out. */
 export const HUNTS: Hunt[] = [
   secret(7, '29-30', [252, 394, 973, 831, 986]),
@@ -59,43 +59,43 @@ export function stepsOf(divisor: Divisor, n: number): Step[] {
     const last = lastThree(n)
     const near = last - (last % 8)
     return [
-      ...(n > 999 ? [{ title: L('අන්තිම ඉලක්කම් තුන විතරක් ගන්න', 'Take the last three digits only'), before: '', answer: last, hint: L('දකුණු පැත්තේ ඉලක්කම් තුන විතරයි', 'Only the three digits on the right') }] : []),
-      { title: L(`${last}, 8න් බෙදුවාම ඉතිරිය කීය ද?`, `Divide ${last} by 8. What is the remainder?`), before: L('ඉතිරිය', 'Remainder'), answer: last % 8, hint: near ? L(`8 × ${near / 8} = ${near}. ඒකෙන් පස්සේ කීයක් ඉතිරි ද?`, `8 × ${near / 8} = ${near}. How many are left after that?`) : L('බිංදුව බෙදුවාම මුකුත් ඉතිරි වෙන්නේ නැහැ', 'Nothing is left when we divide zero') },
+      ...(n > 999 ? [{ title: L('අවසන් ඉලක්කම් තුනෙන් සෑදෙන සංඛ්‍යාව ලියන්න', 'Take the last three digits only'), before: '', answer: last, hint: L('දකුණු පැත්තේ ඉලක්කම් තුන පමණක් ගන්න', 'Only the three digits on the right') }] : []),
+      { title: L(`${last}, 8න් බෙදූ විට ලැබෙන ඉතිරිය කීය ද?`, `Divide ${last} by 8. What is the remainder?`), before: L('ඉතිරිය', 'Remainder'), answer: last % 8, hint: near ? L(`8 × ${near / 8} = ${near}. එය ${last}න් අඩු කරන්න`, `8 × ${near / 8} = ${near}. How many are left after that?`) : L('බිංදුව බෙදූ විට ඉතිරියක් නොලැබේ', 'Nothing is left when we divide zero') },
     ]
   }
   if (divisor === 11) {
     const { odd, even, oddSum, evenSum, apart } = sidesOf(n)
     return [
-      { title: L('ඔත්තේ ස්ථානවල ඉලක්කම් එකතු කරන්න', 'Add the digits in the odd places'), before: `${odd.join(' + ')} =`, answer: oddSum, hint: L('රෝස පාට ඉලක්කම් එකතු කරන්න', 'Add the pink digits') },
-      { title: L('ඉරට්ට ස්ථානවල ඉලක්කම් එකතු කරන්න', 'Add the digits in the even places'), before: `${even.join(' + ')} =`, answer: evenSum, hint: L('නිල් පාට ඉලක්කම් එකතු කරන්න', 'Add the blue digits') },
-      { title: L('එකතු දෙකේ වෙනස හොයන්න', 'Find the difference of the two sums'), before: `${minus(oddSum, evenSum)} =`, answer: apart, hint: L('ලොකු එකෙන් පොඩි එක අඩු කරන්න', 'Take the smaller one from the larger one') },
+      { title: L('ඔත්තේ ස්ථානවල ඇති ඉලක්කම්වල එකතුව කීය ද?', 'Add the digits in the odd places'), before: `${odd.join(' + ')} =`, answer: oddSum, hint: L('රෝස පාට ඉලක්කම් එකතු කරන්න', 'Add the pink digits') },
+      { title: L('ඉරට්ට ස්ථානවල ඇති ඉලක්කම්වල එකතුව කීය ද?', 'Add the digits in the even places'), before: `${even.join(' + ')} =`, answer: evenSum, hint: L('නිල් පාට ඉලක්කම් එකතු කරන්න', 'Add the blue digits') },
+      { title: L('එම එකතු දෙකේ වෙනස කීය ද?', 'Find the difference of the two sums'), before: `${minus(oddSum, evenSum)} =`, answer: apart, hint: L('විශාල සංඛ්‍යාවෙන් කුඩා සංඛ්‍යාව අඩු කරන්න', 'Take the smaller one from the larger one') },
     ]
   }
   const times = TIMES[divisor]!
   return turnsOf(divisor, n).flatMap(({ n, rest, last, product, next }) => [
-    { title: L(`${spaced(n)}හි එකස්ථානයේ ඉලක්කම ${times}න් ගුණ කරන්න`, `Multiply the ones digit of ${spaced(n)} by ${times}`), before: `${last} × ${times} =`, answer: product, hint: L(`${last} බැගින් ${times} පාරක් එකතු කළාම කීය ද?`, `What do you get when you add ${last} together ${times} times?`) },
-    { title: L(`ඉතුරු ඉලක්කම් ${spaced(rest)}යි. වෙනස හොයන්න`, `The other digits make ${spaced(rest)}. Find the difference`), before: `${minus(rest, product)} =`, answer: next, hint: L('ලොකු එකෙන් පොඩි එක අඩු කරන්න', 'Take the smaller one from the larger one') },
+    { title: L(`${spaced(n)}හි එකස්ථානයේ ඉලක්කම ${times}න් ගුණ කරන්න`, `Multiply the ones digit of ${spaced(n)} by ${times}`), before: `${last} × ${times} =`, answer: product, hint: L(`${last} බැගින් ${times} වරක් එකතු කළ විට කීය ද?`, `What do you get when you add ${last} together ${times} times?`) },
+    { title: L(`ඉතිරි ඉලක්කම්වලින් සෑදෙන සංඛ්‍යාව ${spaced(rest)} වේ. එම සංඛ්‍යා දෙකේ වෙනස කීය ද?`, `The other digits make ${spaced(rest)}. Find the difference`), before: `${minus(rest, product)} =`, answer: next, hint: L('විශාල සංඛ්‍යාවෙන් කුඩා සංඛ්‍යාව අඩු කරන්න', 'Take the smaller one from the larger one') },
   ])
 }
 /** The small number at the end, by which the child decides. */
 export const endOf = (divisor: Divisor, n: number) => (divisor === 8 ? lastThree(n) % 8 : divisor === 11 ? sidesOf(n).apart : (turnsOf(divisor, n).at(-1)?.next ?? n))
 /** What the book writes in its red box, for the number at the end. */
 export const RULE: Record<Divisor, string> = {
-  7: L('අන්තිමට 0 හෝ 7 ආවොත් විතරයි 7න් බෙදෙන්නේ', 'It is divisible by 7 only if we end at 0 or 7'),
-  8: L('ඉතිරිය 0 නම් විතරයි 8න් බෙදෙන්නේ', 'It is divisible by 8 only if the remainder is 0'),
-  11: L('වෙනස 0 නම්, නැත්නම් 11න් බෙදෙනවා නම් විතරයි 11න් බෙදෙන්නේ', 'It is divisible by 11 only if the difference is 0 or divisible by 11'),
-  13: L('අන්තිමට 0 හෝ 13, 26, 39, 52, 65, 78, 91 ආවොත් විතරයි 13න් බෙදෙන්නේ', 'It is divisible by 13 only if we end at 0 or at 13, 26, 39, 52, 65, 78 or 91'),
+  7: L('7න් බෙදෙන්නේ අවසානයේ 0 හෝ 7 ලැබේ නම් පමණි', 'It is divisible by 7 only if we end at 0 or 7'),
+  8: L('8න් බෙදෙන්නේ ඉතිරිය 0 නම් පමණි', 'It is divisible by 8 only if the remainder is 0'),
+  11: L('11න් බෙදෙන්නේ වෙනස 0 නම්, නැතහොත් එය 11න් බෙදේ නම් පමණි', 'It is divisible by 11 only if the difference is 0 or divisible by 11'),
+  13: L('13න් බෙදෙන්නේ අවසානයේ 0 හෝ 13, 26, 39, 52, 65, 78, 91 ලැබේ නම් පමණි', 'It is divisible by 13 only if we end at 0 or at 13, 26, 39, 52, 65, 78 or 91'),
 }
-export const divided = (n: number, d: number) => (n % d ? L(`${spaced(n)} ÷ ${d} = ${spaced(Math.floor(n / d))}, ඉතිරි ${n % d}`, `${spaced(n)} ÷ ${d} = ${spaced(Math.floor(n / d))}, remainder ${n % d}`) : `${spaced(n)} = ${d} × ${spaced(n / d)}`)
+export const divided = (n: number, d: number) => (n % d ? L(`${spaced(n)} ÷ ${d} = ${spaced(Math.floor(n / d))}, ඉතිරිය ${n % d}`, `${spaced(n)} ÷ ${d} = ${spaced(Math.floor(n / d))}, remainder ${n % d}`) : `${spaced(n)} = ${d} × ${spaced(n / d)}`)
 export const isFinished = ({ divisor, numbers, tests }: Hunt, tested: number[]) => (tests ? tested.length >= tests : numbers.every((n) => n % divisor || tested.includes(n)))
 
 /** Activity 1: gifts for 4 girls and 5 boys, and a heap of mangoes. */
 export const GIRLS = 4, BOYS = 5, HEAP = 250, ROW = 18
 export interface Share { id: string; name: string; count: number; to: number; title: string; colour: string }
 export const SHARES: Share[] = [
-  { id: 'books', name: L('අභ්‍යාස පොත්', 'Exercise books'), count: 75, to: GIRLS + BOYS, colour: '#f08c2e', title: L('පොත් 75ක් ළමයි 9 දෙනාට සමාන ව බෙදුවාම කීයක් ඉතුරු ද?', 'Share 75 books equally among 9 children. How many are left?') },
-  { id: 'blue', name: L('නිල් පෑන්', 'Blue pens'), count: 27, to: GIRLS, colour: '#2f73d0', title: L('නිල් පෑන් 27ක් ගැහැණු ළමයි 4 දෙනාට බෙදුවාම කීයක් ඉතුරු ද?', 'Share 27 blue pens among the 4 girls. How many are left?') },
-  { id: 'black', name: L('කළු පෑන්', 'Black pens'), count: 27, to: BOYS, colour: '#3b4650', title: L('කළු පෑන් 27ක් පිරිමි ළමයි 5 දෙනාට බෙදුවාම කීයක් ඉතුරු ද?', 'Share 27 black pens among the 5 boys. How many are left?') },
+  { id: 'books', name: L('අභ්‍යාස පොත්', 'Exercise books'), count: 75, to: GIRLS + BOYS, colour: '#f08c2e', title: L('අභ්‍යාස පොත් 75ක්, ළමයින් 9 දෙනෙකු අතර සමාන ව බෙදූ විට ඉතිරි වන පොත් ගණන කීය ද?', 'Share 75 books equally among 9 children. How many are left?') },
+  { id: 'blue', name: L('නිල් පෑන්', 'Blue pens'), count: 27, to: GIRLS, colour: '#2f73d0', title: L('නිල් පෑන් 27ක්, ගැහැණු ළමයින් 4 දෙනෙකු අතර සමාන ව බෙදූ විට ඉතිරි වන පෑන් ගණන කීය ද?', 'Share 27 blue pens among the 4 girls. How many are left?') },
+  { id: 'black', name: L('කළු පෑන්', 'Black pens'), count: 27, to: BOYS, colour: '#3b4650', title: L('කළු පෑන් 27ක්, පිරිමි ළමයින් 5 දෙනෙකු අතර සමාන ව බෙදූ විට ඉතිරි වන පෑන් ගණන කීය ද?', 'Share 27 black pens among the 5 boys. How many are left?') },
 ]
 /** The first number over 250 that 2, 3 and 6 divide. */
 export const MANGOES = (() => { let n = HEAP + 1; while (n % 2 || n % 3 || n % 6) n++; return n })()

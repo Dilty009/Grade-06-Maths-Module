@@ -20,7 +20,7 @@ export default function Money({ purse, onExit, onNext }: { purse: Purse; onExit(
   const money = useMemo(() => shuffle(purse.money), [purse])
   const [trays, setTrays] = useState<(MoneyPlace | null)[]>(() => money.map(() => null))
   const [selected, setSelected] = useState<number | null>(null)
-  const [message, setMessage] = useState(L('සල්ලි හරි තැටියට දාන්න', 'Put the money on the right trays'))
+  const [message, setMessage] = useState(L('මුදල් නිවැරදි තැටිවලට දමන්න', 'Put the money on the right trays'))
   const [asking, setAsking] = useState(false)
   const left = trays.filter((t) => t === null).length
 
@@ -31,20 +31,20 @@ export default function Money({ purse, onExit, onNext }: { purse: Purse; onExit(
     if (place !== right) {
       play('wrong')
       oops()
-      setMessage(L(`රු. ${value} කියන්නේ ${PARTS_OF[right]} කොටස් ${value / MONEY_VALUE[right]}යි`, `Rs. ${value} is ${value / MONEY_VALUE[right]} ${PARTS_OF[right]}`))
+      setMessage(L(`රු. ${value} යනු ${PARTS_OF[right]} කොටස් ${value / MONEY_VALUE[right]}කි`, `Rs. ${value} is ${value / MONEY_VALUE[right]} ${PARTS_OF[right]}`))
       return
     }
     setTrays(trays.map((t, i) => (i === index ? place : t)))
     setSelected(null)
     play(left === 1 ? 'right' : 'place')
     if (left === 1) cheer(2)
-    setMessage(left === 1 ? L('හරි! දැන් එකතුව හොයමු', 'Correct! Now let us find the total') : L(`තව ${left - 1}ක් තියෙනවා`, `${left - 1} more to go`))
+    setMessage(left === 1 ? L('නිවැරදියි! දැන් එකතුව සොයමු', 'Correct! Now let us find the total') : L(`තවත් ${left - 1}ක් ඇත`, `${left - 1} more to go`))
   }
   const nextItem = selected ?? trays.indexOf(null)
 
   return (
     <Practical
-      label={L(`${purse.owner}ගේ සල්ලි`, `${purse.owner}'s money`)} page={purse.page} onExit={onExit}
+      label={L(`${purse.owner}ගේ මුදල්`, `${purse.owner}'s money`)} page={purse.page} onExit={onExit}
       scene={(
         <MoneyScene
           key={purse.id} money={money} trays={trays} selected={selected} onPut={put}
@@ -55,10 +55,10 @@ export default function Money({ purse, onExit, onNext }: { purse: Purse; onExit(
     >
         {asking ? <Questions purse={purse} onExit={onExit} onNext={onNext} /> : (
           <>
-            <h2>{L(<>{purse.owner}ගේ සල්ලි කීයද?</>, <>How much money does {purse.owner} have?</>)}</h2>
-            <p className="note">{L('නෝට්ටුව හෝ කාසිය තැටියට අදින්න. නැත්නම් ඒක ඔබලා, ඊට පස්සේ තැටිය ඔබන්න.', 'Drag the note or the coin to a tray. Or tap it, and then tap the tray.')}</p>
+            <h2>{L(<>{purse.owner}සතු මුළු මුදල කීය ද?</>, <>How much money does {purse.owner} have?</>)}</h2>
+            <p className="note">{L('නෝට්ටුව හෝ කාසිය, ගැළපෙන තැටියට ඇද දමන්න. නැතහොත් එය ඔබා, ඉන්පසු තැටිය ඔබන්න.', 'Drag the note or the coin to a tray. Or tap it, and then tap the tray.')}</p>
             <p className="message" role="status"><span key={message}>{message}</span></p>
-            {left === 0 && <button className="main" onClick={() => setAsking(true)}>{L('එකතුව හොයමු', 'Find the total')}</button>}
+            {left === 0 && <button className="main" onClick={() => setAsking(true)}>{L('එකතුව සොයමු', 'Find the total')}</button>}
             {nextItem >= 0 && (
               <div className="keys">
                 {MONEY_PLACES.map((p) => (
@@ -89,8 +89,8 @@ function Questions({ purse, onExit, onNext }: { purse: Purse; onExit(): void; on
   if (!step) {
     return (
       <Result
-        title={L(`${purse.owner} ළඟ රු. ${total}යි!`, `${purse.owner} has Rs. ${total}!`)} practical={PLACE_VALUE_MONEY} part={purse.id}
-        stars={starsFor(firstTry, STEPS.length)} nextLabel={L("ඊළඟ පසුම්බියට", 'To the next purse')} onNext={onNext} onExit={onExit}
+        title={L(`${purse.owner} සතු මුළු මුදල රු. ${total}කි!`, `${purse.owner} has Rs. ${total}!`)} practical={PLACE_VALUE_MONEY} part={purse.id}
+        stars={starsFor(firstTry, STEPS.length)} nextLabel={L("මීළඟ පසුම්බියට", 'To the next purse')} onNext={onNext} onExit={onExit}
       />
     )
   }
@@ -128,16 +128,16 @@ function Questions({ purse, onExit, onNext }: { purse: Purse; onExit(): void; on
     : visible.map((p) => ({ id: String(purse.digit * MONEY_VALUE[p]), label: String(purse.digit * MONEY_VALUE[p]) }))
   const correct = step === 'place' ? place : String(value)
   const feedback = right
-    ? { number: L(`හරි! එකතුව රු. ${total}`, `Correct! The total is Rs. ${total}`), place: L(`හරි! ${purse.digit} තියෙන්නේ ${MONEY_AT[place]}`, `Correct! ${purse.digit} is in the ${MONEY_AT[place]}`), value: L(`හරි! ${purse.digit} × ${MONEY_VALUE[place]} = ${value}`, `Correct! ${purse.digit} × ${MONEY_VALUE[place]} = ${value}`) }[step]
+    ? { number: L(`නිවැරදියි! එකතුව රු. ${total}කි`, `Correct! The total is Rs. ${total}`), place: L(`නිවැරදියි! ${purse.digit} ඇත්තේ ${MONEY_AT[place]} ය`, `Correct! ${purse.digit} is in the ${MONEY_AT[place]}`), value: L(`නිවැරදියි! ${purse.digit} × ${MONEY_VALUE[place]} = ${value}`, `Correct! ${purse.digit} × ${MONEY_VALUE[place]} = ${value}`) }[step]
     : !wrong.length ? ' '
-      : { number: L('හැම තැටියක ම වටිනාකම බලන්න. හිස් තැටියට 0', 'Look at the value on each tray. An empty tray is 0'), place: L('දකුණු පැත්තේ එකස්ථානයෙන් පටන් ගෙන බලන්න', 'Start from the ones place on the right'), value: L(`${purse.digit} තියෙන්නේ ${MONEY_AT[place]}`, `${purse.digit} is in the ${MONEY_AT[place]}`) }[step]
+      : { number: L('සෑම තැටියක ම ඇති මුදල බලන්න. හිස් තැටියට 0 යොදන්න', 'Look at the value on each tray. An empty tray is 0'), place: L('දකුණු පස එකස්ථානයෙන් ආරම්භ කර බලන්න', 'Start from the ones place on the right'), value: L(`${purse.digit} ඇත්තේ ${MONEY_AT[place]} ය`, `${purse.digit} is in the ${MONEY_AT[place]}`) }[step]
 
   return (
     <div className="quiz" key={at}>
       <p className="step">{L(<>ප්‍රශ්න {at + 1}/{STEPS.length}</>, <>Question {at + 1}/{STEPS.length}</>)}</p>
       {step === 'number' ? (
         <>
-          <h2>{L('තැටි බලලා සම්පූර්ණ මුදල හදන්න', 'Look at the trays and make the total amount')}</h2>
+          <h2>{L('තැටිවල ඇති මුදල් ගණන් කර, මුළු මුදල සාදන්න', 'Look at the trays and make the total amount')}</h2>
           <div className="dials">
             {MONEY_PLACES.map((p) => (
               <div key={p}>
@@ -156,7 +156,7 @@ function Questions({ purse, onExit, onNext }: { purse: Purse; onExit(): void; on
               <span key={p} style={p === place ? { color: '#fff', background: '#0d5c63' } : undefined}>{shown[p]}</span>
             ))}
           </p>
-          <h2>{step === 'place' ? L(`${total} සංඛ්‍යාවේ ${purse.digit} තියෙන්නේ කොයි ස්ථානයේද?`, `In which place is the digit ${purse.digit} in ${total}?`) : L(`ඒ ${purse.digit} ඉලක්කමෙන් දැක්වෙන අගය කීයද?`, `What is the value represented by that digit ${purse.digit}?`)}</h2>
+          <h2>{step === 'place' ? L(`${total} සංඛ්‍යාවේ ${purse.digit} ඉලක්කම ඇත්තේ කුමන ස්ථානයේ ද?`, `In which place is the digit ${purse.digit} in ${total}?`) : L(`${purse.digit} ඉලක්කමෙන් දැක්වෙන අගය කීය ද?`, `What is the value represented by that digit ${purse.digit}?`)}</h2>
           <div className={step === 'place' ? 'options words' : 'options'}>
             {options.map((o) => (
               <button
@@ -169,8 +169,8 @@ function Questions({ purse, onExit, onNext }: { purse: Purse; onExit(): void; on
       )}
       <p className="message" role="status"><span key={feedback}>{feedback}</span></p>
       {right
-        ? <button className="main" onClick={next}>{at + 1 === STEPS.length ? L('Result එක බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>
-        : step === 'number' && <button className="main" onClick={() => answer(String(typed), String(total))}>{L('හරිද බලමු', 'Check my answer')}</button>}
+        ? <button className="main" onClick={next}>{at + 1 === STEPS.length ? L('ප්‍රතිඵලය බලන්න', 'See the result') : L('මීළඟ ප්‍රශ්නය', 'Next question')}</button>
+        : step === 'number' && <button className="main" onClick={() => answer(String(typed), String(total))}>{L('පිළිතුර පරීක්ෂා කරන්න', 'Check my answer')}</button>}
     </div>
   )
 }

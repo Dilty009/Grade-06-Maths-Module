@@ -15,7 +15,7 @@ const SPOTS = Object.entries(DANCER)
 
 /** Points are joined in the order of their letters, and the figure's angles are sorted. */
 export default function Dancer({ practical, onExit, onNext }: LevelProps) {
-  const round = useRound(practical, '1', L('A තිත ඔබලා පටන් ගන්න', 'Tap point A to start'))
+  const round = useRound(practical, '1', L('A තිත ඔබා ආරම්භ කරන්න', 'Tap point A to start'))
   const [joined, setJoined] = useState(0)
   const [typed, setTyped] = useState('')
   /** The name on the tag beside the dancer. It stays in this level and is saved nowhere. */
@@ -27,13 +27,13 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
 
   const tap = (letter: string) => {
     if (whole || ORDER.slice(0, joined).includes(letter)) return
-    if (letter !== ORDER[joined]) return round.slip(L(`ඒක ${letter}. දැන් ඕන ${ORDER[joined]}`, `That is ${letter}. Now you need ${ORDER[joined]}`))
+    if (letter !== ORDER[joined]) return round.slip(L(`එය ${letter} තිත යි. දැන් ඔබ යා කළ යුත්තේ ${ORDER[joined]} තිත යි`, `That is ${letter}. Now you need ${ORDER[joined]}`))
     const count = joined + 1
     setJoined(count)
-    if (count === ORDER.length) return round.hit(L('අනේ, නටන කෙනෙක්! එයාට නමක් දෙන්න', 'Look, a dancer! Give it a name'))
-    if (count === CHAINS[0].length) return round.hit(L('අත් දෙක හරි! දැන් H ඉඳන් N දක්වා', 'The arms are ready! Now from H up to N'))
+    if (count === ORDER.length) return round.hit(L('ලැබී ඇත්තේ නටන රූපයකි! එයට නමක් දෙන්න', 'Look, a dancer! Give it a name'))
+    if (count === CHAINS[0].length) return round.hit(L('අත් දෙක ඇඳ ඇත! දැන් H සිට N දක්වා යා කරන්න', 'The arms are ready! Now from H up to N'))
     play('place')
-    round.say(L(`හරි! දැන් ${ORDER[count]}`, `Correct! Now ${ORDER[count]}`))
+    round.say(L(`නිවැරදියි! මීළඟට ${ORDER[count]}`, `Correct! Now ${ORDER[count]}`))
   }
   const lines = useMemo(() => CHAINS.flatMap((chain) => [...chain].slice(1).flatMap((letter, i) => (ORDER.indexOf(letter) < joined ? [{ a: DANCER[chain[i]], b: DANCER[letter] }] : []))), [joined])
   const angle = at >= 0 ? DANCER_ANGLES[at] : undefined
@@ -43,7 +43,7 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
   const give = async (e: FormEvent) => {
     e.preventDefault()
     const given = typed.trim().replace(/\s+/g, ' ')
-    if (!given) return round.say(L('මුලින්ම නමක් type කරන්න', 'Type a name first'))
+    if (!given) return round.say(L('පළමුව නමක් type කරන්න', 'Type a name first'))
     // The tag is painted once, so its letters have to be there.
     await Promise.race([document.fonts.load('700 100px "Gemunu Libre"', given), new Promise((go) => setTimeout(go, 600))]).catch(() => {})
     setTyped(given)
@@ -73,7 +73,7 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
       )}
     >
       {round.done ? (
-        <Result title={name ? L(`${name} හැදුවා!`, `You made ${name}!`) : L('නටන රූපය හැදුවා!', 'You made the dancer!')} practical={practical} part="1" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
+        <Result title={name ? L(`${name} සාදා ඇත!`, `You made ${name}!`) : L('නටන රූපය සාදා ඇත!', 'You made the dancer!')} practical={practical} part="1" stars={round.stars} nextLabel="Next" onNext={onNext} onExit={onExit} />
       ) : !whole ? (
         <div className="quiz farm">
           <h2>{L('අකුරු පිළිවෙළට තිත් යා කරන්න', 'Join the points in the order of the letters')}</h2>
@@ -89,17 +89,17 @@ export default function Dancer({ practical, onExit, onNext }: LevelProps) {
         </form>
       ) : !angle ? (
         <div className="quiz farm" key="named">
-          <h2>{L(`මේ ඉන්නේ ${name}`, `This is ${name}`)}</h2>
+          <h2>{L(`මෙහි සිටින්නේ ${name} ය`, `This is ${name}`)}</h2>
           <Message round={round} />
-          <Next label={L('කෝණ හොයමු', 'Find the angles')} onClick={next} />
+          <Next label={L('කෝණ සොයමු', 'Find the angles')} onClick={next} />
           <button className="quiet" onClick={() => { setName(''); round.say(L('අලුත් නමක් type කරන්න', 'Type a new name')) }}>{L('නම වෙනස් කරන්න', 'Change the name')}</button>
         </div>
       ) : (
         <div className="quiz farm letters" key={at}>
           <p className="step">{L(<>කෝණය {at + 1}/{DANCER_ANGLES.length}</>, <>Angle {at + 1}/{DANCER_ANGLES.length}</>)}</p>
-          <h2>{L(<>{hat(angle.letters)}{angle.reflex ? ' පරාවර්ත' : ''} අයිති මොන වර්ගයටද?</>, <>Which type of angle is {hat(angle.letters)}{angle.reflex ? ' reflex' : ''}?</>)}</h2>
+          <h2>{L(<>{hat(angle.letters)}{angle.reflex ? ' පරාවර්ත' : ''} අයත් වන්නේ කුමන වර්ගයට ද?</>, <>Which type of angle is {hat(angle.letters)}{angle.reflex ? ' reflex' : ''}?</>)}</h2>
           <Message round={round} />
-          {right ? <Next last={last} onClick={next} /> : <Ask options={NAMES} right={kind!.name} hint={KIND_HINT} praise={L(`හරි! ${kind!.name}ක්`, `Correct! ${an(kind!.name)}`)} round={round} onRight={() => setRight(true)} />}
+          {right ? <Next last={last} onClick={next} /> : <Ask options={NAMES} right={kind!.name} hint={KIND_HINT} praise={L(`නිවැරදියි! එය ${kind!.name}කි`, `Correct! ${an(kind!.name)}`)} round={round} onRight={() => setRight(true)} />}
         </div>
       )}
     </Practical>

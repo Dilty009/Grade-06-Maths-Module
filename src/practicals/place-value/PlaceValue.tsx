@@ -22,13 +22,13 @@ import Train from './Train'
 import { CARGOES } from './zones'
 import { AT_PLACE, PLACE_COLOUR, PLACE_NAME, WRONG_PLACE } from './text'
 
-const ALL_FOUND = L('නියමයි! සංඛ්‍යා 12 ම හොයාගත්තා', 'Excellent! You found all 12 numbers')
+const ALL_FOUND = L('ඉතා හොඳයි! ඔබ සංඛ්‍යා 12 ම සොයා ගෙන ඇත', 'Excellent! You found all 12 numbers')
 
 const Scene = lazy(() => import('./Scene'))
 
 const SECTIONS: Section[] = [
   {
-    id: PLACE_VALUE_CARDS, tone: 'green', title: L('කාඩ්පත් තුනකින් සංඛ්‍යාවක්', 'A number from three cards'), about: L('හැම කට්ටලයකින් ම සංඛ්‍යා 12ක් හදන්න පුළුවන්. ඔක්කොම හොයාගන්න!', 'You can make 12 numbers with each group of cards. Find them all!'),
+    id: PLACE_VALUE_CARDS, tone: 'green', title: L('කාඩ්පත් තුනකින් සංඛ්‍යාවක්', 'A number from three cards'), about: L('සෑම කට්ටලයකින් ම සංඛ්‍යා 12ක් සෑදිය හැකි ය. ඒ සියල්ල සොයන්න.', 'You can make 12 numbers with each group of cards. Find them all!'),
     art: (
       <span className="fan" aria-hidden="true">
         {PLACES.map((p) => <i key={p} style={{ background: PLACE_COLOUR[p] }}>{CARD_SETS[0].digits[p][0]}</i>)}
@@ -36,19 +36,19 @@ const SECTIONS: Section[] = [
     ),
   },
   {
-    id: PLACE_VALUE_MONEY, tone: 'gold', title: L('සල්ලි කීයද?', 'How much money?'), about: L('නෝට්ටු සහ කාසි හරි තැටියට දාලා, මුදල හොයාගන්න.', 'Put the notes and coins on the right trays and find the amount.'), names: PURSES.map((p) => p.owner),
+    id: PLACE_VALUE_MONEY, tone: 'gold', title: L('මුදල කීය ද?', 'How much money?'), about: L('නෝට්ටු සහ කාසි නිවැරදි තැටිවලට දමා, මුළු මුදල සොයන්න.', 'Put the notes and coins on the right trays and find the amount.'), names: PURSES.map((p) => p.owner),
     art: <span className="fan coins" aria-hidden="true"><i>1</i><i>10</i><i>5</i></span>,
   },
   {
-    id: PLACE_VALUE_DIGITS, tone: 'blue', title: L('ලොකු ම සහ කුඩා ම සංඛ්‍යා', 'The largest and the smallest numbers'), about: L(`${DIGITS.join(', ')} ඉලක්කම් මාරු කරලා අභියෝග ${MISSIONS.length} ම දිනන්න.`, `Move the digits ${DIGITS.join(', ')} and win all ${MISSIONS.length} challenges.`),
+    id: PLACE_VALUE_DIGITS, tone: 'blue', title: L('විශාල ම සහ කුඩා ම සංඛ්‍යා', 'The largest and the smallest numbers'), about: L(`${DIGITS.join(', ')} යන ඉලක්කම් යොදා සංඛ්‍යා සාදා, අභියෝග ${MISSIONS.length} ම ජය ගන්න.`, `Move the digits ${DIGITS.join(', ')} and win all ${MISSIONS.length} challenges.`),
     art: <span className="fan tiles" aria-hidden="true">{DIGITS.slice(0, 3).map((d) => <i key={d}>{d}</i>)}</span>,
   },
   {
-    id: PLACE_VALUE_ZONES, tone: 'rose', title: L('සංඛ්‍යා දුම්රිය', 'The number train'), about: L('බිලියන දක්වා ලොකු සංඛ්‍යා කලාප වලට වෙන් කරලා, දුම්රියට පටවලා කියවන්න.', 'Separate large numbers up to billions into zones, load them on the train and read them.'),
+    id: PLACE_VALUE_ZONES, tone: 'rose', title: L('සංඛ්‍යා දුම්රිය', 'The number train'), about: L('බිලියන දක්වා වූ විශාල සංඛ්‍යා කලාපවලට වෙන් කර, දුම්‍රියට පටවා කියවන්න.', 'Separate large numbers up to billions into zones, load them on the train and read them.'),
     art: <span className="fan train" aria-hidden="true"><i>1</i><i>444</i><i>885</i></span>,
   },
   {
-    id: PLACE_VALUE_GRID, tone: 'violet', title: L('ඉලක්කම් කොටුවේ තරඟය', 'The race on the number grid'), about: L('කොටුවේ හැංගුණු සංඛ්‍යා ඉබ්බාට කලින් හොයාගන්න.', 'Find the numbers hidden in the grid before the tortoise does.'), names: RACES.map((r) => r.name),
+    id: PLACE_VALUE_GRID, tone: 'violet', title: L('ඉලක්කම් කොටුවේ තරඟය', 'The race on the number grid'), about: L('කොටුවේ සැඟවී ඇති සංඛ්‍යා, ඉබ්බාට පෙර සොයන්න.', 'Find the numbers hidden in the grid before the tortoise does.'), names: RACES.map((r) => r.name),
     art: <span className="fan tiles" aria-hidden="true"><i>4</i><i /><i>7</i></span>,
   },
 ]
@@ -77,7 +77,7 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
   const [slots, setSlots] = useState<Slots>(EMPTY_SLOTS)
   const [found, setFound] = useState<number[]>([])
   const [hint, setHint] = useState<Slots | null>(null)
-  const [message, setMessage] = useState(L('කාඩ්පත් තුනක් මේසේ කොටු තුනට දාන්න', 'Put three cards in the three places on the table'))
+  const [message, setMessage] = useState(L('කාඩ්පත් තුනක් මේසයේ ඇති කොටු තුනට දමන්න', 'Put three cards in the three places on the table'))
   const [questions, setQuestions] = useState<Question[] | null>(null)
   const number = numberFrom(slots)
   const total = allNumbers(set).length
@@ -100,17 +100,17 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
     const made = numberFrom(next)
     if (made === null) {
       play('place')
-      setMessage(L('තව කාඩ්පත් දාන්න', 'Put more cards'))
+      setMessage(L('තවත් කාඩ්පත් දමන්න', 'Put more cards'))
     } else if (found.includes(made)) {
       play('place')
-      setMessage(found.length === total ? ALL_FOUND : L(`${made} කලින් හොයාගත්තා. කාඩ්පතක් මාරු කරලා බලන්න`, `You already found ${made}. Try changing a card`))
+      setMessage(found.length === total ? ALL_FOUND : L(`${made} ඔබ කලින් සොයා ගත් සංඛ්‍යාවකි. එක් කාඩ්පතක් මාරු කර බලන්න`, `You already found ${made}. Try changing a card`))
     } else {
       const last = found.length + 1 === total
       play(last ? 'right' : 'found')
       cheer(last ? 2 : 1)
       setFound([...found, made])
       setHint(null)
-      setMessage(found.length + 1 === total ? ALL_FOUND : L(`අලුත් එකක්: ${made}. දැන් කාඩ්පතක් මාරු කරන්න`, `A new one: ${made}. Now change a card`))
+      setMessage(found.length + 1 === total ? ALL_FOUND : L(`අලුත් සංඛ්‍යාවක්: ${made}. දැන් එක් කාඩ්පතක් මාරු කරන්න`, `A new one: ${made}. Now change a card`))
     }
   }, [slots, found, total])
 
@@ -118,7 +118,7 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
     const missing = shuffle(allNumbers(set)).find((n) => !found.includes(n))
     if (missing === undefined) return
     setHint(digitsOf(missing))
-    setMessage(L('උඩට ආපු කාඩ්පත් තුන දාලා බලන්න', 'Try the three cards that jumped up'))
+    setMessage(L('ඉහළට පැමිණි කාඩ්පත් තුන මේසයට දමන්න', 'Try the three cards that jumped up'))
   }
 
   return (
@@ -142,13 +142,13 @@ function Group({ set, onExit, onNext }: { set: CardSet; onExit(): void; onNext?:
               {number === null ? ' ' : `${PLACES.map((p) => slots[p]! * PLACE_VALUE[p]).join(' + ')} = ${number}`}
             </p>
             <p className="message" role="status"><span key={message}>{message}</span></p>
-            <h2>{L(<>හොයාගත්ත සංඛ්‍යා {found.length}/{total}</>, <>Numbers found {found.length}/{total}</>)}</h2>
+            <h2>{L(<>සොයා ගත් සංඛ්‍යා {found.length}/{total}</>, <>Numbers found {found.length}/{total}</>)}</h2>
             <ol className="found">
               {Array.from({ length: total }, (_, i) => <li key={i} className={found[i] ? 'on' : ''}>{found[i] ?? ''}</li>)}
             </ol>
             {found.length === total
-              ? <button className="main" onClick={() => setQuestions(makeQuestions(set))}>{L('ප්‍රශ්න තුනට යමු', 'Go to the three questions')}</button>
-              : <button className="quiet" onClick={showHint}>{L('උදව්වක් දෙන්න', 'Give me some help')}</button>}
+              ? <button className="main" onClick={() => setQuestions(makeQuestions(set))}>{L('ප්‍රශ්න තුනට පිළිතුරු දෙමු', 'Go to the three questions')}</button>
+              : <button className="quiet" onClick={showHint}>{L('උදව්වක් ලබා දෙන්න', 'Give me some help')}</button>}
             <div className="keys">
               {cards.map((c) => (
                 <button key={`${c.place}${c.digit}`} onClick={() => place(c, c.place)}>
@@ -175,8 +175,8 @@ function Quiz({ set, questions, onExit, onNext }: {
   if (!question) {
     return (
       <Result
-        title={L(`${set.id} කට්ටලය ඉවරයි!`, `Group ${set.id} is finished!`)} practical={PLACE_VALUE_CARDS} part={set.id}
-        stars={starsFor(firstTry.current, questions.length)} nextLabel={L("ඊළඟ කට්ටලයට", 'To the next group')} onNext={onNext} onExit={onExit}
+        title={L(`${set.id} කට්ටලය නිම කර ඇත!`, `Group ${set.id} is finished!`)} practical={PLACE_VALUE_CARDS} part={set.id}
+        stars={starsFor(firstTry.current, questions.length)} nextLabel={L("මීළඟ කට්ටලයට", 'To the next group')} onNext={onNext} onExit={onExit}
       />
     )
   }
@@ -215,7 +215,7 @@ function Quiz({ set, questions, onExit, onNext }: {
           </span>
         ))}
       </p>
-      <h2>{L(<>{question.number} සංඛ්‍යාවේ {question.digit} ඉලක්කමෙන් දැක්වෙන අගය කීයද?</>, <>What is the value represented by the digit {question.digit} in {question.number}?</>)}</h2>
+      <h2>{L(<>{question.number} සංඛ්‍යාවේ {question.digit} ඉලක්කමෙන් දැක්වෙන අගය කීය ද?</>, <>What is the value represented by the digit {question.digit} in {question.number}?</>)}</h2>
       <div className="options">
         {question.options.map((o) => (
           <button
@@ -226,10 +226,10 @@ function Quiz({ set, questions, onExit, onNext }: {
       </div>
       <p className="message" role="status">
         {right
-          ? L(`හරි! ${question.digit} තියෙන්නේ ${AT_PLACE[question.place]}. ඒ නිසා අගය ${question.answer}`, `Correct! ${question.digit} is in the ${AT_PLACE[question.place]}, so its value is ${question.answer}`)
-          : wrong.length ? L(`${question.digit} තියෙන්නේ කොයි ස්ථානයේද කියලා බලන්න`, `Look at which place ${question.digit} is in`) : ' '}
+          ? L(`නිවැරදියි! ${question.digit} ඇත්තේ ${AT_PLACE[question.place]} ය. එබැවින් එහි අගය ${question.answer} වේ`, `Correct! ${question.digit} is in the ${AT_PLACE[question.place]}, so its value is ${question.answer}`)
+          : wrong.length ? L(`${question.digit} ඇත්තේ කුමන ස්ථානයේ දැයි බලන්න`, `Look at which place ${question.digit} is in`) : ' '}
       </p>
-      {right && <button className="main" onClick={next}>{at + 1 === questions.length ? L('Result එක බලමු', 'See the result') : L('ඊළඟ ප්‍රශ්නය', 'Next question')}</button>}
+      {right && <button className="main" onClick={next}>{at + 1 === questions.length ? L('ප්‍රතිඵලය බලන්න', 'See the result') : L('මීළඟ ප්‍රශ්නය', 'Next question')}</button>}
     </div>
   )
 }

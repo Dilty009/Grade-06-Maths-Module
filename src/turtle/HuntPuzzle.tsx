@@ -10,7 +10,7 @@ import HuntScene from './HuntScene'
 import { ASK, useKept, usePuzzle, type PuzzleProps } from './usePuzzle'
 import Won from './Won'
 
-const PICK = L('මේසේ සංඛ්‍යාවක් ඔබන්න', 'Tap a number on the table')
+const PICK = L('මේසය මත ඇති සංඛ්‍යාවක් ඔබන්න', 'Tap a number on the table')
 
 /** Testing numbers for 7, 8, 11 or 13 without dividing them. */
 export default function HuntPuzzle({ part, onExit, onNext }: PuzzleProps) {
@@ -20,7 +20,7 @@ export default function HuntPuzzle({ part, onExit, onNext }: PuzzleProps) {
   // A secret starts with the number that the book works out.
   const [work, setWork] = useState<{ n: number; at: number; told: boolean } | null>(tests && !tested.length ? { n: numbers[0], at: 0, told: false } : null)
   const [glow, setGlow] = useState<number | null>(null)
-  const round = usePuzzle('turtle-9', part, work ? L('බෙදන්නේ නැතුව හොයමු!', 'Let us find out without dividing!') : PICK)
+  const round = usePuzzle('turtle-9', part, work ? L('නොබෙදා සොයමු!', 'Let us find out without dividing!') : PICK)
   const finished = isFinished(hunt, tested)
   const found = tested.filter((n) => n % divisor === 0), wanted = numbers.filter((n) => n % divisor === 0).length
   const steps = work ? stepsOf(divisor, work.n) : []
@@ -31,12 +31,12 @@ export default function HuntPuzzle({ part, onExit, onNext }: PuzzleProps) {
     play('whoosh')
     setGlow(null)
     setWork({ n, at: 0, told: false })
-    round.say(L(`${spaced(n)} කියන්නේ ${divisor}න් බෙදෙන සංඛ්‍යාවක් ද?`, `Is ${spaced(n)} divisible by ${divisor}?`))
+    round.say(L(`${spaced(n)}, ${divisor}න් බෙදෙන සංඛ්‍යාවක් ද?`, `Is ${spaced(n)} divisible by ${divisor}?`))
   }
   const enter = (n: number, button: Element) => {
     if (n !== step!.answer) return round.slip(step!.hint)
     setWork({ ...work!, at: work!.at + 1 })
-    round.hit(L(`හරි! ${n}`, `Right! ${n}`), 1, button)
+    round.hit(L(`නිවැරදියි! ${n}`, `Right! ${n}`), 1, button)
   }
   const tell = (yes: boolean, button: Element) => {
     const { n } = work!
@@ -51,32 +51,32 @@ export default function HuntPuzzle({ part, onExit, onNext }: PuzzleProps) {
     if (!n) return
     play('found')
     setGlow(n)
-    round.say(L(`${spaced(n)} ගැන මට සැකයක් තියෙනවා. ඒක බලමු ද?`, `I wonder about ${spaced(n)}. Shall we look at it?`))
+    round.say(L(`${spaced(n)} ගැන මට සැකයක් ඇත. එය පරීක්ෂා කරමු ද?`, `I wonder about ${spaced(n)}. Shall we look at it?`))
   }
-  const count = tests ? L(`සංඛ්‍යා ${Math.min(tested.length, tests)}/${tests}`, `Numbers ${Math.min(tested.length, tests)} of ${tests}`) : L(`${divisor}න් බෙදෙන ඒවා ${found.length}/${wanted}`, `Divisible by ${divisor}: ${found.length} of ${wanted}`)
+  const count = tests ? L(`සංඛ්‍යා ${Math.min(tested.length, tests)}/${tests}`, `Numbers ${Math.min(tested.length, tests)} of ${tests}`) : L(`${divisor}න් බෙදෙන සංඛ්‍යා ${found.length}/${wanted}`, `Divisible by ${divisor}: ${found.length} of ${wanted}`)
   return (
     <Practical label={hunt.label} page={page} onExit={onExit} scene={<HuntScene key={part} hunt={hunt} tested={tested} work={work} glow={glow} onNumber={pick} />}>
       {round.done ? (
-        <Won puzzle="turtle-9" title={tests ? L(`දැන් ඔයා ${divisor}හි රහස දන්නවා!`, `Now you know the secret of ${divisor}!`) : L(`${divisor}න් බෙදෙන ඒවා ඔක්කොම හොයාගත්තා!`, `You found all the numbers divisible by ${divisor}!`)} onExit={onExit} onNext={onNext}>
+        <Won puzzle="turtle-9" title={tests ? L(`දැන් ඔබ ${divisor}හි රහස දනී!`, `Now you know the secret of ${divisor}!`) : L(`${divisor}න් බෙදෙන සංඛ්‍යා සියල්ල සොයා ගෙන ඇත!`, `You found all the numbers divisible by ${divisor}!`)} onExit={onExit} onNext={onNext}>
           <p>{RULE[divisor]}</p>
-          {found.length > 0 && <p className="chain"><b>{L(`${divisor}න් බෙදෙනවා: `, `Divisible by ${divisor}: `)}{found.map(spaced).join(', ')}</b></p>}
+          {found.length > 0 && <p className="chain"><b>{L(`${divisor}න් බෙදෙන සංඛ්‍යා: `, `Divisible by ${divisor}: `)}{found.map(spaced).join(', ')}</b></p>}
         </Won>
       ) : (
         <div className="quiz magic zero">
           <Asking of={work ? `${work.n}/${work.at}` : 'pick'} round={round}>
-          <h2>{!work || work.told ? count : step ? step.title : L(`ඉතින්, ${spaced(work.n)} කියන්නේ ${divisor}න් බෙදෙන සංඛ්‍යාවක් ද?`, `So, is ${spaced(work.n)} divisible by ${divisor}?`)}</h2>
+          <h2>{!work || work.told ? count : step ? step.title : L(`ඒ අනුව, ${spaced(work.n)}, ${divisor}න් බෙදෙන සංඛ්‍යාවක් ද?`, `So, is ${spaced(work.n)} divisible by ${divisor}?`)}</h2>
           <Message round={round} />
           {!work || work.told ? (
             <>
-              {finished && tested.length < numbers.length && <p className="note">{L('තව සංඛ්‍යාත් බලන්න පුළුවන්', 'You can test more numbers too')}</p>}
-              {finished && <button className="main" onClick={round.finish}>{L('කැස්බෑවාට පෙන්නමු', 'Show the turtle')}</button>}
-              {work?.told && !finished && <p className="note">{L('ඊළඟට තව එකක් ඔබන්න', 'Now tap another one')}</p>}
+              {finished && tested.length < numbers.length && <p className="note">{L('තවත් සංඛ්‍යා පරීක්ෂා කළ හැකි ය', 'You can test more numbers too')}</p>}
+              {finished && <button className="main" onClick={round.finish}>{L('කැස්බෑවාට පෙන්වමු', 'Show the turtle')}</button>}
+              {work?.told && !finished && <p className="note">{L('මීළඟට තවත් සංඛ්‍යාවක් ඔබන්න', 'Now tap another one')}</p>}
               {!finished && <div className="helpers"><button className="ask" onClick={ask}><i aria-hidden="true">🐢</i> {ASK}</button></div>}
             </>
           ) : step ? <Pad key={`${work.n}/${work.at}`} before={step.before} onEnter={enter} /> : (
             <div className="options words">
-              <button onClick={(e) => tell(true, e.currentTarget)}>{L('බෙදෙනවා', 'Yes, it is')}</button>
-              <button onClick={(e) => tell(false, e.currentTarget)}>{L('බෙදෙන්නේ නැහැ', 'No, it is not')}</button>
+              <button onClick={(e) => tell(true, e.currentTarget)}>{L('බෙදේ', 'Yes, it is')}</button>
+              <button onClick={(e) => tell(false, e.currentTarget)}>{L('නොබෙදේ', 'No, it is not')}</button>
             </div>
           )}
           <div className="keys">{numbers.map((n) => <button key={n} onClick={() => pick(n)}>{spaced(n)}{tested.includes(n) && ' ✓'}</button>)}</div>

@@ -13,7 +13,7 @@ const FlakeScene = lazy(() => import('./FlakeScene'))
 const NAMES = KIND_LIST.map((k) => KINDS[k].name)
 const CENTRE: Spot = [0, 1]
 const ARM = 3.25
-const STICKS = L('දිලිසෙන තැන ඔබන්න. ඉරටු කෑලි වටේට ම යයි', 'Tap the shining place. The pieces of ekel will go all around')
+const STICKS = L('දිලිසෙන ස්ථානය ඔබන්න. ඉරටු කැබලි හිම පියල්ල වටා ම තැබේ', 'Tap the shining place. The pieces of ekel will go all around')
 
 const put = (deg: number, u: number, v: number) => along(along(CENTRE, deg, u * ARM), deg + 90, v * ARM)
 /** The sticks of one layer on one arm. */
@@ -45,15 +45,15 @@ export default function Flake({ flake, practical, onExit, onNext }: { flake: (ty
   return (
     <Practical label={L("හිම පියලි", 'Snowflakes')} page="88-89" onExit={onExit} scene={<FlakeScene key={flake.id} lines={lines} marks={marks} closed={round.done} onTouch={laid ? undefined : (phase) => { if (phase === 'down') lay() }} />}>
       {round.done ? (
-        <Result title={L("හිම පියල්ල හැදුවා!", 'You made the snowflake!')} practical={practical} part={flake.id} stars={round.stars} nextLabel={L("ඊළඟ හිම පියල්ල", 'Next snowflake')} onNext={onNext} onExit={onExit} />
+        <Result title={L("හිම පියල්ල සාදා ඇත!", 'You made the snowflake!')} practical={practical} part={flake.id} stars={round.stars} nextLabel={L("මීළඟ හිම පියල්ල", 'Next snowflake')} onNext={onNext} onExit={onExit} />
       ) : (
         <div className="quiz farm" key={at}>
           <p className="step">{L(<>පියවර {at + 1}/{layers.length}</>, <>Step {at + 1}/{layers.length}</>)}</p>
-          <h2>{laid ? layer.ask : L('ඉරටු වලින් හිම පියල්ලක් හදමු', 'Let us make a snowflake with ekels')}</h2>
+          <h2>{laid ? layer.ask : L('ඉරටුවලින් හිම පියල්ලක් සාදමු', 'Let us make a snowflake with ekels')}</h2>
           <Message round={round} />
-          {!laid ? <button className="main" onClick={lay}>{L('ඉරටු තියන්න', 'Put the ekels')}</button>
+          {!laid ? <button className="main" onClick={lay}>{L('ඉරටු තබන්න', 'Put the ekels')}</button>
             : right ? <Next last={last} onClick={() => { if (last) return round.finish(); setAt(at + 1); setLaid(false); setRight(false); round.say(STICKS) }} />
-              : <Ask options={NAMES} right={kind} hint={KIND_HINT} praise={L(`හරි! ${kind}ක්`, `Correct! It is ${an(kind)}`)} round={round} onRight={() => setRight(true)} />}
+              : <Ask options={NAMES} right={kind} hint={KIND_HINT} praise={L(`නිවැරදියි! එය ${kind}කි`, `Correct! It is ${an(kind)}`)} round={round} onRight={() => setRight(true)} />}
         </div>
       )}
     </Practical>

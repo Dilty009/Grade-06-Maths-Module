@@ -88,19 +88,19 @@ export default function Passport({ user, standing, seal, fresh, champion, onCert
             <li key={country.id} className={won ? (fresh === i ? 'stamped fresh-stamp' : 'stamped') : ''}>
               <span>{won ? <Stamp index={i} won={won.updatedAt} /> : <i>?</i>}</span>
               <strong>{country.name}</strong>
-              <small>{won ? L('ඉවරයි!', 'Finished!') : done === of ? L('අවසන් අභියෝගය ඉතුරුයි', 'The final challenge is left') : `Levels ${done}/${of}`}</small>
+              <small>{won ? L('නිම කර ඇත!', 'Finished!') : done === of ? L('අවසන් අභියෝගය ඉතිරි ය', 'The final challenge is left') : `Levels ${done}/${of}`}</small>
             </li>
           ))}
           {seal && (
             <li className={`seal ${seal.won ? (fresh === 'turtle' ? 'stamped fresh-stamp' : 'stamped') : ''}`}>
               <span>{seal.won ? <TurtleStamp won={seal.won} /> : <i>?</i>}</span>
               <strong>{L('කැස්බෑවාගේ රහස', 'The secret of the turtle')}</strong>
-              <small>{seal.won ? L('හොයාගත්තා!', 'Found!') : L(`කොටු ${seal.lit}/9`, `Cells ${seal.lit}/9`)}</small>
+              <small>{seal.won ? L('සොයා ගෙන ඇත!', 'Found!') : L(`කොටු ${seal.lit}/9`, `Cells ${seal.lit}/9`)}</small>
             </li>
           )}
         </ul>
         <div className="brand"><Logo /><span>{TAG}</span></div>
-        {every && <p className="notice">{champion ? L('ඔයා ගණිත ලෝකයේ ශූරයා!', 'You are the Champion of the World of Maths!') : L(<>රටවල් {standing.length} ම දිනුවා! ඔයා ගණිත ලෝකයේ ගවේෂකයෙක්.</>, <>You won all {standing.length} countries! You are an explorer of the World of Maths.</>)}</p>}
+        {every && <p className="notice">{champion ? L('ඔබ ගණිත ලෝකයේ ශූරයා ය!', 'You are the Champion of the World of Maths!') : L(<>රටවල් {standing.length} ම ජය ගෙන ඇත! ඔබ ගණිත ලෝකයේ ගවේෂකයෙකි.</>, <>You won all {standing.length} countries! You are an explorer of the World of Maths.</>)}</p>}
         {champion && <button className="quiet paper" onClick={() => { play('tap'); onCertificate?.() }}>{L('මගේ සහතිකය', 'My certificate')}</button>}
         <button className="main" autoFocus onClick={() => { play('tap'); onClose() }}>{typeof fresh === 'number' && !every ? L('ගමන දිගට ම යමු', 'Continue the journey') : 'OK'}</button>
       </section>

@@ -10,9 +10,9 @@ export const TIMES = [
 export const DOOR_OPEN = 120
 /** p. 74: how far the door is opened. */
 export const DOORS = [
-  { text: L('දොර යන්තමින් අරින්න', 'Open the door slightly'), test: (deg: number) => deg > 0 && deg <= 40, low: L('දොර තාම වහලා. පොඩ්ඩක් අරින්න', 'The door is still closed. Open it a little'), high: L('ඒක වැඩියි, යන්තමින් විතරයි', 'That is too much. Only slightly') },
-  { text: L('දොර සම්පූර්ණයෙන් ම අරින්න', 'Open the door completely'), test: (deg: number) => deg === DOOR_OPEN, low: L('තව අරින්න පුළුවන්', 'It can open more'), high: '' },
-  { text: L('ඒ දෙක අතර තැනකට දොර ගන්න', 'Move the door to a position between those two'), test: (deg: number) => deg > 40 && deg < DOOR_OPEN, low: L('තව ටිකක් අරින්න', 'Open it a little more'), high: L('ටිකක් වහන්න', 'Close it a little') },
+  { text: L('දොර මඳක් විවෘත කරන්න', 'Open the door slightly'), test: (deg: number) => deg > 0 && deg <= 40, low: L('දොර තවමත් වසා ඇත. මඳක් විවෘත කරන්න', 'The door is still closed. Open it a little'), high: L('දොර වැඩියෙන් විවෘත වී ඇත. විවෘත කළ යුත්තේ මඳක් පමණි', 'That is too much. Only slightly') },
+  { text: L('දොර සම්පූර්ණයෙන් ම විවෘත කරන්න', 'Open the door completely'), test: (deg: number) => deg === DOOR_OPEN, low: L('දොර තවත් විවෘත කළ හැකි ය', 'It can open more'), high: '' },
+  { text: L('කලින් අවස්ථා දෙක අතර පිහිටන සේ දොර විවෘත කරන්න', 'Move the door to a position between those two'), test: (deg: number) => deg > 40 && deg < DOOR_OPEN, low: L('තවත් මඳක් විවෘත කරන්න', 'Open it a little more'), high: L('මඳක් වසන්න', 'Close it a little') },
 ]
 
 export interface Figure { lines: Spot[][]; curves?: Spot[][]; angle: boolean }
@@ -47,19 +47,19 @@ export interface Check {
   lesson: string
 }
 const against = (count: number) => (sweep: number) => (Math.abs(sweep - count * 90) < 0.6 ? 1 : sweep < count * 90 ? 0 : 2)
-const ONE = [L('ඍජු කෝණයට වඩා අඩුයි', 'Lesser than the right angle'), L('ඍජු කෝණයට සමානයි', 'Equal to the right angle'), L('ඍජු කෝණයට වඩා වැඩියි', 'Greater than the right angle')]
-const TWO = [L('ඍජු කෝණ 2කට වඩා අඩුයි', 'Lesser than 2 right angles'), L('ඍජු කෝණ 2කට සමානයි', 'Equal to 2 right angles'), L('ඍජු කෝණ 2කට වඩා වැඩියි', 'Greater than 2 right angles')]
+const ONE = [L('ඍජු කෝණයට වඩා අඩු ය', 'Lesser than the right angle'), L('ඍජු කෝණයට සමාන ය', 'Equal to the right angle'), L('ඍජු කෝණයට වඩා වැඩි ය', 'Greater than the right angle')]
+const TWO = [L('ඍජු කෝණ 2කට වඩා අඩු ය', 'Lesser than 2 right angles'), L('ඍජු කෝණ 2කට සමාන ය', 'Equal to 2 right angles'), L('ඍජු කෝණ 2කට වඩා වැඩි ය', 'Greater than 2 right angles')]
 export const CHECKS: Check[] = [
-  { id: '1', page: '79-80', corners: 1, fold: true, options: ONE, answer: against(1), lesson: L('ඔයා හදපු මුල්ල හරියට ම ඍජු කෝණයක්. ඒකෙන් ඕන කෝණයක් බලන්න පුළුවන්', 'The corner you made is exactly a right angle. You can use it to check any angle'), angles: [{ from: 270, sweep: 26 }, { from: 180, sweep: 90 }, { from: 253, sweep: 107 }, { from: 45, sweep: 90 }] },
-  { id: '2', page: '81-82', corners: 1, options: ONE, answer: against(1), lesson: L('ඍජු කෝණයට වඩා අඩු කෝණවලට කියන්නේ සුළු කෝණ', 'An angle which is lesser than a right angle is called an acute angle'), angles: [{ from: 44, sweep: 46 }, { from: 248, sweep: 62 }, { from: 83, sweep: 84 }, { from: 170, sweep: 16 }] },
-  { id: '3', page: '82-83', corners: 2, options: TWO, answer: against(2), lesson: L('ඍජු කෝණ 2කට සමාන කෝණවලට කියන්නේ සරල කෝණ', 'An angle which is equal to two right angles is called a straight angle'), angles: [{ from: 0, sweep: 180 }, { from: 25, sweep: 180 }, { from: 270, sweep: 180 }] },
+  { id: '1', page: '79-80', corners: 1, fold: true, options: ONE, answer: against(1), lesson: L('ඔබ සෑදූ මුල්ල හරියට ම ඍජු කෝණයකි. එය ඇසුරෙන් ඕනෑ ම කෝණයක් පරීක්ෂා කළ හැකි ය', 'The corner you made is exactly a right angle. You can use it to check any angle'), angles: [{ from: 270, sweep: 26 }, { from: 180, sweep: 90 }, { from: 253, sweep: 107 }, { from: 45, sweep: 90 }] },
+  { id: '2', page: '81-82', corners: 1, options: ONE, answer: against(1), lesson: L('ඍජු කෝණයකට වඩා අඩු කෝණයක්, සුළු කෝණයක් ලෙස හැඳින්වේ', 'An angle which is lesser than a right angle is called an acute angle'), angles: [{ from: 44, sweep: 46 }, { from: 248, sweep: 62 }, { from: 83, sweep: 84 }, { from: 170, sweep: 16 }] },
+  { id: '3', page: '82-83', corners: 2, options: TWO, answer: against(2), lesson: L('ඍජු කෝණ 2කට සමාන කෝණයක්, සරල කෝණයක් ලෙස හැඳින්වේ', 'An angle which is equal to two right angles is called a straight angle'), angles: [{ from: 0, sweep: 180 }, { from: 25, sweep: 180 }, { from: 270, sweep: 180 }] },
   {
-    id: '4', page: '84', corners: 2, options: [L('ඍජු කෝණ 1කට වඩා අඩුයි', 'Lesser than 1 right angle'), L('ඍජු කෝණ 1කට වැඩියි, 2කට අඩුයි', 'Greater than 1 right angle, lesser than 2'), L('ඍජු කෝණ 2කට වඩා වැඩියි', 'Greater than 2 right angles')], answer: (s) => (s < 90 ? 0 : s < 180 ? 1 : 2),
-    lesson: L('ඍජු කෝණයට වැඩි, සරල කෝණයට අඩු කෝණවලට කියන්නේ මහා කෝණ', 'An angle which is greater than a right angle but lesser than a straight angle is called an obtuse angle'), angles: [{ from: 0, sweep: 97 }, { from: 188, sweep: 171 }, { from: 71, sweep: 109 }, { from: 180, sweep: 140 }],
+    id: '4', page: '84', corners: 2, options: [L('ඍජු කෝණ 1කට වඩා අඩු ය', 'Lesser than 1 right angle'), L('ඍජු කෝණ 1කට වැඩි ය, 2කට අඩු ය', 'Greater than 1 right angle, lesser than 2'), L('ඍජු කෝණ 2කට වඩා වැඩි ය', 'Greater than 2 right angles')], answer: (s) => (s < 90 ? 0 : s < 180 ? 1 : 2),
+    lesson: L('ඍජු කෝණයකට වඩා වැඩි, සරල කෝණයකට වඩා අඩු කෝණයක්, මහා කෝණයක් ලෙස හැඳින්වේ', 'An angle which is greater than a right angle but lesser than a straight angle is called an obtuse angle'), angles: [{ from: 0, sweep: 97 }, { from: 188, sweep: 171 }, { from: 71, sweep: 109 }, { from: 180, sweep: 140 }],
   },
   {
-    id: '5', page: '85-86', corners: 2, options: [L('සරල කෝණයට වඩා අඩුයි', 'Lesser than the straight angle'), L('සරල කෝණයට සමානයි', 'Equal to the straight angle'), L('සරල කෝණයට වඩා වැඩියි', 'Greater than the straight angle')], answer: against(2),
-    lesson: L('සරල කෝණයට වැඩි, ඍජු කෝණ 4කට අඩු කෝණවලට කියන්නේ පරාවර්ත කෝණ', 'An angle which is greater than a straight angle but lesser than four right angles is called a reflex angle'), angles: [{ from: 58, sweep: 302 }, { from: 334, sweep: 242 }, { from: 180, sweep: 270 }],
+    id: '5', page: '85-86', corners: 2, options: [L('සරල කෝණයට වඩා අඩු ය', 'Lesser than the straight angle'), L('සරල කෝණයට සමාන ය', 'Equal to the straight angle'), L('සරල කෝණයට වඩා වැඩි ය', 'Greater than the straight angle')], answer: against(2),
+    lesson: L('සරල කෝණයකට වඩා වැඩි, ඍජු කෝණ 4කට වඩා අඩු කෝණයක්, පරාවර්ත කෝණයක් ලෙස හැඳින්වේ', 'An angle which is greater than a straight angle but lesser than four right angles is called a reflex angle'), angles: [{ from: 58, sweep: 302 }, { from: 334, sweep: 242 }, { from: 180, sweep: 270 }],
   },
 ]
 
@@ -80,10 +80,10 @@ export const HUNTS: { id: string; page: string; things: Thing[] }[] = [
     id: '2', page: '82-85', things: [
       { name: 'arch', text: L('ආරුක්කු ජනේලය', 'Arched window'), at: [0, 2.6], angle: { from: 0, sweep: 180 } },
       { name: 'chair', text: L('දිග ඇඳි පුටුව', 'Deck chair'), at: [-0.6, 1.6], angle: { from: 0, sweep: 135 } },
-      { name: 'stop', text: L('STOP ලෑල්ල', 'STOP sign'), at: [1.036, 3.5], angle: { from: 180, sweep: 225 } },
+      { name: 'stop', text: L('STOP පුවරුව', 'STOP sign'), at: [1.036, 3.5], angle: { from: 180, sweep: 225 } },
       { name: 'pipe', text: L('වතුර බටය', 'Water pipe'), at: [0, 1], angle: { from: 30, sweep: 180 } },
       { name: 'fan', text: L('අත් පවන', 'Hand fan'), at: [0, 3], angle: { from: 15, sweep: 150 } },
-      { name: 'sofa', text: L('පුටුවේ ඇන්දයි කකුලයි', 'Armrest and leg of the chair'), at: [1.1, 1], angle: { from: 285, sweep: 245 } },
+      { name: 'sofa', text: L('පුටුවේ ඇන්ද සහ කකුල', 'Armrest and leg of the chair'), at: [1.1, 1], angle: { from: 285, sweep: 245 } },
     ],
   },
 ]
@@ -140,31 +140,31 @@ const diamond = (u: number, s: number): Layer['lines'] => [[u, 0, u + s, s], [u 
 export const FLAKES: { id: string; arms: number; layers: Layer[] }[] = [
   {
     id: '1', arms: 6, layers: [
-      { lines: [[0, 0, 0.98, 0]], at: [0, 0], angle: { from: 0, sweep: 60 }, ask: L('එක ළඟ අතු දෙකක් අතර කෝණය මොකක්ද?', 'What is the angle between two branches next to each other?') },
-      { lines: [[0.62, 0, 0.31, 0.537]], at: [0.62, 0], angle: { from: 120, sweep: 120 }, ask: L('මේ හයේ රාමුවේ මුල්ලක කෝණය මොකක්ද?', 'What is the angle at a corner of this six-sided frame?') },
-      { lines: [[0.62, 0, -0.31, 0.537]], at: [0.62, 0], angle: { from: 150, sweep: 60 }, ask: L('ඇතුළේ තරුවේ මුල්ලක කෝණය මොකක්ද?', 'What is the angle at a corner of the star inside?') },
-      { lines: [[0.78, 0, 0.93, 0.15]], mirror: true, at: [0.78, 0], angle: { from: 45, sweep: 270 }, ask: L('පුංචි අතු දෙක පිටුපසින් තියෙන කෝණය මොකක්ද?', 'What is the angle behind the two small branches?') },
+      { lines: [[0, 0, 0.98, 0]], at: [0, 0], angle: { from: 0, sweep: 60 }, ask: L('එක ළඟ ඇති අතු දෙකක් අතර කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle between two branches next to each other?') },
+      { lines: [[0.62, 0, 0.31, 0.537]], at: [0.62, 0], angle: { from: 120, sweep: 120 }, ask: L('පැති හයකින් යුත් මෙම රාමුවේ මුල්ලක ඇති කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle at a corner of this six-sided frame?') },
+      { lines: [[0.62, 0, -0.31, 0.537]], at: [0.62, 0], angle: { from: 150, sweep: 60 }, ask: L('ඇතුළත ඇති තරුවේ මුල්ලක කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle at a corner of the star inside?') },
+      { lines: [[0.78, 0, 0.93, 0.15]], mirror: true, at: [0.78, 0], angle: { from: 45, sweep: 270 }, ask: L('කුඩා අතු දෙකට පිටුපසින් ඇති කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle behind the two small branches?') },
     ],
   },
   {
     id: '2', arms: 6, layers: [
-      { lines: [[0, 0, 1, 0]], at: [0, 0], angle: { from: 0, sweep: 180 }, ask: L('එකිනෙකට විරුද්ධ පැත්තේ අතු දෙක අතර කෝණය මොකක්ද?', 'What is the angle between two branches on opposite sides?') },
-      { lines: [[0.48, 0, 0.7, 0.22]], mirror: true, at: [0.48, 0], angle: { from: 0, sweep: 45 }, ask: L('පුංචි අත්තයි, ලොකු අත්තේ පිට කොටසයි අතර කෝණය මොකක්ද?', 'What is the angle between the small branch and the outer part of the big branch?') },
-      { lines: [[0.7, 0, 0.9, 0.2]], mirror: true, at: [0.7, 0], angle: { from: 45, sweep: 135 }, ask: L('පුංචි අත්තයි, ලොකු අත්තේ ඇතුළු කොටසයි අතර කෝණය මොකක්ද?', 'What is the angle between the small branch and the inner part of the big branch?') },
+      { lines: [[0, 0, 1, 0]], at: [0, 0], angle: { from: 0, sweep: 180 }, ask: L('එකිනෙකට විරුද්ධ පසින් ඇති අතු දෙකක් අතර කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle between two branches on opposite sides?') },
+      { lines: [[0.48, 0, 0.7, 0.22]], mirror: true, at: [0.48, 0], angle: { from: 0, sweep: 45 }, ask: L('කුඩා අත්ත සහ විශාල අත්තේ පිටත කොටස අතර කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle between the small branch and the outer part of the big branch?') },
+      { lines: [[0.7, 0, 0.9, 0.2]], mirror: true, at: [0.7, 0], angle: { from: 45, sweep: 135 }, ask: L('කුඩා අත්ත සහ විශාල අත්තේ ඇතුළත කොටස අතර කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle between the small branch and the inner part of the big branch?') },
     ],
   },
   {
     id: '3', arms: 4, layers: [
-      { lines: [[0, 0, 0.8, 0]], at: [0, 0], angle: { from: 0, sweep: 90 }, ask: L('එක ළඟ අතු දෙකක් අතර කෝණය මොකක්ද?', 'What is the angle between two branches next to each other?') },
-      { lines: [[0, 0, 0.56, 0]], offset: 45, at: [0, 0], angle: { from: -45, sweep: 45 }, ask: L('අලුත් අත්තයි පරණ අත්තයි අතර කෝණය මොකක්ද?', 'What is the angle between a new branch and an old one?') },
-      { lines: diamond(0.56, 0.13), mirror: true, offset: 45, at: [0.56, 0], angle: { from: -45, sweep: 90 }, ask: L('කොටුවේ මුල්ලක කෝණය මොකක්ද?', 'What is the angle at a corner of the square?') },
-      { lines: diamond(0.8, 0.09), mirror: true, at: [0.8, 0], angle: { from: 45, sweep: 270 }, ask: L('කොටුවෙන් එළියේ තියෙන කෝණය මොකක්ද?', 'What is the angle outside the square?') },
+      { lines: [[0, 0, 0.8, 0]], at: [0, 0], angle: { from: 0, sweep: 90 }, ask: L('එක ළඟ ඇති අතු දෙකක් අතර කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle between two branches next to each other?') },
+      { lines: [[0, 0, 0.56, 0]], offset: 45, at: [0, 0], angle: { from: -45, sweep: 45 }, ask: L('අලුත් අත්තක් සහ පැරණි අත්තක් අතර කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle between a new branch and an old one?') },
+      { lines: diamond(0.56, 0.13), mirror: true, offset: 45, at: [0.56, 0], angle: { from: -45, sweep: 90 }, ask: L('කොටුවේ මුල්ලක ඇති කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle at a corner of the square?') },
+      { lines: diamond(0.8, 0.09), mirror: true, at: [0.8, 0], angle: { from: 45, sweep: 270 }, ask: L('කොටුවෙන් පිටත ඇති කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle outside the square?') },
     ],
   },
   {
     id: '4', arms: 6, layers: [
-      { lines: [[0, 0, 0.9, 0]], at: [0, 0], angle: { from: 0, sweep: 60 }, ask: L('එක ළඟ අතු දෙකක් අතර කෝණය මොකක්ද?', 'What is the angle between two branches next to each other?') },
-      { lines: [[0.9, 0, 0.433, 0.25]], mirror: true, at: [0.433, 0.25], angle: { from: 331.8, sweep: 116.4 }, ask: L('තරුවේ අත් දෙකක් අතර, එළියේ කෝණය මොකක්ද?', 'What is the angle outside, between two arms of the star?') },
+      { lines: [[0, 0, 0.9, 0]], at: [0, 0], angle: { from: 0, sweep: 60 }, ask: L('එක ළඟ ඇති අතු දෙකක් අතර කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle between two branches next to each other?') },
+      { lines: [[0.9, 0, 0.433, 0.25]], mirror: true, at: [0.433, 0.25], angle: { from: 331.8, sweep: 116.4 }, ask: L('තරුවේ අතු දෙකක් අතර, පිටතින් ඇති කෝණය අයත් වන වර්ගය කුමක් ද?', 'What is the angle outside, between two arms of the star?') },
     ],
   },
 ]

@@ -22,10 +22,10 @@ export default function Certificate({ name, won, character, onClose, onAgain }: 
   const save = async () => {
     play('tap')
     try {
-      if (await saveCertificate(canvas.current!)) setNote(L('Save වුණා!', 'Saved!'))
+      if (await saveCertificate(canvas.current!)) setNote(L('Save විය!', 'Saved!'))
     } catch (error) {
       // Closing the share sheet is no mistake.
-      if ((error as Error).name !== 'AbortError') setNote(L('Save වුණේ නැහැ. පින්තූරේ උඩ ටිකක් තද කරගෙන ඉඳලා save කරන්න.', 'That did not work. Press and hold the picture to save it.'))
+      if ((error as Error).name !== 'AbortError') setNote(L('Save නොවිණි. පින්තූරය මත මොහොතක් ඔබා ගෙන සිට save කරන්න.', 'That did not work. Press and hold the picture to save it.'))
     }
   }
   return (
@@ -33,8 +33,8 @@ export default function Certificate({ name, won, character, onClose, onAgain }: 
       <section className="certificate" role="dialog" aria-modal="true" aria-label={L('සහතිකය', 'Certificate')}>
         <div>{picture && <img src={picture} alt={L(`${name}, ගණිත ලෝකයේ ශූරයා`, `${name}, Champion of the World of Maths`)} />}</div>
         {note && <p role="status">{note}</p>}
-        <button className="main" disabled={!picture} onClick={() => void save()}>{L('Save කරගන්න', 'Save it')}</button>
-        <footer><button className="quiet" onClick={() => { play('tap'); onClose() }}>OK</button>{onAgain && <button className="quiet" onClick={() => { play('tap'); onAgain() }}>{L('උත්සවය ආයේ බලන්න', 'See the celebration again')}</button>}</footer>
+        <button className="main" disabled={!picture} onClick={() => void save()}>{L('Save කරන්න', 'Save it')}</button>
+        <footer><button className="quiet" onClick={() => { play('tap'); onClose() }}>OK</button>{onAgain && <button className="quiet" onClick={() => { play('tap'); onAgain() }}>{L('උත්සවය නැවත බලන්න', 'See the celebration again')}</button>}</footer>
       </section>
     </div>
   )

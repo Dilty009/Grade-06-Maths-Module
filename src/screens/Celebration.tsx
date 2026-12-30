@@ -67,13 +67,13 @@ export default function Celebration({ user, onExit }: { user: StudentUser; /** T
       <Hole shot="gala">
         {act !== 'end' && <button className="back skip" onClick={skip}>Skip</button>}
         {act === 'parade' && land !== null && <p className="passing" key={land}><strong>✓ {COUNTRIES[land].name}</strong></p>}
-        <p className="keys" role="status">{act === 'parade' ? golden ? L('ඔයා රන් කැස්බෑවාගේ පිටේ නැගලා රටවල් තුන වටේ යනවා', 'You ride on the golden turtle past the three countries') : L('ඔයා කැස්බෑවාගේ පිටේ නැගලා රටවල් තුන වටේ යනවා', 'You ride on the turtle past the three countries') : L(`අහසේ තරු වලින් ${user.name} කියලා ලියවෙනවා. සර් ඔයාට ඔටුන්න පළඳවනවා.`, `The stars write ${user.name} in the sky. Your teacher crowns you.`)}</p>
+        <p className="keys" role="status">{act === 'parade' ? golden ? L('ඔබ රන් කැස්බෑවාගේ පිටේ නැගී, රටවල් තුන වටා ගමන් කරයි', 'You ride on the golden turtle past the three countries') : L('ඔබ කැස්බෑවාගේ පිටේ නැගී, රටවල් තුන වටා ගමන් කරයි', 'You ride on the turtle past the three countries') : L(`අහසේ තරුවලින් ${user.name} යනුවෙන් ලියැවේ. සර් ඔබට ඔටුන්න පළඳවති.`, `The stars write ${user.name} in the sky. Your teacher crowns you.`)}</p>
       </Hole>
       {act === 'end' && (
         <section className="champion">
           <h2>{L('ගණිත ලෝකයේ ශූරයා!', 'Champion of the World of Maths!')}</h2>
           <button className="main" onClick={() => { play('tap'); setPaper(true) }}>{L('මගේ සහතිකය බලමු', 'See my certificate')}</button>
-          <button className="quiet" onClick={() => onExit(on)}>{on ? L('ඊළඟ ග්‍රහලෝකයට යමු', 'On to the next planet') : L('Map එකට යමු', 'Go to the map')}</button>
+          <button className="quiet" onClick={() => onExit(on)}>{on ? L('මීළඟ ග්‍රහලෝකයට යමු', 'On to the next planet') : L('Map එක වෙත යමු', 'Go to the map')}</button>
         </section>
       )}
       {paper && <Certificate name={user.name} character={useCharacter.getState().character ?? GIRL} won={won ?? new Date().toISOString()} onClose={() => setPaper(false)} />}
